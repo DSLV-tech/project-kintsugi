@@ -1,0 +1,316 @@
+{
+ "hero": {
+  "cell": [
+   82,
+   89
+  ],
+  "frames": 8
+ },
+ "hero_jump": {
+  "cell": [
+   66,
+   93
+  ],
+  "frames": 7
+ },
+ "hero_run": {
+  "cell": [
+   64,
+   81
+  ],
+  "frames": 8
+ },
+ "reject": {
+  "cell": [
+   96,
+   94
+  ],
+  "frames": 7
+ },
+ "warden": {
+  "cell": [
+   70,
+   57
+  ],
+  "frames": 6
+ },
+ "props": {
+  "cradle": [
+   111,
+   60
+  ],
+  "altar": [
+   68,
+   80
+  ],
+  "terminal": [
+   48,
+   76
+  ],
+  "barrier": [
+   40,
+   96
+  ],
+  "fragments": {
+   "cell": [
+    23,
+    29
+   ],
+   "frames": 4
+  }
+ },
+ "ui_icons": {
+  "ui_brain": [
+   36,
+   34
+  ],
+  "ui_overdrive": [
+   18,
+   18
+  ],
+  "ui_dash": [
+   22,
+   16
+  ],
+  "ui_fragment": [
+   14,
+   18
+  ]
+ },
+ "terminal": [
+  86,
+  80
+ ],
+ "pipes": {
+  "pipe_pour": [
+   54,
+   80
+  ],
+  "pipe_drip": [
+   49,
+   60
+  ]
+ },
+ "catwalk_strip": [
+  215,
+  40
+ ],
+ "terrain": [
+  275,
+  127
+ ],
+ "pipe_elbow": [
+  90,
+  88
+ ],
+ "barrier_ends": {
+  "barrier_floor": [
+   65,
+   40
+  ],
+  "barrier_ceiling": [
+   60,
+   38
+  ]
+ },
+ "fragments": {
+  "cell": [
+   22,
+   29
+  ],
+  "frames": 6
+ },
+ "memory": {
+  "cell": [
+   22,
+   29
+  ],
+  "frames": 6
+ },
+ "altar": [
+  106,
+  65
+ ],
+ "cradle": [
+  121,
+  68
+ ],
+ "pontoon": [
+  96,
+  21
+ ],
+ "fx_shock": {
+  "cell": [
+   44,
+   121
+  ],
+  "frames": 6
+ },
+ "fx_pit": {
+  "cell": [
+   301,
+   33
+  ],
+  "frames": 4
+ },
+ "fx_arc": {
+  "cell": [
+   76,
+   169
+  ],
+  "frames": 4
+ },
+ "fx_pour": {
+  "cell": [
+   64,
+   137
+  ],
+  "frames": 4
+ },
+ "fx_water": {
+  "fx_stream": {
+   "cell": [
+    24,
+    129
+   ],
+   "frames": 4
+  },
+  "fx_splash": {
+   "cell": [
+    34,
+    21
+   ],
+   "frames": 6
+  }
+ },
+ "bg_lab": {
+  "size": [
+   1280,
+   720
+  ]
+ },
+ "bg_ducts": {
+  "size": [
+   1280,
+   720
+  ]
+ },
+ "bg_contain": {
+  "size": [
+   1280,
+   720
+  ]
+ },
+ "bg_workshop": {
+  "size": [
+   1280,
+   720
+  ]
+ },
+ "bg_archive": {
+  "size": [
+   1280,
+   720
+  ]
+ },
+ "bg_sfioratore": {
+  "size": [
+   1280,
+   720
+  ]
+ },
+ "bg_vasca": {
+  "size": [
+   1280,
+   720
+  ]
+ },
+ "bg_pompe": {
+  "size": [
+   1280,
+   720
+  ]
+ },
+ "bg_galleria": {
+  "size": [
+   1280,
+   720
+  ]
+ },
+ "bg_cisterna": {
+  "size": [
+   1280,
+   720
+  ]
+ },
+ "title": {
+  "size": [
+   1280,
+   720
+  ]
+ },
+ "intro": {
+  "size": [
+   1280,
+   720
+  ]
+ },
+ "choir": {
+  "cell": [
+   98,
+   93
+  ],
+  "frames": 6
+ },
+ "gorilla": {
+  "cell": [
+   136,
+   185
+  ],
+  "frames": 6
+ },
+ "ward_cat": {
+  "cell": [
+   46,
+   35
+  ],
+  "frames": 6
+ },
+ "hound": {
+  "cell": [
+   84,
+   72
+  ],
+  "frames": 6
+ },
+ "bg_camera_stagna": {
+  "size": [
+   1280,
+   720
+  ]
+ },
+ "bg_vivaio": {
+  "size": [
+   1280,
+   720
+  ]
+ },
+ "bg_colture": {
+  "size": [
+   1280,
+   720
+  ]
+ },
+ "bg_pozzo": {
+  "size": [
+   1280,
+   720
+  ]
+ },
+ "bg_recinto": {
+  "size": [
+   1280,
+   720
+  ]
+ }
+}

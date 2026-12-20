@@ -1,0 +1,244 @@
+extends Node
+## Sound effects, room tones and music, from files in AUDIO_DIR (<name>.ogg, made
+## from ElevenLabs by tools/process_audio.py). A one-shot with no file plays a
+## synthesized stand-in (the dialogue blip has only that). Each wing of the
+## Institute has its own room tone and music (AMBIENTS, MUSIC, swapped by
+## set_area); loops are loaded the first time they are needed (loop). In the
+## wings with water a drop falls in time with the music (DRIPS, BEATS): one of
+## several one-shots at a varied pitch, so the tone itself has no drips.
+
+const AUDIO_DIR := "res://assets/audio/"
+const RATE := 22050
+const AMBIENT_DB := -12.0
+const MUSIC_DB := -10.0
+## A wing's room tone; the others have "amb_ala".
+const AMBIENTS := {"Serbatoi della Piena": "amb_serbatoi", "Serra dei Tessuti": "amb_serra"}
+## A wing's music; the others (and the title) have "music_ala".
+const MUSIC := {"Serbatoi della Piena": "music_serbatoi", "Serra dei Tessuti": "music_serra"}
+## Sounds that only exist as files: no synthesized stand-in.
+const FILE_ONLY := ["wreck", "drip", "creak", "emerge", "swing", "monitor", "flatline", "power_on",
+		"hiss", "mew", "growl", "bark", "roar", "pound"]
+## The wings where drops fall: on the beat of the wing's music, every so many beats.
+const DRIPS := {"Serbatoi della Piena": 1}
+## A track's beat as measured on its file, s: (period, first beat). music_serbatoi:
+## the thump of its heartbeat, every two beats at 55.7 BPM, steady from 24 s to the
+## end (fitted to 41 thumps, 30 ms off on average); the first 24 s keep the grid.
+const BEATS := {"music_serbatoi": Vector2(2.1545, 0.53)}
+## Where a track starts again after its end, s: as tools/process_audio.py cut it.
+const MUSIC_LOOPS := {"music_serbatoi": 20.0, "music_serra": 16.0}
+## Stand-ins for the sounds with no file, by name: [from Hz, to Hz, s, wave,
+## volume(, swell)] for _synth. The dialogue blip has only this.
+const SYNTH := {
+	"jump": [220.0, 440.0, 0.08, "square", 0.18],
+	"land": [140.0, 60.0, 0.06, "noise", 0.25],
+	"attack": [1800.0, 300.0, 0.09, "noise", 0.28],
+	"hit": [320.0, 70.0, 0.12, "square", 0.32],
+	"kill": [500.0, 40.0, 0.35, "noise", 0.4],
+	"hurt": [200.0, 45.0, 0.3, "saw", 0.4],
+	"dash": [300.0, 2200.0, 0.15, "noise", 0.3],
+	"pickup": [660.0, 1320.0, 0.14, "sine", 0.35],
+	"blip": [1400.0, 1300.0, 0.025, "square", 0.06],
+	"overdrive_on": [70.0, 700.0, 0.4, "saw", 0.3],
+	"overdrive_off": [700.0, 70.0, 0.3, "saw", 0.22],
+	"overload": [500.0, 30.0, 0.6, "noise", 0.5],
+	"shoot": [900.0, 300.0, 0.14, "square", 0.16],
+	"charge": [200.0, 900.0, 0.45, "sine", 0.12],
+	"death": [320.0, 25.0, 1.0, "saw", 0.45],
+	"repair": [440.0, 880.0, 0.45, "sine", 0.32],
+	"unlock": [220.0, 1320.0, 0.9, "sine", 0.4],
+	"deny": [160.0, 140.0, 0.12, "square", 0.15],
+	"zap": [2600.0, 600.0, 0.1, "noise", 0.2],
+	"wire": [700.0, 2400.0, 0.07, "sine", 0.14],  # the Filo d'oro shoots out
+	"hook": [2300.0, 1600.0, 0.12, "square", 0.12],  # and catches a ring
+	"clank": [1500.0, 1100.0, 0.07, "square", 0.16],  # a blow on armour plate
+	"valve": [90.0, 150.0, 0.45, "saw", 0.22],  # a handwheel turning
+	"flow": [70.0, 120.0, 0.9, "noise", 0.18],  # and the water starting to move
+	"splash": [600.0, 120.0, 0.2, "noise", 0.24],
+	"resin": [520.0, 160.0, 0.1, "noise", 0.22],  # a drop from the pistola a resina
+	"stick": [240.0, 110.0, 0.12, "sine", 0.24],  # and where it sets
+	"spray": [3200.0, 1400.0, 0.22, "noise", 0.2],  # a Lavandaio's lance
+	"sizzle": [4200.0, 2600.0, 0.4, "noise", 0.12],  # and its acid landing
+	"pressure": [400.0, 2800.0, 0.7, "noise", 0.14, true],  # its tank before a throw
+}
+
+var _sounds := {}
+var _loops := {}
+var _players: Array[AudioStreamPlayer] = []
+var _next := 0
+var _ambient: AudioStreamPlayer
+var _ambient_key := ""
+var _music: AudioStreamPlayer
+var _music_key := ""
+var _area := ""
+var _beat := -1  ## the music's last beat (BEATS) that has passed
+
+
+func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	for i in 10:
+		var p := AudioStreamPlayer.new()
+		p.volume_db = -6.0
+		add_child(p)
+		_players.append(p)
+	for key: String in SYNTH.keys() + FILE_ONLY:
+		var file := _file(key)
+		if file:
+			_sounds[key] = file
+		elif SYNTH.has(key):
+			_sounds[key] = _synth.callv(SYNTH[key])
+	_ambient = AudioStreamPlayer.new()
+	_ambient.volume_db = AMBIENT_DB
+	add_child(_ambient)
+	_music = AudioStreamPlayer.new()
+	_music.volume_db = MUSIC_DB
+	add_child(_music)
+	set_area("")
+
+
+## Lets go of every stream on quit, or the engine reports the ones still held
+## ("resources still in use at exit"). Headless runs report them anyway: their
+## dummy audio driver never drops a stopped stream.
+func _exit_tree() -> void:
+	for p: AudioStreamPlayer in _players + [_ambient, _music]:
+		p.stop()
+		p.stream = null
+	_sounds.clear()
+	_loops.clear()
+
+
+## The player it started on (null with no such sound), to stop a long one early.
+func play(sound: String, pitch_var: float = 0.08) -> AudioStreamPlayer:
+	if not _sounds.has(sound):
+		return null
+	var p := _players[_next]
+	_next = (_next + 1) % _players.size()
+	p.stream = _sounds[sound]
+	p.pitch_scale = 1.0 + randf_range(-pitch_var, pitch_var)
+	p.play()
+	return p
+
+
+## The room tone and music of `area` (RoomsData.area_of), each faded in over
+## the old one if it changes.
+func set_area(area: String) -> void:
+	_area = area
+	var amb: String = AMBIENTS.get(area, "amb_ala")
+	if amb != _ambient_key:
+		_ambient_key = amb
+		_crossfade(_ambient, loop(amb), AMBIENT_DB, 0.3, 0.8)
+	var track: String = MUSIC.get(area, "music_ala")
+	if track != _music_key:
+		_music_key = track
+		_crossfade(_music, loop(track), MUSIC_DB, 1.2, 2.0)
+
+
+func _process(_delta: float) -> void:
+	var grid: Vector2 = BEATS.get(_music_key, Vector2.ZERO)
+	# Only once the wing's own track plays: in a crossfade the old one still does.
+	if grid == Vector2.ZERO or not _music.playing or _music.stream != _loops.get(_music_key):
+		_beat = -1
+		return
+	# What the next mix will reach, where a sound started now will be heard too.
+	var t := _music.get_playback_position() + AudioServer.get_time_since_last_mix()
+	var beat := floori((t - grid.y) / grid.x)
+	# One step forward is a beat. A step back is jitter at a mix boundary: kept,
+	# or the same beat would sound twice. A bigger jump (the loop going back)
+	# only finds the grid again.
+	if beat == _beat + 1:
+		if DRIPS.has(_area) and not get_tree().paused and posmod(beat, DRIPS[_area]) == 0:
+			play("drip", 0.15)
+		_beat = beat
+	elif absi(beat - _beat) > 1:
+		_beat = beat
+
+
+func _crossfade(player: AudioStreamPlayer, stream: AudioStream, db: float, out_s: float, in_s: float) -> void:
+	if stream == null:
+		player.stop()
+		return
+	if not player.playing:
+		player.stream = stream
+		player.volume_db = db
+		player.play()
+		return
+	var tw := create_tween()
+	tw.tween_property(player, "volume_db", -40.0, out_s)
+	tw.tween_callback(func() -> void:
+		player.stream = stream
+		player.play())
+	tw.tween_property(player, "volume_db", db, in_s)
+
+
+## A looping stream, loaded on first use: "amb_ala", "amb_serbatoi", "gurgle",
+## the music tracks. Null if its file is missing.
+func loop(key: String) -> AudioStream:
+	if not _loops.has(key):
+		var file := _file(key)
+		if file == null:
+			return null
+		file.set("loop", true)
+		file.set("loop_offset", MUSIC_LOOPS.get(key, 0.0))
+		_loops[key] = file
+	return _loops[key]
+
+
+## <key>.ogg; or, cut from one recording, <key>_1.ogg, <key>_2.ogg... of which
+## each play picks one at random.
+func _file(key: String) -> AudioStream:
+	var path := AUDIO_DIR + key + ".ogg"
+	if ResourceLoader.exists(path):
+		return load(path)
+	var any := AudioStreamRandomizer.new()
+	any.random_pitch = 1.0  # play() varies the pitch already
+	while ResourceLoader.exists(AUDIO_DIR + "%s_%d.ogg" % [key, any.streams_count + 1]):
+		any.add_stream(-1, load(AUDIO_DIR + "%s_%d.ogg" % [key, any.streams_count + 1]))
+	return any if any.streams_count > 0 else null
+
+
+## Every one-shot sound by name, for tests/sfx_dump.gd.
+func sounds() -> Dictionary:
+	return _sounds
+
+
+func set_overdrive(active: bool) -> void:
+	var tw := create_tween().set_parallel()
+	tw.tween_property(_ambient, "pitch_scale", 0.72 if active else 1.0, 0.35)
+	tw.tween_property(_music, "pitch_scale", 0.85 if active else 1.0, 0.35)
+
+
+## A sweep from `f0` to `f1` Hz over `dur` s. It fades out, or with `swell` it
+## builds up to the end (a telegraph) and stops short.
+func _synth(f0: float, f1: float, dur: float, wave: String, vol: float, swell := false) -> AudioStreamWAV:
+	var n := int(dur * RATE)
+	var data := PackedByteArray()
+	data.resize(n * 2)
+	var phase := 0.0
+	var hold := 0.0
+	for i in n:
+		var t := float(i) / float(n)
+		var f := lerpf(f0, f1, t)
+		phase = fmod(phase + f / RATE, 1.0)
+		var s := 0.0
+		match wave:
+			"sine":
+				s = sin(phase * TAU)
+			"square":
+				s = 1.0 if phase < 0.5 else -1.0
+			"saw":
+				s = phase * 2.0 - 1.0
+			_:
+				var period := maxi(1, int(RATE / maxf(f, 1.0)))
+				if i % period == 0:
+					hold = randf_range(-1.0, 1.0)
+				s = hold
+		var env := (1.0 - t) * (1.0 - t)
+		if swell:
+			env = t * t * minf(1.0, (1.0 - t) * dur / 0.03)
+		var attack := minf(1.0, float(i) / (RATE * 0.004))
+		data.encode_s16(i * 2, int(clampf(s * env * attack * vol, -1.0, 1.0) * 32767.0))
+	var w := AudioStreamWAV.new()
+	w.format = AudioStreamWAV.FORMAT_16_BITS
+	w.mix_rate = RATE
+	w.stereo = false
+	w.data = data
+	return w

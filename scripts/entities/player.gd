@@ -1,0 +1,885 @@
+class_name Player
+extends CharacterBody2D
+## The repaired body. Origin at the feet (collision 10x22).
+
+signal died
+
+const RUN_SPEED := 140.0
+const ACCEL := 1100.0
+const AIR_ACCEL := 800.0
+const FRICTION := 1400.0
+const GRAVITY := 900.0
+const FALL_GRAVITY := 1400.0
+const MAX_FALL := 380.0
+const JUMP_VELOCITY := -330.0
+const JUMP_CUT := 0.45
+const COYOTE := 0.1
+const BUFFER := 0.12
+const DASH_SPEED := 380.0
+const DASH_TIME := 0.16
+const DASH_COOLDOWN := 0.35
+const ATTACK_TIME := 0.14
+const ATTACK_COOLDOWN := 0.28
+const INVULN := 1.0
+const REPAIR_HOLD := 1.0
+## Filo d'oro: hold the key near a ring to swing from it. The wire leaves the
+## raised hand of "hero_jump" frame 1 (GRIP, from the feet); a far catch reels
+## in to ROPE_REST, up and down climb the wire.
+const GRAPPLE_RANGE := 120.0
+const GRIP := Vector2(0, -43)
+const ROPE_MIN := 28.0
+const ROPE_REST := 64.0
+const REEL_SPEED := 150.0
+const CLIMB_SPEED := 80.0
+const SWING_ACCEL := 520.0
+const SWING_MAX := 420.0
+## After letting go of the wire, speed above a run fades this slowly, until landing.
+const FLING_DRAG := 240.0
+## On an enemy (Enemy.can_yank) the wire lashes out from the fist for LASH_TIME
+## and yanks it: a drone comes down, a plate comes off.
+const LASH_TIME := 0.2
+const FIST := Vector2(16, -28)
+## The Piena's water (Flood) shorts out the resin body: in water (feet WADE px
+## under the surface) Integrity −1 after SHORT_FIRST, then every SHORT_EVERY.
+## Elia is slow there and sinks; jump is a stroke upwards.
+const WADE := 6.0
+const SHORT_FIRST := 0.2
+const SHORT_EVERY := 1.0
+const SWIM_SPEED := 95.0
+const SWIM_GRAVITY := 380.0
+const SWIM_MAX_FALL := 110.0
+const SWIM_STROKE := -240.0
+const STROKE_CD := 0.25
+## Out of the water and on dry floor within this many s: the water runs off him
+## ("emerge"). A stroke at the surface leaves the water too, but falls back in.
+const EMERGE_TIME := 0.6
+## Passing under the ring faster than this (px/s) makes the swing whoosh.
+const SWING_WHOOSH := 150.0
+## Pistola a resina: a drop from the fist (FIST) for RESIN_COST overclock; the
+## punch frame shows for RESIN_POSE s.
+const RESIN_COST := 10.0
+const RESIN_COOLDOWN := 0.3
+const RESIN_POSE := 0.14
+
+var room: Room
+var facing := 1
+var dead := false
+var last_safe := Vector2.ZERO
+var interactable: Interactable = null
+var repair_t := 0.0
+
+var coyote_t := 0.0
+var buffer_t := 0.0
+var dashing := false
+var dash_t := 0.0
+var dash_cd := 0.0
+var can_air_dash := true
+var attack_t := 0.0
+var attack_cd := 0.0
+var resin_cd := 0.0
+var _resin_pose := 0.0
+var anchor: Anchor = null  ## the ring the wire holds
+var rope_len := 0.0
+var _target: Node2D = null  ## what the wire would catch now: an Anchor or an Enemy
+var _lash_t := 0.0
+var _lash_foe: Enemy = null
+var _lash_to := Vector2.ZERO
+var in_water := false
+var _short_t := 0.0
+var _stroke_cd := 0.0
+var _emerge_t := 0.0
+var _swing_side := 0.0  ## which side of the ring Elia is on; 0 just after grabbing it
+var _flung := false
+var attack_down := false
+var invuln_t := 0.0
+var drop_t := 0.0
+var hazard_cd := 0.0
+
+var visual: Node2D
+var rope: Node2D
+var light: PointLight2D
+var hitbox: Area2D
+var hitbox_shape: CollisionShape2D
+var sensor: Area2D
+
+var _was_on_floor := true
+var _fall_speed := 0.0
+var _anim_t := 0.0
+var _squash := Vector2.ONE
+## Painted hero: frames for take-off and landing replace squash and stretch,
+## which would deform the pixel art. Timers count down to 0.
+var _takeoff_t := 0.0
+var _land_t := 0.0
+var _ghost_t := 0.0
+var _hit_ids := {}
+## Standing still he is at ease; he raises his guard only with a reason: an enemy
+## close by, or for a while after a blow given or taken.
+const GUARD_TIME := 2.5
+const GUARD_RANGE := Vector2(110, 48)
+const BREATH_ROW := 32  # texels from the top of the idle frames: the chest
+var _guard_t := 0.0
+
+
+func _ready() -> void:
+	add_to_group("player")
+	collision_layer = Layers.PLAYER
+	collision_mask = Layers.WORLD | Layers.ONEWAY | Layers.BARRIER
+	floor_snap_length = 4.0
+	var body := CollisionShape2D.new()
+	var rs := RectangleShape2D.new()
+	rs.size = Vector2(10, 22)
+	body.shape = rs
+	body.position = Vector2(0, -11)
+	add_child(body)
+
+	visual = Node2D.new()
+	add_child(visual)
+	visual.draw.connect(_draw_visual)
+	rope = Node2D.new()  # not flipped with the body
+	add_child(rope)
+	rope.draw.connect(_draw_rope)
+	light = Fx.make_light(Palette.GOLD, 0.8, 1.1)
+	light.position = Vector2(0, -14)
+	add_child(light)
+
+	hitbox = Area2D.new()
+	hitbox.collision_layer = 0
+	hitbox.collision_mask = Layers.ENEMY
+	hitbox.monitorable = false
+	hitbox_shape = CollisionShape2D.new()
+	var hs := RectangleShape2D.new()
+	hs.size = Vector2(24, 18)
+	hitbox_shape.shape = hs
+	hitbox.add_child(hitbox_shape)
+	add_child(hitbox)
+
+	sensor = Area2D.new()
+	sensor.collision_layer = 0
+	sensor.collision_mask = Layers.INTERACT
+	sensor.monitorable = false
+	var ss := CollisionShape2D.new()
+	var srs := RectangleShape2D.new()
+	srs.size = Vector2(16, 22)
+	ss.shape = srs
+	ss.position = Vector2(0, -11)
+	sensor.add_child(ss)
+	add_child(sensor)
+
+	GameState.overload.connect(_on_overload)
+
+
+func _physics_process(delta: float) -> void:
+	if dead:
+		return
+	_tick(delta)
+	var locked := GameState.input_locked()
+	var dir := 0.0 if locked else Input.get_axis("move_left", "move_right")
+	var on_floor := is_on_floor()
+	_water(delta)
+	if dead:
+		return
+
+	if anchor and not is_instance_valid(anchor):
+		anchor = null  # the room changed under the wire
+	_update_target()
+	if on_floor:
+		coyote_t = COYOTE
+		can_air_dash = true
+		_flung = false
+		if room and room.is_safe_ground(global_position) and not in_water:
+			last_safe = global_position
+		if not _was_on_floor and _fall_speed > 120.0:
+			_squash = Vector2(1.25, 0.8)
+			_land_t = 0.16 if _fall_speed > 260.0 else 0.09
+			Sfx.play("land")
+			Fx.burst(get_parent(), global_position, Palette.CONCRETE_TOP, 5, 40.0)
+
+	if not locked:
+		if Input.is_action_just_pressed("jump"):
+			buffer_t = BUFFER
+		if Input.is_action_just_released("jump") and velocity.y < 0.0 and not dashing and not in_water:
+			velocity.y *= JUMP_CUT
+		if Input.is_action_just_pressed("grapple"):
+			_try_grapple()
+		if anchor and Input.is_action_just_pressed("jump"):
+			buffer_t = 0.0
+			_release(true)
+		if Input.is_action_just_pressed("dash"):
+			_try_dash(dir)
+		if Input.is_action_just_pressed("attack"):
+			_try_attack()
+		if Input.is_action_just_pressed("resin"):
+			_try_resin()
+		if Input.is_action_just_pressed("overdrive"):
+			GameState.toggle_overdrive()
+		if Input.is_action_just_pressed("interact") and interactable:
+			interactable.interact(self)
+		if Input.is_action_just_pressed("repair") and not GameState.can_repair():
+			_explain_no_repair()
+
+	if anchor and (locked or not Input.is_action_pressed("grapple")):
+		_release(false)
+	if dashing:
+		velocity = Vector2(DASH_SPEED * facing, 0.0)
+		dash_t -= delta
+		if dash_t <= 0.0 and not _inside_barrier():
+			_end_dash()
+	elif anchor:
+		_swing(delta, dir, on_floor)
+	else:
+		var speed := SWIM_SPEED if in_water else RUN_SPEED
+		var fling := _flung and not in_water and absf(velocity.x) > RUN_SPEED and dir * velocity.x >= 0.0
+		if fling:
+			# Thrown by the wire: keep the speed, fading slowly, unless steering back.
+			velocity.x = move_toward(velocity.x, 0.0, FLING_DRAG * delta)
+			if dir != 0.0:
+				facing = 1 if dir > 0.0 else -1
+		elif dir != 0.0:
+			facing = 1 if dir > 0.0 else -1
+			velocity.x = move_toward(velocity.x, dir * speed, (ACCEL if on_floor else AIR_ACCEL) * delta)
+		else:
+			velocity.x = move_toward(velocity.x, 0.0, FRICTION * delta)
+		if buffer_t > 0.0:
+			if in_water:
+				if _stroke_cd <= 0.0:
+					buffer_t = 0.0
+					_stroke_cd = STROKE_CD
+					velocity.y = SWIM_STROKE
+					Sfx.play("splash")
+			elif on_floor and Input.is_action_pressed("move_down") and _on_one_way():
+				buffer_t = 0.0
+				drop_t = 0.2
+				set_collision_mask_value(7, false)
+			elif coyote_t > 0.0:
+				_jump()
+		if in_water:
+			velocity.y += SWIM_GRAVITY * delta
+			if velocity.y > SWIM_MAX_FALL:
+				velocity.y = move_toward(velocity.y, SWIM_MAX_FALL, 1500.0 * delta)
+		else:
+			var g := FALL_GRAVITY if velocity.y > 0.0 else GRAVITY
+			velocity.y = minf(velocity.y + g * delta, MAX_FALL)
+
+	_repair(delta, on_floor, dir)
+	if attack_t <= 0.0:
+		hitbox_shape.position = Vector2(facing * 14, -12)
+	_was_on_floor = on_floor
+	_fall_speed = velocity.y
+	move_and_slide()
+	if anchor:
+		_rope_pull()
+	_attack_update()
+
+
+func _process(delta: float) -> void:
+	_anim_t += delta
+	_squash = _squash.lerp(Vector2.ONE, minf(delta * 12.0, 1.0))
+	_takeoff_t -= delta
+	_land_t -= delta
+	_guard_t -= delta
+	# Pixel art is never stretched: only the procedural fallback squashes.
+	visual.scale = Vector2(facing, 1.0) if Art.tex("hero") else Vector2(_squash.x * facing, _squash.y)
+	visual.modulate.a = 0.35 if invuln_t > 0.0 and fmod(_anim_t, 0.12) < 0.06 else 1.0
+	light.energy = (1.25 if GameState.overdrive else 0.8) + 0.08 * sin(_anim_t * 3.0)
+	if dashing:
+		_ghost_t -= delta
+		if _ghost_t <= 0.0:
+			_ghost_t = 0.025
+			var g := Ghost.new()
+			g.position = global_position
+			get_parent().add_child(g)
+	_pick_interactable()
+	visual.queue_redraw()
+	rope.queue_redraw()
+
+
+func _tick(delta: float) -> void:
+	coyote_t -= delta
+	buffer_t -= delta
+	dash_cd -= delta
+	attack_cd -= delta
+	attack_t -= delta
+	resin_cd -= delta
+	_resin_pose -= delta
+	_lash_t -= delta
+	_stroke_cd -= delta
+	invuln_t -= delta
+	hazard_cd -= delta
+	if drop_t > 0.0:
+		drop_t -= delta
+		if drop_t <= 0.0:
+			set_collision_mask_value(7, true)
+
+
+func _jump() -> void:
+	velocity.y = JUMP_VELOCITY
+	buffer_t = 0.0
+	coyote_t = 0.0
+	_squash = Vector2(0.8, 1.2)
+	_takeoff_t = 0.1
+	_land_t = 0.0
+	Sfx.play("jump")
+
+
+func _on_one_way() -> bool:
+	return room != null and room.tile_at_world(global_position + Vector2(0, 2)) == "="
+
+
+func _try_dash(dir: float) -> void:
+	if not GameState.has_ability("dash") or dashing or dash_cd > 0.0:
+		return
+	if not is_on_floor():
+		if not can_air_dash:
+			return
+		can_air_dash = false
+	if dir != 0.0:
+		facing = 1 if dir > 0.0 else -1
+	_release(false)
+	dashing = true
+	dash_t = DASH_TIME
+	set_collision_mask_value(4, false)
+	_squash = Vector2(1.3, 0.75)
+	Sfx.play("dash")
+	GameState.shake(0.15)
+
+
+func _end_dash() -> void:
+	dashing = false
+	set_collision_mask_value(4, true)
+	dash_cd = DASH_COOLDOWN
+	velocity.x = facing * RUN_SPEED
+
+
+func _inside_barrier() -> bool:
+	var q := PhysicsShapeQueryParameters2D.new()
+	var s := RectangleShape2D.new()
+	s.size = Vector2(10, 22)
+	q.shape = s
+	q.transform = Transform2D(0.0, global_position + Vector2(0, -11))
+	q.collision_mask = Layers.BARRIER
+	return not get_world_2d().direct_space_state.intersect_shape(q, 1).is_empty()
+
+
+# --- Filo d'oro -------------------------------------------------------------------
+
+## What the wire would catch: the best-placed ring (not below the hand) or enemy
+## that can be yanked, within reach of the hand with nothing solid in between;
+## the nearest, with targets ahead preferred to those behind.
+func _find_target() -> Node2D:
+	var best: Node2D = null
+	var best_score := INF
+	for n in get_tree().get_nodes_in_group("anchor"):
+		var sc := _aim_score(n.global_position, true)
+		if sc < best_score:
+			best_score = sc
+			best = n
+	for n in get_tree().get_nodes_in_group("enemy"):
+		var e := n as Enemy
+		if not e.can_yank():
+			continue
+		var sc := _aim_score(e.global_position + e.hold, false)
+		if sc < best_score:
+			best_score = sc
+			best = n
+	return best
+
+
+func _aim_score(at: Vector2, ring: bool) -> float:
+	var grip := global_position + GRIP
+	var d := at - grip
+	if d.length() > GRAPPLE_RANGE or (ring and d.y > 8.0):
+		return INF
+	var q := PhysicsRayQueryParameters2D.create(grip, at, Layers.WORLD)
+	if not get_world_2d().direct_space_state.intersect_ray(q).is_empty():
+		return INF
+	return d.length() + (48.0 if d.x * facing < -16.0 else 0.0)
+
+
+func _update_target() -> void:
+	var t: Node2D = null
+	if GameState.has_ability("grapple") and not anchor and not dead:
+		t = _find_target()
+	if t != _target:
+		if is_instance_valid(_target):
+			_target.set("targeted", false)
+		_target = t
+		if t:
+			t.set("targeted", true)
+
+
+func _try_grapple() -> void:
+	if not GameState.has_ability("grapple") or anchor or dashing:
+		return
+	if _target == null:
+		Sfx.play("deny")
+		return
+	if _target is Enemy:
+		_lash(_target as Enemy)
+		return
+	anchor = _target as Anchor
+	anchor.held = true
+	anchor.targeted = false
+	_target = null
+	rope_len = clampf((global_position + GRIP).distance_to(anchor.global_position), ROPE_MIN, GRAPPLE_RANGE)
+	can_air_dash = true
+	coyote_t = 0.0
+	buffer_t = 0.0
+	_flung = false
+	Sfx.play("wire")
+	Sfx.play("hook")
+	GameState.shake(0.08)
+	Fx.burst(get_parent(), anchor.global_position, Palette.GOLD, 8, 50.0)
+
+
+## Wading is safe; deeper, the resin shorts out: a jolt soon after going in, then
+## one every SHORT_EVERY until Elia gets out.
+func _water(delta: float) -> void:
+	var wet := room != null and room.flood != null and room.flood.is_under(global_position + Vector2(0, -WADE))
+	if wet and not in_water:
+		_short_t = SHORT_FIRST
+		_flung = false
+		_emerge_t = 0.0
+		Sfx.play("splash")
+		Fx.burst(get_parent(), Vector2(global_position.x, room.flood.level), Flood.SURFACE, 8, 60.0)
+	elif in_water and not wet:
+		_emerge_t = EMERGE_TIME
+	in_water = wet
+	if not in_water:
+		if _emerge_t > 0.0:
+			_emerge_t -= delta
+			if is_on_floor():
+				_emerge_t = 0.0
+				Sfx.play("emerge")
+		return
+	_short_t -= delta
+	if _short_t > 0.0:
+		return
+	_short_t = SHORT_EVERY
+	_guard_t = GUARD_TIME
+	GameState.damage(1)
+	Sfx.play("zap")
+	Sfx.play("hurt")
+	GameState.shake(0.35)
+	Fx.burst(get_parent(), global_position + Vector2(0, -12), Palette.ELECTRIC, 14, 90.0)
+	if GameState.integrity <= 0:
+		_die()
+
+
+## The wire lashes from the fist and yanks the enemy towards the hand.
+func _lash(e: Enemy) -> void:
+	e.targeted = false
+	_target = null
+	_lash_foe = e
+	_lash_to = e.global_position + e.hold
+	_lash_t = LASH_TIME
+	_guard_t = GUARD_TIME
+	var ex := e.global_position.x - global_position.x
+	if absf(ex) > 2.0:
+		facing = 1 if ex > 0.0 else -1
+	Sfx.play("wire")
+	Sfx.play("hook")
+	GameState.hitstop(0.05)
+	GameState.shake(0.2)
+	Fx.burst(get_parent(), e.global_position, Palette.GOLD, 8, 60.0)
+	e.yank(global_position + Vector2(FIST.x * facing, FIST.y))
+
+
+## Swinging: gravity and the push of left/right along the arc; the wire takes
+## away any speed that would stretch it (_rope_pull mends what is left over).
+func _swing(delta: float, dir: float, on_floor: bool) -> void:
+	var to := global_position + GRIP - anchor.global_position
+	var d := maxf(to.length(), 0.001)
+	var n := to / d
+	var climb := Input.get_axis("move_up", "move_down")
+	if climb != 0.0:
+		rope_len = clampf(rope_len + climb * CLIMB_SPEED * delta, ROPE_MIN, GRAPPLE_RANGE)
+	elif rope_len > ROPE_REST:
+		rope_len = maxf(rope_len - REEL_SPEED * delta, ROPE_REST)
+	velocity.y += GRAVITY * delta
+	if on_floor:
+		velocity.x = move_toward(velocity.x, dir * RUN_SPEED, ACCEL * delta)
+	else:
+		velocity += Vector2(n.y, -n.x) * dir * SWING_ACCEL * delta
+	var radial := velocity.dot(n)
+	if d >= rope_len - 0.5 and radial > 0.0:
+		velocity -= n * radial
+	velocity = velocity.limit_length(SWING_MAX)
+	# Face the ring, so the raised hands reach for it (a margin stops flicker under it).
+	var ax := anchor.global_position.x - global_position.x
+	if absf(ax) > 6.0:
+		facing = 1 if ax > 0.0 else -1
+	# A whoosh each time the arc carries him under the ring at speed.
+	var side := signf(ax)
+	if side != 0.0:
+		if _swing_side != 0.0 and side != _swing_side and not on_floor and velocity.length() > SWING_WHOOSH:
+			Sfx.play("swing", 0.1)
+		_swing_side = side
+
+
+## After moving: a wire longer than rope_len is pulled back, colliding as it goes.
+func _rope_pull() -> void:
+	var to := global_position + GRIP - anchor.global_position
+	var d := to.length()
+	if d > rope_len:
+		move_and_collide(-to / d * (d - rope_len))
+
+
+func _release(jump: bool) -> void:
+	if anchor == null:
+		return
+	if is_instance_valid(anchor):
+		anchor.held = false
+	anchor = null
+	_swing_side = 0.0
+	_flung = true
+	if jump:
+		_jump()
+	else:
+		# Letting go of the key and pressing jump in the same instant still jumps:
+		# the wire counts as ground for a moment, like the edge of a platform.
+		coyote_t = COYOTE
+
+
+func _try_attack() -> void:
+	if attack_cd > 0.0 or dashing:
+		return
+	attack_t = ATTACK_TIME
+	attack_cd = ATTACK_COOLDOWN
+	_guard_t = GUARD_TIME
+	attack_down = not is_on_floor() and Input.is_action_pressed("move_down")
+	_hit_ids.clear()
+	var rs := hitbox_shape.shape as RectangleShape2D
+	if attack_down:
+		hitbox_shape.position = Vector2(0, 6)
+		rs.size = Vector2(20, 20)
+	else:
+		hitbox_shape.position = Vector2(facing * 14, -12)
+		rs.size = Vector2(24, 18)
+	Sfx.play("attack")
+
+
+func _try_resin() -> void:
+	if not GameState.has_ability("resin") or resin_cd > 0.0 or dashing or anchor or room == null:
+		return
+	if GameState.overclock < RESIN_COST:
+		Sfx.play("deny")
+		GameState.toast("Overclock insufficiente: colpisci per caricarlo")
+		return
+	GameState.add_overclock(-RESIN_COST)
+	resin_cd = RESIN_COOLDOWN
+	_resin_pose = RESIN_POSE
+	_guard_t = GUARD_TIME
+	var shot := ResinShot.new()
+	shot.dir = facing
+	# From his body at fist height: pressed to a wall, the fist is already inside it.
+	shot.position = room.to_local(global_position + Vector2(0, FIST.y))
+	room.add_child(shot)  # the drop finds walls and foes through its room
+	Sfx.play("resin")
+
+
+func _attack_update() -> void:
+	if attack_t <= 0.0:
+		return
+	for b in hitbox.get_overlapping_bodies():
+		if not b.has_method("hit") or _hit_ids.has(b.get_instance_id()):
+			continue
+		_hit_ids[b.get_instance_id()] = true
+		b.hit(2 if GameState.overdrive else 1, global_position)
+		GameState.add_overclock(6.0)
+		GameState.hitstop(0.045)
+		GameState.shake(0.25)
+		if attack_down:
+			velocity.y = JUMP_VELOCITY * 0.85
+			can_air_dash = true
+		else:
+			velocity.x = -facing * 80.0
+
+
+func hurt(amount: int, from: Vector2) -> void:
+	if dead or invuln_t > 0.0 or dashing:
+		return
+	GameState.damage(amount)
+	_release(false)
+	invuln_t = INVULN
+	_guard_t = GUARD_TIME
+	var away := signf(global_position.x - from.x)
+	if away == 0.0:
+		away = -facing
+	velocity = Vector2(away * 160.0, -180.0)
+	GameState.lock_input(0.2)
+	Sfx.play("hurt")
+	GameState.hitstop(0.08)
+	GameState.shake(0.5)
+	Fx.burst(get_parent(), global_position + Vector2(0, -12), Palette.GOLD, 12, 90.0)
+	if GameState.integrity <= 0:
+		_die()
+
+
+func hazard_hit() -> void:
+	# Overlap lists refresh one physics step after the teleport: ignore repeats.
+	if dead or hazard_cd > 0.0:
+		return
+	hazard_cd = 0.3
+	_release(false)
+	_flung = false
+	GameState.damage(1)
+	Sfx.play("zap")
+	Sfx.play("hurt")
+	GameState.shake(0.5)
+	Fx.burst(get_parent(), global_position, Palette.ELECTRIC, 16, 120.0)
+	if GameState.integrity <= 0:
+		_die()
+		return
+	if dashing:
+		_end_dash()
+	global_position = last_safe
+	velocity = Vector2.ZERO
+	invuln_t = INVULN
+	GameState.lock_input(0.35)
+
+
+func _on_overload() -> void:
+	if dead:
+		return
+	GameState.damage(1)
+	GameState.lock_input(0.6)
+	velocity.x = 0.0
+	Sfx.play("overload")
+	GameState.shake(0.6)
+	GameState.toast("SOVRACCARICO · Integrità −1")
+	Fx.burst(get_parent(), global_position + Vector2(0, -14), Palette.ELECTRIC, 20, 100.0)
+	if GameState.integrity <= 0:
+		_die()
+
+
+func _die() -> void:
+	_release(false)
+	dead = true
+	dashing = false
+	set_collision_mask_value(4, true)
+	velocity = Vector2.ZERO
+	GameState.set_overdrive(false)
+	Sfx.play("death", 0.0)
+	Fx.burst(get_parent(), global_position + Vector2(0, -12), Palette.GOLD, 40, 140.0)
+	visual.visible = false
+	await get_tree().create_timer(1.0).timeout
+	died.emit()
+
+
+func revive() -> void:
+	dead = false
+	visual.visible = true
+	velocity = Vector2.ZERO
+	invuln_t = INVULN
+	repair_t = 0.0
+
+
+func _repair(delta: float, on_floor: bool, dir: float) -> void:
+	if Input.is_action_pressed("repair") and on_floor and dir == 0.0 and not dashing \
+			and not GameState.input_locked() and GameState.can_repair():
+		if repair_t == 0.0:
+			Sfx.play("charge", 0.0)
+		repair_t += delta
+		velocity.x = 0.0
+		if repair_t >= REPAIR_HOLD:
+			repair_t = 0.0
+			GameState.repair()
+			GameState.story_beat("first_repair")
+			Sfx.play("repair", 0.0)
+			Fx.burst(get_parent(), global_position + Vector2(0, -12), Palette.GOLD, 24, 80.0)
+			_squash = Vector2(0.85, 1.15)
+			GameState.toast("Frattura saldata · Integrità +1")
+	else:
+		repair_t = 0.0
+
+
+func _explain_no_repair() -> void:
+	Sfx.play("deny")
+	if GameState.integrity >= GameState.max_integrity:
+		GameState.toast("Integrità già completa")
+	else:
+		GameState.toast("Servono %d frammenti conduttivi" % GameState.REPAIR_COST)
+
+
+func _pick_interactable() -> void:
+	interactable = null
+	var best := INF
+	for a in sensor.get_overlapping_areas():
+		if a is Interactable and a.can_interact():
+			var d: float = a.global_position.distance_to(global_position)
+			if d < best:
+				best = d
+				interactable = a
+
+
+func _draw_visual() -> void:
+	var v := visual
+	var crack := Palette.GOLD_HOT if GameState.overdrive else Palette.GOLD
+	if in_water and fmod(_anim_t, 0.12) < 0.06:
+		crack = Palette.ELECTRIC  # the resin seams arcing
+	crack.a = 0.75 + 0.25 * sin(_anim_t * (9.0 if GameState.overdrive else 3.0))
+	var hero := Art.tex("hero")
+	if hero:
+		_draw_hero(v, hero, crack)
+	else:
+		var f := _player_frame()
+		Sprites.frame(v, Sprites.PLAYER, f, Sprites.PLAYER_SIZE, Sprites.PLAYER_OFFSET)
+		Sprites.frame(v, Sprites.PLAYER_CRACKS, f, Sprites.PLAYER_SIZE, Sprites.PLAYER_OFFSET, crack)
+
+	if attack_t > 0.0:
+		var k := 1.0 - attack_t / ATTACK_TIME
+		# Impact at the fist (measured on the punch and down-strike frames).
+		_draw_impact(v, Vector2(0, 3) if attack_down else Vector2(20, -28), k, crack)
+
+	if repair_t > 0.0:
+		# Progress ring as single pixels, filled clockwise from the top.
+		var n := int(40.0 * repair_t / REPAIR_HOLD)
+		for i in n:
+			var p := Vector2(0, -15) + Vector2.from_angle(-PI * 0.5 + TAU * i / 40.0) * 16.0
+			v.draw_rect(Rect2(p.round(), Vector2.ONE), Palette.GOLD)
+
+
+## Painted hero. "hero": on guard, at ease, jump, fall, punch, down strike, dash, hurt.
+## "hero_run": 8-frame run cycle.
+func _draw_hero(v: CanvasItem, hero: Texture2D, crack: Color) -> void:
+	var feet := Vector2(0, 1)
+	var glow := Color(1, 1, 1).lerp(crack, 0.35 if GameState.overdrive else 0.0)
+	var run := Art.tex("hero_run")
+	var jump := Art.tex("hero_jump")
+	var f := _player_frame()
+	var running := f >= Sprites.PlayerFrame.RUN and f < Sprites.PlayerFrame.JUMP
+	if invuln_t > INVULN - 0.3 and not dashing:
+		Art.draw_frame(v, hero, 8, 7, feet, glow)
+	elif anchor and jump:
+		Art.draw_frame(v, jump, 7, 1, feet, glow)  # both hands up on the wire
+	elif _lash_t > 0.0:
+		Art.draw_frame(v, hero, 8, 4, feet, glow)  # the punch: the wire leaves the fist
+	elif jump and (f == Sprites.PlayerFrame.JUMP or f == Sprites.PlayerFrame.FALL or (_land_t > 0.0 and is_on_floor() and f < Sprites.PlayerFrame.ATTACK)):
+		# "hero_jump": crouch, take-off, rise, apex, fall, landing, recover.
+		var idx := 4
+		if is_on_floor():
+			idx = 5 if _land_t > 0.05 else 6
+		elif _takeoff_t > 0.0:
+			idx = 1
+		elif velocity.y < -140.0:
+			idx = 2
+		elif velocity.y < 120.0:
+			idx = 3
+		Art.draw_frame(v, jump, 7, idx, feet, glow)
+	elif running and run:
+		Art.draw_frame(v, run, 8, int(_anim_t * 14.0) % 8, feet, glow)
+	elif f < Sprites.PlayerFrame.RUN:
+		_draw_idle(v, hero, feet, glow)
+	else:
+		var idx := int(_anim_t * 1.6) % 2
+		match f:
+			Sprites.PlayerFrame.JUMP: idx = 2
+			Sprites.PlayerFrame.FALL: idx = 3
+			Sprites.PlayerFrame.ATTACK: idx = 4
+			Sprites.PlayerFrame.ATTACK_DOWN: idx = 5
+			Sprites.PlayerFrame.DASH: idx = 6
+		Art.draw_frame(v, hero, 8, idx, feet, glow)
+
+
+## The Filo d'oro: hand to ring while swinging; fist to enemy while lashing, out
+## at once and wound back in the second half.
+func _draw_rope() -> void:
+	if anchor and is_instance_valid(anchor):
+		_draw_wire(GRIP + Vector2(3 * facing, 0), anchor.global_position - global_position)
+	elif _lash_t > 0.0:
+		if is_instance_valid(_lash_foe):
+			_lash_to = _lash_foe.global_position + _lash_foe.hold
+		var fist := Vector2(FIST.x * facing, FIST.y)
+		var out := minf(_lash_t / LASH_TIME * 2.0, 1.0)
+		_draw_wire(fist, fist.lerp(_lash_to - global_position, out))
+
+
+## One texel wide on the texel grid (from, to: px from the feet), gold, with bright
+## glints running up it like current.
+func _draw_wire(from: Vector2, to: Vector2) -> void:
+	var run := int(_anim_t * 90.0)
+	var line := Art.texel_line(Vector2i((from * Art.SCALE).round()), Vector2i((to * Art.SCALE).round()))
+	for i in line.size():
+		Art.texel(rope, line[i], Palette.GOLD_HOT if posmod(i - run, 14) > 11 else Palette.GOLD)
+
+
+## Standing: at ease (frame 1) or on guard (frame 0), breathing. On the in-breath
+## the body above the chest rises one texel and the chest row is drawn twice, so
+## nothing is scaled: a slow breath at ease, a quicker one on guard.
+func _draw_idle(v: CanvasItem, hero: Texture2D, feet: Vector2, glow: Color) -> void:
+	var guard := _on_guard()
+	var period := 1.6 if guard else 3.2
+	if fmod(_anim_t, period) >= period * 0.45:
+		Art.draw_frame(v, hero, 8, 0 if guard else 1, feet, glow)
+		return
+	var cell := Vector2(hero.get_width() / 8, hero.get_height())
+	var src_x := cell.x * (0 if guard else 1)
+	var top := feet - Vector2(cell.x * 0.5, cell.y) / Art.SCALE
+	var split := float(BREATH_ROW)
+	v.draw_texture_rect_region(hero, Rect2(top + Vector2(0, split - 1.0) / Art.SCALE, Vector2(cell.x, cell.y - split + 1.0) / Art.SCALE),
+		Rect2(src_x, split - 1.0, cell.x, cell.y - split + 1.0), glow)
+	v.draw_texture_rect_region(hero, Rect2(top - Vector2(0, 1.0) / Art.SCALE, Vector2(cell.x, split) / Art.SCALE),
+		Rect2(src_x, 0, cell.x, split), glow)
+
+
+func _on_guard() -> bool:
+	if _guard_t > 0.0:
+		return true
+	for e in get_tree().get_nodes_in_group("enemy"):
+		var d: Vector2 = (e as Node2D).global_position - global_position
+		if absf(d.x) < GUARD_RANGE.x and absf(d.y) < GUARD_RANGE.y:
+			return true
+	return false
+
+
+## Pixel-art hit spark in three beats: a hot core, a four-point star with
+## diagonal glints, then loose pixels flying out. Every rect is on whole pixels.
+func _draw_impact(v: CanvasItem, at: Vector2, k: float, tint: Color) -> void:
+	var hot := Palette.GOLD_HOT
+	var c := at.round()
+	var px := func(o: Vector2, col: Color, sz := 1.0) -> void:
+		v.draw_rect(Rect2(c + o - Vector2.ONE * floorf(sz * 0.5), Vector2.ONE * sz), col)
+	if k < 0.3:
+		px.call(Vector2.ZERO, Color.WHITE, 3.0)
+		for d in [Vector2(2, 0), Vector2(-2, 0), Vector2(0, 2), Vector2(0, -2)]:
+			px.call(d, hot)
+	elif k < 0.65:
+		px.call(Vector2.ZERO, hot, 2.0)
+		for i in range(2, 6):
+			var a := Color(hot if i < 4 else tint, 1.0)
+			for d in [Vector2(1, 0), Vector2(-1, 0), Vector2(0, 1), Vector2(0, -1)]:
+				px.call(d * i, a)
+		for d in [Vector2(1, 1), Vector2(-1, 1), Vector2(1, -1), Vector2(-1, -1)]:
+			px.call(d * 3, tint)
+	else:
+		var r := 5.0 + (k - 0.65) * 14.0
+		for d in [Vector2(1, 0), Vector2(0.7, 0.7), Vector2(0, 1), Vector2(-0.7, 0.7),
+				Vector2(-1, 0), Vector2(-0.7, -0.7), Vector2(0, -1), Vector2(0.7, -0.7)]:
+			px.call((d * r).round(), Color(tint, 1.0 - (k - 0.65) / 0.35))
+
+
+func _player_frame() -> int:
+	if dashing:
+		return Sprites.PlayerFrame.DASH
+	if attack_t > 0.0:
+		return Sprites.PlayerFrame.ATTACK_DOWN if attack_down else Sprites.PlayerFrame.ATTACK
+	if _resin_pose > 0.0:
+		return Sprites.PlayerFrame.ATTACK
+	if not is_on_floor():
+		return Sprites.PlayerFrame.JUMP if velocity.y < 0.0 else Sprites.PlayerFrame.FALL
+	if absf(velocity.x) > 15.0:
+		return Sprites.PlayerFrame.RUN + int(_anim_t * 12.0) % Sprites.RUN_FRAMES
+	return Sprites.PlayerFrame.IDLE + int(_anim_t * 1.6) % 2
+
+
+class Ghost extends Node2D:
+	func _ready() -> void:
+		var tw := create_tween()
+		tw.tween_property(self, "modulate:a", 0.0, 0.25)
+		tw.tween_callback(queue_free)
+
+	func _draw() -> void:
+		var c := Color(Palette.GOLD, 0.45)
+		draw_rect(Rect2(-3, -26, 6, 6), c)
+		draw_rect(Rect2(-4, -19, 8, 10), c)
+		draw_rect(Rect2(-3, -9, 6, 9), c)

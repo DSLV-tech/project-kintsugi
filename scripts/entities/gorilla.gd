@@ -1,0 +1,265 @@
+class_name Gorilla
+extends Enemy
+## The Kintsugi gorilla ('G'), boss of the Recinto: a primate prototype repaired
+## with gold like Elia, who never leaves its enclosure. Blows glance off its
+## seams; it opens only when a drop of the pistola a resina glues its fists to the
+## floor right after a ground pound (RECOVER). Then blows land, for GLUE_TIME.
+## Attacks: a ground pound when Elia is close, sending a shockwave along the floor
+## both ways (jump it); a leap at Elia when he is far, landing with the same wave.
+## At half health it beats its chest (the gold seams flare), then everything is
+## quicker and the resin holds half as long. Beaten, it does not die: it sits,
+## gorilla_end plays, and it walks out of the open gate. It stays gone.
+## Origin at the centre of the body: feet at +HALF_H.
+
+enum State { WALK, RAISE, RECOVER, LEAP, ROAR, BEATEN }
+
+const HALF_H := 28.0
+const HP := 16
+const GRAVITY := 900.0
+const WALK := 34.0
+const POUND_AT := 72.0  ## pounds when Elia is this close (dx), else leaps
+const RAISE := 0.65  ## fists up: the tell before a pound, s
+const RECOVER := 1.3  ## fists on the floor after a pound: the drop's window, s
+const GLUE := 3.0  ## how long the resin holds it, s; half in the second phase
+const COOLDOWN := 1.4
+const LEAP_UP := -330.0
+const LEAP_MAX := 240.0
+const ROAR := 1.4
+const NOTICE := 210.0  ## gorilla_intro the first time Elia comes this close
+const TITLE := "Prototipo P-3"  ## its name on the HUD's boss bar
+
+var dir := -1.0
+var state := State.WALK
+var _t := 0.0
+var _state_t := 0.0
+var _cool := 1.0
+var _angry := false
+var _noticed := false
+var _leaving := 0.0
+
+
+func _init() -> void:
+	contact_size = Vector2(40, HALF_H * 2.0)
+	aim_box = Rect2(-24, -34, 48, 62)
+
+
+func _setup() -> void:
+	hp = HP
+	drop = 20
+	collision_mask = Layers.WORLD
+	floor_snap_length = 6.0
+	add_child(Fx.make_light(Palette.GOLD, 0.35, 0.5))
+	add_to_group("boss")
+
+
+func _physics_process(delta: float) -> void:
+	var ts := GameState.world_time_scale()
+	var dt := delta * ts
+	_t += dt
+	var player := get_tree().get_first_node_in_group("player") as Player
+	if state == State.BEATEN:
+		_beaten(delta)
+		return
+	if not _noticed and player and global_position.distance_to(player.global_position) < NOTICE:
+		_noticed = true
+		GameState.story_beat.call_deferred("gorilla_intro")
+		_seal(true)
+		Sfx.play("roar", 0.0)
+	if _glue_t > 0.0:
+		_glue_t -= dt
+		velocity = Vector2.ZERO
+		return
+	var quick := 0.65 if _angry else 1.0
+	_state_t -= dt
+	_cool -= dt
+	var speed := 0.0
+	match state:
+		State.WALK:
+			if player and not player.dead:
+				var dx := player.global_position.x - global_position.x
+				dir = signf(dx) if absf(dx) > 4.0 else dir
+				if _cool <= 0.0 and is_on_floor():
+					if absf(dx) < POUND_AT:
+						_enter(State.RAISE, RAISE * quick)
+					else:
+						_leap(player)
+				else:
+					speed = WALK * (1.4 if _angry else 1.0)
+		State.RAISE:
+			if _state_t <= 0.0:
+				_pound()
+				_enter(State.RECOVER, RECOVER * quick)
+		State.RECOVER, State.ROAR:
+			if _state_t <= 0.0:
+				_enter(State.WALK, 0.0)
+				_cool = COOLDOWN * quick
+		State.LEAP:
+			if is_on_floor() and velocity.y >= 0.0 and _state_t <= 0.0:
+				_pound()
+				_enter(State.WALK, 0.0)
+				_cool = COOLDOWN * quick
+	if state != State.LEAP:
+		velocity.x = dir * speed * ts
+	velocity.y = minf(velocity.y + GRAVITY * dt, 400.0)
+	move_and_slide()
+	if state != State.ROAR:
+		_touch_player()
+
+
+func _enter(s: State, time: float) -> void:
+	state = s
+	_state_t = time
+
+
+func _leap(player: Player) -> void:
+	var flight := 2.0 * -LEAP_UP / GRAVITY
+	velocity = Vector2(clampf((player.global_position.x - global_position.x) / flight, -LEAP_MAX, LEAP_MAX), LEAP_UP)
+	_enter(State.LEAP, 0.1)
+
+
+## Fists on the floor: dust, a shake and a shockwave running out both ways.
+func _pound() -> void:
+	var feet := global_position + Vector2(0, HALF_H)
+	Sfx.play("pound", 0.06)
+	GameState.shake(0.6)
+	Fx.burst(get_parent(), feet + Vector2(dir * 18.0, -2), Palette.ELECTRIC, 8, 80.0)
+	Fx.burst(get_parent(), feet + Vector2(dir * 18.0, -2), Palette.CONCRETE_TOP, 12, 90.0)
+	for side in [-1.0, 1.0]:
+		var w := Shockwave.new()
+		w.position = get_parent().to_local(feet + Vector2(side * 20.0, 0))
+		w.dir = side
+		get_parent().add_child(w)
+
+
+## No way out of the enclosure while it fights.
+func _seal(sealed: bool) -> void:
+	var room := get_parent() as Room
+	if room:
+		room.seal_doors(sealed)
+
+
+## The HUD shows the boss bar from gorilla_intro until it is beaten.
+func boss_active() -> bool:
+	return _noticed and not _dead
+
+
+## The resin holds only fists already on the floor; anywhere else it drips off.
+func glue() -> void:
+	if state != State.RECOVER or _dead:
+		Fx.burst(get_parent(), global_position, Palette.AMBER, 4, 40.0)
+		return
+	_glue_t = GLUE * (0.5 if _angry else 1.0)
+	velocity = Vector2.ZERO
+	Sfx.play("stick")
+
+
+func hit(dmg: int, from: Vector2) -> void:
+	if _dead or state == State.ROAR:
+		return
+	if _glue_t <= 0.0:
+		# The gold seams take the blow.
+		Sfx.play("clank")
+		Fx.burst(get_parent(), global_position + Vector2(0, -10), Palette.GOLD_HOT, 4, 60.0)
+		return
+	hp -= dmg
+	_flash = 0.12
+	Sfx.play("hit")
+	Fx.burst(get_parent(), global_position, Palette.GOLD, 6, 70.0)
+	if hp <= 0:
+		_die()
+	elif not _angry and hp <= HP / 2:
+		_angry = true
+		_glue_t = 0.0
+		_enter(State.ROAR, ROAR)
+		Sfx.play("roar", 0.0)
+		GameState.shake(0.8)
+
+
+func _die() -> void:
+	_dead = true
+	_seal(false)
+	_glue_t = 0.0
+	state = State.BEATEN
+	_state_t = 1.0
+	velocity = Vector2.ZERO
+	remove_from_group("enemy")
+	collision_layer = 0
+	contact.monitoring = false
+	GameState.add_fragments(drop)
+	Fx.burst(get_parent(), global_position, Palette.GOLD, 16, 110.0)
+	GameState.story_beat.call_deferred("gorilla_end")
+
+
+## Sits for a moment, then knuckle-walks out to the left, through the gate.
+func _beaten(delta: float) -> void:
+	_state_t -= delta
+	if _state_t > 0.0 or get_tree().paused:
+		velocity.x = 0.0
+	else:
+		dir = -1.0
+		velocity.x = -WALK
+		_leaving += delta
+		modulate.a = clampf(1.0 - (_leaving - 3.0), 0.0, 1.0)
+		if modulate.a <= 0.0:
+			queue_free()
+			return
+	velocity.y = minf(velocity.y + GRAVITY * delta, 400.0)
+	move_and_slide()
+	if is_on_wall():
+		_leaving = maxf(_leaving, 3.0)  # at the gate: it fades out through it
+
+
+func _draw() -> void:
+	var art := Art.tex("gorilla")
+	if art == null:
+		draw_rect(Rect2(-20, -HALF_H, 40, HALF_H * 2.0), _tint(Color("4a4f4c")))
+		return
+	# Sheet: idle, walk, chest beat, fists raised, pound, glued. Painted facing left.
+	var f := 0
+	if _glue_t > 0.0:
+		f = 5
+	elif state == State.ROAR:
+		f = 2
+	elif state == State.RAISE or state == State.LEAP:
+		f = 3
+	elif state == State.RECOVER:
+		f = 4
+	elif absf(velocity.x) > 5.0:
+		f = 1 if int(_t * 4.0) % 2 == 0 else 0
+	var glow := Color.WHITE
+	if _angry and state != State.BEATEN:
+		glow = Color.WHITE.lerp(Palette.GOLD_HOT, 0.25 + 0.15 * sin(_t * 8.0))
+	draw_set_transform(Vector2.ZERO, 0.0, Vector2(-dir, 1.0))
+	Art.draw_frame(self, art, 6, f, Vector2(0, HALF_H), _tint(glow), Art.CHARACTER)
+	draw_set_transform(Vector2.ZERO)
+
+
+## A ridge of broken floor running along the ground from a pound, until a wall
+## or SPAN. It hurts Elia if he is on the floor where it passes: jump it.
+class Shockwave extends Node2D:
+	const SPEED := 170.0
+	const SPAN := 300.0
+	const HEIGHT := 10.0
+
+	var dir := 1.0
+	var _run := 0.0
+
+	func _physics_process(delta: float) -> void:
+		var room := get_parent() as Room
+		var step := SPEED * delta * GameState.world_time_scale()
+		position.x += dir * step
+		_run += step
+		var ahead := global_position + Vector2(dir * 4.0, -2.0)
+		if _run > SPAN or (room and room.tile_at_world(room.to_local(ahead)) == "#"):
+			queue_free()
+			return
+		var player := get_tree().get_first_node_in_group("player") as Player
+		if player and absf(player.global_position.x - global_position.x) < 8.0 \
+				and player.global_position.y > global_position.y - HEIGHT:
+			player.hurt(1, global_position - Vector2(dir * 10.0, 0))
+		queue_redraw()
+
+	func _draw() -> void:
+		var pts := PackedVector2Array([Vector2(-dir * 8.0, 0), Vector2(dir * 2.0, -HEIGHT), Vector2(dir * 6.0, 0)])
+		draw_colored_polygon(pts, Palette.CONCRETE_TOP)
+		draw_polyline(PackedVector2Array([pts[0], pts[1], pts[2]]), Palette.HOSTILE, 1.0)

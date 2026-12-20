@@ -1,0 +1,423 @@
+# Project Kintsugi: come continuare
+
+Note di passaggio per chi (persona o modello) riprende il lavoro. Aggiornate al 18/12/2026.
+
+## Il progetto in breve
+
+- Metroidvania 2D in **Godot 4.7.2**: renderer GL Compatibility, GDScript, interfaccia e dialoghi in italiano.
+- Protagonista: **Elia**, uomo, "Frankenstein moderno" a cui hanno innestato un'IA.
+- Trama e testi: `docs/narrativa.md` e `docs/script.md`. Prompt d'arte: `docs/art-prompts.md`.
+- **Non usare mai il numero 7**: l'autore ha già un progetto "Interno 7". Si usano Soggetto 12, Vasca 12, "nove anni".
+- Obiettivo dei test: build HTML5 su una pagina privata di itch.io, caricata dall'autore. L'export è pronto: vedi "Export web" sotto.
+- Il repo **non ha commit**: non committare finché l'autore non lo chiede.
+
+## Avvio e test
+
+```bash
+G=~/Downloads/Godot-4.7.2-standard/Godot.app/Contents/MacOS/Godot
+# Test e catture senza audio: aggiungere --audio-driver Dummy, es. $G --headless --audio-driver Dummy --path . res://tests/smoke_test.tscn
+$G --headless --import --path .                      # dopo ogni nuova immagine
+$G --headless --path . res://tests/smoke_test.tscn   # deve dare RESULT: PASS
+$G --headless --path . res://tests/flow_test.tscn    # titolo, pausa, Torna al titolo, Continua
+$G --headless --path . res://tests/grapple_test.tscn # Filo d'oro nelle stanze di prova, e le porte fra loro
+$G --headless --path . res://tests/flood_test.tscn   # acqua della Piena, valvole, galleggiante
+$G --headless --path . res://tests/serbatoi_test.tscn # i Serbatoi dall'Archivio alla Cisterna, salto per salto
+$G --headless --path . res://tests/beasts_test.tscn   # gatti da corsia (Condotti, Contenimento) e cani da traccia (Sfioratore)
+$G --path . res://tests/beasts_capture.tscn           # fotogrammi di gatti e cani in gioco (user://beasts); la finestra deve essere visibile
+$G --headless --path . res://tests/gorilla_test.tscn  # il gorilla Kintsugi: onda d'urto, resina sui pugni, seconda fase, uscita
+$G --path . res://tests/gorilla_capture.tscn          # cinque fotogrammi del combattimento, saracinesca compresa (user://gorilla)
+$G --headless --path . res://tests/serra_test.tscn    # la Serra dei Tessuti dalla Cisterna al Recinto, salto per salto
+$G --path . res://tests/serra_capture.tscn            # un fotogramma per stanza della Serra (user://serra)
+$G --headless --path . res://tests/resin_test.tscn    # pistola a resina in prova_resina: altare, gradini sul muro, nemici bloccati
+$G --path . res://tests/resin_room.tscn               # gioca la stanza di prova della pistola a resina
+$G --path . res://tests/grapple_room.tscn            # gioca le tre stanze di prova (filo, nemici, acqua)
+$G --path . res://tests/serbatoi_room.tscn           # gioca i Serbatoi dallo Sfioratore, come a fine Atto I
+$G --headless --path . res://tests/sfx_dump.tscn     # elenca i suoni da file; i soli sintetizzati li scrive in WAV (user://sfx)
+$G --path . res://tests/fire_capture.tscn            # 12 fotogrammi della forgia (user://fire); la finestra deve essere visibile
+$G --path . res://tests/perf_test.tscn               # prestazioni stanza per stanza (user://perf.txt); vedi docs/prestazioni.md
+```
+
+Il flow test gira con `main` come scena principale, come il gioco vero, e salva in un file di prova che poi cancella.
+Due cose da sapere per scrivere test così:
+- in headless i fotogrammi corrono molto più veloci del tempo reale, quindi le dissolvenze si aspettano in secondi;
+- un tasto va premuto all'inizio del fotogramma, altrimenti conta come "appena premuto" per un fotogramma che nessuno legge.
+
+Nell'editor su Mac il gioco parte con ⌘B.
+
+Catture per controllare il risultato visivo. Finiscono in `~/Library/Application Support/Godot/app_userdata/Project Kintsugi/<cartella>`:
+
+| Scena | Cosa fa |
+|---|---|
+| `tests/room_capture.tscn` | ogni stanza da tre posizioni (`rooms/`) |
+| `tests/water_capture.tscn` | 90 fotogrammi dell'acqua nei Condotti (`water/`) |
+| `tests/fire_capture.tscn` | 12 fotogrammi della forgia dell'officina (`fire/`) |
+| `tests/anim_capture.tscn` | animazioni del personaggio e delle stanze (`anim/`) |
+| `tests/menu_capture.tscn` | menu del titolo, opzioni, riga di ECO, le cinque memorie e le pagine di pausa (`menu/`) |
+| `tests/title_capture.tscn` | il titolo mentre il logotipo si ricompone, poi l'intro, un fotogramma ogni 0,25 s (`title/`) |
+| `tests/flood_capture.tscn` | la vasca piena, Elia in corto nell'acqua, le valvole, la vasca vuota, il galleggiante che sale (`flood/`) |
+| `tests/serbatoi_capture.tscn` | le cinque stanze dei Serbatoi intere, asciutte e piene, e alcune viste con l'HUD (`serbatoi/`) |
+| `tests/grapple_capture.tscn` | anello bersaglio, un'oscillazione, la piastra strappata e il Custode tirato giù, fotogramma per fotogramma (`grapple/`) |
+
+Se una cattura non termina, quasi sempre c'è un errore di parsing: rilancia senza `grep` e leggi il log.
+
+### Export web (itch.io)
+
+```bash
+rm -f build/project-kintsugi-web.zip     # zip aggiunge a un archivio esistente: i file vecchi resterebbero dentro
+$G --headless --path . --export-release "Web" build/web/index.html
+zip -qrj build/project-kintsugi-web.zip build/web
+```
+
+- `build/` ha un `.gdignore`: senza, Godot importava ciò che c'era dentro (WAV di prova, le icone dell'export) e i `.import` finivano nello zip.
+
+- `export_presets.cfg` è in `.gitignore`. Se manca, ricrealo con queste impostazioni:
+  - preset "Web";
+  - senza thread, così itch non deve attivare SharedArrayBuffer;
+  - esclusi `tests/*`, `tools/*`, `docs/*` e `assets/source/*` (i sorgenti Gemini pesano 214 MB).
+- Il risultato pesa 47 MB, 17,4 MB zippato. Quasi tutto è il motore: `index.wasm` fa 39,5 MB, il gioco (`index.pck`) 7,5 MB, di cui circa 3,7 MB di suoni e musiche.
+- Su itch: tipo HTML, "This file will be played in the browser", dimensione 1280×720, pulsante schermo intero attivo.
+- Per provarlo in locale c'è la configurazione `web-build` in `.claude/launch.json`: un server Python su `localhost:8765`.
+
+## Regole di lavoro (richieste dall'autore)
+
+1. **Pixel art vera e nitida**: niente vettori, niente sfumature morbide, niente scale non intere.
+2. **Guarda l'output reale, non il codice.** Prima di mostrare qualcosa, ingrandisci le catture e cerca i difetti. Non dire "verificato" per cose solo dedotte.
+3. Arte generata con **Gemini** dall'estensione Claude in Chrome. PixelLab è stato abbandonato. Non toccare mai il token PixelLab dell'autore.
+4. Non usare le immagini `Gemini_Generated_Image_*.jpeg` in `~/Downloads`: appartengono a un altro progetto.
+
+## Pipeline dell'arte
+
+1. **Generare con Gemini.** Nella chat Gemini si scrive il prompt e si invia. Poi lo script JS prende l'ultima `img` con alt "AI generated", la disegna su un canvas e la scarica come `kintsugi_gemini_<nome>.png`.
+2. **Archiviare.** `mv ~/Downloads/kintsugi_gemini_<nome>.png assets/source/gemini/raw/`, poi copiarla come `assets/source/gemini/<nome>.png`.
+3. **Elaborare.** `uv run -q tools/process_gemini.py [nome ...]` (senza nomi: tutti) legge il `MANIFEST` dello script e scrive in `assets/art/`. Art.SCALE = 2 texel per pixel di mondo. I fondali sono ridotti a 64 colori; i pixel saturi (schermi, lampade, ruggine, LED) hanno almeno il 30% del peso nella scelta della palette, altrimenti il grigio del muro se li mangia.
+4. **Importare in Godot** (comando di import qui sopra).
+
+## Pipeline dell'audio
+
+1. **Generare.** Suoni con ElevenLabs `text_to_sound_effects` (fino a 5 s, `loop` per i toni di stanza), musiche con `compose_music`. I prompt usati e quelli scartati sono in `docs/audio-prompts.md`. L'abbonamento ElevenLabs dell'autore termina il 20 dicembre 2026: dopo, niente suoni nuovi da lì.
+2. **Archiviare** in `assets/source/elevenlabs/<nome>.mp3` (musiche in `music/`, candidati scartati in `alt/`). Suoni presi altrove vanno in una loro cartella, con la licenza nel MANIFEST (oggi solo `assets/source/freesound/`, CC0).
+3. **Elaborare.** `uv run -q tools/process_audio.py [nome ...]` scrive `assets/audio/<nome>.ogg` secondo il `MANIFEST`:
+   - `shot`: mono, tagliato il silenzio iniziale, sfumato in coda, portato a un volume comune;
+   - `loop`: stereo, la coda sfumata sulla testa (niente tic alla giuntura);
+   - `slices`: più colpi tagliati da una sola registrazione, `<nome>_1.ogg`, `<nome>_2.ogg`…; il gioco ne suona uno a caso (`AudioStreamRandomizer`);
+   - `music`: un brano che riparte da `start` (deve coincidere con `Sfx.MUSIC_LOOPS`).
+4. **Importare in Godot.** `Sfx` usa il file se c'è, altrimenti il suono sintetizzato di riserva (`Sfx.SYNTH`). Il blip dei dialoghi resta sintetizzato.
+5. **Controllare senza orecchie.** Da qui non si ascolta: ogni candidato è stato misurato (energia sopra i 250 Hz, cioè quanto si sente da un portatile; salto alla giuntura) e guardato come spettrogramma. **Decide l'autore ascoltando.**
+
+## Come sono fatte le stanze
+
+- Layout testuali in `scripts/rooms_data.gd`: `#` muro, `=` passerella, `^` liquido, `w` getto d'acqua, `v` gocciolio, e così via. La legenda è in cima al file.
+- `scripts/room.gd` disegna i blocchi:
+  - `terrain.png` per i bordi, con il periodo dei mattoni misurato;
+  - un'ombra di profondità a gradiente, in base alla distanza dall'aria più vicina in ogni direzione;
+  - le passerelle (`catwalk_strip`), ripetute campata per campata.
+- **Fondali.** `scripts/backdrop.gd` disegna `bg_<stanza>.png` con parallasse 0,6. I fondali devono mostrare **solo il muro di fondo**: niente pavimenti, sporgenze o prospettiva, perché con il parallasse non si allineerebbero ai blocchi. Oggetti e acqua sono oggetti di livello, non pittura. I vecchi fondali "diorama" sono in `raw/bg_*_scene.png`.
+- **Effetti di stanza.** Sono nella chiave `"fx"` di ogni stanza in `rooms_data.gd`, con coordinate UV del fondale: `lamp`, `alarm`, `fire`, `screen`, `sparks`, `dust`, `fog`, `bubbles`, `arc`, `flames`.
+- **Acqua.**
+  - `scripts/entities/leak.gd` è il tubo: buca il foro e disegna l'acqua davanti con il mezzo bordo lontano sopra.
+  - `scripts/water_fx.gd` è il getto: fila per fila, con increspature e gocce.
+  - Lo smoke test controlla che ogni perdita cada su un blocco.
+- **Fuoco.** `scripts/fire_fx.gd`: celle della grandezza dei pixel del fondale, un cono eroso da rumore che sale, una rampa di 7 colori, 12 fps. Lo usa `"flames"` sopra la forgia dell'officina.
+
+## Stato attuale
+
+Fatto nell'ultima sessione (titolo, intro, gocce a tempo, prestazioni):
+- **Logotipo nuovo del titolo** (`scripts/ui/title_logo.gd`, classe `TitleLogo`). KINTSUGI in capitali smussate come ceramica smaltata (contorno scuro, luce in alto, ombra in basso), spaccate da una crepa e saldate d'oro.
+  - L'oro sta solo dove lo smalto si è rotto: dentro le lettere, mai negli spazi.
+  - All'apertura i cocci di ogni lettera si avvicinano e si chiudono, la crepa resta scura, poi l'oro la riempie da sinistra con il suono `repair`. Ogni 5 s un riflesso corre lungo la saldatura.
+  - Le lettere sono poligoni in pixel (`GLYPHS`), la crepa è casuale ma fissa (`SEED`). L'immagine si fa una volta, un texel per pixel di vista, quindi resta nitida.
+  - Sopra c'è PROJECT spaziato, sotto l'Istituto. **Niente motto: l'autore non lo vuole.**
+- **Intro nuova** (`scripts/ui/intro_card.gd`, classe `IntroCard`), circa 11 s, saltabile come prima:
+  1. su nero il monitor della Vasca 12, la linea piatta col suo tono;
+  2. tornano i battiti (bip, picco, BPM che sale) e a ogni battito il viso lampeggia;
+  3. al terzo battito lo schermo si accende come un CRT sul primo piano di Elia (l'illustrazione a 2×, con le righe di scansione);
+  4. in alto a sinistra il firmware si avvia; la riga "SEGNALE ESTRANEO" prima mostra ECO in ambra («...c'è qualcuno?») che trema, poi FILTRATO;
+  5. stacco sull'intera stanza e la riga finale VASCA 12 · OSPITE RIATTIVATO.
+  - Tre suoni nuovi da ElevenLabs (`monitor`, `flatline`, `power_on`). `Sfx.play` ora restituisce il player, per fermare la linea piatta.
+- **Le gocce dei Serbatoi cadono a tempo con la musica** (richiesta dell'autore).
+- **Prestazioni misurate:** `tests/perf_test.tscn` e `docs/prestazioni.md` (risultati e lista di miglioramenti). In sintesi: in nativo c'è margine ovunque; sul web le piastrelle delle stanze fanno da 300 a 1250 chiamate di disegno e l'Officina costa 15 ms a fotogramma; l'acqua dei tubi è il 90% della CPU dei Condotti. Il logotipo si costruiva in 241 ms, ora 25.
+- `flow_test` controlla anche che il logotipo si ricomponga e che l'intro parta (i battiti) prima di saltarla. Le cinque suite passano: serbatoi 107, smoke 64, flood 21, grapple 27, flow 12. Zip web rifatto: 17,5 MB.
+
+Sessione precedente (suoni da ElevenLabs, relitti, forgia):
+- **Tutti i suoni e le musiche vengono da file** (ElevenLabs, vedi *Pipeline dell'audio* e `docs/audio-prompts.md`). Quelli sintetizzati non si sentivano: il tono dei Serbatoi stava quasi tutto sotto i 200 Hz, che un portatile non riproduce.
+  - 28 effetti, i toni di stanza `amb_ala` (neon, ventilazione) e `amb_serbatoi`, il gorgoglio `gurgle`.
+  - Due musiche di 2 minuti: `music_ala` (piano, violoncello, pad, re minore) per l'Ala e il titolo, `music_serbatoi` (pulsazioni come un battito, che crescono) per i Serbatoi; riparte da 20 s. Cambiano con l'ala (`Sfx.MUSIC`), in dissolvenza. In Overdrive musica e ambiente scendono di tono.
+  - **Il tono dei Serbatoi non ha più gocce.** Il primo, con rivoli e gocce da vicino, all'autore sembrava «uno che fa la pipì in un bagno minuscolo». Ora è un sibilo d'aria con il ronzio di una pompa. Le gocce sono a parte: sei gocce vere tagliate da «water_drops.wav» (Freesound, CC0, scelto dall'autore), ognuna con intonazione diversa.
+    - **Cadono a tempo con la musica** (richiesta dell'autore): una a ogni colpo del battito di `music_serbatoi`, cioè ogni 2,1545 s (due battiti a 55,7 BPM). Griglia misurata sul file: 41 colpi tra 24 e 111 s, 30 ms di scarto medio; i primi 24 s, senza battito, tengono la stessa griglia (`Sfx.BEATS`, `Sfx.DRIPS`).
+    - `Sfx` legge la posizione del brano (`get_playback_position` più il mix già pronto), quindi resta a tempo anche in Overdrive, quando la musica rallenta. Al ritorno del loop (da 112 a 20 s) e durante la dissolvenza da un'altra ala la griglia si riallinea senza gocce fuori tempo.
+    - Se si cambia la musica dei Serbatoi, la griglia va rimisurata (come in questa sessione: picchi del battito sotto i 120 Hz, retta ai minimi quadrati).
+  - **La forgia crepita** (`forge`): un `AudioStreamPlayer2D` alla bocca della forgia, si sente solo avvicinandosi (fino a 420 px).
+  - `Sfx` sintetizza solo i suoni che non hanno un file. All'uscita libera gli stream (`_exit_tree`): con l'audio vero l'errore "resources still in use at exit" sparisce; nei test headless resta, perché il driver audio finto non rilascia gli stream.
+- **I nemici in corto restano come relitti** (`Enemy._shorted`, richiesta dell'autore). Prima sparivano. Ora il corpo cade sulla schiena (un quarto di giro: i texel restano interi), si scurisce, perde la luce e sprizza qualche scintilla. In acqua affonda piano (40 px/s), anche attraverso galleggianti e passerelle, fino al fondo vero. Conta come sconfitto (frammenti, battute `first_reject`/`first_washer`), ma non colpisce più e non si colpisce, e il filo non lo prende.
+  - Tornando in una stanza allagata, i nemici sott'acqua sono già relitti (`Room._place_enemy`). Prima non c'erano proprio.
+  - Prepara le idee dell'autore per dopo: nemici a tenuta stagna, una tuta per Elia, un livello sott'acqua (in `docs/atto-ii.md`).
+  - `serbatoi_capture` mostra i relitti sott'acqua, sul fondo asciutto e il corazzato della Vasca (`wreck_*.png`). Durante le attese tiene fermo Elia: prima a volte usciva da una porta e la cattura finiva in un'altra stanza.
+- **Fiamma della forgia con Gemini: provata e scartata.** Gemini ha fatto un buon foglio di 8 fiamme (`assets/source/gemini/raw/fx_forge.png`), ma all'autore piace di più la fiamma procedurale, che resta.
+- `tools/process_gemini.py` ora accetta i nomi da elaborare, come `process_audio.py`.
+- I test controllano relitti, tono dell'acqua, gocce (e che cadano sul battito: nel test 6 gocce, al massimo 23 ms fuori), gorgoglio e i tre suoni nuovi. Le cinque suite passano: serbatoi 107, smoke 64, flood 21, grapple 27, flow 10.
+- Zip web rifatto da zero: 17,4 MB (pck 7,5 MB: i 3,7 MB in più sono soprattutto le due musiche), export senza errori. Non provato nel browser.
+- **Da ascoltare dall'autore:** tutto. Da qui i suoni sono stati solo misurati.
+- **Gli ultimi tre suoni** (chiesti dall'autore dopo, sempre ElevenLabs):
+  - **galleggiante** (`creak`, due varianti tagliate da un solo lamento di metallo): scricchiola quando si stacca dal fondo, quando si posa e ogni 4–8 s mentre va su o giù. È posizionale (si sente fino a 360 px) e i galleggianti di una stanza fanno a turno (uno ogni 1,5 s al massimo): nella Vasca sono quattro sulla stessa riga e si alzano insieme;
+  - **uscita dall'acqua** (`emerge`, acqua che cola dai vestiti): parte quando Elia, uscito dall'acqua, tocca un pavimento asciutto entro 0,6 s. Una bracciata in superficie lo fa uscire per un attimo ma lo fa ricadere, e quindi tace (misurato nel test: due uscite a bracciata senza suono, tre sulla sponda con suono);
+  - **oscillazione** (`swing`, un fruscio): ogni volta che passa sotto l'anello sopra i 150 px/s, a terra no.
+  - `serbatoi_test` guarda cosa suonano i player a ogni passo (`_listen`) e controlla i tre suoni.
+
+Sessione precedente (i suoni sintetizzati, ora sostituiti): toni di stanza per ala (`Sfx.set_area`, chiamato da `main._load_room`), gorgoglio dell'acqua che si muove (`Flood`: sale in 0,6 s, si spegne in 1,2 s, più grave quando l'acqua è lenta), carica del Lavandaio (`pressure`). La logica è rimasta; i suoni sintetizzati sono stati sostituiti dai file.
+
+Sessione precedente (il Lavandaio):
+- **Nemico nuovo, il Lavandaio** (`scripts/entities/washer.gd`, classe `Washer`, carattere `L` nei layout). Un inserviente riparato male: maschera antigas, grembiule di gomma, tanica d'acido sulla schiena e una lancia. Sprite Gemini `washer.png`, 7 pose come il Rigetto: quattro di camminata, carica, spruzzo, colpito.
+  - Cammina piano sul suo bordo (16 px/s) e si gira ai bordi, ai muri e alle porte, come un Rigetto.
+  - Se vede Elia davanti a sé, sul suo livello (fino a 104 px avanti e 28 px sopra o sotto) e senza muri in mezzo, si ferma, carica la lancia per 0,7 s e lancia un globo d'acido. Poi aspetta 2,2 s.
+  - Il globo cade sul pavimento del Lavandaio, esattamente dove stava Elia: se è ancora lì lo colpisce, se si è spostato lascia una **pozza** che brucia per 4 s (lampeggia nell'ultimo secondo). La pozza si allarga solo sul pavimento: non sporge dai bordi.
+  - Nell'acqua il globo si spegne, e l'acqua che sale lava via le pozze. Il Lavandaio è un corpo riparato: l'acqua lo manda in corto.
+  - 4 punti vita, 4 frammenti. Il filo non lo prende: non ha piastre.
+  - Alla prima morte, riga `first_washer` (FIRMWARE due volte, poi ECO), anche se muore in corto.
+  - Suoni nuovi: `spray` e `sizzle`.
+- **Dove:**
+  - sulla sponda sinistra della Vasca. Chi aspetta sull'ultimo galleggiante, un gradino sotto la sponda, è nel suo campo e prende l'acido. Il test sale sulla sponda mentre lui si allontana e lo colpisce alle spalle, senza farsi toccare;
+  - sulla sporgenza d'uscita della Galleria, dove si atterra dall'ultimo anello.
+  - Un primo tentativo su un pilastro della Galleria era troppo stretto: dal contatto all'acqua il passo era breve, e nel test Elia ci moriva.
+- **Test.**
+  - `serbatoi_test` combatte entrambi i Lavandai (`_fight`), aspetta che le pozze si asciughino e controlla `first_washer`.
+  - `serbatoi_capture` mostra il Lavandaio che cammina, carica, lancia, e la pozza (`washer_*.png`). Il foglio `docs/lavandaio.png` le mette insieme.
+  - Tutte e cinque le suite passano: serbatoi 99 controlli, smoke 64, flood 21, grapple 27, flow 10.
+- Zip web ricostruito con il Lavandaio: 13,9 MB (pck 3,7 MB), export senza errori. Non provato nel browser.
+- **Da provare dall'autore:** velocità, tempi di carica e ricarica, durata delle pozze, punti vita, e se i due posti sono giusti. Sono valori nuovi.
+
+Porta del Recinto chiusa durante lo scontro:
+- Quando il gorilla vede Elia (`gorilla_intro`) una saracinesca d'acciaio scende davanti alla porta, un tile dentro la stanza, con una spia rossa; quando è battuto si rialza. Se Elia muore, la stanza si ricarica e la saracinesca non c'è finché il gorilla non lo rivede.
+- `Room.seal_doors(true/false)` chiude o riapre tutte le porte della stanza con `Shutter` (`scripts/entities/shutter.gd`): pronto per altri boss. Liscia, senza appigli dipinti.
+- `gorilla_test` controlla che scenda, che Elia non passi e che si rialzi; `gorilla_capture` ne fa un fotogramma (`5_shutter`).
+- La culla è uscita dall'arena: ora è sulla sporgenza in cima al Pozzo, accanto alla memoria 9 e alla porta del Recinto. Morendo nello scontro si riparte da lì. Il Recinto ha solo un punto di partenza `P` vicino alla porta, per chi lo carica direttamente (test, `start_room`).
+
+Barra della vita del gorilla:
+- In basso al centro, sopra i comandi: il nome («Prototipo P-3») e una barra rossa, non oro (l'oro dell'HUD è di Elia). Compare da `gorilla_intro` finché non è battuto, si nasconde sotto i dialoghi.
+- Una tacca a metà segna la seconda fase; da lì la barra pulsa. A ogni colpo lampeggia, e la parte persa scende piano dietro, così ogni colpo si legge.
+- Qualsiasi nodo nel gruppo `"boss"` con `boss_active()`, `hp`, `HP`, `TITLE` e `_angry` usa la stessa barra (`hud.gd`, `_draw_boss`).
+
+Suoni di gatti, cani e gorilla (ElevenLabs, prompt in `audio-prompts.md`; timbri da robot per gatti e cani):
+- Gatto da corsia: `mew` quando scappa, `hiss` quando il randagio carica (al posto del `hit` sul salto). Cane da traccia: `growl` quando si accuccia, `bark` quando salta. Gorilla: `roar` quando vede Elia e all'entrata nella seconda fase (al posto di `overdrive_on`), `pound` per i pugni a terra e l'atterraggio (al posto di `kill`).
+- Misurati, non ascoltati: tutti sopra i 250 Hz, un evento solo ciascuno, volumi vicini a `hit` e `kill`. I suoni non sono posizionali, ma partono solo quando la bestia vede Elia, quindi è sullo schermo. **Decide l'autore ascoltando.**
+
+Suono della Serra:
+- **Ambiente e musica propri** al posto di quelli dei Serbatoi (ElevenLabs, prompt in `audio-prompts.md`): `amb_serra` (nebulizzatori, ventola, reattori delle lampade, pompa di un'incubatrice; niente gocce) e `music_serra` (pad umidi che respirano, marimba e kalimba, violoncello; riparte da 16 a 116 s, dove il volume coincide). Misurati, non ascoltati: l'ambiente ha tutta l'energia sopra i 250 Hz, la musica il 34% (quella dei Serbatoi il 4%). **Decide l'autore ascoltando.**
+- Nella Serra non cadono gocce a tempo: `DRIPS` resta solo per i Serbatoi.
+
+Fondali della Serra:
+- **Cinque fondali Gemini**, solo muro, nella stessa chat dell'account Pro con `bg_sfioratore` come riferimento: `bg_camera_stagna` (paratia con portello tondo), `bg_vivaio` (scaffali con tessuto rosa), `bg_colture` (barattoli di coltura, incubatrici, cappa), `bg_pozzo` (radici carnose dai tubi rotti), `bg_recinto` (murale della giungla, graffi, cancello a sinistra). Temi in `art-prompts.md`; catture in `docs/serra_fondali.png`.
+- Luci agganciate alle lampade dipinte (chiave `"fx"`): la lampada a gabbia calda in quattro stanze, la luce fredda in cima al Pozzo, le quattro lampade da coltivazione accese del Vivaio (quella spenta resta spenta), la spia verde della Camera stagna, l'oblò della cappa nelle Colture. In più nebbia in basso, e polvere nel Pozzo e nel Recinto.
+- **Da guardare in gioco:** le mensole dipinte del Vivaio sono orizzontali e potrebbero sembrare piattaforme.
+
+Sessione precedente (grafica dei Serbatoi):
+- **Cinque fondali Gemini**, uno per stanza, solo muro come gli altri: `bg_sfioratore`, `bg_vasca`, `bg_pompe`, `bg_galleria`, `bg_cisterna`. Prompt in `art-prompts.md`.
+  - Sfioratore: cemento con linee d'acqua e una bocca di troppopieno sbarrata. Vasca: piastrelle macchiate a strati. Sala pompe: lamiere rosse e un collettore con saracinesche. Galleria: il fronte di tre serbatoi rivettati. Cisterna: mattoni bagnati con archi ciechi e un raggio di luce dall'alto.
+  - Luci agganciate a quello che è dipinto (chiave `"fx"`): lampada dello Sfioratore, neon della Vasca, lampeggiante e spie della Sala pompe, raggio della Cisterna, più nebbia e polvere.
+  - Tolta con una modifica Gemini l'asta graduata dipinta in Sfioratore e Cisterna: in gioco sembrava una scala a pioli, e nel gioco non ci sono scale.
+- **Galleggiante** (`assets/art/pontoon.png`): un ponte su un serbatoio di galleggiamento, largo tre tile come ogni `ggg`. A riposo il serbatoio è tagliato al pavimento, così poggia invece di sporgere; in acqua la parte sotto la superficie resta velata. Le altre larghezze usano ancora il disegno provvisorio.
+  - `process_gemini.py`: un oggetto singolo può essere ridotto a una larghezza fissa (`"width"`) invece che a un'altezza.
+- Catture in gioco delle cinque stanze e del ponte di galleggianti: `docs/serbatoi_fondali.png`.
+- Lo zip web ora pesa 13,9 MB (`index.pck` 3,7 MB, per i cinque fondali).
+- **Restano in codice** valvola e anello: la ruota gira e l'anello cambia colore quando è mirato o tenuto, cose che uno sprite fermo non fa. Disegnati sulla griglia dei texel, sono già coerenti.
+- **Da guardare in gioco:**
+  - la Vasca è più chiara delle altre stanze;
+  - nella Sala pompe le saracinesche dipinte sono ruote rosse, simili alle valvole che si girano: lì non ce ne sono, ma un giocatore potrebbe provarci;
+  - sempre nella Sala pompe l'anello sopra la fossa ha poco contrasto con le lamiere rosse.
+
+Sessione precedente (le stanze dei Serbatoi):
+- **Cinque stanze vere** in `rooms_data.gd` (`SFIORATORE`, `VASCA`, `POMPE`, `GALLERIA`, `CISTERNA`), generate da uno script di riempimenti per rettangoli e poi incollate. Si entra dalla nuova **porta 6 dell'Archivio**, in basso a sinistra.
+  - Chiavi nuove nei dati di stanza: `"area"` (nome dell'ala, lo mostrano HUD e pausa; di default "Ala di Risveglio"), `"beat"` (dialogo la prima volta che si entra), `"graft"` (l'innesto dell'altare: `Altar` ora vale per qualunque innesto), `"rise"` dentro `"flood"`.
+  - **Sfioratore.** Riga `flood_enter` all'ingresso, una culla. Bacino asciutto con due Rigetti: la valvola a destra lo riempie fino all'orlo delle sponde e li manda in corto, quella a sinistra lo svuota. Si passa sulle passerelle o, ad acqua bassa, dal fondo.
+  - **Vasca di decantazione.** Sponde alte, quattro galleggianti sul fondo, un Rigetto corazzato che la spada non ferisce. Si scende, lo si salta, si gira la valvola sul gradino e si fa un passo sul galleggiante: l'acqua alzata manda in corto il Rigetto e fa dei galleggianti un ponte fra le sponde. La valvola sulla sponda destra svuota: c'è un frammento nella nicchia.
+  - **Sala pompe.** Altare del Filo d'oro in una fossa asciutta, con una culla. Un anello sopra la fossa, dove sbagliare non costa niente. L'uscita si raggiunge solo salendo sul filo del secondo anello.
+  - **Galleria dei serbatoi.** Tre vasche profonde fra pilastri, con gli anelli alle stesse distanze del prototipo approvato. All'ingresso un Rigetto corazzato (piastra strappata col filo); sopra la seconda vasca un Custode, che tirato giù va in corto. Memoria 6 su una mensola sopra l'uscita, salendo sul filo.
+  - **Cisterna.** Si entra in alto a destra; tre anelli in alto portano all'uscita a sinistra. Lì c'è la paratia verso la Serra, sigillata, con il terminale `cistern_end`: ora contiene la riga di fine vertical slice, tolta da `archive_file`. In fondo c'è l'altra memoria dei Serbatoi (`memory_7` nei dati): presa, l'acqua sale fino a una tile sotto le sporgenze alte (`"rise": {"to": 10, "speed": 18}`), e si risale a sinistra su passerelle e un anello. Rientrando, la Cisterna è già piena.
+- **Livello dell'acqua salvato** per stanza in `GameState.flood_levels`, anche nel file di salvataggio. Un Rigetto che nascerebbe sott'acqua non viene ricreato.
+- **Nessun numero di memoria a schermo.** Il toast dice solo "MEMORIA RECUPERATA", la pausa "Memorie" e "Quelle ritrovate brillano": il conteggio avrebbe mostrato il numero da evitare.
+- **Minimappa per area.** Mostra solo le stanze dell'ala corrente, adattate al riquadro, anche quelle alte.
+- **Camera.** Se l'anello che il filo tiene o prenderebbe è sopra il bordo dello schermo, la camera sale quanto basta (al massimo 80 px). Serve agli anelli per salire; quelli delle oscillazioni non la muovono.
+- **Porte.** I Rigetti girano anche davanti a una porta (`Room.is_door_at`). Aiuto (F1): aggiunta la riga del filo, tasto U.
+- **Test.**
+  - `serbatoi_test` fa 94 controlli: dall'Archivio alla Cisterna salto per salto con input simulato, le porte nei due sensi, l'uscita dall'acqua anche dopo essere affondati, il salvataggio dei livelli.
+  - `flow_test` ora aspetta lo stato invece di tempi fissi: con altri Godot aperti sulla macchina falliva.
+- **Lezione sull'acqua, per le prossime stanze.**
+  - Una bracciata dalla superficie alza i piedi di circa 26 px; da più in basso, molto meno. Un bordo una tile sopra l'acqua si raggiunge quindi solo dalla superficie.
+  - Per questo l'acqua o arriva all'orlo (Sfioratore), o c'è un galleggiante (Vasca), o c'è un gradino a pelo d'acqua accanto al bordo (`=` sulla riga della superficie: Galleria, Cisterna).
+  - Nelle oscillazioni i piedi scendono circa 19 px sotto il bordo di partenza: sotto gli anelli l'acqua deve stare almeno una tile più in basso.
+- **Provato dall'autore: la salita dell'acqua nella Cisterna (18 px/s) è giusta.** Non cambiare la voce `"speed"` della Cisterna senza fargliela riprovare.
+- **Da provare dall'autore:** il percorso intero, la camera che sale verso gli anelli alti.
+- **Da fare.**
+  - Suoni dell'Atto II (*fatti per i Serbatoi*); l'uscita vera verso la Serra.
+
+Sessioni precedenti, dalla più recente.
+
+Acqua della Piena:
+- **Acqua** (`scripts/entities/flood.gd`, voce `"flood"` nei dati di una stanza: `{"level": riga, "valves": [riga, ...]}`). Una superficie che copre la stanza e si muove verso un livello a 28 px/s (`SPEED`), dopo 0,8 s di gorgoglio (`DELAY`).
+  - È disegnata sopra stanza e corpi, solo sulle celle aperte (i muri restano asciutti): un velo scuro e una linea di superficie di un texel, con onde e riflessi.
+- **Cortocircuito** (`player.gd`, `_water`). Con i piedi più di 6 px sotto la superficie (`WADE`), la resina va in corto: −1 integrità dopo 0,2 s, poi ogni secondo.
+  - Niente teletrasporto come nelle vasche elettrificate: con l'acqua che sale non esiste un punto sicuro fisso. Le giunture lampeggiano di azzurro.
+  - In acqua Elia va piano (95 px/s) e affonda lento. Spazio è una bracciata verso l'alto, che dalla superficie basta a uscire su un bordo di una tile.
+  - `last_safe` non si aggiorna in acqua.
+- **Valvole** (`valve.gd`, carattere `V`). Si girano con E e mandano l'acqua alla loro riga in `"valves"` (in ordine di lettura del layout). La freccia sopra la ruota dice se l'acqua salirà o scenderà; il testo del tasto lo ripete.
+- **Galleggianti** (`pontoon.gd`, una fila di `g`). Piattaforme attraversabili da sotto che stanno sulla superficie e, con l'acqua bassa, poggiano sul pavimento. Si fermano 2 tile sotto il soffitto. Servono a dare un senso ad *alzare* l'acqua.
+- **Nemici.** Ogni corpo riparato in acqua va in corto (`Enemy._shorted`, `Room.is_water_at`): un Rigetto che ci cammina dentro muore, e così un Custode tirato giù.
+- **Stanza di prova** `prova_piena`, dalla porta destra di `prova_lotta`:
+  - si svuota la vasca dalla sporgenza sinistra;
+  - si prende il frammento nella nicchia in basso;
+  - si riempie dalla valvola sul gradino e si sale sul galleggiante fino alla sporgenza alta.
+  - C'è una culla; la porta sulla sporgenza alta riporta a `prova_filo`.
+- **Disegno in codice** condiviso in `Art`: `texel`, `texel_line`, `texel_circle` (li usano filo, anello e valvola).
+- **Test** `flood_test` (cortocircuito, bracciata, valvole nei due sensi, nicchia, salita sul galleggiante, Rigetto in acqua). `grapple_test` prova anche la porta verso `prova_piena`.
+- **Nota per i test.** La morte del primo Rigetto apre un dialogo che mette in pausa il gioco: segnare `first_reject` in `memories_read` prima.
+- **Da fare.**
+  - Grafica Gemini per valvola e galleggiante. *Galleggiante fatto nella sessione della grafica dei Serbatoi; la valvola resta in codice.*
+- **Provato dall'autore: velocità dell'acqua e ritmo del corto sono giusti.** Non cambiare `Flood.SPEED`, `Flood.DELAY`, `SHORT_FIRST` e `SHORT_EVERY` senza fargliela riprovare.
+
+Filo d'oro in combattimento:
+- **Mira unica.** U prende il bersaglio migliore fra anelli e nemici agganciabili (`Enemy.can_yank`), con le stesse regole: portata 120 px, niente muri in mezzo, prima quelli davanti.
+  - I nemici vengono marcati con le stesse staffe degli anelli (`Anchor.draw_aim`), intorno al corpo visibile (`Enemy.aim_box`).
+- **Frustata.** Su un nemico il filo parte dal pugno (fotogramma del pugno, `FIST`) e torna indietro in 0,2 s (`LASH_TIME`). Prende il nemico nel punto `Enemy.hold`: sul Rigetto è la piastra.
+- **Custode in volo** (`drone.gd`). Il filo lo tira giù: cade, si schianta (−1, quindi un pugno lo finisce) e resta a terra stordito per 2,5 s (`STUN_TIME`).
+  - A terra non spara, non fa danno a contatto e non si può riagganciare. Poi l'occhio sfarfalla e riprende quota.
+  - Se cade nel liquido elettrificato va in corto e muore.
+  - **Provato dall'autore: 2,5 s a terra sono giusti.** Non cambiare `STUN_TIME` senza fargliela riprovare.
+- **Rigetto corazzato** (carattere `R` nei layout, `Enemy.armored`). Porta una piastra sul petto, disegnata provvisoriamente in codice (`Enemy.PLATE`, 18×16 texel; segue il petto fotogramma per fotogramma con `Crawler.CHEST_SHIFT`).
+  - I pugni rimbalzano ("clank", nessun danno). Il filo strappa la piastra, che vola verso Elia, cade e sparisce, e il Rigetto barcolla in avanti.
+  - Un Rigetto senza piastra non si aggancia.
+- **Stanza di prova** `prova_lotta` (due Custodi, due Rigetti corazzati, una vasca). Ci si arriva dalla porta sulla sporgenza alta di `prova_filo`.
+- **Test.** `grapple_test` prova anche la porta, la piastra (pugno respinto, strappo, pugno a segno), il Custode (caduta, schianto, colpo finale, ripresa del volo) e il corto nel liquido.
+- **Da fare.**
+  - Grafica Gemini per la piastra e per il Custode a terra.
+  - Decidere se anelli e nemici vicini creano confusione nella mira (ora vince il più vicino).
+
+Filo d'oro, prototipo:
+- **Meccanica** (`player.gd`, sezione "Filo d'oro"). Tenendo premuto U (grilletto destro sul gamepad), il filo si aggancia all'anello più vicino entro 120 px.
+  - L'anello deve stare non sotto la mano e senza muri in mezzo. Quelli davanti hanno la precedenza su quelli dietro.
+  - Elia oscilla; sinistra e destra spingono lungo l'arco. Un aggancio lontano si riavvolge a 64 px; su e giù accorciano e allungano il filo (da 28 a 120 px).
+  - Rilasciando il tasto, la velocità resta e cala piano finché non tocca terra (`FLING_DRAG`).
+  - Spazio stacca dal filo con un salto pieno. Anche un salto premuto subito dopo il rilascio conta (`coyote_t`).
+  - Lo scatto, un colpo subito, il liquido elettrificato o la morte staccano il filo.
+  - Posa: fotogramma 1 di `hero_jump.png`, con tutte e due le mani in alto. Il filo parte dalla mano (`GRIP`, 43 px sopra i piedi) e Elia guarda verso l'anello.
+- **Anelli** (`scripts/entities/anchor.gd`, carattere `o` nei layout). Pendono da un'asta fino al soffitto, se c'è entro 6 tile.
+  - L'anello bersaglio si accende d'oro e ha quattro angoli che lampeggiano.
+  - Disegno provvisorio, in codice, sulla griglia dei texel. Anche il filo è disegnato in codice: un texel d'oro con riflessi che corrono verso l'anello.
+- **Stanza di prova** `prova_filo` (`RoomsData.PROTOTYPES`). Non è in `ROOMS`, quindi non compare nella minimappa e non finisce nel salvataggio.
+  - Contiene una vasca larga 10 tile, una di 16 con due anelli in fila e un anello sotto il soffitto per arrampicarsi fino a una sporgenza alta 6 tile.
+  - `main.start_room` fa partire una stanza senza intro.
+  - Per giocarla: `tests/grapple_room.tscn` (dall'editor: apri la scena e premi F6).
+- **Test** (`tests/grapple_test.tscn`). Senza il filo la prima vasca non si passa nemmeno con salto e scatto. Col filo il test prova:
+  - le due vasche, in entrambe le direzioni;
+  - un anello preso al volo;
+  - lo stacco col salto dal punto più basso;
+  - l'arrampicata fino alla sporgenza.
+- **Provato dall'autore: l'oscillazione è giusta.** Non cambiare portata, lunghezza del filo, spinta e velocità massima (`GRAPPLE_RANGE`, `ROPE_REST`, `SWING_ACCEL`, `SWING_MAX`) senza fargliela riprovare: le stanze dei Serbatoi si disegnano su questi valori.
+- **Nota per i test.** Un `Input.action_press` fatto su `physics_frame` arriva al giocatore solo al passo di fisica successivo: va tenuto premuto almeno due passi.
+- **Da fare.**
+  - Grafica Gemini per l'anello e un fotogramma "appeso al filo".
+  - Riga nell'aiuto (F1) quando l'innesto entrerà nel gioco vero.
+  - Grilletto del gamepad non provato.
+
+Angoli e posa:
+- **Angoli interni del terreno** (`room.gd`, `_draw_inner_corners`). Dove un pavimento incontra un muro che sale (o un soffitto uno che scende), pilastro e bordo si fermavano dritti e lasciavano un quadrato di mattoni nell'angolo.
+  - Ora si uniscono a 45°, come una cornice, con una fuga scura di un texel lungo il taglio.
+  - Si vede bene sul fondo delle vasche d'acqua nei Condotti, sul gradino dell'officina e sui muri dell'archivio.
+- **Posa da fermo.** Prima Elia alternava guardia e posa rilassata ogni mezzo secondo.
+  - Ora è rilassato (fotogramma 1 di `hero.png`) e respira: sopra il petto il corpo sale di un texel, la riga del petto viene ripetuta e niente viene scalato.
+  - Va in guardia (fotogramma 0, respiro più rapido) solo con un nemico entro 110 px in orizzontale e 48 in verticale (`GUARD_RANGE`), o per 2,5 s dopo un colpo dato o ricevuto.
+- **Archivio, coccio irraggiungibile.** La passerella era 64 px sopra il pavimento, mentre il salto arriva a circa 60.
+  - Coccio e frammento lassù non si potevano prendere. Lo smoke test non se ne accorgeva perché metteva Elia già sulla passerella.
+  - Aggiunto un gradino (`===` alla riga 19, colonne 11–13) tra il terminale e l'acqua.
+  - Ora lo smoke test prova la salita salto per salto partendo dal pavimento (`_ledge_from_floor`, con direzione opzionale).
+  - Regola per le stanze nuove: ogni punto alto va provato così.
+- **Pagina Memorie senza numeri.** Le caselle non sono più numerate e il dettaglio mostra la stanza, così non compare mai un 7.
+  - Restano i conteggi "n su 16" e il messaggio "MEMORIA RECUPERATA · n/16", che con la settima memoria mostreranno un 7.
+
+Pausa:
+- **Menu di pausa** (`scripts/ui/pause_menu.gd`): Riprendi · Memorie n/16 · Comandi · Opzioni · Torna al titolo.
+  - Si apre con Esc, P o Start, solo quando il gioco non è già in pausa: niente pausa durante dialoghi, aiuto, cambi di stanza o morte.
+  - Sotto la pausa l'HUD sparisce. F1 non può più togliere una pausa che non è sua.
+  - Torna al titolo salva, azzera la partita (`GameState.reset_run()`) e ricarica la scena.
+- **Memorie**: griglia di 16 caselle.
+  - Le memorie trovate ruotano quando sono selezionate; quelle mancanti sono sagome scure.
+  - Sotto la griglia: stanza, riga di ECO e riga del FIRMWARE, con i colori dei dialoghi.
+  - Si usa con frecce o mouse.
+- **Menu comune** (`scripts/ui/menu_list.gd`): titolo e pausa usano la stessa lista, con tastiera, gamepad e mouse, e la stessa pagina Opzioni.
+- **Test.** Lo smoke test prova la pausa e la pagina Memorie, e ora fallisce se `main.gd` non compila; prima in quel caso diceva PASS. Il nuovo `tests/flow_test.tscn` prova il giro completo.
+- Sul web la build va rifatta dopo ogni modifica. Lo zip in `build/` è aggiornato a questa versione. Nel browser, a schermo intero, Esc lo usa il browser per uscire: per la pausa c'è P.
+
+Atto I secondo `docs/script.md`:
+- **Memorie di ECO 1–5**, una per stanza: un coccio della tazza rotta, porcellana bianca con una venatura d'oro (`memory.png`, da Gemini).
+  - Toccarlo mostra la riga di ECO e quella del FIRMWARE, più il messaggio "MEMORIA RECUPERATA · n/16".
+  - Codice: `scripts/entities/memory.gd`, carattere `m` nei layout, chiave `"memory"` della stanza.
+  - Posizioni:
+    - laboratorio: angolo in alto a destra, sopra la passerella più alta;
+    - condotti: sopra una passerella nuova vicino all'ingresso;
+    - contenimento: su una passerella nuova in alto a sinistra, con un salto di rincorsa dalla passerella bassa;
+    - officina: nella camera dietro la barriera;
+    - archivio: in alto a sinistra, sopra la passerella.
+  - Lo smoke test le raggiunge tutte con salti veri.
+- **Menu del titolo**: Riattiva · Continua · Opzioni · Spegni.
+  - Funziona con tastiera, mouse e gamepad.
+  - Dopo 20 secondi fermi compare "...c'è qualcuno?".
+  - Riattiva sopra un salvataggio chiede una seconda pressione.
+  - Spegni non c'è nella build web.
+  - Opzioni: volume e schermo intero, salvati in `user://options.cfg`.
+- **Salvataggio** (`user://save.json`, in `GameState`).
+  - Fotografia dello stato a ogni ingresso in una stanza e a ogni riposo nella culla.
+  - Continua riparte dalla culla dell'ultima stanza di riposo.
+  - Si salva solo quando `main` è la scena principale. Test e catture non toccano mai il salvataggio vero, né lo schermo intero.
+- **Testi di sistema** come nello script: "SOVRACCARICO · Integrità −1", "Overclock insufficiente", "Servono 10 frammenti conduttivi".
+- **Font**: aggiunti `«`, `»` e `−`. Le virgolette della nota dell'officina prima uscivano vuote. Gli altri glifi sono identici.
+- In `script.md`, memoria 12: "Sette anni" è diventato "Nove anni", per la regola del 7 e per coerenza con i nove anni.
+
+Fondali:
+- **Archivio in scala.** Tre modifiche Gemini di fila: schedario circa al 65%, monitor circa al 60%, fogli e cartelline grandi una piastrella ciascuno. Gemini aveva aggiunto del muschio verde, tolto nel secondo passaggio.
+  - Le tappe sono in `raw/kintsugi_gemini_bg_archive_small*.png`; la finale (`small3`) è `bg_archive.png`.
+  - L'originale è `raw/kintsugi_gemini_bg_archive_wall.png`.
+  - La luce `screen` è riagganciata ai monitor nuovi.
+  - Prima e dopo: `docs/archivio.png`.
+- **Officina in scala.** Pannello forato con attrezzi e braccia protesiche circa al 55%, mensola con barattoli circa al 54%. Tre modifiche Gemini; forgia, lampada e luci non si sono spostate.
+  - Le tappe sono in `raw/kintsugi_gemini_bg_workshop_small*.png`; la finale (`small3`) è `bg_workshop.png`.
+  - La versione precedente è `raw/kintsugi_gemini_bg_workshop_wall2.png`.
+  - Con Elia sul pavimento si vede solo la parte bassa del pannello; intero dal piedistallo dell'altare o in salto.
+  - Prima e dopo: `docs/officina_attrezzi.png` (sopra prima, sotto dopo).
+- **Palette dei fondali.** Prima la riduzione a 64 colori ingrigiva gli accenti. Ora restano:
+  - schermi verde acqua dell'archivio;
+  - lampade calde dei condotti;
+  - rosso dei mattoni e della ruggine in laboratorio e officina.
+
+  Cambiano anche `title.png` e `intro.png`, che passano dalla stessa funzione.
+- **Ombra di profondità dei blocchi** (`room.gd`).
+  - Prima contava i blocchi solo verso l'alto. Sotto pilastri, piedistalli e soffitti spessi il pavimento diventava un rettangolo nero con il bordo netto: contenimento, officina.
+  - Ora segue la distanza vera dall'aria più vicina, calcolata sugli angoli delle piastrelle e sfumata dentro ognuna.
+  - Il calcolo costa 6–19 ms per stanza, solo al caricamento.
+- **Errori in `leak.gd`.** Entrando nei Condotti uscivano 100 errori "index out of bounds": il riquadro del bordo del tubo usciva dall'immagine del gomito. Il disegno non cambia. Lo smoke test passa con zero errori.
+
+Provato e scartato: riportare i fondali a una griglia di 320×180 pixel. La periodicità di 8,5 px che si misura nelle sorgenti non è la grana del disegno, e il risultato perde i dettagli fini.
+
+Le prime sessioni:
+- Blocchi del livello e passerelle rifatti da Gemini; getto d'acqua e spruzzi migliorati; l'acqua ora esce davanti al tubo.
+- Nuovi fondali "solo muro" per laboratorio, contenimento, officina e archivio, con le luci riagganciate.
+- I gocciolii che prima erano dipinti nel fondale sono diventati perdite vere, in laboratorio e in archivio.
+- Fuoco animato nella forgia.
+- Pannello attrezzi dell'officina rimpicciolito: prima era sproporzionato rispetto a Elia. La versione precedente è `raw/kintsugi_gemini_bg_workshop_wall.png`.
+
+Immagini di riferimento: `docs/stanze_nuove.png`, `docs/officina.png`, `docs/forgia.png`, `docs/archivio.png`, `docs/officina_attrezzi.png` (sopra prima, sotto dopo).
+
+## Prossimi passi suggeriti
+
+1. **Scala dei fondali: archivio e officina fatti.** La visuale mostra 320×180 px di mondo; Elia è alto circa 42 px.
+   - Vasche, finestre a sbarre, oblò e forgia sono grandi ma credibili come impianti.
+   - Ancora fuori scala: interruttori e cassette elettriche, alti circa 1 m in quasi tutti i fondali.
+   - Resta una scelta di stile comune a tutti i fondali: le piastrelle del muro misurano circa 1 m rispetto a Elia. Per cambiarla andrebbero rifatti tutti i muri, non solo gli oggetti.
+   - Gemini rimpicciolisce bene uno o due oggetti per volta, ma a ogni passaggio fa circa due terzi anche se chiedi metà. Funziona meglio un riferimento concreto preso dall'immagine: "ogni foglio deve stare in UNA piastrella", "largo quanto la bocca della forgia", "due terzi del pannello".
+2. **Provare in gioco.** Finora il risultato è stato verificato su fotogrammi fermi. Vanno ancora provati parallasse, ritmo del fuoco e suono dell'acqua.
+3. **Primo livello**: i testi dell'Atto I sono tutti nel gioco.
+   - Menu di pausa ed elenco delle memorie fatti.
+   - Le memorie 6–16 vanno nelle stanze degli Atti II e III, che non esistono ancora.
+   - **Atto II:** il piano è in `docs/atto-ii.md`. Prevede di costruire prima i Serbatoi della Piena e di partire dal Filo d'oro in una stanza di prova.
+     - Le armi sono attrezzi e innesti con doppio uso: Filo d'oro, pistola a resina, osteotomo.
+     - In fondo al file ci sono tre incoerenze dei testi da far decidere all'autore.
+4. **Export HTML5 per itch.io: fatto.** Lo zip è `build/project-kintsugi-web.zip`; resta il caricamento, che fa l'autore.
+   - Provato nel browser integrato (Chromium, WebGL 2): menu, opzioni, riga di ECO, nuova partita, passaggio ai Condotti, ricarica della pagina e Continua. Nessun errore in console.
+   - Non provato: Safari e Firefox, gamepad, schermo intero dal menu Opzioni sul web.

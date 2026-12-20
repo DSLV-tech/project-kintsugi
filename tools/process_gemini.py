@@ -1,0 +1,634 @@
+# /// script
+# requires-python = ">=3.10"
+# dependencies = ["Pillow>=10,<14", "numpy>=1.26", "scipy>=1.11"]
+# ///
+"""Turn Gemini images in assets/source/gemini/ into game-ready art in assets/art/.
+
+Run from the project root:  uv run tools/process_gemini.py [name ...]  (no names: all)
+
+The game keeps its logic at 640x360 and renders at full window resolution (stretch
+mode canvas_items, camera zoom 2), so art is authored at ART_SCALE texels per world
+unit and drawn with nearest filtering: every texel stays a crisp square pixel.
+Gemini paints "pixels" 4-5 image pixels wide; everything is reduced back to that
+grid and to a limited palette so it reads as true pixel art.
+
+Sprite sheets: the flat dark background is keyed out (flood fill from the borders,
+so dark pixels inside a character survive), poses are split on empty columns,
+scaled to a target height and packed into a strip of equal cells with a shared
+bottom-centre anchor. Backgrounds are cover-cropped to 1920x1080.
+The manifest at the bottom says what each source file becomes; scripts/art.gd
+mirrors the output names and cell sizes.
+"""
+
+from __future__ import annotations
+
+import json
+import sys
+from collections import deque
+from pathlib import Path
+
+import numpy as np
+from PIL import Image
+from scipy import ndimage
+
+ROOT = Path(__file__).resolve().parent.parent
+SRC = ROOT / "assets" / "source" / "gemini"
+OUT = ROOT / "assets" / "art"
+ART_SCALE = 2
+
+# Water painted in bg_ducts (UV boxes on the plate): the falling-water sprites are
+# recoloured to it, so drops and streams read as the same water as the painting.
+WATER_BOXES = [(0.352, 0.503, 0.377, 0.556), (0.244, 0.278, 0.256, 0.514)]  # gush, left trickle
+# Falling water is foreground now, the same water as the pit: it takes the pit's tones.
+PIT_BOXES = [(0.0, 0.0, 1.0, 1.0)]
+# The pool on the ducts floor plus the lit gush above it: pit water takes these tones.
+POOL_BOXES = [(0.2, 0.91, 0.44, 0.99), (0.56, 0.91, 0.8, 0.99), (0.352, 0.503, 0.377, 0.556)]
+
+
+# name: (source file, kind, options)
+MANIFEST = {
+    # Characters are baked at their on-screen size (hitbox x 1.25) so they draw at
+    # scale 1: a fractional draw scale makes texels 2 or 3 px wide and they crawl.
+    "hero": ("hero.png", "strip", {"frames": 8, "height": 41 * ART_SCALE}),
+    # Scaled by frame 7 (standing up again) so Elia keeps his height across sheets.
+    "hero_jump": ("hero_jump.png", "strip", {"frames": 7, "height": 39 * ART_SCALE, "ref_frame": 6}),
+    "hero_run": ("hero_run.png", "strip", {"frames": 8, "height": 40 * ART_SCALE, "per_frame_height": False}),
+    "reject": ("reject.png", "strip", {"frames": 7, "height": 39 * ART_SCALE}),
+    "warden": ("warden.png", "strip", {"frames": 6, "height": 28 * ART_SCALE, "per_frame_height": False}),
+    # Scaled by the first walk frame: the raised lance of the wind-up stands above it.
+    "washer": ("washer.png", "strip", {"frames": 7, "height": 42 * ART_SCALE, "ref_frame": 0}),
+    # Knee-high to Elia, scaled by the sitting pose.
+    "ward_cat": ("ward_cat.png", "strip", {"frames": 6, "height": 15 * ART_SCALE, "ref_frame": 0}),
+    # Waist-high, scaled by the standing, sniffing pose.
+    "hound": ("hound.png", "strip", {"frames": 6, "height": 21 * ART_SCALE, "ref_frame": 0}),
+    "choir": ("choir.png", "strip", {"frames": 6, "height": 46 * ART_SCALE, "per_frame_height": False}),
+    # Boss: scaled by the hunched idle pose, about 1.6x Elia; the raised fists stand above it.
+    "gorilla": ("gorilla.png", "strip", {"frames": 6, "height": 66 * ART_SCALE, "ref_frame": 0, "gold": True}),
+    "props": ("props.png", "items", {"names": ["cradle", "altar", "terminal", "barrier", "fragments"],
+                                     "heights": {"cradle": 30, "altar": 40, "terminal": 38,
+                                                 "barrier": 48, "fragment": 14}}),
+    "ui_icons": ("ui_icons.png", "items", {"names": ["ui_brain", "ui_overdrive", "ui_dash", "ui_fragment"],
+                                           "heights": {"ui_brain": 17, "ui_overdrive": 9, "ui_dash": 8, "ui_fragment": 9}}),
+    # Standalone props drawn flat-bottomed, side-on; they replace the sheet's versions.
+    "terminal": ("terminal.png", "single", {"height": 40 * ART_SCALE}),
+    "pipes": ("pipes.png", "items", {"names": ["pipe_pour", "pipe_drip"],
+                                     "heights": {"pipe_pour": 40, "pipe_drip": 30}}),
+    "catwalk_strip": ("catwalk_strip.png", "single", {"height": 20 * ART_SCALE}),
+    "terrain": ("terrain.png", "single", {"height": 64 * ART_SCALE}),
+    "pipe_elbow": ("pipe_elbow.png", "single", {"height": 44 * ART_SCALE}),
+    "barrier_ends": ("barrier_ends.png", "items", {"names": ["barrier_floor", "barrier_ceiling"],
+                                                   "heights": {"barrier_floor": 20, "barrier_ceiling": 19}}),
+    "fragments": ("fragments.png", "strip", {"frames": 6, "height": 14 * ART_SCALE, "per_frame_height": False}),
+    "memory": ("memory.png", "strip", {"frames": 6, "height": 14 * ART_SCALE, "per_frame_height": False}),
+    "altar": ("altar.png", "single", {"height": 34 * ART_SCALE}),
+    "cradle": ("cradle.png", "single", {"height": 34 * ART_SCALE}),
+    # Three tiles wide, like every 'ggg' run in the layouts.
+    "pontoon": ("pontoon.png", "single", {"width": 48 * ART_SCALE}),
+    # Effects. fx_shock is painted on black and drawn additively.
+    "fx_shock": ("fx_shock.png", "strip", {"frames": 6, "height": 60 * ART_SCALE, "per_frame_height": False}),
+    "fx_pit": ("fx_pit.png", "bands", {"frames": 4, "height": 16 * ART_SCALE, "trim": 4}),
+    "fx_arc": ("fx_arc.png", "strip", {"frames": 4, "height": 84 * ART_SCALE, "per_frame_height": False,
+                                       "translucent": [(0.2, 0.45), (0.6, 0.72), (1.0, 0.92)]}),
+    "fx_pour": ("fx_pour.png", "strip", {"frames": 4, "height": 68 * ART_SCALE, "per_frame_height": False}),
+    "fx_water": ("fx_water.png", "strip", {"frames": 10, "height": 64 * ART_SCALE, "ref_frame": 0,
+                                           "groups": {"fx_stream": (0, 4), "fx_splash": (4, 10)},
+                                           "recolor": ("fx_pit", PIT_BOXES)}),
+    "bg_lab": ("bg_lab.png", "background", {}),
+    "bg_ducts": ("bg_ducts.png", "background", {}),
+    "bg_contain": ("bg_contain.png", "background", {}),
+    "bg_workshop": ("bg_workshop.png", "background", {}),
+    "bg_archive": ("bg_archive.png", "background", {}),
+    # Serbatoi della Piena (Act II).
+    "bg_sfioratore": ("bg_sfioratore.png", "background", {}),
+    "bg_vasca": ("bg_vasca.png", "background", {}),
+    "bg_pompe": ("bg_pompe.png", "background", {}),
+    "bg_galleria": ("bg_galleria.png", "background", {}),
+    "bg_cisterna": ("bg_cisterna.png", "background", {}),
+    "bg_camera_stagna": ("bg_camera_stagna.png", "background", {}),
+    "bg_vivaio": ("bg_vivaio.png", "background", {}),
+    "bg_colture": ("bg_colture.png", "background", {}),
+    "bg_pozzo": ("bg_pozzo.png", "background", {}),
+    "bg_recinto": ("bg_recinto.png", "background", {}),
+    "title": ("title.png", "background", {}),
+    "intro": ("intro.png", "background", {}),
+}
+
+
+def border_fill(passable: np.ndarray) -> np.ndarray:
+    """Cells of `passable` connected to the image border (4-neighbour flood fill)."""
+    h, w = passable.shape
+    seen = np.zeros((h, w), bool)
+    q: deque[tuple[int, int]] = deque()
+    for x in range(w):
+        for y in (0, h - 1):
+            if passable[y, x] and not seen[y, x]:
+                seen[y, x] = True
+                q.append((y, x))
+    for y in range(h):
+        for x in (0, w - 1):
+            if passable[y, x] and not seen[y, x]:
+                seen[y, x] = True
+                q.append((y, x))
+    while q:
+        y, x = q.popleft()
+        for ny, nx in ((y + 1, x), (y - 1, x), (y, x + 1), (y, x - 1)):
+            if 0 <= ny < h and 0 <= nx < w and passable[ny, nx] and not seen[ny, nx]:
+                seen[ny, nx] = True
+                q.append((ny, nx))
+    return seen
+
+
+def grow(mask: np.ndarray, r: int, value: bool) -> np.ndarray:
+    """Dilate (value=True) or erode (value=False) by r pixels with a 3x3 step."""
+    m = mask.copy()
+    for _ in range(r):
+        p = np.pad(m, 1, constant_values=not value)
+        stack = [p[1 + dy:p.shape[0] - 1 + dy, 1 + dx:p.shape[1] - 1 + dx]
+                 for dy in (-1, 0, 1) for dx in (-1, 0, 1)]
+        m = np.logical_or.reduce(stack) if value else np.logical_and.reduce(stack)
+    return m
+
+
+def key_background(img: Image.Image, tol: float = 13.0, seal: int = 8) -> np.ndarray:
+    """RGBA array with the border-connected background made transparent.
+
+    Dark clothes are almost the background colour, so a plain flood fill leaks into
+    them through gaps in the outline. The silhouette is closed by `seal` pixels
+    (about two painted pixels) before the outside is flood-filled, and the original
+    flood only decides the edge pixels the closing added.
+    """
+    a = np.asarray(img.convert("RGBA")).astype(np.int16)
+    corners = np.concatenate([a[:8, :8, :3].reshape(-1, 3), a[:8, -8:, :3].reshape(-1, 3),
+                              a[-8:, :8, :3].reshape(-1, 3), a[-8:, -8:, :3].reshape(-1, 3)])
+    bg = np.median(corners, axis=0)
+    if bg[0] > 180 and bg[2] > 180 and bg[1] < 90:
+        return key_magenta(a)
+    if bg.max() < 24:
+        # Glowing effects painted on black: drawn additively in game, so black is
+        # already "nothing"; only the dark haze around the glow is cut away.
+        out = a.astype(np.uint8)
+        out[:, :, 3] = np.where(a[:, :, :3].max(axis=2) > 34, 255, 0)
+        return out
+    close = np.sqrt(((a[:, :, :3] - bg) ** 2).sum(axis=2)) < tol
+    outside = border_fill(close)
+    figure = ~outside
+    sealed = grow(grow(figure, seal, True), seal, False)
+    outside_sealed = border_fill(~sealed)
+    # Keep everything inside the sealed silhouette; on its rim keep only real figure pixels.
+    rim = grow(sealed, 1, False) ^ sealed
+    keep = ~outside_sealed & ~(rim & outside)
+    out = a.astype(np.uint8)
+    out[~keep, 3] = 0
+    return out
+
+
+def key_magenta(a: np.ndarray) -> np.ndarray:
+    """Chroma key for sheets painted on #FF00FF: no colour in the art is near it,
+    so every magenta-dominant pixel goes, including the pink fringe on the edges."""
+    r, g, b = a[:, :, 0], a[:, :, 1], a[:, :, 2]
+    magenta = (r - g > 70) & (b - g > 70) & (np.abs(r - b) < 90)
+    out = a.astype(np.uint8)
+    out[magenta, 3] = 0
+    # Despill: edge pixels tinted by the backdrop lose the pink cast.
+    edge = grow(magenta, 2, True) & ~magenta
+    pink = edge & (r > g + 25) & (b > g + 25)
+    out[pink, 0] = np.minimum(r[pink], g[pink] + 20).astype(np.uint8)
+    out[pink, 2] = np.minimum(b[pink], g[pink] + 20).astype(np.uint8)
+    # The painter tints shadows with the backdrop: pull any magenta cast back to neutral.
+    cast = np.clip(np.minimum(out[:, :, 0], out[:, :, 2]).astype(np.int16) - out[:, :, 1], 0, None)
+    out[:, :, 0] = np.clip(out[:, :, 0] - cast * 0.85, 0, 255).astype(np.uint8)
+    out[:, :, 2] = np.clip(out[:, :, 2] - cast * 0.85, 0, 255).astype(np.uint8)
+    return out
+
+
+def split_columns(rgba: np.ndarray, count: int) -> list[tuple[int, int]]:
+    """Split into `count` horizontal spans separated by the widest empty gaps."""
+    occ = (rgba[:, :, 3] > 0).sum(axis=0) > 1
+    spans, start = [], None
+    for x, v in enumerate(occ):
+        if v and start is None:
+            start = x
+        elif not v and start is not None:
+            spans.append([start, x])
+            start = None
+    if start is not None:
+        spans.append([start, len(occ)])
+    spans = [s for s in spans if s[1] - s[0] > 3]  # drop stray specks
+    # Merge across the smallest gaps until the expected number of poses remains.
+    while len(spans) > count:
+        gaps = [spans[i + 1][0] - spans[i][1] for i in range(len(spans) - 1)]
+        i = int(np.argmin(gaps))
+        spans[i] = [spans[i][0], spans[i + 1][1]]
+        del spans[i + 1]
+    # Poses that touch: cut the widest span at its thinnest column (middle half only).
+    counts = (rgba[:, :, 3] > 0).sum(axis=0)
+    while len(spans) < count:
+        i = max(range(len(spans)), key=lambda j: spans[j][1] - spans[j][0])
+        a, b = spans[i]
+        q = (b - a) // 4
+        cut = a + q + int(np.argmin(counts[a + q:b - q]))
+        spans[i:i + 1] = [[a, cut], [cut, b]]
+    return [tuple(s) for s in spans]
+
+
+def split_figures(rgba: np.ndarray, count: int) -> list[np.ndarray]:
+    """Separate poses as connected shapes, not columns: a punch can reach into the
+    next pose's columns without touching it. The `count` largest shapes are the
+    bodies; every smaller piece (a loose fist, a boot tip) joins the body whose
+    bounding box is nearest. Returns one RGBA crop per pose, left to right."""
+    solid = rgba[:, :, 3] > 0
+    labels, n = ndimage.label(solid, structure=np.ones((3, 3)))
+    if n < count:
+        return [crop_alpha(rgba[:, a:b]) for a, b in split_columns(rgba, count)]
+    # Two poses that touch form one shape twice as wide as the others. A straight
+    # cut would slice a limb and hand it to the wrong pose, so erode the shape until
+    # it falls apart into two bodies, then grow each body back through the shape:
+    # every pixel returns to the body it is connected to.
+    for _ in range(count):
+        sizes = ndimage.sum(solid, labels, range(1, n + 1))
+        boxes = ndimage.find_objects(labels)
+        top = np.argsort(sizes)[::-1][:count]
+        widths = np.array([boxes[i][1].stop - boxes[i][1].start for i in top])
+        wide = int(np.argmax(widths))
+        if widths[wide] < 1.6 * np.median(widths):
+            break
+        i = int(top[wide])
+        ys, xs = boxes[i]
+        region = labels[ys, xs] == i + 1
+        seeds = None
+        for r in range(1, 40):
+            core, k = ndimage.label(ndimage.binary_erosion(region, iterations=r))
+            if k >= 2:
+                cs = ndimage.sum(core > 0, core, range(1, k + 1))
+                big = np.argsort(cs)[::-1][:2]
+                if cs[big[1]] > 0.15 * cs[big[0]]:
+                    seeds = np.where(core == big[0] + 1, 1, np.where(core == big[1] + 1, 2, 0))
+                    break
+        if seeds is None:
+            break
+        owner = seeds.copy()
+        while True:
+            grown = ndimage.grey_dilation(owner, size=(3, 3))
+            fill = region & (owner == 0) & (grown > 0)
+            if not fill.any():
+                break
+            owner[fill] = grown[fill]
+        n += 1
+        sub = labels[ys, xs]
+        sub[region & (owner == 2)] = n
+    sizes = ndimage.sum(solid, labels, range(1, n + 1))
+    boxes = ndimage.find_objects(labels)
+    order = np.argsort(sizes)[::-1]
+    bodies = sorted(order[:count], key=lambda i: boxes[i][1].start)
+    owner = {int(b): k for k, b in enumerate(bodies)}
+    for i in order[count:]:
+        if sizes[i] < 6:
+            continue  # speck
+        bi = boxes[i]
+        def gap(j):
+            bj = boxes[j]
+            dx = max(bj[1].start - bi[1].stop, bi[1].start - bj[1].stop, 0)
+            dy = max(bj[0].start - bi[0].stop, bi[0].start - bj[0].stop, 0)
+            return dx * dx + dy * dy
+        owner[int(i)] = owner[int(min(bodies, key=gap))]
+    poses = []
+    for k in range(count):
+        ids = [i + 1 for i, o in owner.items() if o == k]
+        mask = np.isin(labels, ids)
+        part = rgba.copy()
+        part[~mask, 3] = 0
+        poses.append(crop_alpha(part))
+    return poses
+
+
+def crop_alpha(rgba: np.ndarray) -> np.ndarray:
+    ys, xs = np.nonzero(rgba[:, :, 3])
+    return rgba[ys.min():ys.max() + 1, xs.min():xs.max() + 1]
+
+
+def scale_to(arr: np.ndarray, factor: float) -> Image.Image:
+    """BOX downscale to the texel grid with hard alpha. Colours are left for the
+    caller to quantize, so all frames of a sheet can share one palette."""
+    img = Image.fromarray(arr, "RGBA")
+    w, h = max(1, round(img.width * factor)), max(1, round(img.height * factor))
+    s = np.asarray(img.resize((w, h), Image.BOX)).copy()
+    solid = s[:, :, 3] > 110
+    # Orphan texels (fewer than 2 solid neighbours) read as dirt when the sprite moves;
+    # pinholes (4 solid neighbours) read as flicker.
+    pad = np.pad(solid, 1)
+    n4 = pad[:-2, 1:-1].astype(int) + pad[2:, 1:-1] + pad[1:-1, :-2] + pad[1:-1, 2:]
+    n8 = n4 + pad[:-2, :-2] + pad[:-2, 2:] + pad[2:, :-2] + pad[2:, 2:]
+    solid &= n8 >= 2
+    holes = ~solid & (n4 == 4)
+    if holes.any():
+        blur = np.asarray(Image.fromarray(s).filter(__import__("PIL.ImageFilter", fromlist=["x"]).BoxBlur(1)))
+        s[holes, :3] = blur[holes, :3]
+        solid |= holes
+    s[:, :, 3] = np.where(solid, 255, 0)
+    return Image.fromarray(s, "RGBA")
+
+
+def shared_palette(frames: list[Image.Image], colors: int = 64) -> list[Image.Image]:
+    """Quantize every frame with one palette so colours don't shift between frames."""
+    strip = Image.new("RGB", (sum(f.width for f in frames), max(f.height for f in frames)))
+    x = 0
+    for f in frames:
+        strip.paste(f.convert("RGB"), (x, 0), f)
+        x += f.width
+    pal = strip.quantize(colors=colors, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE)
+    out = []
+    for f in frames:
+        q = f.convert("RGB").quantize(palette=pal, dither=Image.Dither.NONE).convert("RGBA")
+        q.putalpha(f.getchannel("A"))
+        out.append(q)
+    return out
+
+
+def quantize(rgb: np.ndarray, colors: int, accent_share: float = 0.3, min_chroma: int = 24) -> np.ndarray:
+    """Limited palette, no dithering: flat clusters like hand-placed pixels.
+
+    Median cut weighs colours by pixel count, so on a plate that is mostly grey
+    wall the small saturated accents (monitor glow, lamps, rust, red LEDs) lose
+    their own entries and turn grey. Saturated pixels are given at least
+    `accent_share` of the weight when the palette is chosen; every pixel then
+    takes its nearest palette colour."""
+    flat = np.ascontiguousarray(rgb).reshape(-1, 3)
+    chroma = flat.max(1).astype(np.int16) - flat.min(1)
+    accent = flat[chroma >= min_chroma]
+    sample = flat
+    if len(accent):
+        reps = round((accent_share * len(flat) - len(accent)) / ((1 - accent_share) * len(accent)))
+        if reps > 0:
+            sample = np.concatenate([flat, np.repeat(accent, reps, axis=0)])
+    pal = Image.fromarray(sample[None], "RGB").quantize(
+        colors=colors, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE)
+    pal_rgb = np.array(pal.getpalette()[:colors * 3], np.int32).reshape(-1, 3)
+    out = np.empty_like(flat)
+    step = 65536
+    for i in range(0, len(flat), step):
+        c = flat[i:i + step].astype(np.int32)
+        out[i:i + step] = pal_rgb[((c[:, None, :] - pal_rgb[None]) ** 2).sum(2).argmin(1)]
+    return out.reshape(rgb.shape)
+
+
+# Palette.GOLD and its shadow / GOLD_HOT: the kintsugi seams of anything repaired like Elia.
+GOLD_RAMP = np.array([[0xa8, 0x74, 0x2a], [0xf2, 0xb8, 0x4b], [0xff, 0xe2, 0xa1]])
+
+
+def force_gold(raw: list[Image.Image], frames: list[Image.Image]) -> list[Image.Image]:
+    """Quantizing pulls painted gold toward orange-bronze and shares its few entries
+    with dust, mouths and warm highlights. Pick the seams on the unquantized frames
+    (`raw`), where gold is still a saturated yellow-orange, and snap only those texels
+    of `frames` to the game's gold ramp by brightness rank (shared by all frames)."""
+    masks, lums = [], []
+    for r_img in raw:
+        a = np.asarray(r_img.convert("RGBA")).astype(np.float32)
+        c = a[:, :, :3]
+        mx, mn = c.max(2), c.min(2)
+        sat = (mx - mn) / np.maximum(mx, 1)
+        r, g, b = c[:, :, 0], c[:, :, 1], c[:, :, 2]
+        # Hue 25-60 degrees: green between blue and red, well clear of both.
+        hue_ok = (r >= g) & (g - b >= 0.45 * (mx - mn))
+        masks.append((a[:, :, 3] > 0) & (sat >= 0.5) & (mx >= 110) & hue_ok)
+        lums.append(c @ np.array([0.3, 0.59, 0.11]))
+    vals = np.sort(np.concatenate([l[m] for l, m in zip(lums, masks)]))
+    if not len(vals):
+        return frames
+    lo, hi = vals[int(len(vals) * 0.3)], vals[int(len(vals) * 0.85)]
+    out = []
+    for f, m, l in zip(frames, masks, lums):
+        a = np.asarray(f).copy()
+        m &= a[:, :, 3] > 0
+        tone = np.where(l <= lo, 0, np.where(l < hi, 1, 2))
+        a[m, :3] = GOLD_RAMP[tone[m]]
+        out.append(Image.fromarray(a, "RGBA"))
+    return out
+
+
+def anchor_x(f: Image.Image) -> int:
+    """Body centre: mass centroid of the solid texels. A bounding-box centre jumps
+    whenever an arm reaches out; the centroid barely moves."""
+    al = np.asarray(f.getchannel("A")) > 0
+    xs = np.nonzero(al)[1]
+    return int(round(xs.mean())) if len(xs) else f.width // 2
+
+
+def pack(frames: list[Image.Image], anchored: bool = False) -> tuple[Image.Image, int, int]:
+    ch = max(f.height for f in frames) + 1
+    if anchored:
+        ax = [anchor_x(f) for f in frames]
+        half = max(max(a for a in ax), max(f.width - a for f, a in zip(frames, ax))) + 1
+        cw = half * 2
+        xs = [half - a for a in ax]
+    else:
+        cw = max(f.width for f in frames) + 2
+        xs = [(cw - f.width) // 2 for f in frames]
+    sheet = Image.new("RGBA", (cw * len(frames), ch), (0, 0, 0, 0))
+    for i, f in enumerate(frames):
+        sheet.alpha_composite(f, (i * cw + xs[i], ch - f.height))
+    return sheet, cw, ch
+
+
+def make_strip(name: str, src: Image.Image, opts: dict) -> dict:
+    rgba = key_background(src)
+    poses = split_figures(rgba, opts["frames"])
+    ref = max(p.shape[0] for p in poses) if opts.get("per_frame_height", True) is False \
+        else poses[0].shape[0]
+    if "ref_frame" in opts:
+        ref = poses[opts["ref_frame"]].shape[0]
+    factor = opts["height"] / ref
+    raw = [scale_to(p, factor) for p in poses]
+    frames = shared_palette(raw)
+    if opts.get("gold"):
+        frames = force_gold(raw, frames)
+    if "groups" in opts:
+        # One painting, several sheets at the same scale (e.g. streams + splashes).
+        info = {}
+        ramp = painted_ramp(*opts["recolor"]) if "recolor" in opts else None
+        if ramp is not None:
+            frames = [recolor(f, ramp) for f in frames]
+        for out, (i0, i1) in opts["groups"].items():
+            sheet, cw, ch = pack(frames[i0:i1], anchored=True)
+            sheet.save(OUT / f"{out}.png")
+            info[out] = {"cell": [cw, ch], "frames": i1 - i0}
+        return info
+    sheet, cw, ch = pack(frames, anchored=True)
+    sheet.save(OUT / f"{name}.png")
+    return {"cell": [cw, ch], "frames": opts["frames"]}
+
+
+def make_items(src: Image.Image, opts: dict) -> dict:
+    rgba = key_background(src)
+    names = opts["names"]
+    info = {}
+    for nm, (a, b) in zip(names, split_columns(rgba, len(names))):
+        if nm == "fragments":
+            # The shards touch each other: cut the block into 4 equal columns.
+            step = (b - a) / 4
+            parts = [crop_alpha(rgba[:, round(a + i * step):round(a + (i + 1) * step)]) for i in range(4)]
+            k = opts["heights"]["fragment"] * ART_SCALE / max(p.shape[0] for p in parts)
+            sheet, cw, ch = pack(shared_palette([scale_to(p, k) for p in parts]))
+            sheet.save(OUT / "fragments.png")
+            info[nm] = {"cell": [cw, ch], "frames": 4}
+            continue
+        part = crop_alpha(rgba[:, a:b])
+        img = shared_palette([scale_to(part, opts["heights"][nm] * ART_SCALE / part.shape[0])])[0]
+        img.save(OUT / f"{nm}.png")
+        info[nm] = [img.width, img.height]
+    return info
+
+
+def make_single(name: str, src: Image.Image, opts: dict) -> dict:
+    """One prop: the largest shape plus anything near it (cables), specks dropped,
+    trimmed so its lowest solid row is the bottom edge it stands on."""
+    rgba = key_background(src)
+    part = split_figures(rgba, 1)[0]
+    # "width" instead of "height" for props whose width is fixed by the level grid.
+    k = opts["width"] / part.shape[1] if "width" in opts else opts["height"] / part.shape[0]
+    img = shared_palette([scale_to(part, k)])[0]
+    img = img.crop(img.getbbox())
+    img.save(OUT / f"{name}.png")
+    return [img.width, img.height]
+
+
+def painted_ramp(src: str, boxes, n: int = 5) -> np.ndarray | None:
+    """n colours from dark to light, sampled inside `boxes` (UV) of an image: a
+    processed sprite in OUT ("fx_*", only its opaque texels, evenly by brightness),
+    or a painted plate in SRC/raw (only its brightest third, where the water is,
+    plus two dark tones for outlines)."""
+    sprite = src.startswith("fx_")
+    path = (OUT if sprite else SRC / "raw") / f"{src}.png"
+    if not path.exists():
+        return None
+    a = np.asarray(Image.open(path).convert("RGBA")).astype(np.float32)
+    h, w = a.shape[:2]
+    px = np.concatenate([a[int(y0 * h):int(y1 * h), int(x0 * w):int(x1 * w)].reshape(-1, 4)
+                         for x0, y0, x1, y1 in boxes])
+    px = px[px[:, 3] > 0][:, :3]
+    px = px[np.argsort(px @ np.array([0.3, 0.59, 0.11]))]
+    if sprite:
+        chunks = np.array_split(px, n)
+    else:
+        chunks = np.array_split(px[: len(px) // 3], 2) + np.array_split(px[2 * len(px) // 3:], n - 2)
+    return np.array([c.mean(axis=0) for c in chunks])
+
+
+def recolor(img: Image.Image, ramp: np.ndarray) -> Image.Image:
+    """Map each opaque texel by its brightness rank onto the ramp, then clean the
+    clusters: a texel with no 4-neighbour of its own tone takes its neighbours' most
+    common tone, so the result has solid shapes and no single-pixel speckle."""
+    a = np.asarray(img).copy()
+    solid = a[:, :, 3] > 0
+    lum = a[:, :, :3].astype(np.float32) @ np.array([0.3, 0.59, 0.11])
+    vals = np.sort(lum[solid])
+    idx = np.full(solid.shape, -1)
+    rank = np.searchsorted(vals, lum[solid]) / max(len(vals) - 1, 1)
+    idx[solid] = np.clip((rank * len(ramp)).astype(int), 0, len(ramp) - 1)
+    for _ in range(2):
+        pad = np.pad(idx, 1, constant_values=-1)
+        nb = np.stack([pad[:-2, 1:-1], pad[2:, 1:-1], pad[1:-1, :-2], pad[1:-1, 2:]])
+        lonely = solid & ~(nb == idx).any(axis=0)
+        for y, x in zip(*np.nonzero(lonely)):
+            v = nb[:, y, x][nb[:, y, x] >= 0]
+            if len(v):
+                idx[y, x] = np.bincount(v).argmax()
+    a[solid, :3] = ramp[idx[solid]].round().astype(np.uint8)
+    return Image.fromarray(a, "RGBA")
+
+
+def make_bands(name: str, src: Image.Image, opts: dict) -> dict:
+    """Frames painted as horizontal strips stacked top to bottom (a tiling water
+    surface): cut at the empty rows, crop all strips to one box, and pack them
+    side by side like any other strip."""
+    # The strips run off the image edges, so the corners can't be trusted to show
+    # the backdrop: this kind is always painted on magenta.
+    rgba = key_magenta(np.asarray(src.convert("RGBA")).astype(np.int16))
+    rows = rgba[:, :, 3].max(axis=1) > 0
+    spans, y = [], 0
+    while y < len(rows):
+        if rows[y]:
+            y0 = y
+            while y < len(rows) and rows[y]:
+                y += 1
+            if y - y0 > 8:
+                spans.append((y0, y))
+        y += 1
+    spans = sorted(spans, key=lambda s: s[1] - s[0], reverse=True)[:opts["frames"]]
+    spans.sort()
+    cols = np.nonzero(rgba[:, :, 3].max(axis=0) > 0)[0]
+    x0, x1 = cols.min() + opts.get("trim", 0), cols.max() + 1 - opts.get("trim", 0)
+    h = max(b - a for a, b in spans)
+    bands = []
+    for a, _ in spans:
+        band = rgba[a:a + h, x0:x1].copy()
+        band[:, :, 3] = np.where(rgba[a:a + h, x0:x1, 3] > 0, 255, 0)
+        bands.append(band)
+    factor = opts["height"] / h
+    frames = shared_palette([scale_to(b, factor) for b in bands])
+    ramp = painted_ramp(*opts["recolor"]) if "recolor" in opts else None
+    if ramp is not None:
+        frames = [recolor(f, ramp) for f in frames]
+    sheet, cw, ch = pack(frames)
+    sheet.save(OUT / f"{name}.png")
+    return {"cell": [cw, ch], "frames": len(frames)}
+
+
+def make_background(name: str, src: Image.Image, opts: dict) -> dict:
+    # 2 texels per world pixel, like the sprites: drawn at half scale in game.
+    w, h = opts.get("size", (640 * ART_SCALE, 360 * ART_SCALE))
+    img = src.convert("RGB")
+    s = max(w / img.width, h / img.height)
+    img = img.resize((round(img.width * s), round(img.height * s)), Image.BOX)
+    x, y = (img.width - w) // 2, (img.height - h) // 2
+    img = img.crop((x, y, x + w, y + h))
+    Image.fromarray(quantize(np.asarray(img), 64)).save(OUT / f"{name}.png")
+    return {"size": [w, h]}
+
+
+def make_translucent(path: Path, alphas) -> None:
+    """Water: by brightness rank of its opaque texels, the darkest part (the
+    painted outline and deep body) lets the wall show through, the highlights
+    stay solid. `alphas` = [(rank_upto, alpha), ...] from dark to light."""
+    a = np.asarray(Image.open(path).convert("RGBA")).copy()
+    op = a[:, :, 3] > 0
+    lum = a[:, :, :3].astype(np.float32) @ np.array([0.3, 0.59, 0.11])
+    vals = np.sort(lum[op])
+    alpha = np.full(lum.shape, 255, np.uint8)
+    lo = -1.0
+    for upto, al in alphas:
+        hi = vals[min(len(vals) - 1, int(upto * len(vals)))]
+        alpha[(lum > lo) & (lum <= hi)] = int(al * 255)
+        lo = hi
+    a[:, :, 3] = np.where(op, alpha, 0)
+    Image.fromarray(a, "RGBA").save(path)
+
+
+def main() -> None:
+    OUT.mkdir(parents=True, exist_ok=True)
+    report = json.loads((OUT / "report.json").read_text()) if (OUT / "report.json").exists() else {}
+    names = sys.argv[1:] or list(MANIFEST)
+    for name in names:
+        file, kind, opts = MANIFEST[name]
+        path = SRC / file
+        if not path.exists():
+            print(f"skip   {name:12s} (missing {file})")
+            continue
+        src = Image.open(path)
+        if kind == "strip":
+            report[name] = make_strip(name, src, opts)
+        elif kind == "items":
+            report[name] = make_items(src, opts)
+        elif kind == "bands":
+            report[name] = make_bands(name, src, opts)
+        elif kind == "single":
+            report[name] = make_single(name, src, opts)
+        else:
+            report[name] = make_background(name, src, opts)
+        if opts.get("translucent"):
+            make_translucent(OUT / f"{name}.png", opts["translucent"])
+        print(f"ok     {name:12s} {report[name]}")
+    (OUT / "report.json").write_text(json.dumps(report, indent=1))
+
+
+if __name__ == "__main__":
+    main()

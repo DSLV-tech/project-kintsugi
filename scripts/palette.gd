@@ -1,0 +1,28 @@
+class_name Palette
+## Biopunk palette: desaturated grey-greens, gold/amber reserved for the
+## protagonist and interactive points, cold cyan for electricity, red for hostiles.
+
+const BG := Color("161d1b")
+const BG_PANEL := Color("1d2624")
+const PIPE := Color("26302d")
+const PIPE_HI := Color("313d39")
+const CONCRETE := Color("4a5551")
+const CONCRETE_IN := Color("3a4441")
+const CONCRETE_TOP := Color("6d7c70")
+const CONCRETE_EDGE := Color("2d3533")
+const METAL := Color("5d6763")
+const GOLD := Color("f2b84b")
+const GOLD_HOT := Color("ffe2a1")
+const AMBER := Color("c98a2e")
+const ELECTRIC := Color("9fe8ff")
+const LIQUID := Color("12333a")
+const HOSTILE := Color("ff5a3c")
+const SKIN := Color("9aa59c")
+const JACKET := Color("2a2f33")
+const JACKET_HI := Color("3b4247")
+const PANTS := Color("50553f")
+const PANTS_DARK := Color("3e4232")
+const FIRMWARE := Color("7fd6c8")
+const ECO := Color("e8b062")
+const TEXT := Color("c9d1cb")
+const TEXT_DIM := Color("7d8a83")

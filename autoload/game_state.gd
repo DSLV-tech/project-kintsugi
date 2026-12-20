@@ -1,0 +1,335 @@
+extends Node
+## Global run state: Integrity, Overclock / Neural Overdrive, fragments,
+## unlocked grafts, collected pickups, ECO memories, visited rooms and checkpoint.
+## Also the save file (Continua) and the player's options.
+
+signal integrity_changed
+signal overclock_changed
+signal fragments_changed
+signal overdrive_changed(active: bool)
+signal overload
+signal ability_unlocked(id: String)
+signal room_entered(id: String)
+signal toast_requested(text: String)
+signal dialogue_requested(id: String)
+signal memory_collected(n: int)
+signal shake_requested(amount: float)
+
+const MAX_OVERCLOCK := 100.0
+const OVERDRIVE_MIN := 25.0
+const OVERDRIVE_DRAIN := 20.0
+const PASSIVE_REGEN := 4.0
+const PASSIVE_CAP := 30.0
+const REPAIR_COST := 10
+const OVERDRIVE_TIME_SCALE := 0.4
+const MEMORY_TOTAL := 16
+const OPTIONS_PATH := "user://options.cfg"
+
+var max_integrity := 5
+var integrity := 5
+var overclock := 30.0
+var fragments := 0
+var overdrive := false
+var abilities := {}
+var collected := {}
+var memories_read := {}  ## story beats and terminals already played, by dialogue id
+var memories := {}  ## ECO memories found, by their number in docs/script.md
+var visited_rooms := {}
+## Water level (world y) each room's valves last sent its flood to, by room id.
+var flood_levels := {}
+var current_room := ""
+var checkpoint_room := "lab"
+var input_lock_until := 0
+## Set by main once the player picks Riattiva or Continua in the real game.
+var autosave := false
+var save_path := "user://save.json"
+var volume := 0.8
+var fullscreen := false
+
+var _hitstop_active := false
+
+
+func _ready() -> void:
+	_setup_input()
+	_load_options()
+
+
+func _process(delta: float) -> void:
+	if overdrive:
+		add_overclock(-OVERDRIVE_DRAIN * delta)
+		if overclock <= 0.0:
+			set_overdrive(false)
+			overload.emit()
+	elif overclock < PASSIVE_CAP:
+		add_overclock(minf(PASSIVE_REGEN * delta, PASSIVE_CAP - overclock))
+
+
+## Time factor applied to enemies, projectiles and hazards (the "slowed world"
+## perceived by the overclocked AI).
+func world_time_scale() -> float:
+	return OVERDRIVE_TIME_SCALE if overdrive else 1.0
+
+
+func damage(amount: int) -> void:
+	integrity = maxi(integrity - amount, 0)
+	if overdrive:
+		add_overclock(-20.0)
+	integrity_changed.emit()
+
+
+func restore_full() -> void:
+	integrity = max_integrity
+	integrity_changed.emit()
+
+
+func can_repair() -> bool:
+	return integrity < max_integrity and fragments >= REPAIR_COST
+
+
+func repair() -> void:
+	if not can_repair():
+		return
+	fragments -= REPAIR_COST
+	integrity += 1
+	fragments_changed.emit()
+	integrity_changed.emit()
+
+
+func add_overclock(amount: float) -> void:
+	var before := overclock
+	overclock = clampf(overclock + amount, 0.0, MAX_OVERCLOCK)
+	if not is_equal_approx(before, overclock):
+		overclock_changed.emit()
+
+
+func toggle_overdrive() -> void:
+	if overdrive:
+		set_overdrive(false)
+	elif overclock >= OVERDRIVE_MIN:
+		set_overdrive(true)
+	else:
+		Sfx.play("deny")
+		toast("Overclock insufficiente")
+
+
+func set_overdrive(active: bool) -> void:
+	if overdrive == active:
+		return
+	overdrive = active
+	Sfx.play("overdrive_on" if active else "overdrive_off", 0.0)
+	Sfx.set_overdrive(active)
+	overdrive_changed.emit(active)
+
+
+func add_fragments(amount: int) -> void:
+	fragments += amount
+	fragments_changed.emit()
+
+
+func has_ability(id: String) -> bool:
+	return abilities.has(id)
+
+
+func unlock(id: String) -> void:
+	if abilities.has(id):
+		return
+	abilities[id] = true
+	ability_unlocked.emit(id)
+
+
+func enter_room(id: String) -> bool:
+	current_room = id
+	var first := not visited_rooms.has(id)
+	visited_rooms[id] = true
+	room_entered.emit(id)
+	save_game()
+	return first
+
+
+func collect_memory(n: int) -> void:
+	if memories.has(n):
+		return
+	memories[n] = true
+	toast("MEMORIA RECUPERATA")  # no count: it would reach a number the author keeps out
+	request_dialogue("memory_%d" % n)
+	memory_collected.emit(n)
+
+
+func toast(text: String) -> void:
+	toast_requested.emit(text)
+
+
+func request_dialogue(id: String) -> void:
+	memories_read[id] = true
+	dialogue_requested.emit(id)
+
+
+## Plays a story dialogue only the first time its moment happens.
+func story_beat(id: String) -> void:
+	if not memories_read.has(id):
+		request_dialogue(id)
+
+
+func shake(amount: float) -> void:
+	shake_requested.emit(amount)
+
+
+func lock_input(seconds: float) -> void:
+	input_lock_until = Time.get_ticks_msec() + int(seconds * 1000.0)
+
+
+func input_locked() -> bool:
+	return Time.get_ticks_msec() < input_lock_until
+
+
+## Freezes the whole game for a few milliseconds of real time on impact.
+func hitstop(duration: float) -> void:
+	if _hitstop_active:
+		return
+	_hitstop_active = true
+	Engine.time_scale = 0.05
+	await get_tree().create_timer(duration, true, false, true).timeout
+	Engine.time_scale = 1.0
+	_hitstop_active = false
+
+
+## Back to a fresh run, for "Torna al titolo". Options and the save path stay.
+func reset_run() -> void:
+	set_overdrive(false)
+	max_integrity = 5
+	integrity = max_integrity
+	overclock = 30.0
+	fragments = 0
+	abilities = {}
+	collected = {}
+	memories_read = {}
+	memories = {}
+	visited_rooms = {}
+	flood_levels = {}
+	current_room = ""
+	checkpoint_room = "lab"
+	input_lock_until = 0
+	autosave = false
+
+
+# --- Save file ------------------------------------------------------------------
+# A snapshot taken on entering a room and on resting in a cradle. Continua puts the
+# player back in the last cradle's room. Pickups made after the last snapshot are
+# back in place and their fragments are not counted, so the two never disagree.
+
+func has_save() -> bool:
+	return FileAccess.file_exists(save_path)
+
+
+func save_game() -> void:
+	if not autosave:
+		return
+	var data := {
+		"version": 1,
+		"fragments": fragments,
+		"abilities": abilities.keys(),
+		"collected": collected.keys(),
+		"memories": memories.keys(),
+		"story": memories_read.keys(),
+		"visited": visited_rooms.keys(),
+		"flood": flood_levels,
+		"checkpoint": checkpoint_room,
+	}
+	var file := FileAccess.open(save_path, FileAccess.WRITE)
+	if file:
+		file.store_string(JSON.stringify(data))
+
+
+func load_game() -> bool:
+	var file := FileAccess.open(save_path, FileAccess.READ)
+	if not file:
+		return false
+	var data: Variant = JSON.parse_string(file.get_as_text())
+	if not data is Dictionary or not RoomsData.ROOMS.has(data.get("checkpoint", "")):
+		return false
+	fragments = int(data.get("fragments", 0))
+	abilities = _set_of(data.get("abilities", []))
+	collected = _set_of(data.get("collected", []))
+	memories_read = _set_of(data.get("story", []))
+	visited_rooms = _set_of(data.get("visited", []))
+	flood_levels = {}
+	var flood: Variant = data.get("flood", {})
+	if flood is Dictionary:
+		for id in flood:
+			flood_levels[String(id)] = float(flood[id])
+	memories = {}
+	for n in data.get("memories", []):
+		memories[int(n)] = true  # JSON numbers come back as floats
+	checkpoint_room = String(data["checkpoint"])
+	return true
+
+
+func _set_of(items: Variant) -> Dictionary:
+	var d := {}
+	if items is Array:
+		for item in items:
+			d[String(item)] = true
+	return d
+
+
+# --- Options ----------------------------------------------------------------------
+
+func _load_options() -> void:
+	var cfg := ConfigFile.new()
+	if cfg.load(OPTIONS_PATH) == OK:
+		volume = clampf(float(cfg.get_value("audio", "volume", volume)), 0.0, 1.0)
+		fullscreen = bool(cfg.get_value("display", "fullscreen", fullscreen))
+	apply_volume()
+
+
+func save_options() -> void:
+	var cfg := ConfigFile.new()
+	cfg.set_value("audio", "volume", volume)
+	cfg.set_value("display", "fullscreen", fullscreen)
+	cfg.save(OPTIONS_PATH)
+
+
+func apply_volume() -> void:
+	AudioServer.set_bus_volume_db(0, linear_to_db(volume))
+	AudioServer.set_bus_mute(0, volume <= 0.0)
+
+
+## Only the real game applies it: tests and captures keep their own window.
+func apply_fullscreen() -> void:
+	DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN if fullscreen
+		else DisplayServer.WINDOW_MODE_WINDOWED)
+
+
+func _setup_input() -> void:
+	_bind("move_left", [KEY_A, KEY_LEFT], [JOY_BUTTON_DPAD_LEFT], JOY_AXIS_LEFT_X, -1.0)
+	_bind("move_right", [KEY_D, KEY_RIGHT], [JOY_BUTTON_DPAD_RIGHT], JOY_AXIS_LEFT_X, 1.0)
+	_bind("move_up", [KEY_W, KEY_UP], [JOY_BUTTON_DPAD_UP], JOY_AXIS_LEFT_Y, -1.0)
+	_bind("move_down", [KEY_S, KEY_DOWN], [JOY_BUTTON_DPAD_DOWN], JOY_AXIS_LEFT_Y, 1.0)
+	_bind("jump", [KEY_SPACE], [JOY_BUTTON_A])
+	_bind("attack", [KEY_J, KEY_X], [JOY_BUTTON_X])
+	_bind("dash", [KEY_K, KEY_SHIFT, KEY_C], [JOY_BUTTON_B])
+	_bind("overdrive", [KEY_L, KEY_Q], [JOY_BUTTON_RIGHT_SHOULDER])
+	_bind("grapple", [KEY_U], [], JOY_AXIS_TRIGGER_RIGHT, 1.0)
+	_bind("resin", [KEY_I], [], JOY_AXIS_TRIGGER_LEFT, 1.0)
+	_bind("interact", [KEY_E], [JOY_BUTTON_Y])
+	_bind("repair", [KEY_R], [JOY_BUTTON_LEFT_SHOULDER])
+	_bind("help", [KEY_F1, KEY_TAB], [JOY_BUTTON_BACK])
+	_bind("pause", [KEY_ESCAPE, KEY_P], [JOY_BUTTON_START])
+
+
+func _bind(action: String, keys: Array, buttons: Array, axis: int = -1, axis_value: float = 0.0) -> void:
+	if not InputMap.has_action(action):
+		InputMap.add_action(action)
+	for k in keys:
+		var ev := InputEventKey.new()
+		ev.physical_keycode = k
+		InputMap.action_add_event(action, ev)
+	for b in buttons:
+		var jb := InputEventJoypadButton.new()
+		jb.button_index = b
+		InputMap.action_add_event(action, jb)
+	if axis >= 0:
+		var jm := InputEventJoypadMotion.new()
+		jm.axis = axis
+		jm.axis_value = axis_value
+		InputMap.action_add_event(action, jm)

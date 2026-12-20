@@ -1,0 +1,149 @@
+class_name WardCat
+extends Enemy
+## A gatto da corsia: a pet-therapy robot cat left behind in the ruins.
+## A calm one ('F') sits and purrs; when Elia comes close it runs from him, and
+## leaves by a door if it reaches one. It is no enemy: no blows, no wire, no harm.
+## One with broken firmware ('Z') sits until Elia is on its level and near, then
+## arches its back, hisses and leaps at him claws first.
+## Origin at the centre of the body: feet at +HALF_H.
+
+const HALF_H := 6.0
+const GRAVITY := 800.0
+const FLEE_SPEED := 78.0
+const NEAR := Vector2(80.0, 40.0)  ## a calm cat runs when Elia is this close (dx, dy)
+const NOTICE := 110.0  ## and plays first_cat the first time he comes this close
+const CALM_AFTER := 1.2  ## seconds without Elia near before it sits again
+const SIGHT := 96.0  ## a feral cat's reach ahead, px
+const SIGHT_DY := 20.0
+const HISS := 0.5  ## telegraph before the leap, s
+const LEAP := Vector2(150.0, -170.0)
+const COOLDOWN := 1.2
+
+var feral := false
+var dir := -1.0
+var _t := 0.0
+var _fleeing := 0.0
+var _hiss := 0.0
+var _cool := 0.6
+var _leaping := false
+var _noticed := false
+
+
+func _init() -> void:
+	contact_size = Vector2(14, HALF_H * 2.0)
+	aim_box = Rect2(-9, -10, 18, 16)
+
+
+func _setup() -> void:
+	hp = 2
+	drop = 2
+	collision_mask = Layers.WORLD | Layers.ONEWAY
+	floor_snap_length = 4.0
+	if feral:
+		add_child(Fx.make_light(Palette.HOSTILE, 0.2, 0.15))
+	else:
+		# A calm cat is not a foe: out of the blows, the wire and the contact.
+		remove_from_group("enemy")
+		collision_layer = 0
+		contact.monitoring = false
+
+
+func _physics_process(delta: float) -> void:
+	if feral and (_shorted() or _glued(delta)):
+		return
+	var ts := GameState.world_time_scale()
+	var dt := delta * ts
+	_t += dt
+	var room := get_parent() as Room
+	var player := get_tree().get_first_node_in_group("player") as Player
+	var speed := 0.0
+	if feral:
+		speed = _feral(dt, player, room)
+	else:
+		speed = _calm(dt, player, room)
+		if is_queued_for_deletion():
+			return
+	_kb = move_toward(_kb, 0.0, 600.0 * delta)
+	if not _leaping:
+		velocity.x = dir * speed * ts + _kb
+	velocity.y = minf(velocity.y + GRAVITY * dt, 300.0)
+	move_and_slide()
+	if feral:
+		_touch_player()
+
+
+## Runs from Elia; out through a door if there is one ahead, else it turns.
+func _calm(dt: float, player: Player, room: Room) -> float:
+	if player == null or player.dead:
+		return 0.0
+	var d := player.global_position - global_position
+	if not _noticed and d.length() < NOTICE:
+		_noticed = true
+		GameState.story_beat.call_deferred("first_cat")
+	if absf(d.x) < NEAR.x and absf(d.y) < NEAR.y:
+		if _fleeing <= 0.0:
+			dir = -signf(d.x) if d.x != 0.0 else dir
+			Sfx.play("mew", 0.12)
+		_fleeing = CALM_AFTER
+	elif _fleeing > 0.0:
+		_fleeing -= dt
+	if _fleeing <= 0.0 or not is_on_floor() or room == null:
+		return 0.0
+	if room.is_door_at(global_position + Vector2(dir * 8.0, 0)):
+		queue_free()  # gone, into the next room
+		return 0.0
+	if _blocked(room):
+		dir = -dir  # cornered: it slips past him instead
+	return FLEE_SPEED
+
+
+## Hisses at Elia on its level, then leaps at him; lands, waits, again.
+func _feral(dt: float, player: Player, room: Room) -> float:
+	_cool = maxf(_cool - dt, 0.0)
+	if _leaping:
+		if is_on_floor() and velocity.y >= 0.0:
+			_leaping = false
+			_cool = COOLDOWN
+		return 0.0
+	if _hiss > 0.0:
+		_hiss -= dt
+		if _hiss <= 0.0 and is_on_floor():
+			_leaping = true
+			velocity = Vector2(dir * LEAP.x, LEAP.y)
+		return 0.0
+	if _cool <= 0.0 and _sees(player):
+		dir = signf(player.global_position.x - global_position.x)
+		_hiss = HISS
+		Sfx.play("hiss", 0.1)
+	return 0.0
+
+
+func _sees(player: Player) -> bool:
+	if player == null or player.dead:
+		return false
+	var d := player.global_position - global_position
+	return absf(d.x) < SIGHT and absf(d.y) < SIGHT_DY + HALF_H
+
+
+func _blocked(room: Room) -> bool:
+	return is_on_wall() or not room.is_ground_at(global_position + Vector2(dir * 8.0, HALF_H + 1.0))
+
+
+func _draw() -> void:
+	var art := Art.tex("ward_cat")
+	if art == null:
+		draw_rect(Rect2(-6, -HALF_H, 12, HALF_H * 2.0), _tint(Color("8a8f8c")))
+		return
+	# Sheet: sit, trot A, trot B, hiss, leap, hit. Painted facing left.
+	var f := 0
+	if _flash > 0.0 or broken:
+		f = 5
+	elif _leaping:
+		f = 4
+	elif _hiss > 0.0:
+		f = 3
+	elif absf(velocity.x) > 5.0:
+		f = 1 + int(_t * 10.0) % 2
+	draw_set_transform(Vector2.ZERO, 0.0, Vector2(-dir, 1.0))
+	Art.draw_frame(self, art, 6, f, Vector2(0, HALF_H), _tint(Color.WHITE), Art.CHARACTER)
+	draw_set_transform(Vector2.ZERO)
