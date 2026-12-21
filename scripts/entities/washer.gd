@@ -168,6 +168,14 @@ class Glob extends Area2D:
 			queue_free()
 
 	func _draw() -> void:
+		var art := Art.tex("acid_glob")
+		if art:
+			# Painted flying right with its trail behind: turned along its flight.
+			var size := Vector2(art.get_size()) / Art.SCALE
+			draw_set_transform(Vector2.ZERO, vel.angle())
+			draw_texture_rect(art, Rect2(Vector2(-size.x * 0.7, -size.y * 0.5), size), false)
+			draw_set_transform(Vector2.ZERO)
+			return
 		draw_circle(Vector2.ZERO, 2.5, Washer.ACID_DARK)
 		draw_circle(Vector2(-0.5, -0.5), 1.5, Washer.ACID)
 		draw_rect(Rect2(-1, -1.5, 0.5, 0.5), Washer.ACID_HI)
@@ -231,6 +239,12 @@ class Puddle extends Area2D:
 
 	func _draw() -> void:
 		if life < 1.0 and fmod(life, 0.2) < 0.08:
+			return
+		var art := Art.tex("acid_puddle")
+		if art:
+			# Stretched over the floor it spread on, flat bottom on the floor's top.
+			var h := art.get_height() / Art.SCALE
+			draw_texture_rect(art, Rect2(Vector2(left, -h), Vector2(right - left, h)), false)
 			return
 		# A flat pool one texel row at a time, thinner towards the ends, with
 		# bubbles that rise and pop along its surface.

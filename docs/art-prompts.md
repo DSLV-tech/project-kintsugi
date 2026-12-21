@@ -574,6 +574,21 @@ a single fat drop of glowing amber resin, a pale highlight top-left, darker brow
 drip under it. Compact and readable at 16 pixels. No text, no frame, no slot, no shadow.
 ```
 
+### Acido dei Lavandai: sputo, pozza, getto, onda (generato, nel gioco)
+
+Chat nuova, allegato `fx_water.png`. `fx_acid.png` → `acid_glob`, `acid_puddle`, `acid_beam`
+(segmento ripetuto lungo il getto del Capo), `acid_wave`. Il primo invio, col prompt lungo, si è
+perso senza creare la chat; il secondo, più corto, ha impiegato circa sei minuti.
+
+```text
+Generate an image. Copy ONLY the pixel art style of the attached sheet, on a flat #FF00FF magenta
+background. Paint 4 effects made of toxic yellow-green ACID (#b5c93a mid, #5d6b1d dark, #e7f38a
+highlights), on one row, far apart: 1) a round flying glob of acid; 2) a flat puddle of acid, six
+times as wide as tall, flat bottom; 3) a horizontal jet of acid, a seamless repeatable segment, four
+times as wide as tall; 4) a low wave of acid running right, high crest at its right front with drops
+over it, thin tail on the left, flat bottom. No text, no shadow, no ground.
+```
+
 ### Custode Primario (Archivio Clinico, Atto I)
 
 File: `custode.png` e `custode_b.png` (generati ed elaborati, nel gioco: `scripts/entities/custode.gd`).

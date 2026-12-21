@@ -273,6 +273,22 @@ func _draw() -> void:
 func _draw_beam() -> void:
 	var tx := 1.0 / Art.SCALE
 	var x := NOZZLE
+	var art := Art.tex("acid_beam")
+	if art:
+		# The painted segment repeated from the cannons to the wall, scrolling outwards.
+		var seg := Vector2(art.get_size()) / Art.SCALE
+		var run := _beam_end - NOZZLE
+		var scroll := fmod(_t * 120.0, seg.x)
+		draw_set_transform(Vector2.ZERO, 0.0, Vector2(dir, 1.0))
+		var at := -scroll
+		while at < run:
+			var a := maxf(at, 0.0)
+			var b := minf(at + seg.x, run)
+			var src := Rect2((a - at) * Art.SCALE, 0, (b - a) * Art.SCALE, art.get_height())
+			draw_texture_rect_region(art, Rect2(Vector2(NOZZLE + a, _beam_y - seg.y * 0.5), Vector2(b - a, seg.y)), src)
+			at += seg.x
+		draw_set_transform(Vector2.ZERO)
+		x = _beam_end
 	while x < _beam_end:
 		var w := sin(x * 0.35 - _t * 30.0)
 		var top := _beam_y - 2.5 + (tx if w > 0.3 else 0.0)
@@ -318,6 +334,15 @@ class AcidWave extends Node2D:
 	func _draw() -> void:
 		var tx := 1.0 / Art.SCALE
 		var fade := clampf((SPAN - _run) / 40.0, 0.0, 1.0)
+		var art := Art.tex("acid_wave")
+		if art:
+			# Painted running right, its front on the origin; the crest bobs a texel.
+			var size := Vector2(art.get_size()) / Art.SCALE
+			var bob := tx if int(_t * 12.0) % 2 == 0 else 0.0
+			draw_set_transform(Vector2(0, bob), 0.0, Vector2(dir, 1.0))
+			draw_texture_rect(art, Rect2(Vector2(2.0 - size.x, -size.y), size), false, Color(1, 1, 1, fade))
+			draw_set_transform(Vector2.ZERO)
+			return
 		for i in 14:
 			var x := -dir * i * tx * 2.0
 			var h := maxf(6.0 - i * 0.5, 1.0) + (tx if int(_t * 12.0 + i) % 2 == 0 else 0.0)

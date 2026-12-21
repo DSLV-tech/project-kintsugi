@@ -90,6 +90,11 @@ MANIFEST = {
                                                  "barrier": 48, "fragment": 14}}),
     "ui_icons": ("ui_icons.png", "items", {"names": ["ui_brain", "ui_overdrive", "ui_dash", "ui_fragment"],
                                            "heights": {"ui_brain": 17, "ui_overdrive": 9, "ui_dash": 8, "ui_fragment": 9}}),
+    # The Lavandai's acid: the spat glob, the puddle it leaves, the Capo's jet (a segment
+    # repeated along it) and the wave his stomp sends along the floor (front on the right).
+    "fx_acid": ("fx_acid.png", "items", {"names": ["acid_glob", "acid_puddle", "acid_beam", "acid_wave"],
+                                         "heights": {"acid_glob": 5, "acid_puddle": 4, "acid_beam": 5,
+                                                     "acid_wave": 10}}),
     # The Filo d'oro and pistola a resina slots, drawn from "ui_icons" as reference.
     "ui_icons_b": ("ui_icons_b.png", "items", {"names": ["ui_grapple", "ui_resin"],
                                                "heights": {"ui_grapple": 9, "ui_resin": 9}}),
