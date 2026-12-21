@@ -19,6 +19,7 @@ G=~/Downloads/Godot-4.7.2-standard/Godot.app/Contents/MacOS/Godot
 $G --headless --import --path .                      # dopo ogni nuova immagine
 $G --headless --path . res://tests/smoke_test.tscn   # deve dare RESULT: PASS
 $G --headless --path . res://tests/flow_test.tscn    # titolo, pausa, Torna al titolo, Continua
+$G --headless --path . res://tests/doors_test.tscn   # tutte le porte: collegamenti, punti d'arrivo, e lo scatto all'indietro durante la dissolvenza
 $G --headless --path . res://tests/grapple_test.tscn # Filo d'oro nelle stanze di prova, e le porte fra loro
 $G --headless --path . res://tests/flood_test.tscn   # acqua della Piena, valvole, galleggiante
 $G --headless --path . res://tests/serbatoi_test.tscn # i Serbatoi dall'Archivio alla Cisterna, salto per salto

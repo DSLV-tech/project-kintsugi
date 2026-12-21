@@ -16,6 +16,7 @@ var height := 0
 var spawns := {}
 var door_rects := {}  ## digit -> the doorway, room px
 var _shutters := {}  ## door digit -> its Shutter, while one is down
+var _door_areas := {}  ## Area2D -> [target room, target door]
 
 var backdrop: Backdrop  # painted, animated background (null: procedural one)
 var flood: Flood = null  # the Piena's water, when the room's data has "flood"
@@ -37,6 +38,7 @@ func build(room_id: String, room_info: Dictionary) -> void:
 	for r in rows:
 		grid.append(String(r).rpad(width))
 	_build_solids()
+	_build_bounds()
 	_build_one_way()
 	_build_flood()
 	_build_runs()
@@ -157,6 +159,17 @@ func _build_solids() -> void:
 		_add_rect_shape(body, Rect2(Vector2(r.position) * TILE, Vector2(r.size) * TILE))
 
 
+## A wall just outside the left and right edges: a doorway is one tile deep and
+## nobody goes past it, even while a room change is already under way.
+func _build_bounds() -> void:
+	var body := StaticBody2D.new()
+	body.collision_layer = Layers.WORLD
+	body.collision_mask = 0
+	add_child(body)
+	for x in [-TILE, width * TILE]:
+		_add_rect_shape(body, Rect2(x, -TILE * 4, TILE, (height + 8) * TILE))
+
+
 func _build_one_way() -> void:
 	var body := StaticBody2D.new()
 	body.collision_layer = Layers.ONEWAY
@@ -265,8 +278,22 @@ func _build_doors() -> void:
 		area.collision_mask = Layers.PLAYER
 		area.monitorable = false
 		_add_rect_shape(area, px)
-		area.body_entered.connect(_on_door_body.bind(String(link[0]), String(link[1])))
 		add_child(area)
+		_door_areas[area] = [String(link[0]), String(link[1])]
+
+
+## Asked every frame, not only on entering: a door touched while a room change
+## or a death is still under way (the game ignores it then) leads on as soon as
+## the game listens again, and Elia never stays stuck in the doorway.
+func _physics_process(_delta: float) -> void:
+	var player := get_tree().get_first_node_in_group("player") as Player
+	if player == null:
+		return
+	for area: Area2D in _door_areas:
+		if area.overlaps_body(player):
+			var link: Array = _door_areas[area]
+			door_entered.emit(link[0], link[1])
+			return
 
 
 ## Shuts every doorway behind a steel Shutter (a boss fight), or opens them again.
@@ -292,6 +319,15 @@ func _shut(digit: String, already: bool) -> void:
 	sh.position = px.position + Vector2(TILE if px.position.x == 0 else -TILE, 0)
 	add_child(sh)
 	_shutters[digit] = sh
+	# Elia just in from that door stands where the shutter falls: it would shut
+	# him inside the steel. He is set down on the room's side of it.
+	if already or not is_inside_tree():
+		return
+	var player := get_tree().get_first_node_in_group("player") as Player
+	if player and player.room == self:
+		var body := Rect2(player.global_position - Vector2(5, 22), Vector2(10, 22))
+		if body.intersects(Rect2(sh.position, sh.size)):
+			player.global_position.x = sh.position.x + (sh.size.x + 6 if px.position.x == 0 else -6)
 
 
 ## Each rectangle of 'X' cells (as wide as its first row, as tall as that width
@@ -319,11 +355,6 @@ func _build_cracked() -> void:
 			c.size = Vector2(w, h) * TILE
 			c.position = Vector2(x, y) * TILE
 			add_child(c)
-
-
-func _on_door_body(body: Node2D, target_room: String, target_door: String) -> void:
-	if body is Player:
-		door_entered.emit(target_room, target_door)
 
 
 func _spawn_entities() -> void:
