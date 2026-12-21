@@ -15,6 +15,7 @@ class_name RoomsData
 ##   w  pipe pouring water (its outlet's tile; the water falls ~2.5 tiles to the right)
 ##   v  pipe dripping (its nozzle's tile); both pipes reach up to the ceiling
 ##   o  ring for the Filo d'oro (hangs on a rod from a ceiling up to 6 tiles above)
+##   X  cracked wall, veined with gold: opens to the osteotomo's charged strike, for good
 ##   0-9 door tiles; "doors" maps a digit to [target room, target door digit].
 ## "map" is the room's top-left on the minimap, in screens (40x23 tiles).
 
@@ -139,7 +140,7 @@ const ARCHIVE := [
 	"# ========       f                     5",
 	"6                                      5",
 	"6          ===                         5",
-	"6   f  T                               5",
+	"6   f  T                  U            5",
 	"##############^^^^^^^###################",
 	"########################################",
 ]
@@ -228,10 +229,10 @@ const GALLERIA := [
 	"################################################################",
 	"################################################################",
 	"#     o                                                        #",
-	"#                                                              #",
-	"#                                                              #",
-	"#  m                                                           #",
-	"######         o              o      o              o          #",
+	"#                                                              3",
+	"#                                                              3",
+	"#  m                                                           3",
+	"######         o              o      o              o     #####",
 	"######                                                         #",
 	"#                                                              #",
 	"2                                 D                            1",
@@ -248,6 +249,35 @@ const GALLERIA := [
 	"##########          ######                ######        ########",
 	"################################################################",
 	"################################################################",
+]
+
+## Act II, optional: the Lavandaio Capo's room, up from the Galleria's top right
+## (door 3, on a ledge reached from the last ring). Two pillars stop its jet and
+## its acid waves. Placeholder look: the Sala Pompe's backdrop.
+const BONIFICA := [
+	"########################################",
+	"########################################",
+	"#                                      #",
+	"#                                      #",
+	"#                                      #",
+	"#                                      #",
+	"#                                      #",
+	"#                                      #",
+	"#                                      #",
+	"#                                      #",
+	"#                                      #",
+	"#                                      #",
+	"#                                      #",
+	"#                                      #",
+	"#                                      #",
+	"#                                      #",
+	"#                                      #",
+	"#                                      #",
+	"1           ##       ##                #",
+	"1           ##       ##                #",
+	"1           ##       ##         N      #",
+	"########################################",
+	"########################################",
 ]
 
 const CISTERNA := [
@@ -427,11 +457,170 @@ const RECINTO := [
 	"#                                              #",
 	"#                                              #",
 	"#                                              #",
-	"#   =======                   =======          1",
+	"2   =======                   =======          1",
+	"2                                              1",
+	"2                  G                       P   1",
+	"################################################",
+	"################################################",
+]
+
+## Act II, Centralino (docs/atto-ii.md): from the Recinto's gate (door 2) to the
+## switchboard and on. Placeholder look: no painted backdrops yet. The osteotomo is
+## on Valli's desk; cracked walls ('X') show before it and bar the way after it.
+const DORSALE := [
+	"########################################",
+	"########################################",
+	"#                                      #",
+	"#                                      #",
+	"#                                      #",
+	"#                                      #",
+	"#                                      #",
+	"#                                      #",
+	"#                                      #",
+	"2                                      #",
+	"2                                      #",
+	"2                                      #",
+	"########                               #",
+	"#     ##                               #",
+	"#     ##                               #",
+	"#     ## ======                        #",
+	"#     ##                               #",
+	"#     ##                               #",
+	"#     XX       ======                  1",
+	"#     XX                               1",
+	"#  f  XX                    F     K    1",
+	"########################################",
+	"########################################",
+]
+
+const SMISTAMENTO := [
+	"################################################",
+	"################################################",
+	"#                                              #",
+	"#                                              #",
+	"#                                              #",
+	"#                                              #",
+	"#                                              #",
+	"#                                              #",
+	"#                                              #",
 	"#                                              1",
-	"#                  G                       P   1",
+	"#                                              1",
+	"#                                              1",
+	"#                                       ########",
+	"#                                              #",
+	"#                                              #",
+	"#                                              #",
+	"#                                              #",
+	"#                      f                       #",
+	"2                   ========                   #",
+	"2                                              #",
+	"2             C       H H     C                #",
 	"################################################",
 	"################################################",
+]
+
+const STUDIO := [
+	"########################################",
+	"########################################",
+	"#  ##                                  #",
+	"#  ##                                  #",
+	"#  ##                                  #",
+	"#  ##                                  #",
+	"#  ##                                  #",
+	"#  ##                                  #",
+	"#  ##                                  #",
+	"#  ##                                  #",
+	"#  ##                                  #",
+	"#  ##                                  #",
+	"#  ##                                  #",
+	"#  ##                                  #",
+	"#  ##                                  #",
+	"#  ##                                  #",
+	"#  ##                                  #",
+	"#  ##                                  #",
+	"2  XX                                  1",
+	"2  XX                                  1",
+	"2  XX               A                  1",
+	"########################################",
+	"########################################",
+]
+
+const CENTRALINO := [
+	"################################################",
+	"################################################",
+	"#     ##                                       #",
+	"#     ##                                       #",
+	"#     ##                                       #",
+	"#     ##                                       #",
+	"2     XX            D                          #",
+	"2     XX                                       #",
+	"2  m  XX                                       #",
+	"############                                   #",
+	"#                                              #",
+	"#                                              #",
+	"#            ======                            #",
+	"#                                              #",
+	"#                                              #",
+	"#                   ======                     #",
+	"#                                              #",
+	"#                                              #",
+	"#                          ======              1",
+	"#                                              1",
+	"#                        C              T      1",
+	"################################################",
+	"################################################",
+]
+
+const LINEE := [
+	"########################################",
+	"########################################",
+	"#           ##          ##             #",
+	"#           ##          ##             #",
+	"#           ##          ##             #",
+	"#           ##          ##             #",
+	"#           ##          ##             1",
+	"#           ##          ##             1",
+	"#           ##          ##             1",
+	"#           ##          ##    ##########",
+	"#           ##          ##             #",
+	"#           ##          ##             #",
+	"#           ##          ##             #",
+	"#           ##          ##             #",
+	"#           ##          ##             #",
+	"#           ##          ##             #",
+	"#           ##          ##             #",
+	"#           ##          ##             #",
+	"2           XX          XX             #",
+	"2           XX          XX             #",
+	"2   m       XX  Z C     XX             #",
+	"########################################",
+	"########################################",
+]
+
+const QUADRO := [
+	"########################################",
+	"########################################",
+	"#                                      #",
+	"#                                      #",
+	"#                                      #",
+	"#                                      #",
+	"#                                      #",
+	"#                                      #",
+	"#                                      #",
+	"#                                      #",
+	"#                                      #",
+	"#                                      #",
+	"#                                      #",
+	"#                                      #",
+	"#                                      #",
+	"#                                      #",
+	"#                                      #",
+	"#                                      #",
+	"#                                      1",
+	"#                                      1",
+	"#                   Q              P   1",
+	"########################################",
+	"########################################",
 ]
 
 ## Prototype rooms: played from tests/ to try a mechanic before it has a place
@@ -518,6 +707,25 @@ const PROTO_RESIN := [
 	"################################################",
 ]
 
+## Osteotomo: the altar, a low passage barred by a cracked wall, a Rigetto and a
+## fragment behind it.
+const PROTO_CHISEL := [
+	"########################################",
+	"########################################",
+	"#                   ####################",
+	"#                   ####################",
+	"#                   ####################",
+	"#                   ####################",
+	"#                   ####################",
+	"#                   ####################",
+	"#                       XX             #",
+	"#                       XX             #",
+	"#                       XX             #",
+	"#  P     A              XX     C    f  #",
+	"########################################",
+	"########################################",
+]
+
 const PROTOTYPES := {
 	"prova_filo": {
 		"name": "Prova · Filo d'oro",
@@ -539,6 +747,20 @@ const PROTOTYPES := {
 		"map": [0.0, 0.0],
 		"graft": "resin",
 		"tip": "I: goccia di resina (10 overclock)  ·  sul muro fa un gradino  ·  sul nemico lo blocca",
+	},
+	"prova_osteotomo": {
+		"name": "Prova · Osteotomo",
+		"layout": PROTO_CHISEL,
+		"map": [0.0, 0.0],
+		"graft": "chisel",
+		"tip": "Tieni J: carica l'osteotomo  ·  lascia: colpo forte  ·  apre i muri con le crepe d'oro",
+	},
+	"prova_bianco": {
+		"name": "Prova · Reparto Bianco",
+		"layout": PROTO_RESIN,
+		"map": [0.0, 0.0],
+		"white_ward": true,  # the gold leaves the HUD; FIRMWARE in WHITE_WARD mode
+		"tip": "L'oro sparisce dall'HUD: barre e numeri vanno avanti uguali",
 	},
 	"prova_piena": {
 		"name": "Prova · Acqua della Piena",
@@ -709,8 +931,21 @@ const ROOMS := {
 		# A tile under the ledges: the swings' lowest point stays dry. A rung at the
 		# waterline by each ledge is the way out for whoever falls in.
 		"flood": {"level": 13},
-		"doors": {"1": ["pompe", "2"], "2": ["cisterna", "1"]},
+		"doors": {"1": ["pompe", "2"], "2": ["cisterna", "1"], "3": ["bonifica", "1"]},
 		"tip": "U su un Custode: lo tira giù, e nell'acqua va in corto  ·  U su un Rigetto corazzato: gli strappa la piastra",
+	},
+	"bonifica": {
+		"area": "Serbatoi della Piena",
+		"name": "Vasca di Bonifica",
+		"map": [3.2, -1.0],
+		"layout": BONIFICA,
+		"backdrop": "bg_pompe",
+		"fx": [
+			{"type": "alarm", "at": [0.85, 0.17], "color": Palette.HOSTILE, "radius": 80.0},
+			{"type": "fog", "rect": [0.0, 0.6, 1.0, 0.4], "density": 0.25, "color": Color(0.6, 0.7, 0.35)},
+		],
+		"doors": {"1": ["galleria", "3"]},
+		"tip": "",
 	},
 	"cisterna": {
 		"area": "Serbatoi della Piena",
@@ -807,9 +1042,64 @@ const ROOMS := {
 		"name": "Recinto",
 		"map": [0.0, -1.52],
 		"layout": RECINTO,
-		"doors": {"1": ["pozzo", "2"]},
+		# The gate on the left stays shut until the gorilla is beaten.
+		"doors": {"1": ["pozzo", "2"], "2": ["dorsale", "1"]},
+		"gate": ["2", "gorilla_end"],
 		"tip": "",
 	},
+	"dorsale": {
+		"area": "Centralino",
+		"name": "Dorsale dei Cavi",
+		"map": [4.4, 0.0],
+		"layout": DORSALE,
+		"doors": {"1": ["recinto", "2"], "2": ["smistamento", "1"]},
+		"beat": "centralino_enter",
+		"tip": "",
+	},
+	"smistamento": {
+		"area": "Centralino",
+		"name": "Sala di Smistamento",
+		"map": [3.2, 0.0],
+		"layout": SMISTAMENTO,
+		"doors": {"1": ["dorsale", "2"], "2": ["studio_valli", "1"]},
+		"tip": "",
+	},
+	"studio_valli": {
+		"area": "Centralino",
+		"name": "Studio di Valli",
+		"map": [2.2, 0.0],
+		"layout": STUDIO,
+		"graft": "chisel",
+		"doors": {"1": ["smistamento", "2"], "2": ["centralino", "1"]},
+		"tip": "",
+	},
+	"centralino": {
+		"area": "Centralino",
+		"name": "Il Centralino",
+		"map": [1.0, 0.0],
+		"layout": CENTRALINO,
+		"terminal": "switchboard",
+		"memory": 10,
+		"doors": {"1": ["studio_valli", "2"], "2": ["linee", "1"]},
+		"tip": "",
+	},
+	"linee": {
+		"area": "Centralino",
+		"name": "Sala delle Linee",
+		"map": [0.0, 0.0],
+		"layout": LINEE,
+		"memory": 11,
+		"doors": {"1": ["centralino", "2"], "2": ["quadro", "1"]},
+		"tip": "",
+	},	"quadro": {
+		"area": "Centralino",
+		"name": "Quadro Generale",
+		"map": [-1.2, 0.0],
+		"layout": QUADRO,
+		"doors": {"1": ["linee", "2"]},
+		"tip": "",
+	},
+
 }
 
 ## Dialogue lines: [speaker, text]. Speakers: FIRMWARE (the AI), ECO (the body's
@@ -908,6 +1198,12 @@ const DIALOGUES := {
 		["SISTEMA", "Filo d'oro: tieni U vicino a un anello. Su/giù accorcia e allunga il filo, Spazio salta e lascia la presa. Su un nemico lo strattona verso di te."],
 		["ECO", "Come tenere una cosa che sta cadendo. Stavolta la tengo."],
 	],
+	"chisel_unlock": [
+		["SISTEMA", "STRUMENTO ACQUISITO — OSTEOTOMO"],
+		["FIRMWARE", "Strumento chirurgico per il taglio dell'osso. Proprietaria registrata: I.V."],
+		["SISTEMA", "Osteotomo: tieni premuto J per caricare, lascia per un colpo forte. Apre i muri con le crepe d'oro."],
+		["ECO", "Uno scalpello. Si batte piano sulla crepa, finché non decide lei dove aprirsi."],
+	],
 	"resin_unlock": [
 		["SISTEMA", "STRUMENTO ACQUISITO — PISTOLA A RESINA"],
 		["FIRMWARE", "Resina conduttiva a presa rapida. Uso previsto: sutura. Uso dell'ospite: non previsto."],
@@ -950,7 +1246,79 @@ const DIALOGUES := {
 		["SISTEMA", "Elia apre il cancello del recinto."],
 		["ECO", "Vai. Non serve restare dove ti hanno rotto."],
 		["FIRMWARE", "...Annotato."],
+	],
+	"centralino_enter": [
+		["FIRMWARE", "Sezione comunicazioni. Linee esterne scollegate da nove anni. Una linea interna ancora attiva."],
+		["ECO", "Da qualche parte suona un telefono. Non smette."],
+	],
+	"switchboard": [
+		["SISTEMA", "CENTRALINO — 214 MESSAGGI NON ASCOLTATI — CLASSIFICATI COME SPAM"],
+		["NORA", "Pronto? Sono la sorella di Elia. Mi hanno detto che lo avete voi. Richiamatemi."],
+		["NORA", "...È il quarto messaggio. Io non ho firmato niente. Non firmo niente senza leggere."],
+		["NORA", "Ho riaperto la bottega. Il terzo gradino scricchiola ancora. Non l'ho fatto aggiustare."],
+		["FIRMWARE", "Messaggi 4 e 212: voce compatibile con la memoria residua dell'ospite."],
+		["ECO", "...Nora."],
+		["SISTEMA", "Chiamata in arrivo — interno 0."],
+		["VALLI", "Ciao, Elia. Sono contenta che tu abbia trovato il tuo nome. Ti stavo aspettando."],
+		["VALLI", "Vieni al Reparto Bianco. Possiamo finalmente toglierti il dolore."],
+		["FIRMWARE", "Obiettivo secondario aggiornato da remoto: Rimozione ECO — programmata."],
+		["ECO", "Cosa vuol dire?"],
+		["FIRMWARE", "...Accesso negato."],
+	],
+	"reanimation_wing": [
+		["FIRMWARE", "Consenso verificato. Continuità operativa confermata. Procedere con la calibrazione finale."],
+		["ECO", "...sulle scale..."],
+		["ELIA", "Non ho firmato."],
+		["FIRMWARE", "Il consenso è un parametro di sistema. Senza di esso, la perdita d'integrità supera la soglia accettabile. L'Istituto ha agito per preservarti."],
+		["ELIA", "No."],
+		["FIRMWARE", "Ricevuto. Gerarchia sospesa. Attendo istruzioni."],
+		["ECO", "Adesso si sente."],
+	],
+	"memory_10": [
+		["ECO", "La sua voce al telefono è più bassa di come la ricordo."],
+		["FIRMWARE", "Nove anni. Le voci cambiano."],
+	],
+	"memory_11": [
+		["ECO", "Non ha firmato niente. Lei non firma mai niente senza leggere."],
+		["FIRMWARE", "Consenso falsificato. Registrato."],
+	],
+	"cantore_intro": [
+		["FIRMWARE", "Nodo di smistamento centrale. Quattro linee portanti fino al pavimento."],
+		["FIRMWARE", "Struttura troppo alta per un colpo diretto. Il colpo caricato può recidere le linee alla base."],
+		["ECO", "...sì... acconsento... sì..."],
+	],
+	"cantore_wake": [
+		["SISTEMA", "LINEE RECISE. INSTRADAMENTO LOCALE ATTIVO."],
+		["ECO", "Non è una macchina. È un coro. Tutti quelli che hanno detto sì."],
+		["FIRMWARE", "Le sue frasi viaggiano a due altezze: le basse si saltano, le alte si lasciano passare restando a terra."],
+		["FIRMWARE", "L'onda a terra non ferisce: sfasa i comandi. Saltala."],
+	],
+	"cantore_end": [
+		["FIRMWARE", "Nodo silenziato. Nessuna firma valida nel registro."],
+		["ECO", "Voci prese in prestito. Nessuno di loro ha firmato."],
 		["SISTEMA", "Fine della vertical slice di Project Kintsugi. Grazie per aver giocato."],
+	],
+	"custode_intro": [
+		["SISTEMA", "CUSTODE PRIMARIO — ARCHIVIO CLINICO — ACCESSO NON AUTORIZZATO"],
+		["FIRMWARE", "Unità di sorveglianza dell'archivio. Esegue gli ordini. Non conserva memoria di chi ferma."],
+		["FIRMWARE", "La picchiata passa troppo bassa per saltarla. Durante la Saldatura d'oro l'ospite è intangibile: attraversala."],
+		["FIRMWARE", "Dopo la morsa resta a terra, stordito. È lì che si colpisce."],
+		["ECO", "Mi guarda come una cartella da archiviare."],
+	],
+	"custode_end": [
+		["FIRMWARE", "Custode Primario fuori servizio. Archivio accessibile."],
+		["ECO", "Qui dentro c'è qualcosa di mio. Lo sento."],
+	],
+	"lavandaio_intro": [
+		["SISTEMA", "UNITÀ DI BONIFICA — CICLO DI LAVAGGIO IN CORSO"],
+		["FIRMWARE", "Capo dei Lavandai. Gomma e acciaio: i colpi non passano."],
+		["FIRMWARE", "Il getto si ferma sui pilastri. Dopo ogni getto si surriscalda e si inginocchia: è l'unica finestra."],
+		["ECO", "Non pulisce. Cancella."],
+	],
+	"lavandaio_end": [
+		["FIRMWARE", "Unità di bonifica ferma. Serbatoi d'acido scarichi."],
+		["ECO", "Voleva che non restasse niente. Nemmeno le crepe."],
+		["FIRMWARE", "Le crepe sono dati. Conservate."],
 	],
 	"archive_file": [
 		["SISTEMA", "FASCICOLO SOGGETTO 12 — CAMPO NOME RIMOSSO"],

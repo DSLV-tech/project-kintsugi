@@ -7,7 +7,7 @@ extends Node
 
 func _ready() -> void:
 	GameState.unlock("dash")
-	for beat in ["intro", "first_reject", "first_cradle", "first_repair", "dash_unlock", "archive_file", "lab_log"]:
+	for beat in ["intro", "first_reject", "first_cradle", "first_repair", "dash_unlock", "archive_file", "lab_log", "custode_end"]:
 		GameState.memories_read[beat] = true
 	GameState.checkpoint_room = "sfioratore"  # dying before a cradle restarts at the Piena's door
 	var main: Node = load("res://scenes/main.tscn").instantiate()

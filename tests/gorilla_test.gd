@@ -94,7 +94,8 @@ func _run() -> void:
 	_check(spoke and GameState.memories_read.has("gorilla_intro"), "coming near plays gorilla_intro")
 	await _close_dialogue()
 	var shut := _of(Shutter)
-	_check(shut.size() == 1, "a shutter drops in front of the door")
+	shut.sort_custom(func(a: Node2D, b: Node2D) -> bool: return a.position.x > b.position.x)
+	_check(shut.size() == 2, "a shutter drops in front of the door, the gate on the left stays shut (%d)" % shut.size())
 	var walked := p.global_position.x
 	p.global_position.x = shut[0].global_position.x - 24.0
 	Input.action_press("move_right")

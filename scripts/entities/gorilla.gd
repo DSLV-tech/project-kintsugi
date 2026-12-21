@@ -31,6 +31,7 @@ const TITLE := "Prototipo P-3"  ## its name on the HUD's boss bar
 var dir := -1.0
 var state := State.WALK
 var _t := 0.0
+var _seam_t := 0.0  ## the pose of the gold seams taking a blow, s left
 var _state_t := 0.0
 var _cool := 1.0
 var _angry := false
@@ -56,6 +57,7 @@ func _physics_process(delta: float) -> void:
 	var ts := GameState.world_time_scale()
 	var dt := delta * ts
 	_t += dt
+	_seam_t = maxf(_seam_t - dt, 0.0)
 	var player := get_tree().get_first_node_in_group("player") as Player
 	if state == State.BEATEN:
 		_beaten(delta)
@@ -124,6 +126,12 @@ func _pound() -> void:
 	GameState.shake(0.6)
 	Fx.burst(get_parent(), feet + Vector2(dir * 18.0, -2), Palette.ELECTRIC, 8, 80.0)
 	Fx.burst(get_parent(), feet + Vector2(dir * 18.0, -2), Palette.CONCRETE_TOP, 12, 90.0)
+	if Art.tex("fx_gorilla"):  # painted impact, growing (fx_gorilla 0-2)
+		# +4: the sheet's lowest rows are only stray grit, the dust mass starts above them.
+		SheetFx.play(get_parent(), feet + Vector2(dir * 18.0, 4), "fx_gorilla", 6, 0, 2, 14.0, dir < 0.0)
+	else:
+		Ring.spawn(get_parent(), feet + Vector2(dir * 18.0, 0), Palette.CONCRETE_TOP, 44.0, 0.28, false)
+	GameState.hitstop(0.05)
 	for side in [-1.0, 1.0]:
 		var w := Shockwave.new()
 		w.position = get_parent().to_local(feet + Vector2(side * 20.0, 0))
@@ -159,7 +167,13 @@ func hit(dmg: int, from: Vector2) -> void:
 	if _glue_t <= 0.0:
 		# The gold seams take the blow.
 		Sfx.play("clank")
+		_seam_t = 0.3
 		Fx.burst(get_parent(), global_position + Vector2(0, -10), Palette.GOLD_HOT, 4, 60.0)
+		var at := global_position + Vector2(signf(from.x - global_position.x) * 16.0, -14)
+		if Art.tex("fx_gorilla"):  # the seams' gold flash (fx_gorilla 5), held 0.2 s
+			SheetFx.play(get_parent(), at + Vector2(0, 18), "fx_gorilla", 6, 5, 5, 5.0, false, true)
+		else:
+			Ring.spawn(get_parent(), at, Palette.GOLD_HOT, 18.0, 1.0, true)
 		return
 	hp -= dmg
 	_flash = 0.12
@@ -188,6 +202,8 @@ func _die() -> void:
 	GameState.add_fragments(drop)
 	Fx.burst(get_parent(), global_position, Palette.GOLD, 16, 110.0)
 	GameState.story_beat.call_deferred("gorilla_end")
+	_flash = 0.0
+	queue_redraw()  # the dialogue pauses the tree: draw it lying down, unflashed, before that
 
 
 ## Sits for a moment, then knuckle-walks out to the left, through the gate.
@@ -214,23 +230,44 @@ func _draw() -> void:
 	if art == null:
 		draw_rect(Rect2(-20, -HALF_H, 40, HALF_H * 2.0), _tint(Color("4a4f4c")))
 		return
-	# Sheet: idle, walk, chest beat, fists raised, pound, glued. Painted facing left.
+	# Sheet A (gorilla.png): idle, walk, chest beat, fists raised, pound, glued.
+	# Sheet B (gorilla_b.png): breathing in, walk, roar, leap, seams taking a blow, lying beaten.
+	# Same scale and feet; both painted facing left.
+	var b := Art.tex("gorilla_b")
+	var sheet := art
 	var f := 0
-	if _glue_t > 0.0:
+	var beat := int(_t * 4.0) % 4
+	if state == State.BEATEN:
+		if b:
+			sheet = b
+			f = 5
+	elif _glue_t > 0.0:
 		f = 5
 	elif state == State.ROAR:
-		f = 2
+		f = 2  # chest beat and roar in turn
+		if b and int(_t * 3.0) % 2 == 1:
+			sheet = b
+	elif state == State.LEAP and b and not is_on_floor():
+		sheet = b
+		f = 3
 	elif state == State.RAISE or state == State.LEAP:
 		f = 3
 	elif state == State.RECOVER:
 		f = 4
-	elif absf(velocity.x) > 5.0:
-		f = 1 if int(_t * 4.0) % 2 == 0 else 0
+	elif b and _seam_t > 0.0:
+		sheet = b
+		f = 4
+	elif absf(velocity.x) > 5.0:  # walk A1, A0, B1, A0
+		f = [1, 0, 1, 0][beat]
+		if b and beat == 2:
+			sheet = b
+	elif b and int(_t * 1.5) % 2 == 1:  # breathing: A0 out, B0 in
+		sheet = b
 	var glow := Color.WHITE
 	if _angry and state != State.BEATEN:
 		glow = Color.WHITE.lerp(Palette.GOLD_HOT, 0.25 + 0.15 * sin(_t * 8.0))
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2(-dir, 1.0))
-	Art.draw_frame(self, art, 6, f, Vector2(0, HALF_H), _tint(glow), Art.CHARACTER)
+	Art.draw_frame(self, sheet, 6, f, Vector2(0, HALF_H), _tint(glow), Art.CHARACTER)
 	draw_set_transform(Vector2.ZERO)
 
 
@@ -259,7 +296,79 @@ class Shockwave extends Node2D:
 			player.hurt(1, global_position - Vector2(dir * 10.0, 0))
 		queue_redraw()
 
+	## A crest of floor chunks rolling out, a crack left in the floor behind it and
+	## dust in its wake; all on the texel grid. The crack's zigzag follows world x,
+	## so it stays put on the floor while the crest moves on.
 	func _draw() -> void:
-		var pts := PackedVector2Array([Vector2(-dir * 8.0, 0), Vector2(dir * 2.0, -HEIGHT), Vector2(dir * 6.0, 0)])
-		draw_colored_polygon(pts, Palette.CONCRETE_TOP)
-		draw_polyline(PackedVector2Array([pts[0], pts[1], pts[2]]), Palette.HOSTILE, 1.0)
+		var tx := 1.0 / Art.SCALE
+		var back := minf(_run, 64.0)
+		var x := 0.0
+		while x < back:
+			var wx := global_position.x - dir * x
+			var dy := tx if int(floorf(wx / 3.0)) % 2 == 0 else 0.0
+			draw_rect(Rect2(Vector2(-dir * x - 1.5, -tx + dy), Vector2(1.5, tx)), Color("0d1011", 1.0 - x / 64.0))
+			x += 1.5
+		var art := Art.tex("fx_gorilla")
+		if art:  # the painted crest (fx_gorilla 3-4), painted rolling right
+			draw_set_transform(Vector2.ZERO, 0.0, Vector2(dir, 1.0))
+			# +4.5: the crest's dense bottom is 7 texels above its cell's; sit it on the floor.
+			Art.draw_frame(self, art, 6, 3 + int(_run / 14.0) % 2, Vector2(-6.0, 4.5))
+			draw_set_transform(Vector2.ZERO)
+			return
+		for j in 4:  # dust rising behind the crest
+			var up := fmod(_run * 0.15 + j * 0.8, 3.0)
+			var at := (Vector2(-dir * (5.0 + j * 4.0), -2.0 - up) * Art.SCALE).round() * tx
+			draw_rect(Rect2(at, Vector2(2.5, 2.0)), Color(Palette.CONCRETE_TOP, 0.55 - j * 0.12))
+		for j in 3:  # chunks of floor hopping over the front
+			var hop := absf(sin(_run * 0.11 + j * 2.1)) * (HEIGHT - 3.0) * (1.0 - j * 0.3)
+			var size := Vector2(5.0 - j, 3.5 - j * 0.5)
+			var at := (Vector2(dir * (2.0 - j * 3.5), -hop - size.y) * Art.SCALE).round() * tx
+			draw_rect(Rect2(at - Vector2(size.x * 0.5, 0), size), Palette.CONCRETE_TOP)
+			draw_rect(Rect2(at + Vector2(-size.x * 0.5, size.y - tx), Vector2(size.x, tx)), Palette.CONCRETE_EDGE)
+		# The front edge glints hostile on the floor: this is what hurts.
+		draw_rect(Rect2(Vector2(dir * 5.0 - 0.75, -3.0), Vector2(1.5, 3.0)), Palette.HOSTILE)
+
+
+## A ring of dust kicked up by the pound (upper half, flattened), or the gold
+## seams' flash taking a blow (whole); broken into puffs on the texel grid.
+class Ring extends Node2D:
+	const LIFE := 0.35
+
+	var color := Palette.CONCRETE_TOP
+	var reach := 40.0
+	var flat := 0.3  ## height / width
+	var full := false
+	var _t := 0.0
+
+	static func spawn(parent: Node, at: Vector2, c: Color, r: float, f: float, whole: bool) -> void:
+		var ring := Ring.new()
+		ring.color = c
+		ring.reach = r
+		ring.flat = f
+		ring.full = whole
+		parent.add_child(ring)
+		ring.global_position = at
+
+	func _process(delta: float) -> void:
+		_t += delta
+		if _t >= LIFE:
+			queue_free()
+			return
+		queue_redraw()
+
+	func _draw() -> void:
+		var k := _t / LIFE
+		var r := 4.0 + reach * (1.0 - pow(1.0 - k, 3.0))
+		var c := Color(color, 1.0 - k * k)
+		var n := maxi(int(r * 2.0), 8)
+		var start := 0.0 if full else PI
+		var span := TAU if full else PI
+		for i in n + 1:
+			if i % 3 == 1:
+				continue  # puffs, not a stroke
+			var ang := start + span * i / n
+			var p := Vector2i((Vector2(cos(ang) * r, sin(ang) * r * flat) * Art.SCALE).round())
+			for d in [Vector2i.ZERO, Vector2i(1, 0), Vector2i(0, 1), Vector2i(1, 1)]:  # 2x2 puffs
+				Art.texel(self, p + d, c)
+			if not full:
+				Art.texel(self, p + Vector2i(0, 2), Color(c, c.a * 0.5))

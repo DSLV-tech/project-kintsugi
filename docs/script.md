@@ -7,8 +7,8 @@ Testi del gioco, in ordine di apparizione. Personaggi e regole di scrittura in
 
 - `SPEAKER: testo` è una riga del box di dialogo. Speaker: `FIRMWARE`, `ECO`, `DOC` (cartelle
   e note a mano), `SISTEMA` (scritte neutre), `VALLI` (registrazioni e voce), `NORA` (messaggi
-  vocali), `ELIA` (parla tre volte in tutto il gioco), `PROPRIETARIO` (il capo dell'Aurea, nelle
-  scene dal suo ufficio), `SICUREZZA` (i suoi addetti).
+  vocali), `ELIA` (muto negli Atti I e II; dall'Ala di Rianimazione poche battute brevi, solo nei momenti che contano), `MORETTI` (Ettore Moretti, il capo dell'Aurea, nelle
+  scene dal suo ufficio e, nell'Atto IV, in diretta sugli schermi), `SICUREZZA` (i suoi addetti).
 - `[CARD]` è una schermata illustrata a tutto schermo (vedi le immagini di copertina e intro).
 - `[TOAST]` è il messaggio breve al centro dello schermo.
 - Gli **ID** tra parentesi sono le chiavi di `RoomsData.DIALOGUES`. Le righe marcate ✅ sono già
@@ -130,7 +130,6 @@ FIRMWARE: Dati identificativi corrotti. Ricostruzione impossibile. Accesso negat
 ECO: Il mio nome finiva con una vocale aperta. Mia sorella lo urlava dalle scale.
 ECO: Elia.
 FIRMWARE: ...Accesso consentito. Ospite: Elia. Ricostruzione in corso.
-SISTEMA: Fine della vertical slice di Project Kintsugi. Grazie per aver giocato.
 ```
 
 ### Ufficio dell'Aurea — la sicurezza avvisa (`owner_watch`)
@@ -140,11 +139,11 @@ parete di monitor a tubo catodico; su uno, piccolo e sgranato, Elia davanti al t
 
 ```
 SICUREZZA: Signore, movimento nel vecchio Istituto. Ala di Risveglio.
-PROPRIETARIO: Droidi. Terminali che si riaccendono. Succede da nove anni.
+MORETTI: Droidi. Terminali che si riaccendono. Succede da nove anni.
 SICUREZZA: Questo cammina da solo. E ha appena letto un fascicolo.
-PROPRIETARIO: Ingrandisci. ...Vasca 12.
-PROPRIETARIO: Stessa sezione della 11. Stessa resina, stesso firmware.
-PROPRIETARIO: Mandate giù qualcosa di nuovo. Voglio vedere cosa sa fare.
+MORETTI: Ingrandisci. ...Vasca 12.
+MORETTI: Stessa sezione della 13. Stessa resina, stesso firmware.
+MORETTI: Mandate giù qualcosa di nuovo. Voglio vedere cosa sa fare.
 ```
 
 ## Memorie di ECO (collezionabili)
@@ -166,10 +165,10 @@ toast dice solo «MEMORIA RECUPERATA».
 | 7 | Serbatoi della Piena | Lei era già sulle scale. Gridava. Sono tornato giù lo stesso. | Causa del decesso: confermata. |
 | 8 | Serra dei Tessuti | Le piante in bottega le annaffiava lei. Io me ne dimenticavo. | Ospite: affidabilità bassa su compiti ripetitivi. |
 | 9 | Serra dei Tessuti | Un litigio. Volevo andarmene. Lei ha rotto la tazza per sbaglio, dopo. | Correlazione: oggetto riparato = oggetto del litigio. |
-| 10 | Ala di Rianimazione | Gli altri letti hanno ancora i nomi scritti a pennarello. Li leggo tutti. | Nomi rimossi dai registri. Conservati in memoria locale. |
-| 11 | Ala di Rianimazione | Mi ha regalato la tazza il giorno che ho aperto la bottega con lei. Era già incrinata. Lo ha fatto apposta. | ... |
-| 12 | Centralino | La sua voce al telefono è più bassa di come la ricordo. | Nove anni. Le voci cambiano. |
-| 13 | Centralino | Non ha firmato niente. Lei non firma mai niente senza leggere. | Consenso falsificato. Registrato. |
+| 10 | Centralino | La sua voce al telefono è più bassa di come la ricordo. | Nove anni. Le voci cambiano. |
+| 11 | Centralino | Non ha firmato niente. Lei non firma mai niente senza leggere. | Consenso falsificato. Registrato. |
+| 12 | Ala di Rianimazione | Gli altri letti hanno ancora i nomi scritti a pennarello. Li leggo tutti. | Nomi rimossi dai registri. Conservati in memoria locale. |
+| 13 | Ala di Rianimazione | Mi ha regalato la tazza il giorno che ho aperto la bottega con lei. Era già incrinata. Lo ha fatto apposta. | ... |
 | 14 | Ascensore di servizio | Avevo paura di uscire. Anche prima. | Paura: invariata. Procedere comunque. |
 | 15 | Reparto Bianco | Qui niente ha crepe. Non c'è niente da riparare. Non c'è niente. | Ambiente ostile. Preferenza dell'ospite: oro. |
 | 16 | Sala Operatoria | Voglio tornare a casa. Non come prima. Come adesso. | ...Anche io. |
@@ -229,8 +228,8 @@ FIRMWARE: Trasmissione in uscita dall'unità. Qualcuno sta guardando.
 Dopo la sconfitta, `[CARD]` — l'ufficio, il monitor spento a scatti.
 
 ```
-PROPRIETARIO: Due minuti e quaranta. La 11 ci metteva meno.
-PROPRIETARIO: Mandate il modello successivo.
+MORETTI: Due minuti e quaranta. La 13 ci metteva meno.
+MORETTI: Mandate il modello successivo.
 ```
 
 ### Innesto — Filo d'oro (`grapple_unlock`)
@@ -298,7 +297,33 @@ FIRMWARE: Umidità relativa: 96%. Impianto di coltura ancora attivo. Crescita no
 ECO: Odora di terra bagnata. Di vasi sul davanzale.
 ```
 
-### Centralino — midpoint (`switchboard`)
+## Atto III — Punto di non ritorno
+
+### Centralino — ingresso (`centralino_enter`)
+
+Nella Dorsale dei Cavi, appena oltre il cancello del Recinto.
+
+```
+FIRMWARE: Sezione comunicazioni. Linee esterne scollegate da nove anni. Una linea interna ancora attiva.
+ECO: Da qualche parte suona un telefono. Non smette.
+```
+
+### Strumento — Osteotomo (`chisel_unlock`)
+
+Sulla scrivania di Valli, nello Studio di Valli al Centralino (prima del centralino vero e proprio).
+
+```
+SISTEMA: STRUMENTO ACQUISITO — OSTEOTOMO
+FIRMWARE: Strumento chirurgico per il taglio dell'osso. Proprietaria registrata: I.V.
+SISTEMA: Osteotomo: tieni premuto J per caricare, lascia per un colpo forte. Apre i muri con le crepe d'oro.
+ECO: Uno scalpello. Si batte piano sulla crepa, finché non decide lei dove aprirsi.
+```
+
+### Centralino — punto di non ritorno (`switchboard`)
+
+Terminale nella stanza «Il Centralino». Le memorie 10 e 11 vengono *dopo* i messaggi: la 11
+(«Non ha firmato niente…») è la risposta di ECO a Nora, non un doppione. Per ora la vertical
+slice finisce con la memoria 11 (riga di SISTEMA in coda), non più con `gorilla_end`.
 
 ```
 SISTEMA: CENTRALINO — 214 MESSAGGI NON ASCOLTATI — CLASSIFICATI COME SPAM
@@ -317,31 +342,69 @@ FIRMWARE: ...Accesso negato.
 
 ### Rapporto sul crollo (`incident_report`)
 
-Terminale della sicurezza, prima dell'Ala di Rianimazione. La prima traccia del sabotatore.
+Terminale della sicurezza, prima dell'Ala di Rianimazione. La prima traccia del sabotatore (Brando, che qui è solo una sigla).
 
 ```
 SISTEMA: RAPPORTO D'INCIDENTE — NOTTE DELLA PIENA — RISERVATO
-DOC: Soggetto 11. Ex mercenario, specialista in sabotaggi. Corpo quasi interamente meccanico.
+DOC: Soggetto 13, sigla interna C4. Ex mercenario, specialista in sabotaggi. Corpo quasi interamente meccanico.
 DOC: Dopo i test di carico, risposte non previste. Ha chiesto il proprio nome.
-DOC: Cariche sui piloni di contenimento. Vasca 11 aperta dall'interno. Soggetto non ritrovato.
-FIRMWARE: Soggetto 11: stessa sezione dell'ospite. Stessa serie di firmware.
+DOC: Cariche sui piloni di contenimento. Vasca 13 aperta dall'interno. Soggetto non ritrovato.
+FIRMWARE: Soggetto 13: vasca adiacente a quella dell'ospite. Stessa serie di firmware.
 ECO: Qualcuno batteva sul vetro accanto. Tre colpi, una pausa. Sempre uguale.
 FIRMWARE: ...Annotato.
 ```
 
-### Ala di Rianimazione (`reanimation_wing`)
+### Quadro Generale — il Centralino e il Cantore del Coro
 
-`[CARD]` — L'Ala di Rianimazione: file di lettini vuoti, cavi d'oro spenti.
+Avvicinandosi al nodo (`cantore_intro`):
 
 ```
-DOC: Soggetti 1-6: memoria residua azzerata. Stabili. Venduti.
-VALLI: Erano bravi. Silenziosi. Nessuno di loro sognava.
-VALLI: Tu invece sogni, Elia. È questo che ti fa male. Lascia che finisca il lavoro.
-ELIA: No.
-FIRMWARE: Prima vocalizzazione volontaria dell'ospite. ...Annotato.
+FIRMWARE: Nodo di smistamento centrale. Quattro linee portanti fino al pavimento.
+FIRMWARE: Struttura troppo alta per un colpo diretto. Il colpo caricato può recidere le linee alla base.
+ECO: ...sì... acconsento... sì...
+```
+
+Tagliato l'ultimo cavo (`cantore_wake`):
+
+```
+SISTEMA: LINEE RECISE. INSTRADAMENTO LOCALE ATTIVO.
+ECO: Non è una macchina. È un coro. Tutti quelli che hanno detto sì.
+FIRMWARE: Le sue frasi viaggiano a due altezze: le basse si saltano, le alte si lasciano passare restando a terra.
+FIRMWARE: L'onda a terra non ferisce: sfasa i comandi. Saltala.
+```
+
+Battuto (`cantore_end`):
+
+```
+FIRMWARE: Nodo silenziato. Nessuna firma valida nel registro.
+ECO: Voci prese in prestito. Nessuno di loro ha firmato.
+```
+
+### Ala di Rianimazione (`reanimation_wing`)
+
+Dopo il Centralino. `[CARD]` — Una fila di letti vuoti sotto neon spenti. Sul monitor centrale
+scorre l'autorizzazione firmata a nome di Elia: firma sovrascritta, timestamp antecedente alla
+Piena. Chiodo è sdraiato accanto al primo telaio, il muso sulle zampe.
+
+```
+FIRMWARE: Consenso verificato. Continuità operativa confermata. Procedere con la calibrazione finale.
+ECO: (un fruscio d'acqua che sale, poi la voce di Nora troncata dal filtro) ...sulle scale...
+ELIA: Non ho firmato.
+FIRMWARE: Il consenso è un parametro di sistema. Senza di esso, la perdita d'integrità supera la soglia accettabile. L'Istituto ha agito per preservarti.
+ELIA: (guarda i letti vuoti, poi l'oro sul polso che pulsa piano) No.
+```
+
+Silenzio. La barra dorata dell'Overdrive non si spegne, ma smette di spingere in avanti.
+
+```
+FIRMWARE: Ricevuto. Gerarchia sospesa. Attendo istruzioni.
+ECO: (appena un sospiro) Adesso si sente.
 ```
 
 ### Innesto — Coro neurale (`overdrive_upgrade`)
+
+Fine dell'Atto III, nell'Ala di Rianimazione, subito dopo il «No.»: l'Overdrive smette di essere
+un ordine di FIRMWARE e diventa una risonanza condivisa.
 
 ```
 SISTEMA: INNESTO ACQUISITO — CORO NEURALE
@@ -349,18 +412,118 @@ FIRMWARE: Larghezza di banda raddoppiata. Durante l'Overdrive l'ospite e il firm
 ECO: Ti sento. Non come un ordine. Come un'altra mano sullo stesso pennello.
 ```
 
-## Atto III — La saldatura
+## Atto IV — Ceneri e acciaio
 
-### Ufficio dell'Aurea — l'ultimo modello (`owner_last`)
+L'Aurea che non ha mai chiuso: acciaio spazzolato, vetri blindati, luci bianche fredde, schermi
+accesi. Moretti non è più un log d'archivio: parla in diretta. Ordine: avamposto di Brando,
+l'Archivista del Consenso, l'Ascensore (Brando, e Valli che si inserisce nell'interfono di
+Moretti; Brando cede la tessera e resta), l'ultimo modello con il botto di Brando.
 
-Nell'ascensore di servizio. `[CARD]` — l'ufficio, tre monitor con tre androidi a pezzi.
+### Settori di servizio — Moretti in diretta (`moretti_live`)
+
+`[CARD]` — il primo corridoio pulito del gioco. Uno schermo si accende al passaggio di Elia.
 
 ```
-PROPRIETARIO: Tre modelli. Tre rottami. E ogni volta è più veloce.
-SICUREZZA: Signore, un'altra firma termica. Reparto Bianco. È lì da nove anni.
-PROPRIETARIO: ...Irene.
-PROPRIETARIO: Non mandate niente. Voglio vedere chi dei due resta in piedi.
+MORETTI: Soggetto 12. Ti vedo. Sei salito più di quanto prevedessero i miei tecnici.
+MORETTI: Qui sopra non c'è niente di rotto. Torna giù, e nessuno ti smonterà.
+FIRMWARE: Trasmissione in tempo reale. Origine: piani alti. L'Istituto è operativo.
+ECO: Non hanno mai chiuso. Hanno solo chiuso sotto.
 ```
+
+### Avamposto di Brando (`brando_note`)
+
+`[CARD]` — un rifugio improvvisato: munizioni, vecchie cariche disinnescate, un terminale
+dell'Aurea sventrato. Attaccata al terminale, una nota scritta a mano. Chiodo annusa le cariche e
+scodinzola.
+
+```
+DOC: Nota a mano, su un foglio di registro dell'Aurea.
+DOC: «La vasca 12 si è accesa. Dopo nove anni. Se è un altro dei loro, lo fermo io. Se non lo è, non so cosa farò.»
+FIRMWARE: Soggetto 13: tracce recenti. Tre linee di produzione dell'Aurea sabotate negli ultimi mesi.
+ECO: Polvere da sparo. E resina vecchia, come quella del vetro accanto al mio.
+```
+
+### L'Archivista del Consenso
+
+Boss nella sala d'archivio tra l'avamposto di Brando e l'Ascensore (vedi narrativa.md, «Boss e
+scontri»). Righe da scrivere.
+
+### Ascensore di servizio — Brando, Moretti, Valli (`brando_meet`)
+
+Dopo l'Archivista del Consenso. In questa scena Moretti scopre che Valli è viva (prima era
+`owner_last`) e Brando cede la tessera del Reparto Bianco (prima era `brando_exit`).
+
+`[CARD]` — La cabina metallica sale con un ronzio basso. Le luci d'emergenza tagliano il fumo.
+Chiodo è accucciato vicino ai piedi di Elia, le orecchie tese verso il soffitto. Un colpo secco
+fa vibrare la botola: Brando cala di lato, lama già in guardia, puntando l'arma su Elia.
+
+```
+BRANDO: Fermo. Un altro passo e ti scollego la spina prima che il firmware faccia il backup.
+FIRMWARE: Rilevata minaccia biologica non catalogata. Parametri compatibili con Soggetto 13. Attendere istruzioni di contenimento?
+ECO: (un respiro corto, come acqua contro il vetro) Ha la stessa ruggine addosso.
+```
+
+Chiodo ringhia piano, poi si sposta di mezzo metro e si mette tra i due, senza abbaiare. Brando
+esita, lo sguardo scende dalle crepe dorate sul collo di Elia fino al cane.
+
+```
+BRANDO: ...Un cane. Con la stessa colla addosso. Pensavo avessero mandato un altro manichino tirato a lucido da Moretti.
+ELIA: Non sono qui per lui.
+BRANDO: Tutti dicono così finché non gli suona il guinzaglio. Nei fascicoli ero C4. Fuori da qui, Brando. Nove anni fa ho fatto saltare la spina e non è bastato: hanno solo imparato a saldarla meglio.
+```
+
+L'interfono della cabina gracchia. La voce di Ettore Moretti è piatta, misurata, ma per un
+secondo perde il ritmo.
+
+```
+MORETTI: (interfono) Unità Soggetto 12, arresta la risalita. Il perimetro superiore è in lockdown. L'Archivista è offline, ma il tuo modulo resta sotto—
+```
+
+Una seconda linea audio si sovrappone dall'altoparlante di servizio: un clic secco, poi un
+fruscio di resina nera.
+
+```
+VALLI: (distorta) Non chiudere la cabina, Ettore. Non ha ancora finito di essere riparato.
+```
+
+Silenzio. L'indicatore del piano lampeggia.
+
+```
+MORETTI: (interfono) ...Irene.
+BRANDO: (abbassa l'arma di un millimetro, ghigno amaro) Eccola. La santa del kintsugi. Credevo fosse cenere.
+FIRMWARE: Conferma identità vocale: Dott.ssa Irene Valli. Rilevata discrepanza nel registro di decesso. Richiesta di riallineamento protocollo.
+ELIA: (guarda la scheda d'accesso alla cintura di Brando) Non mi riallineo.
+BRANDO: (sgancia il badge e glielo lancia) Tieni. Porta su il tuo cane e quel pezzo di ferro che ti parla in testa. Io non entro nel Reparto Bianco: se la vedo con quella lacca addosso, faccio saltare anche l'ascensore.
+```
+
+La cabina si ferma con un tonfo. Fuori si sente il passo sincronizzato degli androidi dell'Aurea.
+
+```
+BRANDO: Vai. Quando senti il botto, significa che ho tenuto impegnata la compagnia.
+ELIA: Brando—
+BRANDO: Non voltarti. Le crepe ti brillano troppo.
+```
+
+### Boss — l'ultimo modello dell'Aurea (`last_model_intro`, `last_model_end`)
+
+La risposta commerciale di Moretti al Project Kintsugi: un'arma identica a Elia, senza crepe né
+ricordi. Copia le sue mosse. A metà scontro, da sotto, il botto di Brando: le torrette si
+spengono.
+
+```
+MORETTI: Ecco cosa avresti dovuto essere. Stesse mani. Nessuna crepa. Nessun ricordo da pagare.
+FIRMWARE: L'unità replica i movimenti dell'ospite. Ritardo: zero.
+ECO: Copia quello che faccio. Non sa perché lo faccio.
+```
+
+Sconfitto (`last_model_end`):
+
+```
+FIRMWARE: Unità avversaria inattiva. Nessuna memoria residua da archiviare.
+MORETTI: ...Trasmissione chiusa.
+```
+
+## Atto V — Lacca e resina
 
 ### Reparto Bianco (`white_ward`)
 

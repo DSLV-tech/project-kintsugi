@@ -108,7 +108,7 @@ from top-left, pale clinical background. Gentle, convincing and unsettling. No g
 no text.
 ```
 
-### Il sabotatore — Soggetto 11
+### Brando, il sabotatore — Soggetto 13 (C4)
 
 Chat nuova, allegato `hero.png` come riferimento di stile, scala e sfondo.
 
@@ -118,7 +118,7 @@ side-scroller. Use it ONLY as the reference for the pixel art style, palette, li
 top-left, character scale, spacing and the flat background. Paint a NEW character sheet in the
 same style: 4 poses on one row, evenly spaced, same scale as the hero but a head taller, feet on
 the same baseline, facing RIGHT, plain flat solid #FF00FF magenta background, no ground, no
-shadow, no text. The character is SUBJECT 11, the saboteur: a tall lean humanoid robot rebuilt
+shadow, no text. The character is SUBJECT 13, the saboteur: a tall lean humanoid robot rebuilt
 from a former mercenary, almost entirely mechanical. Scorched dark gunmetal armour plates over a
 black cable musculature; old cracks closed with crude military field welds and steel staples,
 NOT gold and NOT glowing; a narrow cracked visor with one faint cold white light; a torn
@@ -497,6 +497,365 @@ sitting on its knuckles, breathing; 2: knuckle-walk; 3: beating its chest, gold 
 4: both fists raised for a ground pound; 5: ground pound impact with a small burst of dust and
 pale cyan (#9fe8ff) sparks at the fists; 6: stunned, hands and feet glued to the floor by
 blobs of amber resin.
+```
+
+## Boss (fogli generati; foglio di confronto in `docs/boss_gemini.png`)
+
+Chat nuova per ciascuno, allegato `reject.png` (foglio su magenta) come riferimento di stile,
+scala e sfondo, come per i nemici. La Soglia del Reparto Bianco non ha un foglio: è la stanza.
+
+### Reazioni ai colpi di Elia (generato ed elaborato, nel gioco)
+
+File: `hero_hurt.png`, chat nuova, allegato `hero.png`.
+
+```text
+Generate an image. The attached picture is the hero sprite sheet of my 2D pixel-art side-scroller.
+Paint 8 MORE poses of this SAME character, exactly the same young man, same face, same black messy
+hair, same olive green jacket, black t-shirt with the glowing gold (#f2b84b) kintsugi cracks on the
+chest, same torn dark trousers and boots, same pixel art style, palette, light from top-left, same
+scale as the reference, all FACING RIGHT like the reference, 8 poses on one row, evenly spaced, feet
+or lowest point on one shared baseline, each pose fully separated by clear magenta space, flat solid
+#FF00FF magenta background, no ground, no shadow, no text, no effects except where asked. These are
+HIT REACTIONS, the blow always comes from the RIGHT (in front of him). Pose 1: the instant of the
+hit, flinching, head snapped back, eyes shut in pain, one arm up to shield, knees bent. Pose 2:
+knocked backwards into the air, body arched back, both feet off the ground, arms thrown forward.
+Pose 3: falling backwards, about to land, arms flailing, legs bent under him. Pose 4: landed hard on
+one knee, one hand on the ground, head down, gold cracks flaring brighter. Pose 5: getting back up,
+half standing, one hand pressed on the glowing gold crack on his chest, teeth gritted. Pose 6:
+electrocuted, body rigid and straight, arms stiff away from the body, mouth open, a few small pale
+cyan (#9fe8ff) sparks around him. Pose 7: collapsing, falling forward onto both knees, arms limp,
+head dropping. Pose 8: lying face down on the ground, unconscious, the gold cracks dim.
+```
+
+### Custode Primario (Archivio Clinico, Atto I)
+
+File: `custode.png` e `custode_b.png` (generati ed elaborati, nel gioco: `scripts/entities/custode.gd`).
+
+```text
+Generate an image. The attached picture is an enemy sprite sheet from my 2D pixel-art
+side-scroller. Use it ONLY as the reference for the pixel art style, palette, light from
+top-left, spacing, framing and the flat #FF00FF magenta background. Paint a NEW sprite sheet:
+6 poses on one row, evenly spaced, same scale, feet on the same baseline, all facing LEFT,
+plain flat solid #FF00FF magenta background, no ground, no shadow, no text. Keep every pose
+fully separated from the next with clear magenta space between them.
+The new creature is a BOSS, the PRIME WARDEN: the archive's head security drone, a much
+larger cousin of the small operating-lamp drones. A heavy hovering cluster of three cracked
+surgical operating lamps fused into one armoured head, about twice the hero's height, one big
+red-orange (#ff5a3c) lens in the middle lamp; two long rusty articulated arms ending in
+clamps; a hanging bundle of filing drawers and torn sterile plastic below it; four small
+rotor pods. It obeys with no memory: cold, precise. Poses: 1, 2: hovering, rotors blurred;
+3: lenses charging, red-orange glow; 4: swooping charge, arms forward; 5: clamps slamming
+down with pale cyan (#9fe8ff) sparks; 6: hit, one lamp shattering.
+```
+
+### Lavandaio Capo (Serbatoi, opzionale, Atto II)
+
+File: `lavandaio_capo.png` e `lavandaio_capo_b.png` (generati ed elaborati, nel gioco: `scripts/entities/lavandaio_capo.gd`). In elaborazione i gialli oro del grembiule e dei cannoni sono girati verso il giallo-verde dell'acido (`shift_gold`): l'oro è solo di Elia.
+
+```text
+Generate an image. The attached picture is an enemy sprite sheet from my 2D pixel-art
+side-scroller. Use it ONLY as the reference for the pixel art style, palette, light from
+top-left, spacing, framing and the flat #FF00FF magenta background. Paint a NEW sprite sheet:
+6 poses on one row, evenly spaced, same scale, feet on the same baseline, all facing LEFT,
+plain flat solid #FF00FF magenta background, no ground, no shadow, no text. Keep every pose
+fully separated from the next with clear magenta space between them.
+The new creature is a BOSS, the HEAD WASHER: a giant decontamination unit, the master of the
+acid-tank orderlies. A hulking machine-man about two and a half times the hero's height,
+wide as a doorway: a long stiff yellowed rubber apron stained with yellow-green acid burns,
+huge black rubber boots and gloves, a gas-mask head with three dull red lenses, two riveted
+steel acid tanks on its back feeding a pair of brass spray cannons on its forearms; cracks in
+its bare shoulders patched with clotted dark red resin. Slow, methodical, obsessed with
+cleaning. Poses: 1, 2: heavy walk; 3: wind-up, cannons raised, nozzles glowing yellow-green;
+4: spraying, a short yellow-green burst at both nozzles only; 5: stomping, a small splash
+wave at its feet; 6: hit, leaning back, a tank dented and hissing.
+```
+
+### Il Cantore del Coro (Quadro Generale, Atto III)
+
+File: `cantore.png` (generato ed elaborato: `assets/art/cantore.png`, nel gioco).
+
+```text
+Generate an image. The attached picture is an enemy sprite sheet from my 2D pixel-art
+side-scroller. Use it ONLY as the reference for the pixel art style, palette, light from
+top-left, spacing, framing and the flat #FF00FF magenta background. Paint a NEW sprite sheet:
+6 poses on one row, evenly spaced, same scale, all centred on the same horizontal line, plain
+flat solid #FF00FF magenta background, no ground, no shadow, no text. Keep every pose fully
+separated from the next with clear magenta space between them. The new creature is a BOSS,
+the CANTOR OF THE CHOIR: the core of an old hospital telephone switchboard that swallowed the
+networked patients. It hangs in the air, no legs: a round dark drum of brass phone jacks and
+rusted switchboard panels, as wide as the hero is tall, with a cluster of three cracked
+porcelain-white mannequin faces fused on its front, eyes sewn shut, each mouth replaced by a
+round speaker grille; torn cables and coiled phone cords hang from it, plugged into nothing.
+Poses: 1: hanging still on four taut black cables (only the cable tops visible, cut by the
+frame edge); 2: cables cut and dangling, faces waking; 3: singing, the three speakers glowing
+red-orange (#ff5a3c); 4: singing harder, small red-orange sound rings at the mouths;
+5: a pale cyan (#9fe8ff) ripple pulsing out of its base; 6: dark and silent, cracked, falling.
+```
+
+### Il Cantore del Coro, secondo foglio
+
+File: `cantore_b.png` (generato ed elaborato, nel gioco: la coerenza col primo foglio regge). Chat nuova, allegato **`cantore.png`** (il primo foglio approvato) come
+riferimento: è la prova per allungare le animazioni dei boss con fogli corti.
+
+```text
+Generate an image. The attached picture is the approved sprite sheet of a boss from my 2D
+pixel-art side-scroller: the CANTOR OF THE CHOIR, a hanging round drum of brass phone jacks and
+rusted switchboard panels with three cracked porcelain-white mannequin faces fused on its front,
+eyes sewn shut, round speaker grilles for mouths, torn cables dangling below. Paint 6 MORE poses
+of this SAME character on one new sheet: exactly the same design, size, proportions, colours,
+pixel density, light from top-left and the same flat #FF00FF magenta background, so the new
+poses can be mixed frame by frame with the old ones. 6 poses on one row, evenly spaced, all
+centred on the same horizontal line, each pose fully separated from the next by clear magenta
+space, no ground, no shadow, no text. Poses 1, 2, 3: an idle loop while hanging still on four
+taut black cables going straight up (like pose 1 of the reference, only the cable tops visible,
+cut by the frame edge): the faces breathe slightly, mouths a little open then closed, tiny
+red-orange (#ff5a3c) indicator lights on the jacks blinking in a different place in each pose,
+the dangling cables swaying a little. Pose 4: the tell before singing, no cables above: the
+three faces tilt back and inhale, speakers dim, a faint red-orange glow starting inside.
+Pose 5: hit reaction, no cables above: the drum jolts sideways, faces wincing, pale cyan
+(#9fe8ff) sparks bursting from a panel. Pose 6: beaten, lying broken on the floor on its side,
+dark and silent, panels cracked open, cables limp around it.
+```
+
+### L'Archivista del Consenso (Atto IV)
+
+File: `archivista.png` (generato, in `assets/source/gemini/`; non ancora elaborato con process_gemini).
+
+```text
+Generate an image. The attached picture is an enemy sprite sheet from my 2D pixel-art
+side-scroller. Use it ONLY as the reference for the pixel art style, palette, light from
+top-left, spacing, framing and the flat #FF00FF magenta background. Paint a NEW sprite sheet:
+6 poses on one row, evenly spaced, same scale, feet on the same baseline, all facing LEFT,
+plain flat solid #FF00FF magenta background, no ground, no shadow, no text. Keep every pose
+fully separated from the next with clear magenta space between them.
+The new creature is a BOSS, the CONSENT ARCHIVIST: a bureaucratic surgical automaton built
+after the clinic collapsed, clean and new. A tall thin humanoid about one and a half times the
+hero's height, smooth off-white polymer shell like the Aurea androids, long multi-jointed
+arms ending in a scanner scalpel and a rubber stamp; on its chest a slot that spits paper
+forms; its head is a slide projector with one wide lens that throws a cone of red-orange
+(#ff5a3c) light. Precise, polite, merciless. Poses: 1: standing, hands folded; 2: gliding step;
+3: projecting a red-orange light cone forward from its head; 4: stamping down with the rubber
+stamp; 5: scalpel slash with a thin pale cyan (#9fe8ff) scan line; 6: hit, forms flying out of
+its chest slot, shell cracking.
+```
+
+### L'ultimo modello dell'Aurea (Ascensore, Atto IV)
+
+File: `ultimo_modello.png` (generato, in `assets/source/gemini/`; non ancora elaborato con process_gemini).
+
+```text
+Generate an image. The attached picture is an enemy sprite sheet from my 2D pixel-art
+side-scroller. Use it ONLY as the reference for the pixel art style, palette, light from
+top-left, spacing, framing and the flat #FF00FF magenta background. Paint a NEW sprite sheet:
+6 poses on one row, evenly spaced, same scale, feet on the same baseline, all facing LEFT,
+plain flat solid #FF00FF magenta background, no ground, no shadow, no text. Keep every pose
+fully separated from the next with clear magenta space between them.
+The new creature is a BOSS, the AUREA'S LATEST MODEL: the company's finished product, a copy
+of the hero with no cracks. Exactly the hero's size and build, as if cast from the same mould:
+a seamless glossy off-white porcelain-and-polymer body, perfect and smooth, no scars, no gold,
+no resin anywhere; a faceless smooth head with a thin red-orange (#ff5a3c) visor line; small
+turret pods on both shoulders. It moves like the hero. Poses: 1: idle, mirroring a fighting
+stance; 2: running; 3: a dash with a short white afterimage; 4: punch; 5: shoulder turrets
+firing small red-orange bolts; 6: hit, a first crack appearing across its chest.
+```
+
+### Dott.ssa Irene Valli, boss finale (Sala Operatoria Centrale, Atto V)
+
+File: `valli_boss.png` (generato, in `assets/source/gemini/`; non ancora elaborato con process_gemini).
+
+```text
+Generate an image. The attached picture is an enemy sprite sheet from my 2D pixel-art
+side-scroller. Use it ONLY as the reference for the pixel art style, palette, light from
+top-left, spacing, framing and the flat #FF00FF magenta background. Paint a NEW sprite sheet:
+6 poses on one row, evenly spaced, same scale, feet on the same baseline, all facing LEFT,
+plain flat solid #FF00FF magenta background, no ground, no shadow, no text. Keep every pose
+fully separated from the next with clear magenta space between them.
+The new creature is the FINAL BOSS, DOCTOR IRENE VALLI, Subject Zero: the chief surgeon who
+grafted herself. A woman a little taller than the hero, standing upright, dark hair pulled
+back tight, a white surgical coat; her skin is lacquered smooth porcelain white, glossy and
+too perfect, hairline cracks under the lacquer filled with black resin; from her back unfold
+four long jointed surgical arms of white lacquered steel, each ending in a scalpel, a clamp,
+a resin nozzle and a suture needle. No gold anywhere. Calm, maternal, terrifying. Poses:
+1: standing, hands clasped; 2: arms unfolding behind her; 3: a sweep with the scalpel arms;
+4: spraying black resin from the nozzle arm (short burst only); 5: lunging, all arms forward;
+6: hit, a crack splitting the white lacquer across her cheek.
+```
+
+### Eco-0, il doppio di resina (segreto)
+
+File: `eco_zero.png` (generato, in `assets/source/gemini/`; non ancora elaborato con process_gemini).
+
+```text
+Generate an image. The attached picture is an enemy sprite sheet from my 2D pixel-art
+side-scroller. Use it ONLY as the reference for the pixel art style, palette, light from
+top-left, spacing, framing and the flat #FF00FF magenta background. Paint a NEW sprite sheet:
+6 poses on one row, evenly spaced, same scale, feet on the same baseline, all facing LEFT,
+plain flat solid #FF00FF magenta background, no ground, no shadow, no text. Keep every pose
+fully separated from the next with clear magenta space between them.
+The new creature is a secret BOSS, ECHO-0, the resin double: the hero's shape made of what
+was thrown away. Exactly the hero's size and silhouette, but its whole body is translucent
+dark amber-red resin with shards of broken porcelain cups and pottery floating inside it;
+no face, only a darker hollow; it drips slowly. No gold. Poses: 1: idle, swaying; 2: running;
+3: jump; 4: punch; 5: a dash leaving a trail of resin drops; 6: hit, a chunk of resin
+splitting off.
+```
+
+### Secondi fogli dei boss
+
+Stessa ricetta del secondo foglio del Cantore: chat nuova, allegato il primo foglio approvato del
+boss (`<nome>.png`), che fa da riferimento. Il testo comune, poi la descrizione e le pose di ognuno.
+
+```text
+Generate an image. The attached picture is the approved sprite sheet of a boss from my 2D pixel-art
+side-scroller: {desc} Paint 6 MORE poses of this SAME character on one new sheet: exactly the same
+design, size, proportions, colours, pixel density, light from top-left, facing the same direction as
+in the reference, and the same flat #FF00FF magenta background, so the new poses can be mixed frame
+by frame with the old ones. 6 poses on one row, evenly spaced, same scale as the reference, feet or
+lowest point on one shared baseline, each pose fully separated from the next by clear magenta space,
+no ground, no shadow, no text. {poses}
+```
+
+**Custode Primario**, file `custode_b.png`, allegato `custode.png`.
+
+```text
+{desc}: the PRIME WARDEN, a heavy hovering cluster of three cracked surgical operating lamps fused into one
+armoured head, one big red-orange (#ff5a3c) lens, two long rusty articulated arms with clamps, a
+hanging bundle of filing drawers and torn sterile plastic below, four small rotor pods.
+Pose 1: hovering idle, rotors in a different blur phase, lens dimmer, drawers swaying (to loop with
+the reference's hovering poses). Pose 2: the tell before the clamp slam: both arms raised high,
+clamps wide open, lens flaring. Pose 3: pulling up after a swoop, tilted back, arms trailing. Pose
+4: dazed, tilted, lens flickering, a rotor sputtering. Pose 5: falling, rotors failing, grey smoke,
+arms limp. Pose 6: wrecked on the floor, lamps cracked and dark, arms sprawled.
+```
+
+**Lavandaio Capo**, file `lavandaio_capo_b.png`, allegato `lavandaio_capo.png`.
+
+```text
+{desc}: the HEAD WASHER, a hulking decontamination machine-man in a stiff yellowed rubber apron with acid
+burns, black rubber boots and gloves, a gas-mask head with three dull red lenses, two steel acid
+tanks on its back feeding brass spray cannons on its forearms, cracks in its shoulders patched with
+dark red resin.
+Pose 1: standing idle, cannons lowered, chest heaving. Pose 2: a third walk pose, the passing step
+between the reference's two walk poses. Pose 3: the tell before the stomp: one huge boot raised
+high, arms out for balance. Pose 4: overheated and open to attack: kneeling on one knee, tanks
+venting white steam. Pose 5: collapsing forward onto both knees, cannons dragging. Pose 6: beaten,
+lying on its back, tanks dented and leaking yellow-green fluid.
+```
+
+**L'Archivista del Consenso**, file `archivista_b.png`, allegato `archivista.png`.
+
+```text
+{desc}: the CONSENT ARCHIVIST, a tall thin automaton with a smooth off-white polymer shell, long multi-
+jointed arms ending in a scanner scalpel and a rubber stamp, a chest slot that spits paper forms, a
+slide-projector head with one wide lens.
+Pose 1: standing idle, head tilted politely to one side (to loop with the reference's standing
+pose). Pose 2: a second gliding step. Pose 3: the tell before the light cone: lens warming with a
+small red-orange (#ff5a3c) glow, head lowered. Pose 4: the tell before the stamp: stamp arm raised
+high above its head. Pose 5: staggering, forms spilling from the chest slot, one arm hanging. Pose
+6: beaten, collapsed on the floor, projector lens dark, papers scattered around it.
+```
+
+**L'ultimo modello dell'Aurea**, file `ultimo_modello_b.png`, allegato `ultimo_modello.png`.
+
+```text
+{desc}: the AUREA'S LATEST MODEL, a copy of the hero with no cracks: a seamless glossy off-white porcelain-
+and-polymer body, faceless smooth head with a thin red-orange (#ff5a3c) visor line, small turret
+pods on both shoulders. No gold, no resin.
+Pose 1: idle, a second breathing pose of its fighting stance. Pose 2: a second running pose. Pose 3:
+jumping, knees tucked. Pose 4: the tell before the punch: fist drawn far back, visor flaring. Pose
+5: cracks spreading across its body, kneeling on one knee. Pose 6: shattered on the floor, broken
+white shards and a dark visor.
+```
+
+**Dott.ssa Irene Valli**, file `valli_boss_b.png`, allegato `valli_boss.png`.
+
+```text
+{desc}: DOCTOR IRENE VALLI, the final boss: a woman in a white surgical coat, dark hair pulled back, glossy
+lacquered porcelain-white skin with hairline cracks filled with black resin, four long jointed white
+surgical arms unfolding from her back ending in a scalpel, a clamp, a resin nozzle and a suture
+needle. No gold.
+Pose 1: standing idle, hands clasped, the surgical arms swaying slowly behind her in a new position
+(to loop with the reference's standing pose). Pose 2: a calm walking step. Pose 3: the tell before
+the lunge: crouched low, all arms coiled back. Pose 4: the tell before the resin spray: the nozzle
+arm aimed forward, a drop of black resin hanging from it. Pose 5: staggered, more cracks in the
+lacquer, one arm broken and limp. Pose 6: beaten, kneeling, arms limp on the floor around her, a
+crack across her face.
+```
+
+**Eco-0**, file `eco_zero_b.png`, allegato `eco_zero.png`.
+
+```text
+{desc}: ECHO-0, the resin double: the hero's silhouette made of translucent dark amber-red resin with shards
+of broken porcelain floating inside, no face, only a darker hollow, slowly dripping. No gold.
+Pose 1: idle, a second swaying pose. Pose 2: a second running pose. Pose 3: falling, arms up, drips
+trailing upwards. Pose 4: the tell before the punch: arm drawn back, resin stretching. Pose 5:
+melting, sinking to its knees. Pose 6: beaten, a puddle of resin on the floor with porcelain shards
+in it.
+```
+
+**il gorilla Kintsugi**, file `gorilla_b.png`, allegato `gorilla.png`.
+
+```text
+{desc}: the KINTSUGI GORILLA, a huge hunched silverback whose cracked body is sealed with bright gold
+(#f2b84b) kintsugi seams, missing fur patches showing grey skin and riveted steel plates, an old lab
+ID collar with a broken chain, calm sad dark eyes.
+Pose 1: idle, sitting on its knuckles, breathing in, shoulders raised (to loop with the reference's
+idle pose). Pose 2: a second knuckle-walk pose, the other arm forward. Pose 3: roaring, head thrown
+up, mouth wide open. Pose 4: leaping in the air, arms spread, about to land. Pose 5: hit, flinching
+back, gold seams flashing. Pose 6: beaten, lying on its side, eyes closed, gold seams dim, calm.
+```
+
+### Effetti dei boss (generati ed elaborati, nel gioco)
+
+Chat nuova, allegato `fx_shock.png` (il foglio dei fulmini già nel gioco) come riferimento di
+stile e sfondo nero. Gli effetti si fondono in additivo come `ShockFx`, quindi sfondo nero pieno.
+Ora sono disegnati in codice sulla griglia dei texel (`Gorilla.Shockwave`, `Gorilla.Ring`,
+`Cantore._cable`, `Cantore.Column`, `Cantore.LatencyWave`): i fogli li sostituirebbero.
+
+**`fx_gorilla.png`**, impatto del gorilla.
+
+```text
+Generate an image. Use the attached pixel art ONLY as the reference for style, pixel density and
+the flat pure black background. Paint a NEW effects sheet for my 2D pixel-art side-scroller, side
+view, 6 frames on one row, evenly spaced, each fully separated by black space, no text. Frames 1,
+2, 3: a ground-pound impact on a concrete floor, growing: a flat burst of grey concrete dust and
+broken floor chunks flying up and out to both sides, a few pale cyan (#9fe8ff) sparks at the
+centre. Frames 4, 5: a low travelling shockwave seen from the side: a rolling crest of small
+grey floor chunks hopping forward, a thin dark crack opening behind it, dust trailing, its front
+edge glinting red-orange (#ff5a3c). Frame 6: a round flash of bright gold (#f2b84b) sparks, like
+cracked pottery seams lighting up as a blow is parried.
+```
+
+**`cantore_socket.png`**, prese a terra dei cavi (allegato `cantore.png`, sfondo magenta).
+
+```text
+Generate an image. The attached picture is the sprite sheet of a boss from my 2D pixel-art
+side-scroller: a hanging switchboard drum of brass jacks and rusted panels. Use it ONLY as the
+reference for style, palette, pixel density, light from top-left and the flat #FF00FF magenta
+background. Paint a NEW small prop sheet, side view, 4 frames on one row, evenly spaced, same
+scale in every frame, all standing on one shared baseline, each fully separated by clear magenta
+space, no ground, no shadow, no text. The prop is a FLOOR SOCKET of the same switchboard: a low,
+wide, heavy cast-iron junction box bolted to the floor, about three times as wide as it is tall,
+rusted riveted panels, a brass collar on top where one thick black rubber cable is plugged in and
+leaves straight UP out of the top edge of the frame (only a short stub of cable visible, cut by
+the frame top). Frame 1: plugged in, a small pale cyan (#9fe8ff) indicator lamp lit on the front,
+faint cyan glow at the collar. Frame 2: the same, lamp dimmer (to blink with frame 1). Frame 3:
+the cable just severed: a short torn stub with frayed copper wires spraying pale cyan sparks, lamp
+flaring. Frame 4: dead: the torn stub limp and dark, lamp off, a thin wisp of smoke.
+```
+
+**`fx_cantore.png`**, corrente del Cantore.
+
+```text
+Generate an image. Use the attached pixel art ONLY as the reference for style, pixel density and
+the flat pure black background. Paint a NEW effects sheet for my 2D pixel-art side-scroller, side
+view, 6 frames on one row, evenly spaced, each fully separated by black space, no text. Frames 1,
+2: a straight vertical column of pale cyan (#9fe8ff) electric current coming down from the top
+edge to a bright splash on the floor, crackling, two variations. Frame 3: the warning before it:
+a thin dotted red-orange (#ff5a3c) plumb line from the top to a glowing mark on the floor.
+Frames 4, 5: a low pale cyan ripple running along the floor, a sine wave of light about knee
+high with a faint trail, two variations. Frame 6: a short burst of cyan sparks and a broken
+cable end whipping, for a cable being cut.
 ```
 
 ### Fiamma della forgia (provata, scartata dall'autore)

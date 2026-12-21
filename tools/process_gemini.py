@@ -49,9 +49,14 @@ POOL_BOXES = [(0.2, 0.91, 0.44, 0.99), (0.56, 0.91, 0.8, 0.99), (0.352, 0.503, 0
 MANIFEST = {
     # Characters are baked at their on-screen size (hitbox x 1.25) so they draw at
     # scale 1: a fractional draw scale makes texels 2 or 3 px wide and they crawl.
-    "hero": ("hero.png", "strip", {"frames": 8, "height": 41 * ART_SCALE}),
+    # give: pose 4's left hand rests on pose 3's knee in the painting (the fingertips reach y 782,
+    # the knee's own tear starts at y 779 left of x 966).
+    "hero": ("hero.png", "strip", {"frames": 8, "height": 41 * ART_SCALE, "give": [(948, 672, 1014, 772, 3), (955, 770, 966, 779, 3), (966, 770, 1000, 788, 3)]}),
     # Scaled by frame 7 (standing up again) so Elia keeps his height across sheets.
     "hero_jump": ("hero_jump.png", "strip", {"frames": 7, "height": 39 * ART_SCALE, "ref_frame": 6}),
+    # Hit reactions, from "hero" as reference: flinch, knocked up, falling back, landed on a knee,
+    # getting up, electrocuted, collapsing, lying. Scaled by the flinch against "hero"'s guard pose.
+    "hero_hurt": ("hero_hurt.png", "strip", {"frames": 8, "height": 41 * ART_SCALE, "ref_frame": 0}),
     "hero_run": ("hero_run.png", "strip", {"frames": 8, "height": 40 * ART_SCALE, "per_frame_height": False}),
     "reject": ("reject.png", "strip", {"frames": 7, "height": 39 * ART_SCALE}),
     "warden": ("warden.png", "strip", {"frames": 6, "height": 28 * ART_SCALE, "per_frame_height": False}),
@@ -64,6 +69,22 @@ MANIFEST = {
     "choir": ("choir.png", "strip", {"frames": 6, "height": 46 * ART_SCALE, "per_frame_height": False}),
     # Boss: scaled by the hunched idle pose, about 1.6x Elia; the raised fists stand above it.
     "gorilla": ("gorilla.png", "strip", {"frames": 6, "height": 66 * ART_SCALE, "ref_frame": 0, "gold": True}),
+    # Its second sheet (breathing in, walk, roar, leap, the seams taking a blow, lying beaten), drawn from the first.
+    "gorilla_b": ("gorilla_b.png", "strip", {"frames": 6, "height": 66 * ART_SCALE, "ref_frame": 0, "gold": True}),
+    # Boss of the Centralino, hanging: scaled by the singing pose (no cables), as wide as Elia is tall.
+    "cantore": ("cantore.png", "strip", {"frames": 6, "height": 38 * ART_SCALE, "ref_frame": 2}),
+    # Its second sheet (idle loop on the cables, tell, hit, lying beaten), drawn from the first.
+    "cantore_b": ("cantore_b.png", "strip", {"frames": 6, "height": 38 * ART_SCALE, "ref_frame": 3}),
+    # Boss of the Archivio Clinico, flying: scaled by the hovering pose, about 1.5x Elia with the arms.
+    "custode": ("custode.png", "strip", {"frames": 6, "height": 60 * ART_SCALE, "ref_frame": 0}),
+    # Its second sheet (hover, arms-up tell, pull-up, dazed, falling, wrecked), drawn from the first.
+    "custode_b": ("custode_b.png", "strip", {"frames": 6, "height": 60 * ART_SCALE, "ref_frame": 0}),
+    # Optional boss of the Serbatoi: scaled by the first walk pose, about 2x Elia.
+    "lavandaio_capo": ("lavandaio_capo.png", "strip", {"frames": 6, "height": 80 * ART_SCALE, "ref_frame": 0, "shift_gold": 24}),
+    # Its second sheet (idle, passing step, boot raised, kneeling and venting, collapsing, lying beaten).
+    "lavandaio_capo_b": ("lavandaio_capo_b.png", "strip", {"frames": 6, "height": 80 * ART_SCALE, "ref_frame": 0, "shift_gold": 24}),
+    # The Centralino's floor sockets: lit, lit dim, just cut (sparks), dead. Scaled by the tallest (stub up): 26 px.
+    "cantore_socket": ("cantore_socket.png", "strip", {"frames": 4, "height": 26 * ART_SCALE, "per_frame_height": False}),
     "props": ("props.png", "items", {"names": ["cradle", "altar", "terminal", "barrier", "fragments"],
                                      "heights": {"cradle": 30, "altar": 40, "terminal": 38,
                                                  "barrier": 48, "fragment": 14}}),
@@ -86,6 +107,13 @@ MANIFEST = {
     "pontoon": ("pontoon.png", "single", {"width": 48 * ART_SCALE}),
     # Effects. fx_shock is painted on black and drawn additively.
     "fx_shock": ("fx_shock.png", "strip", {"frames": 6, "height": 60 * ART_SCALE, "per_frame_height": False}),
+    # Gorilla: impact growing (3), the shockwave's crest (2), the gold seams' flash; one scale, the impact 40 px tall.
+    "fx_gorilla": ("fx_gorilla.png", "strip", {"frames": 6, "height": 40 * ART_SCALE, "per_frame_height": False}),
+    # Cantore: two current columns, two floor ripples, a cut cable; one scale, the column 100 px. The painted
+    # dotted warning (frame 3 of the raw sheet) is blacked out in the working copy: its dashes split apart.
+    "fx_cantore": ("fx_cantore.png", "strip", {"frames": 5, "height": 100 * ART_SCALE, "per_frame_height": False,
+                                               "groups": {"fx_cantore_column": (0, 2), "fx_cantore_wave": (2, 4),
+                                                          "fx_cantore_cut": (4, 5)}}),
     "fx_pit": ("fx_pit.png", "bands", {"frames": 4, "height": 16 * ART_SCALE, "trim": 4}),
     "fx_arc": ("fx_arc.png", "strip", {"frames": 4, "height": 84 * ART_SCALE, "per_frame_height": False,
                                        "translucent": [(0.2, 0.45), (0.6, 0.72), (1.0, 0.92)]}),
@@ -231,7 +259,7 @@ def split_columns(rgba: np.ndarray, count: int) -> list[tuple[int, int]]:
     return [tuple(s) for s in spans]
 
 
-def split_figures(rgba: np.ndarray, count: int) -> list[np.ndarray]:
+def split_figures(rgba: np.ndarray, count: int, give=()) -> list[np.ndarray]:
     """Separate poses as connected shapes, not columns: a punch can reach into the
     next pose's columns without touching it. The `count` largest shapes are the
     bodies; every smaller piece (a loose fist, a boot tip) joins the body whose
@@ -281,16 +309,23 @@ def split_figures(rgba: np.ndarray, count: int) -> list[np.ndarray]:
     order = np.argsort(sizes)[::-1]
     bodies = sorted(order[:count], key=lambda i: boxes[i][1].start)
     owner = {int(b): k for k, b in enumerate(bodies)}
+    # `give`: (x0, y0, x1, y1, pose) boxes of the source whose skin pixels belong to
+    # `pose`, where two poses overlap and no split can tell (a hand on a knee).
+    for x0, y0, x1, y1, k in give:
+        box = np.zeros_like(solid)
+        box[y0:y1, x0:x1] = True
+        r, g, b = (rgba[:, :, c].astype(int) for c in range(3))
+        # Skin and its warm brown outline; the trousers under it are grey.
+        skin = (((r > 140) & (r > g + 15) & (g > b)) | ((r > g + 8) & (r > b + 8))) & solid & box
+        labels[skin] = bodies[k] + 1
+    # A loose piece joins the body whose pixels are nearest, not whose box is: a
+    # hand reaching back can sit inside the previous pose's box (hero.png 3 and 4).
+    dist = [ndimage.distance_transform_edt(labels != b + 1) for b in bodies]
     for i in order[count:]:
         if sizes[i] < 6:
             continue  # speck
-        bi = boxes[i]
-        def gap(j):
-            bj = boxes[j]
-            dx = max(bj[1].start - bi[1].stop, bi[1].start - bj[1].stop, 0)
-            dy = max(bj[0].start - bi[0].stop, bi[0].start - bj[0].stop, 0)
-            return dx * dx + dy * dy
-        owner[int(i)] = owner[int(min(bodies, key=gap))]
+        piece = labels == i + 1
+        owner[int(i)] = int(np.argmin([d[piece].min() for d in dist]))
     poses = []
     for k in range(count):
         ids = [i + 1 for i, o in owner.items() if o == k]
@@ -405,6 +440,22 @@ def force_gold(raw: list[Image.Image], frames: list[Image.Image]) -> list[Image.
     return out
 
 
+def shift_gold(frames: list[Image.Image], degrees: float) -> list[Image.Image]:
+    """Turns the painted golds (hue 25-55 degrees, saturated) towards acid yellow-green:
+    gold is the hero's and the repairs' colour only."""
+    out = []
+    for f in frames:
+        a = np.array(f.convert("RGBA"))
+        hsv = np.array(Image.fromarray(a[:, :, :3]).convert("HSV")).astype(np.int16)
+        h = hsv[:, :, 0] * 360 / 255
+        gold = (h >= 25) & (h <= 55) & (hsv[:, :, 1] > 70) & (a[:, :, 3] > 0)
+        hsv[:, :, 0] = np.where(gold, (hsv[:, :, 0] + int(degrees * 255 / 360)) % 256, hsv[:, :, 0])
+        rgb = np.array(Image.fromarray(hsv.astype(np.uint8), "HSV").convert("RGB"))
+        a[:, :, :3] = rgb
+        out.append(Image.fromarray(a, "RGBA"))
+    return out
+
+
 def anchor_x(f: Image.Image) -> int:
     """Body centre: mass centroid of the solid texels. A bounding-box centre jumps
     whenever an arm reaches out; the centroid barely moves."""
@@ -431,7 +482,7 @@ def pack(frames: list[Image.Image], anchored: bool = False) -> tuple[Image.Image
 
 def make_strip(name: str, src: Image.Image, opts: dict) -> dict:
     rgba = key_background(src)
-    poses = split_figures(rgba, opts["frames"])
+    poses = split_figures(rgba, opts["frames"], opts.get("give", ()))
     ref = max(p.shape[0] for p in poses) if opts.get("per_frame_height", True) is False \
         else poses[0].shape[0]
     if "ref_frame" in opts:
@@ -441,6 +492,8 @@ def make_strip(name: str, src: Image.Image, opts: dict) -> dict:
     frames = shared_palette(raw)
     if opts.get("gold"):
         frames = force_gold(raw, frames)
+    if "shift_gold" in opts:
+        frames = shift_gold(frames, opts["shift_gold"])
     if "groups" in opts:
         # One painting, several sheets at the same scale (e.g. streams + splashes).
         info = {}

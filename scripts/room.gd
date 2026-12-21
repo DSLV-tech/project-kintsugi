@@ -15,6 +15,7 @@ var width := 0
 var height := 0
 var spawns := {}
 var door_rects := {}  ## digit -> the doorway, room px
+var _shutters := {}  ## door digit -> its Shutter, while one is down
 
 var backdrop: Backdrop  # painted, animated background (null: procedural one)
 var flood: Flood = null  # the Piena's water, when the room's data has "flood"
@@ -40,6 +41,9 @@ func build(room_id: String, room_info: Dictionary) -> void:
 	_build_flood()
 	_build_runs()
 	_build_doors()
+	var gate: Array = info.get("gate", [])
+	if gate and not GameState.memories_read.has(String(gate[1])):  # a door shut until that beat
+		_shut(String(gate[0]), true)
 	_spawn_entities()
 	_build_decor()
 	_build_air_distance()
@@ -198,8 +202,9 @@ func _on_memory_collected(n: int) -> void:
 
 
 ## Hazards and pontoons (horizontal runs of '^' and 'g') and barriers (vertical
-## runs of 'B').
+## runs of 'B'). Cracked walls ('X') are the rectangles of 'X' cells.
 func _build_runs() -> void:
+	_build_cracked()
 	for y in height:
 		for run in _runs(y, "^"):
 			var h := Hazard.new()
@@ -267,17 +272,53 @@ func _build_doors() -> void:
 ## Shuts every doorway behind a steel Shutter (a boss fight), or opens them again.
 ## The shutter stands one tile inside the room, so Elia never reaches the door.
 func seal_doors(sealed: bool) -> void:
-	for s in get_children():
-		if s is Shutter:
-			s.open()
 	if not sealed:
+		for digit in _shutters:
+			if is_instance_valid(_shutters[digit]):
+				_shutters[digit].open()
+		_shutters.clear()
 		return
 	for digit in door_rects:
-		var px: Rect2 = door_rects[digit]
-		var sh := Shutter.new()
-		sh.size = px.size
-		sh.position = px.position + Vector2(TILE if px.position.x == 0 else -TILE, 0)
-		add_child(sh)
+		if not _shutters.has(digit):
+			_shut(digit, false)
+
+
+## A shutter one tile inside door `digit`; `already` puts it down without the drop.
+func _shut(digit: String, already: bool) -> void:
+	var px: Rect2 = door_rects[digit]
+	var sh := Shutter.new()
+	sh.shut = already
+	sh.size = px.size
+	sh.position = px.position + Vector2(TILE if px.position.x == 0 else -TILE, 0)
+	add_child(sh)
+	_shutters[digit] = sh
+
+
+## Each rectangle of 'X' cells (as wide as its first row, as tall as that width
+## holds) is one CrackedWall, left out once the osteotomo has opened it.
+func _build_cracked() -> void:
+	var done := {}
+	for y in height:
+		for x in width:
+			if grid[y][x] != "X" or done.has(Vector2i(x, y)):
+				continue
+			var w := 0
+			while x + w < width and grid[y][x + w] == "X":
+				w += 1
+			var h := 1
+			while y + h < height and range(w).all(func(i: int) -> bool: return grid[y + h][x + i] == "X"):
+				h += 1
+			for j in h:
+				for i in w:
+					done[Vector2i(x + i, y + j)] = true
+			var key := "cracked:%s:%d,%d" % [id, x, y]
+			if GameState.memories_read.has(key):
+				continue
+			var c := CrackedWall.new()
+			c.key = key
+			c.size = Vector2(w, h) * TILE
+			c.position = Vector2(x, y) * TILE
+			add_child(c)
 
 
 func _on_door_body(body: Node2D, target_room: String, target_door: String) -> void:
@@ -327,8 +368,17 @@ func _spawn_entities() -> void:
 				"G":
 					if not GameState.memories_read.has("gorilla_end"):  # beaten, it is gone for good
 						_place_enemy(Gorilla.new(), _feet(x, y) - Vector2(0, Gorilla.HALF_H))
+				"Q":
+					if not GameState.memories_read.has("cantore_end"):  # beaten, it is gone for good
+						_place(Cantore.new(), _feet(x, y) - Vector2(0, Cantore.FLOOR_UP))
 				"D":
 					_place_enemy(Drone.new(), _center(x, y))
+				"N":
+					if not GameState.memories_read.has("lavandaio_end"):  # beaten, it is gone for good
+						_place_enemy(LavandaioCapo.new(), _feet(x, y) - Vector2(0, LavandaioCapo.HALF_H))
+				"U":
+					if not GameState.memories_read.has("custode_end"):  # beaten, it is gone for good
+						_place(Custode.new(), _feet(x, y))
 				"w", "v":
 					_place_leak("stream" if c == "w" else "drip", x, y)
 				"o":

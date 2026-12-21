@@ -224,6 +224,7 @@ func _run() -> void:
 	_check(p.global_position.x < 32 * 16, "barrier blocks without dash")
 
 	print("== Lab barrier to archive")
+	gs.memories_read["custode_end"] = true  # the fight has its own test (custode_test)
 	main._load_room("lab", "1", false)
 	await _frames(5)
 	await _place(7, 21)

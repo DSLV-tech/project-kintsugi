@@ -312,5 +312,98 @@
    1280,
    720
   ]
+ },
+ "cantore": {
+  "cell": [
+   76,
+   135
+  ],
+  "frames": 6
+ },
+ "cantore_b": {
+  "cell": [
+   66,
+   134
+  ],
+  "frames": 6
+ },
+ "gorilla_b": {
+  "cell": [
+   182,
+   155
+  ],
+  "frames": 6
+ },
+ "fx_gorilla": {
+  "cell": [
+   126,
+   81
+  ],
+  "frames": 6
+ },
+ "fx_cantore": {
+  "fx_cantore_column": {
+   "cell": [
+    110,
+    201
+   ],
+   "frames": 2
+  },
+  "fx_cantore_wave": {
+   "cell": [
+    108,
+    36
+   ],
+   "frames": 2
+  },
+  "fx_cantore_cut": {
+   "cell": [
+    66,
+    78
+   ],
+   "frames": 1
+  }
+ },
+ "cantore_socket": {
+  "cell": [
+   44,
+   53
+  ],
+  "frames": 4
+ },
+ "custode": {
+  "cell": [
+   152,
+   132
+  ],
+  "frames": 6
+ },
+ "custode_b": {
+  "cell": [
+   150,
+   133
+  ],
+  "frames": 6
+ },
+ "lavandaio_capo": {
+  "cell": [
+   196,
+   189
+  ],
+  "frames": 6
+ },
+ "lavandaio_capo_b": {
+  "cell": [
+   164,
+   163
+  ],
+  "frames": 6
+ },
+ "hero_hurt": {
+  "cell": [
+   84,
+   90
+  ],
+  "frames": 8
  }
 }

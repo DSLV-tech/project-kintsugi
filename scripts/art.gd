@@ -29,6 +29,17 @@ static func draw_frame(ci: CanvasItem, t: Texture2D, frames: int, index: int, fe
 		Rect2(Vector2(cell.x * (index % frames), 0), cell), modulate)
 
 
+## Like draw_frame, but only the bottom `height` px of the cell: a tall effect
+## (a column of current) cut to fit, its top edge simply cropped.
+static func draw_frame_bottom(ci: CanvasItem, t: Texture2D, frames: int, index: int, feet: Vector2,
+		height: float, modulate := Color.WHITE) -> void:
+	var cell := Vector2(t.get_width() / frames, t.get_height())
+	var rows := minf(roundf(height * SCALE), cell.y)
+	var size := Vector2(cell.x, rows) / SCALE
+	ci.draw_texture_rect_region(t, Rect2(feet - Vector2(size.x * 0.5, size.y), size),
+		Rect2(Vector2(cell.x * (index % frames), cell.y - rows), Vector2(cell.x, rows)), modulate)
+
+
 ## Draws a whole texture bottom-centre at `feet`.
 static func draw_at_feet(ci: CanvasItem, t: Texture2D, feet: Vector2, modulate := Color.WHITE) -> void:
 	var size := Vector2(t.get_size()) / SCALE
@@ -61,6 +72,13 @@ static func texel_line(a: Vector2i, b: Vector2i) -> Array[Vector2i]:
 			err += dx
 			p.y += sy
 	return out
+
+
+## A polyline (points in px) drawn one texel thick on the texel grid.
+static func texel_path(ci: CanvasItem, pts: PackedVector2Array, color: Color, offset := Vector2i.ZERO) -> void:
+	for i in pts.size() - 1:
+		for t in texel_line(Vector2i((pts[i] * SCALE).round()), Vector2i((pts[i + 1] * SCALE).round())):
+			texel(ci, t + offset, color)
 
 
 ## A one-texel circle outline of `radius` px around `center` (px), midpoint algorithm.

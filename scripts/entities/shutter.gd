@@ -8,6 +8,7 @@ const DROP := 0.25  ## s to fall shut
 const RISE := 0.6  ## s to open again
 
 var size := Vector2(16, 48)
+var shut := false  ## already down when it comes in (a gate), no drop
 var _k := 0.0  ## how far down it is, 0..1
 var _shape: CollisionShape2D
 var _light: PointLight2D
@@ -25,6 +26,9 @@ func _ready() -> void:
 	_light = Fx.make_light(Palette.HOSTILE, 0.5, 0.35)
 	_light.position = Vector2(size.x * 0.5, 6)
 	add_child(_light)
+	if shut:
+		_k = 1.0
+		return
 	var t := create_tween()
 	t.tween_property(self, "_k", 1.0, DROP).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD)
 	t.tween_callback(func() -> void:

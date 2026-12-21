@@ -13,6 +13,9 @@ const SPEAKERS := {
 	"ELIA": ["ELIA", Palette.GOLD_HOT],
 }
 const MAP_CELL := Vector2(18, 10)
+## The Reparto Bianco's bleach over the whole HUD (GameState.gold_suppressed).
+const CLINICAL_SHADER := preload("res://shaders/hud_clinical.gdshader")
+const GOLD_FADE := 0.6  ## s for the gold to leave the HUD or come back
 const HELP_TEXT := "A/D o frecce · muovi        Spazio · salta (giù+Spazio scende dalle passerelle)\nJ / X · attacca (in aria, giù+J: pogo)        K / Shift · scatto dorato (dopo l'innesto)\nL / Q · Neural Overdrive        E · interagisci        tieni R · ripara (10 frammenti)\nU · filo d'oro (dopo l'innesto)        Esc / P · pausa        F1 / Tab · chiudi aiuto"
 
 var player: Player
@@ -39,6 +42,9 @@ var _boss_hp := -1
 var _t := 0.0
 var _name_tween: Tween
 var _toast_tween: Tween
+var _gold_k := 1.0  ## 1 = the HUD is gold, 0 = all of it clinical white
+var _gold_tween: Tween
+var _clinical := ShaderMaterial.new()
 
 
 func _ready() -> void:
@@ -104,6 +110,13 @@ func _ready() -> void:
 	GameState.toast_requested.connect(toast)
 	GameState.dialogue_requested.connect(open_dialogue)
 	GameState.ability_unlocked.connect(func(_id: String) -> void: root.queue_redraw())
+	_clinical.shader = CLINICAL_SHADER
+	for n in [root, name_label, tip_label, toast_label, help_label, dialog_box]:
+		n.material = _clinical
+	for n in dialog_box.get_children():
+		(n as CanvasItem).use_parent_material = true
+	GameState.gold_suppression_changed.connect(_on_gold_suppressed)
+	_set_gold(0.0 if GameState.gold_suppressed else 1.0)
 
 
 func _label(font_size: int, color: Color, pos: Vector2, size: Vector2, parent: Node = null) -> Label:
@@ -119,6 +132,18 @@ func _label(font_size: int, color: Color, pos: Vector2, size: Vector2, parent: N
 	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	(parent if parent else self).add_child(l)
 	return l
+
+
+func _on_gold_suppressed(suppressed: bool) -> void:
+	if _gold_tween:
+		_gold_tween.kill()
+	_gold_tween = create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	_gold_tween.tween_method(_set_gold, _gold_k, 0.0 if suppressed else 1.0, GOLD_FADE)
+
+
+func _set_gold(k: float) -> void:
+	_gold_k = k
+	_clinical.set_shader_parameter("suppression", 1.0 - k)
 
 
 func _process(delta: float) -> void:
@@ -266,6 +291,7 @@ func _icon(c: Control, name: String, r: Rect2, modulate := Color.WHITE) -> bool:
 	var size := Vector2(t.get_size()) * k
 	c.draw_texture_rect(t, Rect2(r.get_center() - size * 0.5, size), false, modulate)
 	return true
+
 
 
 ## Top-left: brain icon, segmented Integrity bar, Neural Overdrive and graft slots.

@@ -8,6 +8,7 @@ const GRAFTS := {
 	"dash": ["Saldatura d'oro", "dash_unlock"],
 	"grapple": ["Filo d'oro", "grapple_unlock"],
 	"resin": ["Pistola a resina", "resin_unlock"],
+	"chisel": ["Osteotomo", "chisel_unlock"],
 }
 
 var ability := "dash"

@@ -347,6 +347,7 @@ func _run() -> void:
 	main = load("res://scenes/main.tscn").instantiate()
 	main.show_title = false
 	main.start_room = "archive"
+	GameState.memories_read["custode_end"] = true  # Act I's boss already beaten
 	add_child(main)
 	await get_tree().create_timer(1.0).timeout
 	p = main.player

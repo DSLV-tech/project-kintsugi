@@ -1,5 +1,9 @@
 # Project Kintsugi — Piano dell'Atto II
 
+> **Struttura in cinque atti** (vedi [narrativa.md](narrativa.md), «Struttura»): l'Atto II ora è
+> solo Serbatoi e Serra; **Centralino e Ala di Rianimazione sono l'Atto III**. Questo file resta
+> il piano di lavoro di tutte e quattro le zone finché l'Atto III non ha un file suo.
+
 Proposta di lavoro per il secondo livello. Trama, personaggi e tono restano quelli di
 [narrativa.md](narrativa.md); i testi già scritti sono in [script.md](script.md). Qui ci sono
 stanze, meccaniche, armi e ordine di lavoro. I **Serbatoi della Piena** sono nel gioco, con grafica
@@ -11,8 +15,8 @@ provvisoria (vedi «Serbatoi della Piena: cinque stanze»); il resto è ancora p
 |---|---|---|---|
 | Serbatoi della Piena | ECO ricorda l'annegamento un pezzo alla volta (`flood_enter`) | **Filo d'oro** (`grapple_unlock`) | 6–7 |
 | Serra dei Tessuti | Tessuto cresciuto fuori controllo; le piante della bottega | **Pistola a resina** | 8–9 |
-| Centralino (midpoint) | I messaggi di Nora, il consenso falso, Valli al telefono (`switchboard`) | **Osteotomo** (scalpello) | 12–13 |
-| Ala di Rianimazione | I letti degli altri Soggetti; «No.» (`reanimation_wing`) | **Coro neurale** (`overdrive_upgrade`) | 10–11 |
+| Centralino (midpoint) | I messaggi di Nora, il consenso falso, Valli al telefono (`switchboard`) | **Osteotomo** (scalpello) | 10–11 |
+| Ala di Rianimazione | I letti degli altri Soggetti; «No.» (`reanimation_wing`) | **Coro neurale** (`overdrive_upgrade`) | 12–13 |
 
 Proposta: costruire prima **solo i Serbatoi della Piena** come livello giocabile completo, dall'Archivio
 fino all'uscita verso la Serra. Le altre zone dopo, una alla volta.
@@ -64,7 +68,12 @@ FIRMWARE: Resina conduttiva a presa rapida. Uso previsto: sutura. Uso dell'ospit
 ECO: Due gocce e si tiene. Lei diceva che ne mettevo troppa.
 ```
 
-### Osteotomo, lo scalpello chirurgico (Centralino)
+### Osteotomo, lo scalpello chirurgico (Centralino) — prototipo fatto
+
+Provato nella stanza `prova_osteotomo` (`tests/chisel_room.tscn`, test in `tests/chisel_test.tscn`):
+tenere J 0,45 s carica una lama di luce sul pugno; lasciando, colpo forte da 3 (portata 44 px) che
+apre i muri `X` con le crepe d'oro, per sempre. Valori da far provare all'autore.
+
 
 - Trovato sulla scrivania di Valli. Per l'Istituto è uno strumento per tagliare l'osso; Elia lo
   riconosce come uno scalpello da restauro.
@@ -104,6 +113,11 @@ spruzzano acido a terra e lasciano pozze che restano per qualche secondo. *Fatti
 carattere `L`): vedi CONTINUARE.md. Un Rigetto e un Custode
 non bastano per un livello intero.
 
+**Lavandaio Capo / Colosso della Piena** (boss nuovo, opzionale; vedi narrativa.md, «Boss e
+scontri»): in una diramazione dei Serbatoi, prima o dopo l'Androide Modello 1. Getti d'acido e
+correnti; si vince col posizionamento dietro pilastri e paratie. Con lui arriva il **Guanto
+d'acido / Neutralizzatore**, che riduce la corrosione. *Fatto lo scontro* (vedi CONTINUARE.md, «Lavandaio Capo»), nella Vasca di Bonifica sopra la Galleria; il Guanto d'acido non ancora.
+
 ## Serra dei Tessuti: cinque stanze
 
 *Fatte come layout* in `rooms_data.gd`, con i cinque fondali Gemini (`bg_camera_stagna`, `bg_vivaio`, `bg_colture`,
@@ -137,6 +151,35 @@ difetto di Elia: tornare sempre indietro.
   fretta. Niente acqua nel recinto: è un corpo Riparato, e l'acqua lo chiuderebbe da sola.
 - **Fine:** non muore. Si siede; Elia apre il cancello; il gorilla esce. Righe da scrivere in
   script.md (`gorilla_end`).
+
+## Centralino: cinque stanze
+
+*Fatte come layout* in `rooms_data.gd`, grafica provvisoria (niente fondali né suono proprio: usa
+quelli dell'Ala); giocate da `tests/centralino_test.tscn` salto per salto. Si entra dal **cancello
+del Recinto** (porta 2, a sinistra), chiuso finché il gorilla non è battuto. Testi nuovi:
+`centralino_enter`, `switchboard` (ora nel gioco), memorie 10 e 11. La vertical slice finisce
+con la memoria 11.
+
+| Stanza | Ruolo | Cosa c'è |
+|---|---|---|
+| Dorsale dei Cavi | Ingresso dal Recinto | `centralino_enter`, una culla, un gatto calmo che fa strada. Un'alcova chiusa da un muro incrinato con un frammento: si torna con l'osteotomo. Passerelle fino alla porta in alto. |
+| Sala di Smistamento | Combattimento | Due Rigetti e una coppia di cani da traccia sul pavimento; un frammento sulla passerella. |
+| Studio di Valli | Strumento | L'osteotomo sulla scrivania (altare). Subito dopo, l'uscita chiusa da un muro incrinato: dove non si può sbagliare. |
+| Il Centralino | Midpoint | Il terminale `switchboard` (Nora, Valli all'interno 0). Passerelle fino a una sporgenza con un muro incrinato, e dietro la memoria 10. |
+| Sala delle Linee | Prova dell'osteotomo | Due tramezzi incrinati da sfondare, un Rigetto e un gatto dal firmware rotto in mezzo. Memoria 11 in fondo. |
+
+Il boss del Centralino è nel **Quadro Generale**, a sinistra della Sala delle Linee (`Q`,
+`scripts/entities/cantore.gd`, con il foglio di Gemini `cantore.png`). Due fasi:
+- **il Centralino**: un nodo appeso a 100 px su quattro cavi che scendono a prese sul pavimento.
+  I colpi rimbalzano; ogni cavo cede solo al colpo caricato dell'osteotomo. Intanto una colonna
+  di corrente scende dove sta Elia, dopo un segno rosso a terra (0,75 s).
+- **il Cantore del Coro**: tagliati i cavi, scende a 64 px (lo si colpisce saltando, di lato:
+  sotto, il corpo ferisce) e canta. Frasi di pazienti («Acconsento.», «Ho firmato.»…) volano a
+  terra, da saltare, o all'altezza del salto, da lasciar passare restando giù. Ogni quarta
+  battuta un'onda di latenza a terra: non ferisce, ma per 2,5 s sinistra e destra arrivano con
+  0,3 s di ritardo. A metà vita canta più in fretta. 12 colpi.
+- Battuto, si spegne e cade; `cantore_end` chiude la vertical slice. Non torna più.
+Le finestre di parata arriveranno con l'innesto dell'Atto IV. Vedi narrativa.md, «Boss e scontri».
 
 ## Ordine di lavoro
 
@@ -175,13 +218,12 @@ dov'è, spento e sdraiato, e affonda fino al fondo (`Enemy._shorted`).
 
 ## Da decidere prima di scrivere altro
 
-- **Memoria 13 e messaggio di Nora.** La memoria 13 («Non ha firmato niente. Lei non firma mai
-  niente senza leggere.») ripete quasi parola per parola il messaggio di Nora al Centralino. Una
-  delle due va cambiata.
+- **Memoria 11 e messaggio di Nora.** *Deciso così, da rivedere con l'autore:* la memoria
+  («Non ha firmato niente…», prima numerata 13) resta, e si trova dopo il messaggio di Nora:
+  si legge come la risposta di ECO, non come un doppione.
 - **Il gradino del finale.** narrativa.md mette Nora sul primo gradino, script.md sul terzo.
   Il terzo è quello che scricchiola (memoria 1, messaggio di Nora): funziona meglio.
-- **Ordine delle memorie.** Nella tabella di script.md le memorie 10–11 sono nell'Ala e le 12–13
-  al Centralino, ma nei beat di narrativa.md il Centralino viene prima dell'Ala. Si gioca il
-  Centralino prima e si trovano le memorie fuori ordine, oppure si scambiano i numeri.
+- **Ordine delle memorie.** *Fatto:* i numeri sono scambiati, il Centralino ha le memorie 10–11 e
+  l'Ala le 12–13 (testi invariati).
 - **Tasti.** I tasti proposti sopra sono liberi oggi, ma vanno provati sul gamepad: i grilletti
   in Godot sono assi, non pulsanti.

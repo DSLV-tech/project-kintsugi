@@ -77,6 +77,9 @@ MANIFEST = {
     "bark": ("shot", -15, {}),
     "roar": ("shot", -13, {}),
     "pound": ("shot", -12, {}),
+    # Osteotomo: the charge is ready; a cracked wall breaks open.
+    "chisel_ready": ("shot", -20, {}),
+    "wall_break": ("shot", -13, {}),
     "amb_ala": ("loop", -22, {}),
     "amb_serbatoi": ("loop", -24, {}),
     "amb_serra": ("loop", -24, {}),

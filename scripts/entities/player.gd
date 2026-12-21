@@ -60,6 +60,12 @@ const SWING_WHOOSH := 150.0
 const RESIN_COST := 10.0
 const RESIN_COOLDOWN := 0.3
 const RESIN_POSE := 0.14
+## Osteotomo: hold attack for CHARGE_TIME s (the tap punch has already landed),
+## let go for a heavy strike: HEAVY_DAMAGE, a longer reach, and it opens the
+## cracked walls (CrackedWall) it touches.
+const CHARGE_TIME := 0.45
+const HEAVY_DAMAGE := 3
+const HEAVY_REACH := Vector2(44, 22)
 
 var room: Room
 var facing := 1
@@ -78,6 +84,8 @@ var attack_t := 0.0
 var attack_cd := 0.0
 var resin_cd := 0.0
 var _resin_pose := 0.0
+var charge_t := 0.0  ## how long attack has been held, with the osteotomo
+var heavy := false  ## the strike under way is the charged one
 var anchor: Anchor = null  ## the ring the wire holds
 var rope_len := 0.0
 var _target: Node2D = null  ## what the wire would catch now: an Anchor or an Enemy
@@ -92,6 +100,11 @@ var _swing_side := 0.0  ## which side of the ring Elia is on; 0 just after grabb
 var _flung := false
 var attack_down := false
 var invuln_t := 0.0
+var _hurt_t := -1.0  ## since the last blow, s; < 0: no hit reaction showing
+var _hurt_land := -1.0  ## _hurt_t when he came down after it
+var _zap_t := 0.0  ## the electrocuted pose, s left
+var _down_t := -1.0  ## since he fell for good (on the floor), s; < 0: not down
+var _rise_t := 0.0  ## the getting-up pose after a revive, s left
 var drop_t := 0.0
 var hazard_cd := 0.0
 
@@ -114,8 +127,16 @@ var _ghost_t := 0.0
 var _hit_ids := {}
 ## Standing still he is at ease; he raises his guard only with a reason: an enemy
 ## close by, or for a while after a blow given or taken.
+## The Cantore's latency wave: left/right arrive LAG_FRAMES physics frames late.
+const LAG_TIME := 2.5
+const LAG_FRAMES := 18
+var lag_t := 0.0
+var _dir_past: Array[float] = []
 const GUARD_TIME := 2.5
 const GUARD_RANGE := Vector2(110, 48)
+## "hero_hurt" (hit reactions): flinch, knocked up, falling back, landed on a knee, getting up,
+## electrocuted, collapsing, lying. A blow plays flinch -> air -> knee -> up within HURT_SHOW.
+const HURT_SHOW := 0.75
 const BREATH_ROW := 32  # texels from the top of the idle frames: the chest
 var _guard_t := 0.0
 
@@ -173,7 +194,7 @@ func _physics_process(delta: float) -> void:
 		return
 	_tick(delta)
 	var locked := GameState.input_locked()
-	var dir := 0.0 if locked else Input.get_axis("move_left", "move_right")
+	var dir := _lagged(0.0 if locked else Input.get_axis("move_left", "move_right"), delta)
 	var on_floor := is_on_floor()
 	_water(delta)
 	if dead:
@@ -208,6 +229,7 @@ func _physics_process(delta: float) -> void:
 			_try_dash(dir)
 		if Input.is_action_just_pressed("attack"):
 			_try_attack()
+		_charge(delta)
 		if Input.is_action_just_pressed("resin"):
 			_try_resin()
 		if Input.is_action_just_pressed("overdrive"):
@@ -277,6 +299,19 @@ func _process(delta: float) -> void:
 	_takeoff_t -= delta
 	_land_t -= delta
 	_guard_t -= delta
+	_zap_t -= delta
+	_rise_t -= delta
+	if _down_t >= 0.0:
+		_down_t += delta
+	if _hurt_t >= 0.0:
+		_hurt_t += delta
+		var grounded := is_on_floor()
+		if grounded and _hurt_t > 0.1 and _hurt_land < 0.0:
+			_hurt_land = _hurt_t
+		# Over, or cut short: he moves off once down, or never comes down (water, a wire).
+		if _hurt_t > HURT_SHOW or dashing or anchor or (not grounded and _hurt_t > 0.5) \
+				or (_hurt_land >= 0.0 and _hurt_t - _hurt_land > 0.1 and Input.get_axis("move_left", "move_right") != 0.0):
+			_hurt_t = -1.0
 	# Pixel art is never stretched: only the procedural fallback squashes.
 	visual.scale = Vector2(facing, 1.0) if Art.tex("hero") else Vector2(_squash.x * facing, _squash.y)
 	visual.modulate.a = 0.35 if invuln_t > 0.0 and fmod(_anim_t, 0.12) < 0.06 else 1.0
@@ -459,6 +494,7 @@ func _water(delta: float) -> void:
 	GameState.damage(1)
 	Sfx.play("zap")
 	Sfx.play("hurt")
+	_zap_t = 0.35
 	GameState.shake(0.35)
 	Fx.burst(get_parent(), global_position + Vector2(0, -12), Palette.ELECTRIC, 14, 90.0)
 	if GameState.integrity <= 0:
@@ -546,6 +582,7 @@ func _try_attack() -> void:
 	attack_t = ATTACK_TIME
 	attack_cd = ATTACK_COOLDOWN
 	_guard_t = GUARD_TIME
+	heavy = false
 	attack_down = not is_on_floor() and Input.is_action_pressed("move_down")
 	_hit_ids.clear()
 	var rs := hitbox_shape.shape as RectangleShape2D
@@ -556,6 +593,41 @@ func _try_attack() -> void:
 		hitbox_shape.position = Vector2(facing * 14, -12)
 		rs.size = Vector2(24, 18)
 	Sfx.play("attack")
+
+
+## Osteotomo: charging while attack is held, the heavy strike on release.
+func _charge(delta: float) -> void:
+	if not GameState.has_ability("chisel") or dashing or anchor:
+		charge_t = 0.0
+		return
+	if Input.is_action_pressed("attack"):
+		var was := charge_t
+		charge_t += delta
+		if was < CHARGE_TIME and charge_t >= CHARGE_TIME:
+			Sfx.play("chisel_ready", 0.0)
+		return
+	if charge_t >= CHARGE_TIME:
+		_heavy_strike()
+	charge_t = 0.0
+
+
+func _heavy_strike() -> void:
+	attack_t = ATTACK_TIME
+	attack_cd = ATTACK_COOLDOWN
+	_guard_t = GUARD_TIME
+	attack_down = false
+	heavy = true
+	_hit_ids.clear()
+	var rs := hitbox_shape.shape as RectangleShape2D
+	hitbox_shape.position = Vector2(facing * (HEAVY_REACH.x * 0.5 + 4.0), -12)
+	rs.size = HEAVY_REACH
+	Sfx.play("attack", 0.0)
+	GameState.shake(0.35)
+	var reach := Rect2(global_position + Vector2(0.0 if facing > 0 else -HEAVY_REACH.x - 8.0, -12 - HEAVY_REACH.y * 0.5),
+		Vector2(HEAVY_REACH.x + 8.0, HEAVY_REACH.y))
+	for w in get_tree().get_nodes_in_group("cracked"):
+		if w.rect().intersects(reach):  # CrackedWall, Cantore.Cable
+			w.open()
 
 
 func _try_resin() -> void:
@@ -584,15 +656,34 @@ func _attack_update() -> void:
 		if not b.has_method("hit") or _hit_ids.has(b.get_instance_id()):
 			continue
 		_hit_ids[b.get_instance_id()] = true
-		b.hit(2 if GameState.overdrive else 1, global_position)
+		var dmg := HEAVY_DAMAGE if heavy else 1
+		b.hit(dmg * 2 if GameState.overdrive else dmg, global_position)
 		GameState.add_overclock(6.0)
-		GameState.hitstop(0.045)
-		GameState.shake(0.25)
+		GameState.hitstop(0.09 if heavy else 0.045)
+		GameState.shake(0.5 if heavy else 0.25)
 		if attack_down:
 			velocity.y = JUMP_VELOCITY * 0.85
 			can_air_dash = true
 		else:
-			velocity.x = -facing * 80.0
+			velocity.x = -facing * (40.0 if heavy else 80.0)
+
+
+## Touched by the Cantore's latency wave: the controls come late for LAG_TIME.
+func lag() -> void:
+	if lag_t <= 0.0:
+		GameState.toast("Latenza: i comandi arrivano in ritardo")
+	lag_t = LAG_TIME
+	Sfx.play("deny")
+
+
+func _lagged(dir: float, delta: float) -> float:
+	_dir_past.push_back(dir)
+	if _dir_past.size() > LAG_FRAMES + 1:
+		_dir_past.pop_front()
+	if lag_t <= 0.0:
+		return dir
+	lag_t -= delta
+	return _dir_past[0]
 
 
 func hurt(amount: int, from: Vector2) -> void:
@@ -605,6 +696,9 @@ func hurt(amount: int, from: Vector2) -> void:
 	var away := signf(global_position.x - from.x)
 	if away == 0.0:
 		away = -facing
+	facing = -away  # the reactions are painted taking the blow from the front
+	_hurt_t = 0.0
+	_hurt_land = -1.0
 	velocity = Vector2(away * 160.0, -180.0)
 	GameState.lock_input(0.2)
 	Sfx.play("hurt")
@@ -625,6 +719,7 @@ func hazard_hit() -> void:
 	GameState.damage(1)
 	Sfx.play("zap")
 	Sfx.play("hurt")
+	_zap_t = 0.35
 	GameState.shake(0.5)
 	Fx.burst(get_parent(), global_position, Palette.ELECTRIC, 16, 120.0)
 	if GameState.integrity <= 0:
@@ -645,6 +740,7 @@ func _on_overload() -> void:
 	GameState.lock_input(0.6)
 	velocity.x = 0.0
 	Sfx.play("overload")
+	_zap_t = 0.5
 	GameState.shake(0.6)
 	GameState.toast("SOVRACCARICO · Integrità −1")
 	Fx.burst(get_parent(), global_position + Vector2(0, -14), Palette.ELECTRIC, 20, 100.0)
@@ -661,7 +757,11 @@ func _die() -> void:
 	GameState.set_overdrive(false)
 	Sfx.play("death", 0.0)
 	Fx.burst(get_parent(), global_position + Vector2(0, -12), Palette.GOLD, 40, 140.0)
-	visual.visible = false
+	# On the floor he collapses and lies there (hero_hurt 6, 7); anywhere else he is gone.
+	if is_on_floor() and Art.tex("hero_hurt"):
+		_down_t = 0.0
+	else:
+		visual.visible = false
 	await get_tree().create_timer(1.0).timeout
 	died.emit()
 
@@ -669,6 +769,9 @@ func _die() -> void:
 func revive() -> void:
 	dead = false
 	visual.visible = true
+	_down_t = -1.0
+	_hurt_t = -1.0
+	_rise_t = 0.4
 	velocity = Vector2.ZERO
 	invuln_t = INVULN
 	repair_t = 0.0
@@ -729,7 +832,9 @@ func _draw_visual() -> void:
 	if attack_t > 0.0:
 		var k := 1.0 - attack_t / ATTACK_TIME
 		# Impact at the fist (measured on the punch and down-strike frames).
-		_draw_impact(v, Vector2(0, 3) if attack_down else Vector2(20, -28), k, crack)
+		_draw_impact(v, Vector2(0, 3) if attack_down else Vector2(30 if heavy else 20, -28), k, crack)
+	elif charge_t > 0.12:
+		_draw_charge(v, crack)
 
 	if repair_t > 0.0:
 		# Progress ring as single pixels, filled clockwise from the top.
@@ -748,7 +853,11 @@ func _draw_hero(v: CanvasItem, hero: Texture2D, crack: Color) -> void:
 	var jump := Art.tex("hero_jump")
 	var f := _player_frame()
 	var running := f >= Sprites.PlayerFrame.RUN and f < Sprites.PlayerFrame.JUMP
-	if invuln_t > INVULN - 0.3 and not dashing:
+	var hurt_art := Art.tex("hero_hurt")
+	var pose := _hurt_pose() if hurt_art else -1
+	if pose >= 0:
+		Art.draw_frame(v, hurt_art, 8, pose, feet, glow)
+	elif not hurt_art and invuln_t > INVULN - 0.3 and not dashing:
 		Art.draw_frame(v, hero, 8, 7, feet, glow)
 	elif anchor and jump:
 		Art.draw_frame(v, jump, 7, 1, feet, glow)  # both hands up on the wire
@@ -779,6 +888,25 @@ func _draw_hero(v: CanvasItem, hero: Texture2D, crack: Color) -> void:
 			Sprites.PlayerFrame.ATTACK_DOWN: idx = 5
 			Sprites.PlayerFrame.DASH: idx = 6
 		Art.draw_frame(v, hero, 8, idx, feet, glow)
+
+
+## Which "hero_hurt" frame shows now, or -1.
+func _hurt_pose() -> int:
+	if _down_t >= 0.0:
+		return 6 if _down_t < 0.35 else 7
+	if dead:
+		return -1
+	if _zap_t > 0.0:
+		return 5
+	if _hurt_t >= 0.0:
+		if _hurt_t < 0.1:
+			return 0
+		if _hurt_land < 0.0:
+			return 1 if velocity.y < 0.0 else 2
+		return 3 if _hurt_t - _hurt_land < 0.2 else 4
+	if _rise_t > 0.0:
+		return 4
+	return -1
 
 
 ## The Filo d'oro: hand to ring while swinging; fist to enemy while lashing, out
@@ -834,6 +962,20 @@ func _on_guard() -> bool:
 
 ## Pixel-art hit spark in three beats: a hot core, a four-point star with
 ## diagonal glints, then loose pixels flying out. Every rect is on whole pixels.
+## The osteotomo while it charges: a blade of light growing out of the fist,
+## white-hot and steady once the strike is ready.
+func _draw_charge(v: CanvasItem, tint: Color) -> void:
+	var k := clampf(charge_t / CHARGE_TIME, 0.0, 1.0)
+	var len := roundf(3.0 + 9.0 * k)
+	var at := Vector2(12, -27)
+	var ready := k >= 1.0
+	var col := Color.WHITE if ready and fmod(_anim_t, 0.16) < 0.08 else Palette.GOLD_HOT
+	v.draw_rect(Rect2(at, Vector2(len, 1)), col)
+	v.draw_rect(Rect2(at + Vector2(0, 1), Vector2(len - 2.0, 1)), Color(tint, 0.9))
+	if ready:
+		v.draw_rect(Rect2(at + Vector2(len, -1), Vector2(1, 3)), Color(Palette.GOLD_HOT, 0.6))
+
+
 func _draw_impact(v: CanvasItem, at: Vector2, k: float, tint: Color) -> void:
 	var hot := Palette.GOLD_HOT
 	var c := at.round()

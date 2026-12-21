@@ -17,7 +17,7 @@ const AMBIENTS := {"Serbatoi della Piena": "amb_serbatoi", "Serra dei Tessuti": 
 const MUSIC := {"Serbatoi della Piena": "music_serbatoi", "Serra dei Tessuti": "music_serra"}
 ## Sounds that only exist as files: no synthesized stand-in.
 const FILE_ONLY := ["wreck", "drip", "creak", "emerge", "swing", "monitor", "flatline", "power_on",
-		"hiss", "mew", "growl", "bark", "roar", "pound"]
+		"hiss", "mew", "growl", "bark", "roar", "pound", "chisel_ready", "wall_break"]
 ## The wings where drops fall: on the beat of the wing's music, every so many beats.
 const DRIPS := {"Serbatoi della Piena": 1}
 ## A track's beat as measured on its file, s: (period, first beat). music_serbatoi:

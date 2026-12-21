@@ -25,11 +25,18 @@ $G --headless --path . res://tests/serbatoi_test.tscn # i Serbatoi dall'Archivio
 $G --headless --path . res://tests/beasts_test.tscn   # gatti da corsia (Condotti, Contenimento) e cani da traccia (Sfioratore)
 $G --path . res://tests/beasts_capture.tscn           # fotogrammi di gatti e cani in gioco (user://beasts); la finestra deve essere visibile
 $G --headless --path . res://tests/gorilla_test.tscn  # il gorilla Kintsugi: onda d'urto, resina sui pugni, seconda fase, uscita
-$G --path . res://tests/gorilla_capture.tscn          # cinque fotogrammi del combattimento, saracinesca compresa (user://gorilla)
+$G --path . res://tests/gorilla_capture.tscn          # fotogrammi del combattimento: cuciture colpite, pugni alzati, onda, resina, petto, ruggito, saracinesca, a terra (user://gorilla)
 $G --headless --path . res://tests/serra_test.tscn    # la Serra dei Tessuti dalla Cisterna al Recinto, salto per salto
 $G --path . res://tests/serra_capture.tscn            # un fotogramma per stanza della Serra (user://serra)
 $G --headless --path . res://tests/resin_test.tscn    # pistola a resina in prova_resina: altare, gradini sul muro, nemici bloccati
 $G --path . res://tests/resin_room.tscn               # gioca la stanza di prova della pistola a resina
+$G --headless --path . res://tests/chisel_test.tscn   # osteotomo in prova_osteotomo: altare, colpo caricato, muro incrinato, Rigetto
+$G --path . res://tests/chisel_room.tscn              # gioca la stanza di prova dell'osteotomo
+$G --path . res://tests/chisel_capture.tscn           # muro, lama in carica, colpo, passaggio aperto (user://chisel)
+$G --headless --path . res://tests/centralino_test.tscn # Centralino salto per salto: cancello, osteotomo, switchboard, memorie 10-11
+$G --headless --path . res://tests/cantore_test.tscn   # boss del Centralino: cavi, colonne, frasi alte e basse, latenza, sconfitta
+$G --headless --path . res://tests/firmware_test.tscn  # FIRMWARE dopo il «No.» e l'oro che lascia l'HUD nel Reparto Bianco (prova_bianco)
+$G --path . res://tests/centralino_capture.tscn       # un fotogramma per stanza del Centralino (user://centralino)
 $G --path . res://tests/grapple_room.tscn            # gioca le tre stanze di prova (filo, nemici, acqua)
 $G --path . res://tests/serbatoi_room.tscn           # gioca i Serbatoi dallo Sfioratore, come a fine Atto I
 $G --headless --path . res://tests/sfx_dump.tscn     # elenca i suoni da file; i soli sintetizzati li scrive in WAV (user://sfx)
@@ -56,6 +63,10 @@ Catture per controllare il risultato visivo. Finiscono in `~/Library/Application
 | `tests/title_capture.tscn` | il titolo mentre il logotipo si ricompone, poi l'intro, un fotogramma ogni 0,25 s (`title/`) |
 | `tests/flood_capture.tscn` | la vasca piena, Elia in corto nell'acqua, le valvole, la vasca vuota, il galleggiante che sale (`flood/`) |
 | `tests/serbatoi_capture.tscn` | le cinque stanze dei Serbatoi intere, asciutte e piene, e alcune viste con l'HUD (`serbatoi/`) |
+| `tests/custode_test.tscn` | lo scontro col Custode Primario nell'Archivio: battute e serrande, la picchiata ferisce, lo scatto la attraversa, la morsa ferisce a terra, i colpi entrano da stordito, mezza vita, sconfitto e sparito al ritorno |
+| `tests/custode_capture.tscn` | il Custode fotogramma per fotogramma: in volo, carica, picchiata, braccia alzate, morsa, stordito, colpito, relitto (`custode/`) |
+| `tests/lavandaio_test.tscn` | lo scontro col Lavandaio Capo: la mensola e la porta 3 della Galleria, battute e serranda, i colpi rimbalzano, il getto ferisce allo scoperto e si ferma sul pilastro, i colpi entrano mentre sfiata, l'onda d'acido ferisce e si rompe sul pilastro, mezza vita, sconfitto e sparito al ritorno |
+| `tests/lavandaio_capture.tscn` | il Lavandaio Capo fotogramma per fotogramma (`lavandaio/`) |
 | `tests/grapple_capture.tscn` | anello bersaglio, un'oscillazione, la piastra strappata e il Custode tirato giù, fotogramma per fotogramma (`grapple/`) |
 
 Se una cattura non termina, quasi sempre c'è un errore di parsing: rilancia senza `grep` e leggi il log.
@@ -184,6 +195,20 @@ Sessione precedente (il Lavandaio):
   - Tutte e cinque le suite passano: serbatoi 99 controlli, smoke 64, flood 21, grapple 27, flow 10.
 - Zip web ricostruito con il Lavandaio: 13,9 MB (pck 3,7 MB), export senza errori. Non provato nel browser.
 - **Da provare dall'autore:** velocità, tempi di carica e ricarica, durata delle pozze, punti vita, e se i due posti sono giusti. Sono valori nuovi.
+
+Centralino, le cinque stanze (vedi atto-ii.md, «Centralino: cinque stanze»):
+- **Cancello del Recinto.** Nuova chiave `"gate": [porta, beat]` di una stanza: quella porta ha una saracinesca già chiusa (`Shutter.shut`) finché il beat non è letto. Il Recinto ha `"gate": ["2", "gorilla_end"]`; battuto il gorilla, `seal_doors(false)` la alza insieme alle altre. `Room._shutters` tiene una saracinesca per porta, così chiudere le porte non ne raddoppia una.
+- Area `"Centralino"`: Dorsale dei Cavi, Sala di Smistamento, Studio di Valli, Il Centralino, Sala delle Linee. Grafica e suono provvisori (quelli dell'Ala).
+- La riga «Fine della vertical slice» è passata da `gorilla_end` alla memoria 11. Memorie rinumerate: Centralino 10–11, Ala 12–13.
+- `tests/gorilla_test` ora si aspetta due saracinesche durante lo scontro (porta 1 e cancello).
+- Non fatto: il boss del Centralino, i fondali, il suono, la riga dell'osteotomo nell'aiuto (F1).
+
+Centralino, primo pezzo: l'osteotomo (provato in `prova_osteotomo`, nel gioco nello Studio di Valli):
+- **Colpo caricato.** Con l'osteotomo, tenendo J: il pugno normale parte subito; dopo 0,45 s una lama di luce cresce dal pugno e suona `chisel_ready`; lasciando, colpo forte: 3 di danno (6 in Overdrive), portata 44 px, più hitstop e scossa. Lasciato prima, niente in più. Si annulla con lo scatto o il filo.
+- **Muri incrinati (`X` nel layout, `CrackedWall`).** Un rettangolo di celle `X` è un blocco di cemento con crepe d'oro dall'alto in basso; solido, si apre solo al colpo caricato (`wall_break`) e resta aperto per sempre (chiave `cracked:<stanza>:<x>,<y>` in `memories_read`, come il gorilla battuto).
+- Altare `"chisel"`, testo `chisel_unlock` (nel gioco e in script.md). Due suoni nuovi da ElevenLabs, misurati e non ascoltati.
+- Valori da far provare all'autore: tempo di carica, danno, portata. I nemici che camminano non vedono ancora i muri `X` come muri.
+- Non fatto: la riga dell'osteotomo nell'aiuto (F1), che manca anche per la pistola a resina.
 
 Porta del Recinto chiusa durante lo scontro:
 - Quando il gorilla vede Elia (`gorilla_intro`) una saracinesca d'acciaio scende davanti alla porta, un tile dentro la stanza, con una spia rossa; quando è battuto si rialza. Se Elia muore, la stanza si ricarica e la saracinesca non c'è finché il gorilla non lo rivede.
@@ -395,6 +420,14 @@ Fondali:
 
 Provato e scartato: riportare i fondali a una griglia di 320×180 pixel. La periodicità di 8,5 px che si misura nelle sorgenti non è la grana del disegno, e il risultato perde i dettagli fini.
 
+**Boss del Centralino (Quadro Generale).** `Cantore` in `scripts/entities/cantore.gd`, lettera `Q`, stanza `quadro` a sinistra della Sala delle Linee. Dettagli in atto-ii.md. I cavi stanno nel gruppo "cracked" come i muri crepati: `Player._heavy_strike` chiama `rect()` e `open()` su entrambi. La latenza è `Player.lag()`. Dialoghi: `cantore_intro`, `cantore_wake`, `cantore_end` (con la riga di fine vertical slice, tolta da `memory_11`). Cattura: `tests/cantore_capture.tscn`. Arte: due fogli Gemini, `cantore.png` (appeso, cavi spezzati, due pose di canto, onda di latenza, spento) e `cantore_b.png`, generato dando a Gemini il primo come riferimento (tre pose di respiro sui cavi, il preavviso mentre la frase si forma, il colpo subito, a terra). Dodici pose in tutto; i due fogli hanno lo stesso ancoraggio (centro del tamburo 25 px sopra il fondo della cella). I cavi verso il pavimento restano disegnati in codice, e quelli del frame 0 sono prolungati fino al soffitto. Le linee in codice stanno sulla griglia dei texel (`Art.texel_path`, Bresenham) con contorno scuro e luce in alto, non più tratti vettoriali lisci; la colonna di corrente usa il fulmine dipinto `ShockFx`, il preavviso è una linea a puntini che scende. Le prese a terra sono `cantore_socket.png` (Gemini: accesa, accesa fioca, appena tagliata con scintille, spenta con fumo): il cavo disegnato finisce in cima al moncone dipinto (`SOCKET_STUB`, 25,5 px), dopo il taglio la presa mostra le scintille per 0,6 s e poi il moncone morto; cavi neri come la gomma dei monconi. Niente suoni propri ancora: usa `wall_break`, `roar`, `deny`.
+
+**FIRMWARE dopo il «No.» e il Reparto Bianco.**
+- `GameState.firmware_mode`: `ENFORCED` all'inizio; `SUSPENDED` quando parte il dialogo `reanimation_wing` (il «No.» nell'Ala); `WHITE_WARD` nelle stanze con `"white_ward": true`. Il modo si ricava dalla storia, quindi regge al salvataggio. Il segnale è `firmware_mode_changed`; per ora non lo ascolta nessuno.
+- `GameState.gold_suppressed` vale nelle stanze `white_ward`. L'HUD passa allo shader `shaders/hud_clinical.gdshader` (`suppression` da 0 a 1 in 0,6 s): oro e toni caldi diventano bianco clinico, il resto si desatura. Barre, numeri e comandi non cambiano.
+- Stanza di prova: `prova_bianco`. Cattura: `tests/white_capture.tscn` (prima, durante, dopo).
+- Non ancora fatti: la voce di FIRMWARE (bus, pitch, filtro), la regola nuova dell'Overdrive dopo il «No.», lo spegnimento dei telegraph dorati sul personaggio, la stanza vera dell'Ala.
+
 Le prime sessioni:
 - Blocchi del livello e passerelle rifatti da Gemini; getto d'acqua e spruzzi migliorati; l'acqua ora esce davanti al tubo.
 - Nuovi fondali "solo muro" per laboratorio, contenimento, officina e archivio, con le luci riagganciate.
@@ -421,3 +454,38 @@ Immagini di riferimento: `docs/stanze_nuove.png`, `docs/officina.png`, `docs/for
 4. **Export HTML5 per itch.io: fatto.** Lo zip è `build/project-kintsugi-web.zip`; resta il caricamento, che fa l'autore.
    - Provato nel browser integrato (Chromium, WebGL 2): menu, opzioni, riga di ECO, nuova partita, passaggio ai Condotti, ricarica della pagina e Continua. Nessun errore in console.
    - Non provato: Safari e Firefox, gamepad, schermo intero dal menu Opzioni sul web.
+
+## Reazioni ai colpi di Elia
+
+- **Foglio** `hero_hurt.png` (Gemini, 8 pose, stessa scala di `hero`: il sussulto alto quanto la guardia, 41 px): sussulto, sbalzato in aria, ricaduta all'indietro, atterrato su un ginocchio, si rialza, fulminato, crolla in ginocchio, a terra.
+- **Nel gioco** (`Player._hurt_pose`). Un colpo si gira verso chi colpisce e fa sussulto → in aria (salita/discesa) → ginocchio → si rialza, al massimo `HURT_SHOW` (0,75 s); si interrompe se Elia si muove dopo essere atterrato, scatta, si aggancia al filo o resta in aria (acqua). Scossa elettrica (fasci, corto in acqua, sovraccarico): posa fulminato. Morte sul pavimento: crolla in ginocchio e resta a terra fino alla ripartenza (prima spariva); in aria sparisce come prima. Alla ripartenza, 0,4 s della posa che si rialza.
+- **Mano tagliata nel foglio base.** Nell'originale di `hero.png` la mano sinistra della posa 4 poggia sul ginocchio della posa 3, e la divisione la dava alla 3. Ora `process_gemini.py` ha l'opzione `give` (riquadri della sorgente i cui pixel di pelle vanno a una posa), usata per `hero`; i pezzi staccati vanno al corpo coi pixel più vicini, non al riquadro più vicino.
+- **Cattura.** `tests/hurt_capture.tscn` (`hurt/`).
+
+## Custode Primario (boss dell'Atto I, Archivio Clinico)
+
+- **Dove.** Carattere `U` nel layout dell'Archivio, a destra della pozza. Si arriva all'Archivio solo con lo scatto (la barriera nella Vasca di Risveglio), quindi lo scontro è l'esame della Saldatura d'oro prima dell'Atto II.
+- **Come combatte** (`scripts/entities/custode.gd`). Vola senza fisica (sposta la posizione da sé), resta di lato a Elia sopra l'altezza del salto e alterna due attacchi:
+  - **picchiata:** la lente si carica (0,75 s), poi scende all'altezza del petto e attraversa la stanza; troppo bassa da saltare, si passa con lo scatto (intangibile);
+  - **morsa:** braccia alzate sopra Elia (0,7 s), poi cade con le pinze e le scintille corrono a terra per 46 px; dopo resta stordito a terra 1,6 s, ed è lì che si colpisce.
+  - A metà vita (12 punti) tutto è più rapido. Sconfitto cade, resta come relitto, `custode_end`; le porte si riaprono e non torna più.
+- **Battute.** `custode_intro` (SISTEMA, FIRMWARE spiega picchiata e scatto, ECO) e `custode_end`, in `rooms_data.gd`.
+- **Grafica.** I due fogli Gemini (`custode`, `custode_b`, 12 pose, alti 60 px in volo), base del disegno a `ART_FEET` 33 px sotto il centro.
+- **Test.** `smoke_test`, `serbatoi_test` e `serbatoi_room` segnano `custode_end` come già visto: lo scontro ha il suo test.
+
+## Lavandaio Capo (boss opzionale dell'Atto II, Vasca di Bonifica)
+
+- **Dove.** Stanza laterale `bonifica` (layout `BONIFICA`, fondale provvisorio `bg_pompe`), dalla porta 3 della Galleria dei Serbatoi: in alto a destra, su una mensola che si raggiunge dall'ultimo anello col filo. Carattere `N`.
+- **Come combatte** (`scripts/entities/lavandaio_capo.gd`). Resta nella sua metà della stanza; gomma e acciaio, i colpi rimbalzano. Alterna:
+  - **getto:** cannoni alzati, mira all'altezza di Elia (0,9 s), poi un getto d'acido dritto per 1,3 s che si ferma sul primo pilastro; dopo si inginocchia surriscaldato e sfiata vapore per 2,2 s, unica finestra per colpirlo;
+  - **pestone:** stivale alzato (0,7 s), poi onde d'acido a terra nei due versi: si saltano, o si rompono sui pilastri.
+  - A metà vita (14 punti) tutto è più rapido. Sconfitto crolla, `lavandaio_end`, 24 frammenti; non torna.
+- **Non fatto.** Il Guanto d'acido / Neutralizzatore che dovrebbe dare.
+
+## Secondi fogli dei boss e nuovi effetti del gorilla
+
+- **Secondi fogli.** Per avere più pose, a Gemini si dà il primo foglio approvato come riferimento e si chiedono altre sei pose dello stesso personaggio (prompt comune in art-prompts.md, «Secondi fogli dei boss»). Fatti: `cantore_b`, `custode_b`, `lavandaio_capo_b`, `gorilla_b` (in `assets/source/gemini/`). Poi `archivista_b`, `ultimo_modello_b`, `valli_boss_b`, `eco_zero_b`, uno alla volta: sette caricamenti in parallelo avevano fatto scattare il controllo anti-bot di Google.
+- **Gorilla, dodici pose.** `gorilla_b` (respiro, passo, ruggito, salto, cuciture che parano, a terra) ha la stessa scala del primo foglio (`ref_frame` 0, 66 px). In `Gorilla._draw`: respiro A0/B0, passo A1 A0 B1 A0, ruggito alternato al petto, B3 in volo, B4 per 0,3 s quando le cuciture parano un colpo (`_seam_t`), B5 battuto. `_die` azzera il lampo e ridisegna, perché il dialogo mette in pausa l'albero.
+- **Effetti dipinti (Gemini).** `fx_gorilla.png` (impatto in tre fotogrammi, cresta dell'onda in due, lampo d'oro delle cuciture) e `fx_cantore.png` divisa in `fx_cantore_column` (due colonne di corrente, 100 px), `fx_cantore_wave` (due increspature) e `fx_cantore_cut` (cavo reciso). Il preavviso a puntini dipinto si spezzava nello split: nella copia di lavoro è oscurato e resta quello in codice. Si suonano con `SheetFx.play` (nuovo, `scripts/sheet_fx.gd`, una volta e si libera), la colonna si taglia all'altezza giusta con `Art.draw_frame_bottom`; corrente e increspature in additivo, polvere normale. Senza i png restano gli effetti in codice qui sotto.
+- **Effetti del gorilla in codice (ripiego).** L'onda d'urto non è più un triangolo
+

@@ -14,6 +14,13 @@ signal toast_requested(text: String)
 signal dialogue_requested(id: String)
 signal memory_collected(n: int)
 signal shake_requested(amount: float)
+signal firmware_mode_changed(mode: FirmwareMode)
+signal gold_suppression_changed(suppressed: bool)
+
+## FIRMWARE's hold on Elia: ENFORCED until his «No.» in the Ala di Rianimazione
+## (FIRMWARE_RELEASE), SUSPENDED after it, WHITE_WARD while a room overrides it.
+enum FirmwareMode { ENFORCED, SUSPENDED, WHITE_WARD }
+const FIRMWARE_RELEASE := "reanimation_wing"
 
 const MAX_OVERCLOCK := 100.0
 const OVERDRIVE_MIN := 25.0
@@ -45,6 +52,17 @@ var autosave := false
 var save_path := "user://save.json"
 var volume := 0.8
 var fullscreen := false
+var firmware_mode := FirmwareMode.ENFORCED:
+	set(value):
+		if firmware_mode != value:
+			firmware_mode = value
+			firmware_mode_changed.emit(value)
+## The gold leaves the HUD (rooms with "white_ward"); the values under it keep going.
+var gold_suppressed := false:
+	set(value):
+		if gold_suppressed != value:
+			gold_suppressed = value
+			gold_suppression_changed.emit(value)
 
 var _hitstop_active := false
 
@@ -139,6 +157,11 @@ func unlock(id: String) -> void:
 
 func enter_room(id: String) -> bool:
 	current_room = id
+	gold_suppressed = bool(RoomsData.info(id).get("white_ward", false))
+	if gold_suppressed:
+		firmware_mode = FirmwareMode.WHITE_WARD
+	elif firmware_mode == FirmwareMode.WHITE_WARD:
+		firmware_mode = _story_firmware_mode()
 	var first := not visited_rooms.has(id)
 	visited_rooms[id] = true
 	room_entered.emit(id)
@@ -161,7 +184,14 @@ func toast(text: String) -> void:
 
 func request_dialogue(id: String) -> void:
 	memories_read[id] = true
+	if id == FIRMWARE_RELEASE and firmware_mode == FirmwareMode.ENFORCED:
+		firmware_mode = FirmwareMode.SUSPENDED
 	dialogue_requested.emit(id)
+
+
+## The mode the story has reached, outside any room's override.
+func _story_firmware_mode() -> FirmwareMode:
+	return FirmwareMode.SUSPENDED if memories_read.has(FIRMWARE_RELEASE) else FirmwareMode.ENFORCED
 
 
 ## Plays a story dialogue only the first time its moment happens.
@@ -207,6 +237,8 @@ func reset_run() -> void:
 	visited_rooms = {}
 	flood_levels = {}
 	current_room = ""
+	firmware_mode = FirmwareMode.ENFORCED
+	gold_suppressed = false
 	checkpoint_room = "lab"
 	input_lock_until = 0
 	autosave = false
@@ -251,6 +283,7 @@ func load_game() -> bool:
 	abilities = _set_of(data.get("abilities", []))
 	collected = _set_of(data.get("collected", []))
 	memories_read = _set_of(data.get("story", []))
+	firmware_mode = _story_firmware_mode()
 	visited_rooms = _set_of(data.get("visited", []))
 	flood_levels = {}
 	var flood: Variant = data.get("flood", {})
