@@ -61,9 +61,26 @@ func _ready() -> void:
 		for e in todo:
 			e.process_mode = Node.PROCESS_MODE_DISABLED
 		for e in todo:
-			main.player.invuln_t = 999.0
-			main.player.global_position = _feet(e) + Vector2(90, -2)
-			await _wait(40)
+			# Elia beside it on the same floor, so the camera frames its feet; the other
+			# side if that one is in a wall or over a drop.
+			var placed := false
+			for side in [40.0, -40.0, 70.0, -70.0]:
+				if not is_instance_valid(e):
+					break
+				main.player.invuln_t = 999.0
+				main.player.velocity = Vector2.ZERO
+				main.player.global_position = _feet(e) + Vector2(side, -2)
+				await _wait(30)
+				if is_instance_valid(e) and absf(main.player.global_position.y - _feet(e).y) < 4.0 \
+						and absf(main.player.global_position.x - _feet(e).x - side) < 4.0:
+					placed = true
+					break
+			if not placed:
+				print("SKIP ", id, " ", e.get_script().get_global_name() if is_instance_valid(e) else "freed")
+				continue
+			var cam0 := e.get_viewport().get_camera_2d()
+			cam0.reset_smoothing()
+			await _wait(4)
 			var vp := e.get_viewport()
 			RenderingServer.force_draw(false)
 			var img := vp.get_texture().get_image()
