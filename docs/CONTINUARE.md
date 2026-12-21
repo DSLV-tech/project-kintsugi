@@ -23,6 +23,7 @@ $G --headless --path . res://tests/doors_test.tscn   # tutte le porte: collegame
 $G --headless --path . res://tests/grapple_test.tscn # Filo d'oro nelle stanze di prova, e le porte fra loro
 $G --headless --path . res://tests/flood_test.tscn   # acqua della Piena, valvole, galleggiante
 $G --headless --path . res://tests/serbatoi_test.tscn # i Serbatoi dall'Archivio alla Cisterna, salto per salto
+$G --headless --path . res://tests/ala_test.tscn       # Ala di Rianimazione: dal Quadro al «No.», Coro neurale, memorie 12 e 13
 $G --headless --path . res://tests/beasts_test.tscn   # gatti da corsia (Condotti, Contenimento) e cani da traccia (Sfioratore)
 $G --path . res://tests/beasts_capture.tscn           # fotogrammi di gatti e cani in gioco (user://beasts); la finestra deve essere visibile
 $G --headless --path . res://tests/gorilla_test.tscn  # il gorilla Kintsugi: onda d'urto, resina sui pugni, seconda fase, uscita
@@ -495,6 +496,17 @@ Immagini di riferimento: `docs/stanze_nuove.png`, `docs/officina.png`, `docs/for
 - **Gorilla, dodici pose.** `gorilla_b` (respiro, passo, ruggito, salto, cuciture che parano, a terra) ha la stessa scala del primo foglio (`ref_frame` 0, 66 px). In `Gorilla._draw`: respiro A0/B0, passo A1 A0 B1 A0, ruggito alternato al petto, B3 in volo, B4 per 0,3 s quando le cuciture parano un colpo (`_seam_t`), B5 battuto. `_die` azzera il lampo e ridisegna, perché il dialogo mette in pausa l'albero.
 - **Effetti dipinti (Gemini).** `fx_gorilla.png` (impatto in tre fotogrammi, cresta dell'onda in due, lampo d'oro delle cuciture) e `fx_cantore.png` divisa in `fx_cantore_column` (due colonne di corrente, 100 px), `fx_cantore_wave` (due increspature) e `fx_cantore_cut` (cavo reciso). Il preavviso a puntini dipinto si spezzava nello split: nella copia di lavoro è oscurato e resta quello in codice. Si suonano con `SheetFx.play` (nuovo, `scripts/sheet_fx.gd`, una volta e si libera), la colonna si taglia all'altezza giusta con `Art.draw_frame_bottom`; corrente e increspature in additivo, polvere normale. Senza i png restano gli effetti in codice qui sotto.
 - **Effetti del gorilla in codice (ripiego).** L'onda d'urto non è più un triangolo
+
+## Ala di Rianimazione (fine dell'Atto III)
+
+- **Tre stanze** dopo il Quadro Generale (porta 2, chiusa finché il Cantore non è battuto), grafica e suono provvisori come il Centralino:
+  - **Varco di Sicurezza** (`varco`): culla, terminale `incident_report` (Soggetto 13, C4), un Rigetto e un Custode, frammento in cima a tre passerelle;
+  - **Corsia dei Letti** (`corsia`): i letti sono passerelle basse, due cani da traccia e un gatto dal firmware rotto, memoria 12 sopra i letti;
+  - **Ala di Rianimazione** (`rianimazione`): senza nemici. Entrando parte `reanimation_wing` (il «No.», FIRMWARE passa a `SUSPENDED`); sull'altare il **Coro neurale** (`chorus`, dialogo `overdrive_upgrade`); memoria 13 in cima.
+- **Coro neurale:** l'Overdrive consuma la metà (10 al secondo invece di 20). Nient'altro, per ora.
+- **Fine della vertical slice** spostata da `cantore_end` a `overdrive_upgrade`.
+- **Non fatto:** fondali e musica dell'Ala, Chiodo sdraiato accanto al primo letto, la voce di FIRMWARE e lo spegnimento dei telegraph dorati dopo il «No.».
+- **Test:** `tests/ala_test.tscn`.
 
 ## Musiche d'azione
 

@@ -74,7 +74,8 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	if overdrive:
-		add_overclock(-OVERDRIVE_DRAIN * delta)
+		# The Coro neurale doubles the bandwidth: the Overdrive lasts twice as long.
+		add_overclock(-OVERDRIVE_DRAIN * delta * (0.5 if has_ability("chorus") else 1.0))
 		if overclock <= 0.0:
 			set_overdrive(false)
 			overload.emit()

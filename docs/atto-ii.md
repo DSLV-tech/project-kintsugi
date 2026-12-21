@@ -201,7 +201,7 @@ Le finestre di parata arriveranno con l'innesto dell'Atto IV. Vedi narrativa.md,
    di stanza dei Serbatoi, senza gocce; gocce vere (Freesound, CC0) che cadono a tempo con
    il battito della musica; l'acqua che gorgoglia mentre si muove; la carica del Lavandaio; il relitto che
    sfrigola. Da ascoltare dall'autore.
-6. Dopo i Serbatoi: Serra (pistola a resina), Centralino (osteotomo), Ala (Coro neurale).
+6. Dopo i Serbatoi: Serra (pistola a resina), Centralino (osteotomo), Ala (Coro neurale). *Fatte tutte e quattro come layout*; l'Ala ha tre stanze (vedi CONTINUARE.md, «Ala di Rianimazione»).
 
 ## Idee per dopo (dell'autore, da non costruire ora)
 
