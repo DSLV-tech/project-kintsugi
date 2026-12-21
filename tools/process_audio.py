@@ -93,9 +93,11 @@ MANIFEST = {
     "monitor": ("shot", -21, {"at": 0.0, "len": 0.22}),
     "flatline": ("shot", -26, {}),
     "power_on": ("shot", -21, {"at": 0.36, "len": 0.84}),
-    "music_ala": ("music", -20, {"start": 0.0, "end": 120.0}),
-    "music_serbatoi": ("music", -20, {"start": 20.0, "end": 112.0}),
-    "music_serra": ("music", -20, {"start": 16.0, "end": 116.0}),  # levels match at both ends, -17 dB
+    # Action versions (the calm ones are in music/calma/): steady tempo, loops of 48 bars
+    # cut on a bar line of the beat grid measured on the file, levels matching at both ends.
+    "music_ala": ("music", -20, {"start": 16.15, "end": 112.16}),  # 120 BPM
+    "music_serbatoi": ("music", -20, {"start": 12.64, "end": 115.49}),  # 112 BPM
+    "music_serra": ("music", -20, {"start": 21.98, "end": 113.40}),  # 126 BPM
 }
 
 

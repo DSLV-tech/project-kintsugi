@@ -19,13 +19,13 @@ const MUSIC := {"Serbatoi della Piena": "music_serbatoi", "Serra dei Tessuti": "
 const FILE_ONLY := ["wreck", "drip", "creak", "emerge", "swing", "monitor", "flatline", "power_on",
 		"hiss", "mew", "growl", "bark", "roar", "pound", "chisel_ready", "wall_break"]
 ## The wings where drops fall: on the beat of the wing's music, every so many beats.
-const DRIPS := {"Serbatoi della Piena": 1}
+const DRIPS := {"Serbatoi della Piena": 4}
 ## A track's beat as measured on its file, s: (period, first beat). music_serbatoi:
-## the thump of its heartbeat, every two beats at 55.7 BPM, steady from 24 s to the
-## end (fitted to 41 thumps, 30 ms off on average); the first 24 s keep the grid.
-const BEATS := {"music_serbatoi": Vector2(2.1545, 0.53)}
+## its kick, 112 BPM, steady from start to end (fitted to 209 kicks, 9 ms off on
+## average); with DRIPS 4 a drop falls every bar, on the bar lines the loop is cut on.
+const BEATS := {"music_serbatoi": Vector2(60.0 / 112.0, 1.92)}
 ## Where a track starts again after its end, s: as tools/process_audio.py cut it.
-const MUSIC_LOOPS := {"music_serbatoi": 20.0, "music_serra": 16.0}
+const MUSIC_LOOPS := {"music_ala": 16.15, "music_serbatoi": 12.64, "music_serra": 21.98}
 ## Stand-ins for the sounds with no file, by name: [from Hz, to Hz, s, wave,
 ## volume(, swell)] for _synth. The dialogue blip has only this.
 const SYNTH := {
