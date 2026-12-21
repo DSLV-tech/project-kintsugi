@@ -111,7 +111,7 @@ func _draw() -> void:
 			f = 5
 		elif _windup > 0.0:
 			f = 4
-		Art.draw_frame(self, art, 7, f, Vector2(0, HALF_H), _tint(Color.WHITE), Art.CHARACTER)
+		Art.draw_frame(self, art, 7, f, Vector2(0, HALF_H + Art.FLOOR_SINK), _tint(Color.WHITE), Art.CHARACTER)
 		draw_set_transform(Vector2.ZERO)
 		return
 	# Placeholder on the texel grid: a hunched body, the tank on its back, the lance.

@@ -1,8 +1,8 @@
 class_name Valve
 extends Interactable
 ## A handwheel on a riser ('V'): turning it sends the room's flood to `level`
-## (world y). The arrow over it says which way the water will go. Placeholder
-## art drawn here on the texel grid.
+## (world y). The arrow over it says which way the water will go. Painted sheet
+## "valve"; the texel-grid drawing below is the fallback.
 
 const WHEEL := Vector2(0, -16)  ## centre, from the feet
 const RADIUS := 6.0
@@ -41,6 +41,14 @@ func _process(delta: float) -> void:
 
 
 func _draw() -> void:
+	var live := can_interact()
+	var art := Art.tex("valve")
+	if art:
+		# Gemini sheet: the wheel at 0, 30, 60, 90 degrees; three spokes repeat every 120.
+		Art.draw_frame(self, art, 4, int(_angle / (PI / 6.0)) % 4, Vector2(0, 1 + Art.FLOOR_SINK),
+			Color.WHITE if live else Color(0.6, 0.6, 0.6))
+		_draw_arrow(live)
+		return
 	# Riser pipe from the floor with a foot flange, and the valve body the wheel's
 	# stem comes out of.
 	draw_rect(Rect2(-2, WHEEL.y + 4, 4, -WHEEL.y - 4), Palette.PIPE)
@@ -49,7 +57,6 @@ func _draw() -> void:
 	draw_rect(Rect2(-4, -2, 8, 0.5), Palette.METAL)
 	draw_rect(Rect2(-3.5, WHEEL.y + 2, 7, 5), Palette.PIPE_HI)
 	draw_rect(Rect2(-3.5, WHEEL.y + 2, 7, 1), Palette.METAL)
-	var live := can_interact()
 	var rim := Palette.AMBER if live else Palette.METAL
 	var dark := Color(0.05, 0.06, 0.06)
 	var c := Vector2i((WHEEL * Art.SCALE).round())
@@ -64,10 +71,14 @@ func _draw() -> void:
 	Art.texel_circle(self, WHEEL, RADIUS - 0.5, rim.darkened(0.35))
 	draw_rect(Rect2(WHEEL - Vector2(1.5, 1.5), Vector2(3, 3)), dark)
 	draw_rect(Rect2(WHEEL - Vector2(1, 1), Vector2(2, 2)), rim.lightened(0.2))
+	_draw_arrow(live)
+
+
+func _draw_arrow(live: bool) -> void:
 	if live and fmod(_t, 0.8) < 0.55:
 		# Arrow over the wheel: up if the water will rise, down if it will drop.
 		var up := level < flood.target
-		var tip := Vector2i(0, -56 if up else -46)
+		var tip := Vector2i(0, -64 if up else -54)
 		for row in 4:
 			for k in range(-row, row + 1):
 				Art.texel(self, tip + Vector2i(k, row if up else -row), Palette.GOLD)

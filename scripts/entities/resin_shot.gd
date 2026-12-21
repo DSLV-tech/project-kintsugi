@@ -49,6 +49,14 @@ func _splat() -> void:
 
 
 func _draw() -> void:
+	var art := Art.tex("resin_drop")
+	if art:
+		# Painted flying right, the streak behind it; mirrored when it flies left.
+		var size := Vector2(art.get_size()) / Art.SCALE
+		draw_set_transform(Vector2.ZERO, 0.0, Vector2(dir, 1.0))
+		draw_texture_rect(art, Rect2(Vector2(-size.x * 0.65, -size.y * 0.5), size), false)
+		draw_set_transform(Vector2.ZERO)
+		return
 	draw_line(Vector2(-dir * 7.0, 0), Vector2.ZERO, Color(Palette.AMBER, 0.45), 2.0)
 	draw_circle(Vector2.ZERO, 2.5, Palette.AMBER)
 	draw_circle(Vector2(dir * 0.8, -0.8), 1.0, Palette.GOLD_HOT)
@@ -85,6 +93,14 @@ class Foothold extends StaticBody2D:
 		queue_redraw()
 
 	func _draw() -> void:
+		var art := Art.tex("resin_step")
+		if art:
+			# Painted with the wall on its right, flat top on the collision's top edge.
+			var size := Vector2(art.get_size()) / Art.SCALE
+			draw_set_transform(Vector2.ZERO, 0.0, Vector2(dir, 1.0))
+			draw_texture_rect(art, Rect2(Vector2(SIZE.x * 0.5 - size.x, -1.0), size), false)
+			draw_set_transform(Vector2.ZERO)
+			return
 		# A lump wider at the wall, thinning out towards the open side.
 		var w := SIZE.x * 0.5
 		var pts := PackedVector2Array([

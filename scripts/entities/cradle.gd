@@ -28,7 +28,7 @@ func _draw() -> void:
 	if art:
 		# The resin seams breathe: a slow warm pulse over the whole cradle.
 		var k := 0.06 * (0.5 + 0.5 * sin(_t * 2.0))
-		Art.draw_at_feet(self, art, Vector2(0, 1), Color(1.0 + k, 1.0 + k * 0.7, 1.0))
+		Art.draw_at_feet(self, art, Vector2(0, 1 + Art.FLOOR_SINK), Color(1.0 + k, 1.0 + k * 0.7, 1.0))
 		return
 	Sprites.whole(self, Sprites.CRADLE, Sprites.CRADLE_OFFSET)
 	var resin := Palette.AMBER

@@ -103,6 +103,14 @@ MANIFEST = {
     "memory": ("memory.png", "strip", {"frames": 6, "height": 14 * ART_SCALE, "per_frame_height": False}),
     "altar": ("altar.png", "single", {"height": 34 * ART_SCALE}),
     "cradle": ("cradle.png", "single", {"height": 34 * ART_SCALE}),
+    # Pistola a resina: the drop in flight (facing right), the hardened step (the wall on its
+    # right), the splat that glues a foe.
+    "resin": ("resin.png", "items", {"names": ["resin_drop", "resin_step", "resin_glue"],
+                                     "heights": {"resin_drop": 6, "resin_step": 8, "resin_glue": 6}}),
+    # Boss-room shutter, as tall as a doorway (3 tiles): lamp lit, lamp off.
+    "shutter": ("shutter.png", "strip", {"frames": 2, "height": 48 * ART_SCALE, "per_frame_height": False}),
+    # Flood valve: the handwheel at 0, 30, 60, 90 degrees (three spokes repeat every 120).
+    "valve": ("valve.png", "strip", {"frames": 4, "height": 24 * ART_SCALE, "per_frame_height": False}),
     # Three tiles wide, like every 'ggg' run in the layouts.
     "pontoon": ("pontoon.png", "single", {"width": 48 * ART_SCALE}),
     # Effects. fx_shock is painted on black and drawn additively.

@@ -344,6 +344,27 @@ func _draw_status(c: Control) -> void:
 		c.draw_line(dash.get_center() - Vector2(5, 0), dash.get_center() + Vector2(5, 0), Palette.GOLD, 2.0)
 	if has_dash:
 		_ptext(c, Vector2(dash.get_center().x, dash.end.y + 10), "K", Palette.TEXT_DIM, 1)
+	# Slot 3: the Filo d'oro, a gold thread ending in a hook.
+	var wire := Rect2(106, 45, 22, 22)
+	var has_wire := GameState.has_ability("grapple")
+	_slot(c, wire, has_wire)
+	var wc := Palette.GOLD if has_wire else Color(0.18, 0.18, 0.18)
+	var o := wire.position
+	c.draw_line(o + Vector2(5, 17), o + Vector2(14, 8), wc, 2.0)
+	c.draw_arc(o + Vector2(14, 11), 3.5, -PI * 0.5, PI * 0.6, 8, wc, 2.0)
+	if has_wire:
+		_ptext(c, Vector2(wire.get_center().x, wire.end.y + 10), "U", Palette.TEXT_DIM, 1)
+	# Slot 4: the pistola a resina, an amber drop; dim while overclock is short of a shot.
+	var gun := Rect2(134, 45, 22, 22)
+	var has_gun := GameState.has_ability("resin")
+	var can_fire := has_gun and GameState.overclock >= Player.RESIN_COST
+	_slot(c, gun, can_fire)
+	var rc := Palette.AMBER if can_fire else (Palette.AMBER.darkened(0.6) if has_gun else Color(0.18, 0.18, 0.18))
+	var g := gun.get_center()
+	c.draw_circle(g + Vector2(0, 2.5), 4.5, rc)
+	c.draw_colored_polygon(PackedVector2Array([g + Vector2(-4, 1), g + Vector2(0, -7), g + Vector2(4, 1)]), rc)
+	if has_gun:
+		_ptext(c, Vector2(gun.get_center().x, gun.end.y + 10), "I", Palette.TEXT_DIM, 1)
 
 
 ## Top-right: grid minimap of visited rooms and the current area's name.

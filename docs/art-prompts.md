@@ -527,6 +527,40 @@ cyan (#9fe8ff) sparks around him. Pose 7: collapsing, falling forward onto both 
 head dropping. Pose 8: lying face down on the ground, unconscious, the gold cracks dim.
 ```
 
+### Saracinesca dei boss e valvola della Piena (generate, nel gioco)
+
+Chat nuove, allegato `terminal.png` come riferimento di stile. `shutter.png`: due fotogrammi,
+spia accesa e spenta, faccia liscia senza appigli. `valve.png`: quattro fotogrammi, volantino a
+0, 30, 60 e 90 gradi (tre raggi: si ripete ogni 120).
+
+```text
+... Paint a NEW prop: a heavy steel blast shutter that drops from the ceiling to seal a doorway ...
+2 frames ... tall narrow vertical slab, 1 wide by 3 tall ... red and white diagonal warning stripes
+only on the bottom lip ... small round warning lamp: frame 1 lit red-orange (#ff5a3c), frame 2 off.
+NO handles, NO rungs, NO steps, NO ladder-like bars ... No gold, no yellow.
+```
+
+```text
+... Paint a NEW prop: an old cast-iron water valve ... riser pipe on a flanged foot, valve body,
+round handwheel with exactly THREE spokes, chipped dull teal-green paint ... 4 frames, identical
+EXCEPT the handwheel turned 0, 30, 60, 90 degrees clockwise. No gold, no yellow, no red.
+```
+
+### Pistola a resina: goccia, gradino, schizzo (generato, nel gioco)
+
+Chat nuova, allegato `fragments.png` come riferimento di stile. `resin.png`, tre oggetti in fila
+(`resin_drop`, `resin_step`, `resin_glue`). Il primo tentativo, con il prompt lungo, si è
+bloccato; questo è passato al secondo "Riprova".
+
+```text
+... Paint 3 small objects made of glowing amber resin (honey-like, translucent orange-amber with pale
+highlights and brown edges), on one row, far apart on the magenta: 1) a round resin drop flying right,
+with a short tapering streak behind it on the left; 2) a lump of hardened resin shaped like a small
+shelf, flat on top, widest on its right end, thinning to a rounded tip on the left, two small drips
+hanging below, three times as wide as tall; 3) a round splat of sticky resin with a few droplets
+around it. No text, no shadow, no ground.
+```
+
 ### Custode Primario (Archivio Clinico, Atto I)
 
 File: `custode.png` e `custode_b.png` (generati ed elaborati, nel gioco: `scripts/entities/custode.gd`).

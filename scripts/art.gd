@@ -8,6 +8,9 @@ const SCALE := 2.0
 ## Characters are drawn larger than their hitboxes (feet stay on the ground),
 ## so they read at the camera's distance like in hand-drawn metroidvanias.
 const CHARACTER := 1.0  # characters are baked at on-screen size
+## How far a standing sprite's feet sink below its body's bottom: the floor tiles
+## are painted with a dark lip on top, and feet set on the very edge read as floating.
+const FLOOR_SINK := 3.0
 const DIR := "res://assets/art/%s.png"
 
 static var _cache := {}

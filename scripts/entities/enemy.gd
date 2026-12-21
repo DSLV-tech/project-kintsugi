@@ -178,6 +178,13 @@ func _draw_aim() -> void:
 func _draw_glue() -> void:
 	var h := aim_box.size * 0.5
 	var c := Palette.AMBER if _glue_t > 0.5 or fmod(_glue_t, 0.12) < 0.06 else Color(Palette.AMBER, 0.4)
+	var art := Art.tex("resin_glue")
+	if art:
+		var size := Vector2(art.get_size()) / Art.SCALE
+		var k := Color.WHITE if c.a > 0.5 else Color(1, 1, 1, 0.4)
+		for p in [Vector2(-0.5, -0.3), Vector2(0.4, 0.1), Vector2(-0.1, 0.6), Vector2(0.55, -0.55)]:
+			_aim.draw_texture_rect(art, Rect2(p * h - size * 0.5, size), false, k)
+		return
 	for p in [Vector2(-0.5, -0.3), Vector2(0.4, 0.1), Vector2(-0.1, 0.6), Vector2(0.55, -0.55)]:
 		var at: Vector2 = p * h
 		_aim.draw_circle(at, 3.5, c)

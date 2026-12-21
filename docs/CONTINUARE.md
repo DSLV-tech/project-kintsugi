@@ -456,6 +456,12 @@ Immagini di riferimento: `docs/stanze_nuove.png`, `docs/officina.png`, `docs/for
    - Provato nel browser integrato (Chromium, WebGL 2): menu, opzioni, riga di ECO, nuova partita, passaggio ai Condotti, ricarica della pagina e Continua. Nessun errore in console.
    - Non provato: Safari e Firefox, gamepad, schermo intero dal menu Opzioni sul web.
 
+## Piedi sul pavimento (regola per ogni nuovo personaggio od oggetto a terra)
+
+- **Perché.** Le piastrelle dipinte hanno un bordo scuro in cima: un piede appoggiato esattamente sul bordo sembra sospeso.
+- **Regola.** Chi sta a terra disegna i piedi `Art.FLOOR_SINK` (3 px) sotto il corpo: Rigetti, gatti, cani, lavatrici, gorilla, Lavandaio Capo, culle, terminali, altari, valvole. Il relitto del Custode scende di `WRECK_SINK` (8 px), perché le chele dipinte stanno sotto lo scafo.
+- **Controlli.** `tests/floor_sink_test.tscn` (senza finestra) fallisce se `room.gd` mette a terra (`_feet`) una classe che non usa `FLOOR_SINK` e non è in `EXEMPT` con il motivo (ora: Cantore appeso, Custode in volo). `tests/floor_capture.tscn` scrive `floor/all.png`: i piedi di tutto ciò che sta a terra, stanza per stanza, con un segno magenta al filo del pavimento. Va guardato dopo ogni nuovo nemico od oggetto.
+
 ## Reazioni ai colpi di Elia
 
 - **Foglio** `hero_hurt.png` (Gemini, 8 pose, stessa scala di `hero`: il sussulto alto quanto la guardia, 41 px): sussulto, sbalzato in aria, ricaduta all'indietro, atterrato su un ginocchio, si rialza, fulminato, crolla in ginocchio, a terra.

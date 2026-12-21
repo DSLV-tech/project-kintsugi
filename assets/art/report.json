@@ -405,5 +405,33 @@
    90
   ],
   "frames": 8
+ },
+ "shutter": {
+  "cell": [
+   40,
+   97
+  ],
+  "frames": 2
+ },
+ "valve": {
+  "cell": [
+   28,
+   49
+  ],
+  "frames": 4
+ },
+ "resin": {
+  "resin_drop": [
+   26,
+   12
+  ],
+  "resin_step": [
+   30,
+   16
+  ],
+  "resin_glue": [
+   13,
+   12
+  ]
  }
 }

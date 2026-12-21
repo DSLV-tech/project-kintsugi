@@ -120,5 +120,5 @@ func _draw() -> void:
 	elif absf(velocity.x) > 5.0:
 		f = 1 + int(_t * 5.0) % 2
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2(-dir, 1.0))
-	Art.draw_frame(self, art, 6, f, Vector2(0, HALF_H), _tint(Color.WHITE), Art.CHARACTER)
+	Art.draw_frame(self, art, 6, f, Vector2(0, HALF_H + Art.FLOOR_SINK), _tint(Color.WHITE), Art.CHARACTER)
 	draw_set_transform(Vector2.ZERO)

@@ -61,7 +61,7 @@ func _draw() -> void:
 		# Sheet: 4 walk frames, wind-up, swipe, flinch. Painted facing left.
 		draw_set_transform(Vector2.ZERO, 0.0, Vector2(-dir, 1.0))
 		var f := 6 if _flash > 0.0 or broken else int(_t * 6.0) % 4
-		Art.draw_frame(self, art, 7, f, Vector2(0, HALF_H), _tint(Color.WHITE), Art.CHARACTER)
+		Art.draw_frame(self, art, 7, f, Vector2(0, HALF_H + Art.FLOOR_SINK), _tint(Color.WHITE), Art.CHARACTER)
 		if armored:
 			var cell := Vector2(art.get_width() / 7, art.get_height()) / Art.SCALE
 			var top_left := Vector2(-cell.x * 0.5, HALF_H - cell.y)

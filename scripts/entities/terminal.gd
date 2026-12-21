@@ -28,7 +28,7 @@ func _draw() -> void:
 	scr.a = 0.65 + 0.2 * sin(_t * 4.0) + (0.15 if fmod(_t, 2.3) < 0.08 else 0.0)
 	var art := Art.tex("terminal")
 	if art:
-		Art.draw_at_feet(self, art, Vector2(0, 1))
+		Art.draw_at_feet(self, art, Vector2(0, 1 + Art.FLOOR_SINK))
 		_light.color = scr
 		return
 	Sprites.whole(self, Sprites.TERMINAL, Sprites.TERMINAL_OFFSET)

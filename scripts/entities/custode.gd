@@ -28,6 +28,9 @@ const DAZE := 1.6
 const COOLDOWN := 1.3
 const NOTICE := 180.0
 const ART_FEET := 33.0
+## The wreck (B5) is painted with its claws splayed below the body: on the floor it
+## sinks this much more, so the hull rests on the tiles and the claws lie flat.
+const WRECK_SINK := 8.0
 const TITLE := "Custode Primario"
 
 var dir := -1.0
@@ -241,10 +244,13 @@ func _draw() -> void:
 	# Same scale; bottoms at ART_FEET; both painted facing left.
 	var sheet := a
 	var f := 0
+	var feet := ART_FEET
 	match state:
 		State.BEATEN:
 			sheet = b
 			f = 5 if position.y >= _floor_y - ART_FEET else 4
+			if f == 5:
+				feet += WRECK_SINK
 		State.CHARGE:
 			f = 2
 		State.SWOOP:
@@ -272,5 +278,5 @@ func _draw() -> void:
 	if _angry and state != State.BEATEN:
 		glow = Color.WHITE.lerp(Palette.HOSTILE, 0.12 + 0.1 * sin(_t * 8.0))
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2(-dir, 1.0))
-	Art.draw_frame(self, sheet, 6, f, Vector2(0, ART_FEET), _tint(glow), Art.CHARACTER)
+	Art.draw_frame(self, sheet, 6, f, Vector2(0, feet), _tint(glow), Art.CHARACTER)
 	draw_set_transform(Vector2.ZERO)

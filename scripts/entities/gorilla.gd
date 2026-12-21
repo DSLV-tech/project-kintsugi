@@ -267,7 +267,7 @@ func _draw() -> void:
 	if _angry and state != State.BEATEN:
 		glow = Color.WHITE.lerp(Palette.GOLD_HOT, 0.25 + 0.15 * sin(_t * 8.0))
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2(-dir, 1.0))
-	Art.draw_frame(self, sheet, 6, f, Vector2(0, HALF_H), _tint(glow), Art.CHARACTER)
+	Art.draw_frame(self, sheet, 6, f, Vector2(0, HALF_H + Art.FLOOR_SINK), _tint(glow), Art.CHARACTER)
 	draw_set_transform(Vector2.ZERO)
 
 

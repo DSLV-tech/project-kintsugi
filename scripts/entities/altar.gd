@@ -39,7 +39,7 @@ func _draw() -> void:
 	if art:
 		# The painted altar carries the graft on top: dim it once it is taken.
 		var taken := GameState.has_ability(ability)
-		Art.draw_at_feet(self, art, Vector2(0, 1), Color(0.55, 0.5, 0.5) if taken else Color.WHITE)
+		Art.draw_at_feet(self, art, Vector2(0, 1 + Art.FLOOR_SINK), Color(0.55, 0.5, 0.5) if taken else Color.WHITE)
 		_light.energy = 0.25 if taken else 0.9 + 0.3 * sin(_t * 3.0)
 		return
 	Sprites.whole(self, Sprites.ALTAR, Sprites.ALTAR_OFFSET)
