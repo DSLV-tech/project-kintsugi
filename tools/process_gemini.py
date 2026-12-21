@@ -90,6 +90,9 @@ MANIFEST = {
                                                  "barrier": 48, "fragment": 14}}),
     "ui_icons": ("ui_icons.png", "items", {"names": ["ui_brain", "ui_overdrive", "ui_dash", "ui_fragment"],
                                            "heights": {"ui_brain": 17, "ui_overdrive": 9, "ui_dash": 8, "ui_fragment": 9}}),
+    # The Filo d'oro and pistola a resina slots, drawn from "ui_icons" as reference.
+    "ui_icons_b": ("ui_icons_b.png", "items", {"names": ["ui_grapple", "ui_resin"],
+                                               "heights": {"ui_grapple": 9, "ui_resin": 9}}),
     # Standalone props drawn flat-bottomed, side-on; they replace the sheet's versions.
     "terminal": ("terminal.png", "single", {"height": 40 * ART_SCALE}),
     "pipes": ("pipes.png", "items", {"names": ["pipe_pour", "pipe_drip"],

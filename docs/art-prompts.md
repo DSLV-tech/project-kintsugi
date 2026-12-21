@@ -561,6 +561,19 @@ hanging below, three times as wide as tall; 3) a round splat of sticky resin wit
 around it. No text, no shadow, no ground.
 ```
 
+### Icone HUD del Filo d'oro e della pistola a resina (generate, nel gioco)
+
+Chat nuova, allegato `ui_icons.png`. `ui_icons_b.png` → `ui_grapple`, `ui_resin`. Arrivata al
+secondo "Riprova", dopo circa quattro minuti.
+
+```text
+... Paint 2 NEW icons in exactly that style and at the same size as the dash arrow ...
+1) FILO D'ORO: a thin glowing gold (#f2b84b) wire coiled once, ending in a small gold grappling hook
+with a curved claw, diagonal bottom-left to top-right, a tiny spark at the hook. 2) PISTOLA A RESINA:
+a single fat drop of glowing amber resin, a pale highlight top-left, darker brown-amber edge, a small
+drip under it. Compact and readable at 16 pixels. No text, no frame, no slot, no shadow.
+```
+
 ### Custode Primario (Archivio Clinico, Atto I)
 
 File: `custode.png` e `custode_b.png` (generati ed elaborati, nel gioco: `scripts/entities/custode.gd`).
