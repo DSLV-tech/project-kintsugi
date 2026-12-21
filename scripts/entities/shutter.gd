@@ -6,6 +6,8 @@ extends StaticBody2D
 
 const DROP := 0.25  ## s to fall shut
 const RISE := 0.6  ## s to open again
+const HEAD := 40  ## texel rows of the painted cell kept on top (frame and lamp)
+const BAND := Vector2i(45, 80)  ## plain plank rows repeated when the door is taller than the painting
 
 var size := Vector2(16, 48)
 var shut := false  ## already down when it comes in (a gate), no drop
@@ -50,10 +52,16 @@ func _process(_delta: float) -> void:
 	queue_redraw()
 
 
-## A slab of riveted steel, smooth on its face: nothing on it reads as a foothold.
+## A slab of riveted steel (Gemini sheet "shutter", lamp lit / off), smooth on its face:
+## nothing on it reads as a foothold. The code-drawn slab is the fallback.
 func _draw() -> void:
 	var h := roundf(size.y * _k)
 	if h <= 0.0:
+		return
+	var art := Art.tex("shutter")
+	if art:
+		var lit := _k >= 1.0 and fmod(Time.get_ticks_msec() / 1000.0, 1.0) < 0.6
+		_draw_art(art, 0 if lit else 1, h)
 		return
 	draw_rect(Rect2(1, 0, size.x - 2, h), Palette.METAL.darkened(0.25))
 	draw_rect(Rect2(1, 0, 2, h), Palette.METAL.lightened(0.1))  # lit from the left
@@ -65,3 +73,30 @@ func _draw() -> void:
 	if _k >= 1.0:
 		var on := fmod(Time.get_ticks_msec() / 1000.0, 1.0) < 0.6
 		draw_rect(Rect2(size.x * 0.5 - 1, 5, 2, 2), Palette.HOSTILE if on else Palette.HOSTILE.darkened(0.6))
+
+
+## The painted slab, as tall as the doorway: its head (lamp) on top, its foot (hazard
+## stripe) at the bottom, and plain planks repeated between them when the door is
+## taller than the painting. Only the part already down shows: the slab slides out of
+## the ceiling, its bottom edge at `h`.
+func _draw_art(t: Texture2D, frame: int, h: float) -> void:
+	var cell := Vector2i(t.get_width() / 2, t.get_height())
+	var total := int(roundf(size.y * Art.SCALE))
+	var segments: Array[Vector2i] = [Vector2i(0, HEAD)]  # (first row, rows)
+	var extra := total - cell.y
+	while extra > 0:
+		var n := mini(extra, BAND.y - BAND.x)
+		segments.append(Vector2i(BAND.x, n))
+		extra -= n
+	segments.append(Vector2i(HEAD, cell.y - HEAD))
+	var w := cell.x / Art.SCALE
+	# Rows above y = 0 (still in the ceiling, or cropped when the door is shorter) are cut.
+	var y := h * Art.SCALE - maxi(total, cell.y)
+	for s in segments:
+		var first := s.x + maxi(0, int(-y))
+		var rows := s.y - (first - s.x)
+		if rows > 0:
+			var top := maxf(y, 0.0)
+			draw_texture_rect_region(t, Rect2(size.x * 0.5 - w * 0.5, top / Art.SCALE, w, rows / Art.SCALE),
+				Rect2(cell.x * frame, first, cell.x, rows))
+		y += s.y
