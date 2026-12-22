@@ -37,6 +37,9 @@ func _ready() -> void:
 			continue
 		var body := FileAccess.get_file_as_string(scripts[cls])
 		_check(body.contains("Art.FLOOR_SINK"), "%s draws its feet Art.FLOOR_SINK into the floor" % cls)
+	# Elia is not placed by room.gd: his feet are drawn in _draw_hero.
+	var hero := FileAccess.get_file_as_string("res://scripts/entities/player.gd")
+	_check(hero.contains("var feet := Vector2(0, Art.FLOOR_SINK)"), "Player (Elia) draws his feet Art.FLOOR_SINK into the floor")
 	_check(seen.size() >= 10, "found the standing things in room.gd (%d)" % seen.size())
 	print("RESULT: %s (%d failures)" % ["PASS" if _fails == 0 else "FAIL", _fails])
 	get_tree().quit(0 if _fails == 0 else 1)

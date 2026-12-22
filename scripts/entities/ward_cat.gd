@@ -27,11 +27,15 @@ var _hiss := 0.0
 var _cool := 0.6
 var _leaping := false
 var _noticed := false
+var _phase := randf() * 5.0  ## so a row of cats does not flick its tails together
+const TROT := [1, 8, 2, 9]
 
 
 func _init() -> void:
 	contact_size = Vector2(14, HALF_H * 2.0)
 	aim_box = Rect2(-9, -10, 18, 16)
+	impact = "claw"
+	impact_color = Palette.TEXT
 
 
 func _setup() -> void:
@@ -134,16 +138,22 @@ func _draw() -> void:
 	if art == null:
 		draw_rect(Rect2(-6, -HALF_H, 12, HALF_H * 2.0), _tint(Color("8a8f8c")))
 		return
-	# Sheet: sit, trot A, trot B, hiss, leap, hit. Painted facing left.
+	# Sheets, painted facing left. A: sit, trot A, trot B, hiss, leap, hit.
+	# B (6-11): sit flicking its tail, sit looking round, trot C, trot D, landing, falling.
 	var f := 0
 	if _flash > 0.0 or broken:
 		f = 5
 	elif _leaping:
-		f = 4
+		f = 4 if velocity.y < 0.0 else 11
 	elif _hiss > 0.0:
 		f = 3
+	elif feral and _cool > COOLDOWN - 0.2:
+		f = 10  # just landed
 	elif absf(velocity.x) > 5.0:
-		f = 1 + int(_t * 10.0) % 2
+		f = TROT[int(_t * 12.0) % 4]
+	else:  # sitting: now and then a flick of the tail, a look round
+		var p := fmod(_t + _phase, 5.0)
+		f = 6 if p > 3.4 and p < 4.0 else (7 if p > 4.4 else 0)
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2(-dir, 1.0))
-	Art.draw_frame(self, art, 6, f, Vector2(0, HALF_H + Art.FLOOR_SINK), _tint(Color.WHITE), Art.CHARACTER)
+	Art.draw_pose(self, art, Art.tex("ward_cat_b"), f, [0, 0, 1, 2, 3, 4], Vector2(0, HALF_H + Art.FLOOR_SINK), _tint(Color.WHITE), Art.CHARACTER)
 	draw_set_transform(Vector2.ZERO)

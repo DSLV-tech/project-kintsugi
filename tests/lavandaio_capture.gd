@@ -45,11 +45,13 @@ func _ready() -> void:
 	c._cool = 0.0
 	await _until(c, LavandaioCapo.State.AIM, 200)
 	p.global_position = Vector2(19 * TILE, 21 * TILE)
-	await _wait(30)
+	main.camera.position.x += 110.0  # frame Elia, the pillar and the boss together
+	await _wait(20)
 	_shot("1_aim")
 	await _until(c, LavandaioCapo.State.SPRAY, 100)
 	await _wait(20)
 	_shot("2_jet")
+	main.camera.position.x -= 110.0
 	await _until(c, LavandaioCapo.State.VENT, 200)
 	await _wait(20)
 	_shot("3_vent")

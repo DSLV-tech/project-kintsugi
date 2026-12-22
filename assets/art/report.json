@@ -462,11 +462,277 @@
    20
   ]
  },
+ "bg_varco": {
+  "size": [
+   1280,
+   720
+  ]
+ },
+ "bg_corsia": {
+  "size": [
+   1280,
+   720
+  ]
+ },
+ "bg_rianimazione": {
+  "size": [
+   1280,
+   720
+  ]
+ },
+ "bg_settori": {
+  "size": [
+   1280,
+   720
+  ]
+ },
+ "bg_avamposto": {
+  "size": [
+   1280,
+   720
+  ]
+ },
+ "bg_sala_moduli": {
+  "size": [
+   1280,
+   720
+  ]
+ },
+ "bg_ascensore": {
+  "size": [
+   1280,
+   720
+  ]
+ },
+ "bg_collaudo": {
+  "size": [
+   1280,
+   720
+  ]
+ },
+ "bg_atrio_bianco": {
+  "size": [
+   1280,
+   720
+  ]
+ },
+ "bg_soglia": {
+  "size": [
+   1280,
+   720
+  ]
+ },
+ "bg_sala_operatoria": {
+  "size": [
+   1280,
+   720
+  ]
+ },
  "cantore_mouth": {
   "cell": [
    34,
    41
   ],
   "frames": 5
+ },
+ "catwalk_serbatoi": [
+  221,
+  42
+ ],
+ "catwalk_serra": [
+  234,
+  45
+ ],
+ "catwalk_centralino": [
+  230,
+  46
+ ],
+ "catwalk_rianimazione": [
+  215,
+  40
+ ],
+ "catwalk_settori": [
+  215,
+  40
+ ],
+ "catwalk_bianco": [
+  216,
+  40
+ ],
+ "archivista": {
+  "cell": [
+   138,
+   125
+  ],
+  "frames": 6
+ },
+ "archivista_b": {
+  "cell": [
+   110,
+   126
+  ],
+  "frames": 6
+ },
+ "ultimo_modello": {
+  "cell": [
+   86,
+   83
+  ],
+  "frames": 6
+ },
+ "ultimo_modello_b": {
+  "cell": [
+   90,
+   85
+  ],
+  "frames": 6
+ },
+ "valli_boss": {
+  "cell": [
+   98,
+   111
+  ],
+  "frames": 6
+ },
+ "valli_boss_b": {
+  "cell": [
+   102,
+   110
+  ],
+  "frames": 6
+ },
+ "eco_zero": {
+  "cell": [
+   94,
+   93
+  ],
+  "frames": 6
+ },
+ "eco_zero_b": {
+  "cell": [
+   74,
+   99
+  ],
+  "frames": 6
+ },
+ "bg_dorsale": {
+  "size": [
+   1280,
+   720
+  ]
+ },
+ "bg_smistamento": {
+  "size": [
+   1280,
+   720
+  ]
+ },
+ "bg_studio_valli": {
+  "size": [
+   1280,
+   720
+  ]
+ },
+ "bg_centralino": {
+  "size": [
+   1280,
+   720
+  ]
+ },
+ "bg_linee": {
+  "size": [
+   1280,
+   720
+  ]
+ },
+ "bg_quadro": {
+  "size": [
+   1280,
+   720
+  ]
+ },
+ "bg_bonifica": {
+  "size": [
+   1280,
+   720
+  ]
+ },
+ "bg_scarti": {
+  "size": [
+   1280,
+   720
+  ]
+ },
+ "fx_acid_jet": {
+  "acid_jet_a": [
+   41,
+   18
+  ],
+  "acid_jet_b": [
+   41,
+   18
+  ],
+  "acid_jet_splash": [
+   29,
+   52
+  ],
+  "acid_jet_muzzle": [
+   35,
+   28
+  ],
+  "acid_jet_dribble": [
+   23,
+   20
+  ]
+ },
+ "fx_archivista": {
+  "arch_cone_a": [
+   158,
+   80
+  ],
+  "arch_cone_b": [
+   159,
+   80
+  ],
+  "arch_laser": [
+   49,
+   6
+  ],
+  "arch_spot_a": [
+   28,
+   28
+  ],
+  "arch_spot_b": [
+   27,
+   28
+  ]
+ },
+ "ward_cat_b": {
+  "cell": [
+   46,
+   36
+  ],
+  "frames": 6
+ },
+ "hound_b": {
+  "cell": [
+   90,
+   57
+  ],
+  "frames": 6
+ },
+ "archivista_c": {
+  "cell": [
+   156,
+   125
+  ],
+  "frames": 6
+ },
+ "warden_b": {
+  "cell": [
+   70,
+   57
+  ],
+  "frames": 6
  }
 }

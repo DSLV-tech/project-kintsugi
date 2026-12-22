@@ -25,11 +25,13 @@ var _cool := 0.0
 var _lunging := false
 var _sniff := 0.0
 var _noticed := false
+const GALLOP := [1, 8, 2, 9]
 
 
 func _init() -> void:
 	contact_size = Vector2(22, HALF_H * 2.0)
 	aim_box = Rect2(-16, -14, 32, 23)
+	impact = "claw"
 
 
 func _setup() -> void:
@@ -107,7 +109,8 @@ func _draw() -> void:
 	if art == null:
 		draw_rect(Rect2(-11, -HALF_H, 22, HALF_H * 2.0), _tint(Color("d8d2c4")))
 		return
-	# Sheet: sniff, gallop A, gallop B, crouch, lunge, hit. Painted facing left.
+	# Sheets, painted facing left. A: sniff, gallop A, gallop B, crouch, lunge, hit.
+	# B (6-11): nose to the floor, listening, gallop C, gallop D, skidding, growling.
 	var f := 0
 	if _flash > 0.0 or broken:
 		f = 5
@@ -115,10 +118,17 @@ func _draw() -> void:
 		f = 4
 	elif _crouch > 0.0:
 		f = 3
+	elif _cool > COOLDOWN - 0.2:
+		f = 10  # skids to a stop after the lunge
 	elif absf(velocity.x) > 40.0:
-		f = 1 + int(_t * 12.0) % 2
+		f = GALLOP[int(_t * 14.0) % 4]
 	elif absf(velocity.x) > 5.0:
-		f = 1 + int(_t * 5.0) % 2
+		f = GALLOP[int(_t * 6.0) % 4]
+	elif _cool > 0.0:
+		f = 11  # growls, waiting to pounce again
+	else:  # sniffing: nose down, up, an ear to listen
+		var p := fmod(_t, 2.4)
+		f = 6 if p < 1.0 else (0 if p < 1.8 else 7)
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2(-dir, 1.0))
-	Art.draw_frame(self, art, 6, f, Vector2(0, HALF_H + Art.FLOOR_SINK), _tint(Color.WHITE), Art.CHARACTER)
+	Art.draw_pose(self, art, Art.tex("hound_b"), f, [0, 0, 1, 2, 4, 3], Vector2(0, HALF_H + Art.FLOOR_SINK), _tint(Color.WHITE), Art.CHARACTER)
 	draw_set_transform(Vector2.ZERO)

@@ -686,9 +686,10 @@ func _lagged(dir: float, delta: float) -> float:
 	return _dir_past[0]
 
 
-func hurt(amount: int, from: Vector2) -> void:
+## True if the blow landed (not dead, dashing or still flashing from the last one).
+func hurt(amount: int, from: Vector2) -> bool:
 	if dead or invuln_t > 0.0 or dashing:
-		return
+		return false
 	GameState.damage(amount)
 	_release(false)
 	invuln_t = INVULN
@@ -707,6 +708,7 @@ func hurt(amount: int, from: Vector2) -> void:
 	Fx.burst(get_parent(), global_position + Vector2(0, -12), Palette.GOLD, 12, 90.0)
 	if GameState.integrity <= 0:
 		_die()
+	return true
 
 
 func hazard_hit() -> void:
@@ -847,7 +849,7 @@ func _draw_visual() -> void:
 ## Painted hero. "hero": on guard, at ease, jump, fall, punch, down strike, dash, hurt.
 ## "hero_run": 8-frame run cycle.
 func _draw_hero(v: CanvasItem, hero: Texture2D, crack: Color) -> void:
-	var feet := Vector2(0, 1)
+	var feet := Vector2(0, Art.FLOOR_SINK)  # on the floor tiles' dark lip, like everyone else
 	var glow := Color(1, 1, 1).lerp(crack, 0.35 if GameState.overdrive else 0.0)
 	var run := Art.tex("hero_run")
 	var jump := Art.tex("hero_jump")

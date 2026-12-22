@@ -29,6 +29,7 @@ const COOLDOWN := 1.2
 const NOZZLE := 44.0  ## the cannons' mouths, ahead of the origin
 const BEAM_LOW := 20.0  ## lowest jet: Elia's chest standing on the floor, px above its feet
 const BEAM_HALF := 4.0
+const MOUTH_UP := 36.0  ## the painted cannon mouths (spraying pose), px above its feet
 const NOTICE := 220.0
 const TITLE := "Lavandaio Capo"
 
@@ -39,7 +40,8 @@ var _state_t := 0.0
 var _cool := 1.0
 var _turn := 0  ## odd: the jet next, even: the stomp
 var _home := 0.0
-var _beam_y := 0.0  ## the jet's height, locked at the tell (local y)
+var _beam_y := 0.0  ## the jet's height where Elia was, locked at the tell (local y)
+var _beam_k := 0.0  ## its slope from the mouths down (or up) to there, local y per x
 var _beam_end := 0.0  ## where the jet stops, local x (signed by dir)
 var _clank_t := 0.0
 var _angry := false
@@ -98,14 +100,18 @@ func _physics_process(delta: float) -> void:
 					# Aims at Elia's chest, never lower than standing on the floor.
 					var up := clampf(global_position.y + HALF_H - player.global_position.y + BEAM_LOW, BEAM_LOW, HALF_H * 2.0)
 					_beam_y = HALF_H - up
+					# From the painted mouths straight to that point.
+					_beam_k = (_beam_y - _mouth_y()) / maxf(absf(dx) - NOZZLE, 30.0)
 					_enter(State.AIM, AIM * quick)
 					Sfx.play("pressure", 0.0)
 				else:
 					_enter(State.RAISE, RAISE * quick)
 		State.AIM:
+			_beam_end = _beam_reach()
 			if _state_t <= 0.0:
 				_enter(State.SPRAY, SPRAY)
 				Sfx.play("spray")
+				GameState.shake(0.25)
 		State.SPRAY:
 			_spray()
 			if _state_t <= 0.0:
@@ -141,23 +147,37 @@ func _back_to_walk(quick: float) -> void:
 
 ## The jet runs from the nozzles to the first wall or pillar; Elia in it is hurt.
 func _spray() -> void:
-	var room := get_parent() as Room
-	var x := NOZZLE
-	while x < 640.0:
-		var at := global_position + Vector2(dir * (x + 2.0), _beam_y)
-		if room and room.tile_at_world(room.to_local(at)) == "#":
-			break
-		x += 2.0
-	_beam_end = x
+	_beam_end = _beam_reach()
 	var player := get_tree().get_first_node_in_group("player") as Player
 	if player == null:
 		return
 	var px := (player.global_position.x - global_position.x) * dir
-	var beam := global_position.y + _beam_y
+	var beam := global_position.y + _beam_at(px)
 	# Elia's body: about 36 px above his feet.
 	if px > NOZZLE - 6.0 and px < _beam_end + 4.0 \
 			and beam > player.global_position.y - 36.0 - BEAM_HALF and beam < player.global_position.y + BEAM_HALF:
 		player.hurt(1, global_position)
+
+
+func _mouth_y() -> float:
+	return HALF_H - MOUTH_UP
+
+
+## The jet's local y at local distance x ahead.
+func _beam_at(x: float) -> float:
+	return _mouth_y() + _beam_k * (x - NOZZLE)
+
+
+## From the nozzles to the first wall or pillar along the jet, local x.
+func _beam_reach() -> float:
+	var room := get_parent() as Room
+	var x := NOZZLE
+	while x < 640.0:
+		var at := global_position + Vector2(dir * (x + 2.0), _beam_at(x + 2.0))
+		if room and room.tile_at_world(room.to_local(at)) == "#":
+			break
+		x += 2.0
+	return x
 
 
 ## The boot comes down: a shake, a splash, and acid waves both ways.
@@ -225,6 +245,8 @@ func _die() -> void:
 func _draw() -> void:
 	if state == State.SPRAY:
 		_draw_beam()
+	elif state == State.AIM:
+		_draw_tell()
 	var a := Art.tex("lavandaio_capo")
 	var b := Art.tex("lavandaio_capo_b")
 	if a == null or b == null:
@@ -268,39 +290,54 @@ func _draw() -> void:
 	draw_set_transform(Vector2.ZERO)
 
 
-## The stream of acid on the texel grid: a dark core and a bright top that
-## ripple along it, frothing where it breaks on the wall.
+## The jet, all painted (fx_acid_jet): the stream segment repeated from the cannons
+## to the wall, scrolling outwards and alternating its two churns, the muzzle blast
+## at the mouths and the splash where it breaks. Old fallback: acid_beam.
 func _draw_beam() -> void:
-	var tx := 1.0 / Art.SCALE
-	var x := NOZZLE
-	var art := Art.tex("acid_beam")
-	if art:
-		# The painted segment repeated from the cannons to the wall, scrolling outwards.
-		var seg := Vector2(art.get_size()) / Art.SCALE
-		var run := _beam_end - NOZZLE
-		var scroll := fmod(_t * 120.0, seg.x)
-		draw_set_transform(Vector2.ZERO, 0.0, Vector2(dir, 1.0))
-		var at := -scroll
-		while at < run:
-			var a := maxf(at, 0.0)
-			var b := minf(at + seg.x, run)
-			var src := Rect2((a - at) * Art.SCALE, 0, (b - a) * Art.SCALE, art.get_height())
-			draw_texture_rect_region(art, Rect2(Vector2(NOZZLE + a, _beam_y - seg.y * 0.5), Vector2(b - a, seg.y)), src)
-			at += seg.x
-		draw_set_transform(Vector2.ZERO)
-		x = _beam_end
-	while x < _beam_end:
-		var w := sin(x * 0.35 - _t * 30.0)
-		var top := _beam_y - 2.5 + (tx if w > 0.3 else 0.0)
-		draw_rect(Rect2(Vector2(dir * x - 1.0, top), Vector2(2.0, 5.0 - (tx if w > 0.3 else 0.0))), Washer.ACID_DARK)
-		draw_rect(Rect2(Vector2(dir * x - 1.0, top + tx), Vector2(2.0, 2.0)), Washer.ACID)
-		if w > 0.7:
-			draw_rect(Rect2(Vector2(dir * x - 0.5, top + tx), Vector2(1.0, tx)), Washer.ACID_HI)
-		x += 2.0
-	for i in 4:  # froth where it breaks
-		var ph := fmod(_t * 4.0 + i * 0.27, 1.0)
-		var at := Vector2(dir * (_beam_end - ph * 4.0), _beam_y - 3.0 + (i - 1.5) * 2.0 - ph * 3.0)
-		draw_rect(Rect2((at * Art.SCALE).round() * tx, Vector2(1.5, 1.5)), Washer.ACID_HI if ph < 0.5 else Washer.ACID)
+	var jet := Art.tex("acid_jet_a" if fmod(_t, 0.16) < 0.08 else "acid_jet_b")
+	var splash := Art.tex("acid_jet_splash")
+	var muzzle := Art.tex("acid_jet_muzzle")
+	if jet == null:
+		jet = Art.tex("acid_beam")
+	if jet == null:
+		return
+	var seg := Vector2(jet.get_size()) / Art.SCALE
+	var slope := atan(_beam_k)
+	var length := (_beam_end - NOZZLE) / cos(slope)
+	# Along the jet: x from the mouths outwards, y across it.
+	draw_set_transform(Vector2(dir * NOZZLE, _mouth_y()), dir * slope, Vector2(dir, 1.0))
+	var stop := length
+	if splash:  # the splash's stub carries the stream into the wall
+		stop -= splash.get_width() / Art.SCALE * 0.6
+	var scroll := fmod(_t * 160.0, seg.x)
+	var at := -scroll
+	while at < stop:
+		var a := maxf(at, 0.0)
+		var b := minf(at + seg.x, stop)
+		if b > a:
+			var src := Rect2((a - at) * Art.SCALE, 0, (b - a) * Art.SCALE, jet.get_height())
+			draw_texture_rect_region(jet, Rect2(Vector2(a, -seg.y * 0.5), Vector2(b - a, seg.y)), src)
+		at += seg.x
+	if splash:  # painted breaking on a wall to its right
+		var ss := Vector2(splash.get_size()) / Art.SCALE
+		var bob := 1.0 / Art.SCALE if fmod(_t, 0.1) < 0.05 else 0.0
+		draw_texture_rect(splash, Rect2(Vector2(length - ss.x, -ss.y * 0.5 - bob), ss), false)
+	if muzzle:  # painted opening to the right, its point on the mouths
+		var ms := Vector2(muzzle.get_size()) / Art.SCALE
+		draw_texture_rect(muzzle, Rect2(Vector2(-2.0, -ms.y * 0.5), ms), false)
+	draw_set_transform(Vector2.ZERO)
+
+
+## While the cannons aim: painted acid dribbling from the mouths.
+func _draw_tell() -> void:
+	var drip := Art.tex("acid_jet_dribble")
+	if drip == null:
+		return
+	var size := Vector2(drip.get_size()) / Art.SCALE
+	var sag := 1.0 / Art.SCALE if fmod(_t, 0.3) < 0.15 else 0.0
+	draw_set_transform(Vector2.ZERO, 0.0, Vector2(dir, 1.0))
+	draw_texture_rect(drip, Rect2(Vector2(NOZZLE - 2.0, _mouth_y() - 1.0 + sag), size), false)
+	draw_set_transform(Vector2.ZERO)
 
 
 ## A wave of acid running along the floor from a stomp, until a wall, a pillar

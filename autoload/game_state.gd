@@ -37,6 +37,9 @@ var integrity := 5
 var overclock := 30.0
 var fragments := 0
 var overdrive := false
+## Stamped by the Archivista's cone of light: the Overdrive will not start until
+## both transmission nodes in its room are broken (Archivista.Relay).
+var overdrive_stamped := false
 var abilities := {}
 var collected := {}
 var memories_read := {}  ## story beats and terminals already played, by dialogue id
@@ -124,6 +127,9 @@ func add_overclock(amount: float) -> void:
 func toggle_overdrive() -> void:
 	if overdrive:
 		set_overdrive(false)
+	elif overdrive_stamped:
+		Sfx.play("deny")
+		toast("Overdrive timbrato: spezza i nodi di trasmissione")
 	elif overclock >= OVERDRIVE_MIN:
 		set_overdrive(true)
 	else:
@@ -227,6 +233,7 @@ func hitstop(duration: float) -> void:
 ## Back to a fresh run, for "Torna al titolo". Options and the save path stay.
 func reset_run() -> void:
 	set_overdrive(false)
+	overdrive_stamped = false
 	max_integrity = 5
 	integrity = max_integrity
 	overclock = 30.0

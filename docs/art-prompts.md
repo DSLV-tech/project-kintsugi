@@ -412,6 +412,109 @@ Temi:
   sbiadito di alberi della giungla (arricchimento ambientale), uno sportello del cibo, palme in
   vaso morte, un cancello d'acciaio chiuso a sinistra, una lampada calda tremolante.
 
+### Ala di Rianimazione (tre fondali, fatti)
+
+Una chat nuova sull'account Pro, con allegato `assets/source/gemini/bg_sfioratore.png` come
+riferimento di stile. Stesso prompt dei Serbatoi; il secondo e il terzo ripetono «same rules».
+Originali in `raw/kintsugi_gemini_bg_<stanza>.png`. Niente oro, niente a pioli o a gradini.
+
+Temi:
+- **Varco di Sicurezza:** parete di un posto di controllo ospedaliero abbandonato: finestra
+  blindata della guardiola con vetro scuro e veneziane piegate, sei piccoli monitor di
+  sorveglianza con statica verde acqua, lettore di badge con una spia rosso-arancio, strisce di
+  pericolo gialle e nere sbiadite su pannelli d'acciaio, un neon spento e uno freddo che sfarfalla.
+- **Corsia dei Letti:** piastrelle grigio-verdi, cinque testate a muro uguali e distanziate (prese
+  d'ossigeno, campanello, gancio, cartellino del nome con segni di pennarello illeggibili), binario
+  delle tende con tende chiare strappate, neon quasi tutti spenti, cavi penzolanti.
+- **Ala di Rianimazione:** la parete centrale: un grande monitor verde con la linea piatta e una
+  firma scarabocchiata, cancellata e riscritta (solo anelli di luce, nessuna lettera), due armadietti
+  dei defibrillatori, cavi arrotolati dal soffitto, una tenda strappata. Quieta, fredda, vuota.
+
+### Centralino (sei fondali, fatti)
+
+Una chat nuova sull'account Pro, con allegato `raw/kintsugi_gemini_bg_corsia.png` come riferimento di
+stile. Primo prompt con le stesse regole dei Serbatoi; gli altri ripetono «same rules and same style».
+Originali in `raw/kintsugi_gemini_bg_<stanza>.png`. Niente oro, niente a pioli o a gradini. Due
+richieste si sono perse o fermate (Gemini ha risposto che aveva finito le chiamate allo strumento):
+basta rimandarle più corte.
+
+Temi:
+- **Dorsale dei Cavi:** cemento e piastrelle grigio-verdi, tre canaline d'acciaio con fasci di cavi
+  telefonici neri e grigi, qualche ansa che pende, tre scatole di derivazione aperte con fili colorati
+  sfilacciati, una lampada in gabbia con luce calda.
+- **Sala di Smistamento:** fila di armadi di relè grigi contro il muro, morsettiere e ponticelli
+  colorati incrociati, piccole spie tonde, un orologio crepato senza numeri, un neon freddo in alto.
+- **Studio di Valli:** boiserie scura sotto, carta da parati crema sbiadita sopra, una libreria di
+  raccoglitori, due tavole anatomiche del sistema nervoso, un diploma con righe vuote, una bacheca di
+  foto e appunti illeggibili, un telefono a muro con la cornetta che pende dal filo, un'applique calda.
+- **Il Centralino:** un grande quadro da operatrice incassato nel muro, cornice di legno, griglia di
+  jack con spie, cordoni che pendono ad anse, tre cuffie appese a ganci, poche spie ancora azzurre.
+- **Sala delle Linee:** due file di scatolette di linea grigie identiche, ognuna con spia e cornetta
+  appesa sotto, alcune cadute e penzolanti; poche spie azzurre accese, ragnatele.
+- **Quadro Generale:** arena del Cantore. Due quadri elettrici ai lati (interruttori, coltelli,
+  manometri), cavi che salgono e convergono in alto al centro; il centro più calmo e scuro, con una
+  bruciatura a raggiera dove pende il nodo, poche scintille azzurre, due lampade rosse in gabbia in alto.
+
+### Vasca di Bonifica e Deposito degli Scarti (fatti)
+
+Prima usavano i fondali della Sala Pompe e dell'Officina. Una chat sull'account Pro: per la Bonifica
+allegato `raw/kintsugi_gemini_bg_pompe_wall.png` con il prompt dei Serbatoi; per gli Scarti, nella
+stessa chat, allegato `raw/kintsugi_gemini_bg_workshop_wall.png` con «same rules, but now use this
+newly attached picture as the style reference». Originali in `raw/kintsugi_gemini_bg_<stanza>.png`.
+
+Temi:
+- **Vasca di Bonifica:** cemento corroso dall'acido, colature giallo-verdi da tre bocchette in alto,
+  due vasche d'acido rivettate incassate nel muro con portelli tondi e spie verdi, tubi con volantini,
+  un cartello di pericolo con solo il pittogramma, una lampada rossa in gabbia in alto a destra.
+- **Deposito degli Scarti:** scaffali di parti di androidi scartate (braccia, mani, maschere bianche
+  crepate, cavi), busti appesi a catene e ganci, cassette con una X rossa, una lampada rossastra in
+  alto a destra, mattoni a vista dove l'intonaco è caduto. Niente figure umane intere.
+
+### Atti IV e V (otto fondali, fatti)
+
+Atto IV: una chat sull'account Pro con allegato `bg_varco.png` come riferimento, poi «same rules».
+Atto V: Gemini ha rifiutato due volte il Reparto Bianco nella chat lunga («sono solo un modello
+linguistico»); funziona chiamandolo «pristine all-white futuristic clinic» e, per le ultime due, in
+una chat nuova con allegato `bg_atrio_bianco.png`. Due richieste si sono perse (nessuna risposta dopo
+5 minuti, sparite ricaricando): basta rimandarle più corte. Originali in `raw/kintsugi_gemini_bg_<stanza>.png`.
+
+- **Settori di Servizio:** il primo corridoio pulito: acciaio spazzolato, luci bianche a striscia, oblò blindati sul buio, uno schermo acceso con **il logo dell'Aurea** (esagono bianco: deciso dall'autore), telecamere.
+- **Avamposto di Brando:** lo stesso acciaio ammaccato e bruciato: terminale sventrato con la nota, cariche disinnescate col nastro, casse di munizioni su una mensola, un telo, una lampada da lavoro calda.
+- **Sala dei Moduli:** parete di cassettini d'archivio, alcuni aperti con moduli, due proiettori in alto, un braccio-timbro piegato.
+- **Ascensore di Servizio:** parete della cabina: acciaio rivettato, luci d'emergenza rosse nel fumo, interfono, indicatore dei piani senza numeri.
+- **Sala di Collaudo:** nicchie di ricarica vuote per androidi con morse e luce azzurra, due torrette spente, una finestra d'osservazione.
+- **Atrio del Reparto Bianco:** pannelli bianchi lucidi senza una crepa, una fascia di luce, porta scorrevole, un sensore, il logo dell'Aurea in rilievo bianco su bianco.
+- **La Soglia:** una fila di sensori tondi con lenti azzurre, tre pannelli di luce accecanti, una linea di scansione.
+- **Sala Operatoria Centrale:** la grande lampada scialitica accesa, due bracci chirurgici piegati, un monitor con la linea piatta, crepe sottili nella lacca con resina nera sotto.
+
+### Passerelle per ala (fatte)
+
+Una chat con allegato `catwalk_strip.png` (la passerella arrugginita delle prime stanze). Prompt base:
+«Paint a NEW version of this exact same catwalk: same size, same position in the frame, same
+proportions and same structure (bolted end plates, grated deck, truss with evenly repeating bays),
+same pixel style, flat pure magenta background around it and through the gaps. Only change the
+material and dressing. Keep every bay identical so it can repeat.» Poi il tema:
+
+- **Serbatoi della Piena** (`catwalk_serbatoi`): acciaio zincato macchiato d'acqua, alghe che colano dal traliccio, gocce sotto il piano.
+- **Serra dei Tessuti** (`catwalk_serra`): tessuto rosa venato che avvolge il traliccio, radici pallide che pendono.
+- **Centralino** (`catwalk_centralino`): passerella portacavi, fasci di cavi telefonici neri fascettati, anse che pendono, isolatori di porcellana sulle piastre.
+- **Ala di Rianimazione** (`catwalk_rianimazione`): smalto verde ospedaliero scrostato, nastro bianco e rosso sulle piastre, tubicini da flebo lungo il traliccio.
+- **Settori di Servizio** (`catwalk_settori`): acciaio canna di fucile nuovo, niente ruggine, una striscia LED bianca fredda lungo il piano.
+- **Reparto Bianco** (`catwalk_bianco`): pannelli e traliccio laccati di bianco lucido, puliti, solo qualche crepa sottile con il nero sotto.
+
+Le ali senza una voce in `CATWALKS` (Ala di Risveglio) usano ancora `catwalk_strip`.
+
+### Volantino pubblicitario dell'Aurea (fatto, non ancora nel gioco)
+
+Chat nuova sull'account Pro, allegato `raw/kintsugi_gemini_bg_settori.png` (stile e logo sul monitor).
+Volantino verticale 3:4, visto dritto, palette bianco, grigio e azzurro freddo, niente oro.
+**Tutte le scritte in un font bitmap a pixel**, dello stesso passo del disegno. Pubblicizza ciò che
+l'Aurea vende, la rianimazione: una vasca di vetro con un paziente addormentato nel fluido azzurro, il
+logo sul vetro, un'infermiera androide con una cartella. Scritte: AUREA; **UNA SECONDA VITA.**;
+CONSENSO GARANTITO (la bugia della trama); ISTITUTO RICOSTRUTTIVO. Originale in
+`raw/kintsugi_gemini_volantino_aurea_b.png`, copia in `volantino_aurea.png` (864 × 1152). La prima
+prova (vaso bianco, «NESSUNA CREPA.», scritte non a pixel) è in `raw/kintsugi_gemini_volantino_aurea.png`.
+
 ### Galleggiante (fatto)
 
 Nella stessa chat. Elaborato con larghezza fissa (`"width"` nel manifest): tre tile come ogni `ggg`.
@@ -681,7 +784,7 @@ dark and silent, panels cracked open, cables limp around it.
 
 ### L'Archivista del Consenso (Atto IV)
 
-File: `archivista.png` (generato, in `assets/source/gemini/`; non ancora elaborato con process_gemini).
+File: `archivista.png` (generato, in `assets/source/gemini/`; elaborato con process_gemini insieme a `archivista_b.png`).
 
 ```text
 Generate an image. The attached picture is an enemy sprite sheet from my 2D pixel-art
@@ -703,7 +806,7 @@ its chest slot, shell cracking.
 
 ### L'ultimo modello dell'Aurea (Ascensore, Atto IV)
 
-File: `ultimo_modello.png` (generato, in `assets/source/gemini/`; non ancora elaborato con process_gemini).
+File: `ultimo_modello.png` (generato, in `assets/source/gemini/`; elaborato con process_gemini insieme a `ultimo_modello_b.png`).
 
 ```text
 Generate an image. The attached picture is an enemy sprite sheet from my 2D pixel-art
@@ -723,7 +826,7 @@ firing small red-orange bolts; 6: hit, a first crack appearing across its chest.
 
 ### Dott.ssa Irene Valli, boss finale (Sala Operatoria Centrale, Atto V)
 
-File: `valli_boss.png` (generato, in `assets/source/gemini/`; non ancora elaborato con process_gemini).
+File: `valli_boss.png` (generato, in `assets/source/gemini/`; elaborato con process_gemini insieme a `valli_boss_b.png`).
 
 ```text
 Generate an image. The attached picture is an enemy sprite sheet from my 2D pixel-art
@@ -745,7 +848,7 @@ a resin nozzle and a suture needle. No gold anywhere. Calm, maternal, terrifying
 
 ### Eco-0, il doppio di resina (segreto)
 
-File: `eco_zero.png` (generato, in `assets/source/gemini/`; non ancora elaborato con process_gemini).
+File: `eco_zero.png` (generato, in `assets/source/gemini/`; elaborato con process_gemini insieme a `eco_zero_b.png`).
 
 ```text
 Generate an image. The attached picture is an enemy sprite sheet from my 2D pixel-art
@@ -817,6 +920,17 @@ high above its head. Pose 5: staggering, forms spilling from the chest slot, one
 6: beaten, collapsed on the floor, projector lens dark, papers scattered around it.
 ```
 
+Terzo foglio, file `archivista_c.png`, allegato `archivista.png` (stesso testo comune, «6 MORE poses»):
+
+```text
+{desc} as above.
+Pose 1: a third gliding step, between the reference's two steps. Pose 2: a fourth gliding step, the
+other leg forward. Pose 3: leaning forward into the light, head pushed out, lens blazing red-orange
+(#ff5a3c), NO beam or cone painted. Pose 4: the stamp arm stuck in the floor, the body pulling at it,
+shoulders strained. Pose 5: the scanner scalpel arm fully extended forward at chest height, reaching
+further than the reference's slash. Pose 6: standing idle, head turned to look behind it.
+```
+
 **L'ultimo modello dell'Aurea**, file `ultimo_modello_b.png`, allegato `ultimo_modello.png`.
 
 ```text
@@ -866,6 +980,46 @@ idle pose). Pose 2: a second knuckle-walk pose, the other arm forward. Pose 3: r
 up, mouth wide open. Pose 4: leaping in the air, arms spread, about to land. Pose 5: hit, flinching
 back, gold seams flashing. Pose 6: beaten, lying on its side, eyes closed, gold seams dim, calm.
 ```
+
+### Secondi fogli dei nemici (`ward_cat_b`, `hound_b`, `warden_b`)
+
+Per i nemici con solo due pose in movimento: chat nuova, allegato il primo foglio (`<nome>.png`).
+Fatti tutti: `ward_cat_b`, `hound_b` (scalato sulla posa 1, naso a terra, come la prima del primo
+foglio), `warden_b` (Gemini l'ha dipinto rivolto a destra: `"mirror": True` gira ogni posa) e il terzo
+foglio dell'Archivista `archivista_c`. Gemini li ha rifiutati più volte («posso solo generare testo»,
+«per interessi di fornitori di contenuti terzi»): sono passati con il testo corto, una chat alla volta,
+e con l'utente che sblocca la richiesta. Un testo lungo può arrivare tagliato: controllare che sia intero.
+Nel gioco i frame 6-11 di `Art.draw_pose` sono quelli del secondo foglio; senza il foglio ricadono
+su pose del primo. Gemini ne dipinge uno alla volta: tre chat insieme ne perdono due.
+
+```text
+Generate an image. The attached picture is the approved sprite sheet of an enemy from my 2D pixel-art
+side-scroller: {desc}. Paint 6 MORE poses of this SAME {kind} on one new sheet: exactly the same design,
+size, proportions, colours, pixel density, light from top-left, facing the same direction as in the
+reference, and the same flat background colour, so the new poses can be mixed frame by frame with the
+old ones. 6 poses on one row, evenly spaced, same scale as the reference, paws or lowest point on one
+shared baseline, each pose fully separated by clear background space, no ground, no shadow, no text.
+{poses}
+```
+
+- **gatto** (`a scrawny grey ward cat`): seduto con la coda che scatta; seduto, testa girata verso
+  chi guarda; terzo e quarto passo di trotto; atterraggio dal balzo, accucciato; in caduta dopo il balzo.
+- **cane** (`a pale lean guard hound`): naso a terra; testa alta, orecchie dritte; terzo e quarto passo
+  di galoppo; frenata dopo l'affondo; ringhio, testa bassa, denti scoperti.
+- **drone** (`a hovering warden drone`; ridato più corto quando la prima richiesta è fallita):
+  inclinato in avanti; inclinato indietro, frena; dritto, la luce dell'occhio guarda di lato; rinculo
+  del colpo; schiantato su un fianco, occhio spento; si rialza, l'occhio sfarfalla.
+
+### Getto del Lavandaio e luce dell'Archivista (`fx_acid_jet`, `fx_archivista`)
+
+Nella chat dei getti, allegato `fx_shock.png` come riferimento di stile su nero (per l'acido il
+riferimento era il foglio della pozza). Cinque pezzi in fila, lontani tra loro, niente testo:
+
+- acido: due segmenti ripetibili del getto, lo schizzo che si rompe su un muro a destra, la vampata
+  alle bocche che si apre verso destra, il gocciolio d'avviso;
+- Archivista (rosso #ff5a3c, centro rosa-bianco #ffd8cc): due varianti del cono di luce a scansione,
+  punta luminosa a sinistra, quattro volte più largo che alto, a righe orizzontali; un segmento di
+  laser a puntini, otto volte più largo che alto; due varianti del punto caldo con scintille.
 
 ### Effetti dei boss (generati ed elaborati, nel gioco)
 

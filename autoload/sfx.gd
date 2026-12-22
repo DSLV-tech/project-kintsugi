@@ -60,6 +60,12 @@ const SYNTH := {
 	"sizzle": [4200.0, 2600.0, 0.4, "noise", 0.12],  # and its acid landing
 	"pressure": [400.0, 2800.0, 0.7, "noise", 0.14, true],  # its tank before a throw
 	"lament": [330.0, 220.0, 0.9, "sine", 0.12, true],  # a mouth of the Cantore's choir
+	# Where a blow lands on Elia (HitFx): a Rigetto's grip, a hound's or cat's rake,
+	# a fist or a charge, Valli's arms sweeping through.
+	"grab": [420.0, 140.0, 0.08, "square", 0.2],
+	"claw": [3400.0, 900.0, 0.09, "noise", 0.24],
+	"punch": [160.0, 45.0, 0.11, "square", 0.34],
+	"slash": [2400.0, 500.0, 0.14, "noise", 0.24],
 }
 
 var _sounds := {}

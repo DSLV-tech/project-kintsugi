@@ -32,6 +32,18 @@ static func draw_frame(ci: CanvasItem, t: Texture2D, frames: int, index: int, fe
 		Rect2(Vector2(cell.x * (index % frames), 0), cell), modulate)
 
 
+## A pose from two sheets of 6 frames (a 6-frame second sheet `b` drawn from `a`):
+## index 0-5 is `a`, 6-11 is `b`. Without `b`, its poses fall back to `fallback[i - 6]` of `a`.
+static func draw_pose(ci: CanvasItem, a: Texture2D, b: Texture2D, index: int, fallback: Array,
+		feet: Vector2, modulate := Color.WHITE, scale := 1.0) -> void:
+	if index < 6:
+		draw_frame(ci, a, 6, index, feet, modulate, scale)
+	elif b:
+		draw_frame(ci, b, 6, index - 6, feet, modulate, scale)
+	else:
+		draw_frame(ci, a, 6, fallback[index - 6], feet, modulate, scale)
+
+
 ## Like draw_frame, but only the bottom `height` px of the cell: a tall effect
 ## (a column of current) cut to fit, its top edge simply cropped.
 static func draw_frame_bottom(ci: CanvasItem, t: Texture2D, frames: int, index: int, feet: Vector2,

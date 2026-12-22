@@ -16,6 +16,7 @@ var _charge := 0.0
 var stunned := false
 var _stun_t := 0.0
 var _crashed := false
+var _recoil := 0.0  ## the kick of a shot, s
 
 
 func _init() -> void:
@@ -50,6 +51,7 @@ func _physics_process(delta: float) -> void:
 			var side := -1.0 if to.x > 0.0 else 1.0
 			target = aim + Vector2(side * 80.0, -50.0)
 			target = home + (target - home).limit_length(LEASH)
+	_recoil = maxf(_recoil - delta * ts, 0.0)
 	_kb = move_toward(_kb, 0.0, 500.0 * delta)
 	velocity = ((target - global_position) * 1.5).limit_length(70.0) * ts + Vector2(_kb, 0)
 	move_and_slide()
@@ -59,6 +61,7 @@ func _physics_process(delta: float) -> void:
 			if _charge <= 0.0:
 				_fire(player)
 				_cool = 2.0
+				_recoil = 0.25
 		else:
 			_cool -= delta * ts
 			if _cool <= 0.0:
@@ -129,16 +132,24 @@ func _fire(player: Player) -> void:
 func _draw() -> void:
 	var art := Art.tex("warden")
 	if art:
-		# Sheet: 2 hover, 2 charge, damaged, projectile. Painted facing left.
+		# Sheets, painted facing left. A: 2 hover, 2 charge, damaged, projectile.
+		# B (6-11): leaning ahead, braking, scanning, recoil, crashed on its side, getting up.
 		var f := int(_t * 10.0) % 2
-		var tint := Color.WHITE
-		if _flash > 0.0 or stunned or broken:
+		if _flash > 0.0 or broken or (stunned and not _crashed):
 			f = 4
-			if stunned and _crashed and (_stun_t > 0.6 or fmod(_t, 0.16) < 0.08):
-				tint = Color(0.55, 0.55, 0.55)  # dead eye; it flickers back before lift-off
+		elif stunned:
+			f = 10 if _stun_t > 0.6 else 11
 		elif _charge > 0.0:
 			f = 2 + int(_t * 12.0) % 2
-		Art.draw_frame(self, art, 6, f, Vector2(0, 14), _tint(tint), Art.CHARACTER)
+		elif _recoil > 0.0:
+			f = 9
+		elif velocity.x < -25.0:
+			f = 6  # it faces left: flying that way it leans in
+		elif velocity.x > 25.0:
+			f = 7
+		elif fmod(_t, 3.2) < 0.6:
+			f = 8
+		Art.draw_pose(self, art, Art.tex("warden_b"), f, [0, 1, 0, 4, 4, 4], Vector2(0, 14), _tint(Color.WHITE), Art.CHARACTER)
 		return
 	var f := int(_t * 20.0) % 2
 	Sprites.frame(self, Sprites.DRONE, f, Sprites.DRONE_SIZE, Sprites.DRONE_OFFSET, _tint(Color.WHITE))

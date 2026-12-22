@@ -28,7 +28,7 @@ from collections import deque
 from pathlib import Path
 
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageOps
 from scipy import ndimage
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -66,6 +66,11 @@ MANIFEST = {
     "ward_cat": ("ward_cat.png", "strip", {"frames": 6, "height": 15 * ART_SCALE, "ref_frame": 0}),
     # Waist-high, scaled by the standing, sniffing pose.
     "hound": ("hound.png", "strip", {"frames": 6, "height": 21 * ART_SCALE, "ref_frame": 0}),
+    # Second sheets of the plain enemies, drawn from the first (more idle, run, landing poses),
+    # scaled like the first so the frames mix.
+    "ward_cat_b": ("ward_cat_b.png", "strip", {"frames": 6, "height": 15 * ART_SCALE, "ref_frame": 0}),
+    "hound_b": ("hound_b.png", "strip", {"frames": 6, "height": 21 * ART_SCALE, "ref_frame": 0}),
+    "warden_b": ("warden_b.png", "strip", {"frames": 6, "height": 28 * ART_SCALE, "per_frame_height": False, "mirror": True}),
     "choir": ("choir.png", "strip", {"frames": 6, "height": 46 * ART_SCALE, "per_frame_height": False}),
     # Boss: scaled by the hunched idle pose, about 1.6x Elia; the raised fists stand above it.
     "gorilla": ("gorilla.png", "strip", {"frames": 6, "height": 66 * ART_SCALE, "ref_frame": 0, "gold": True}),
@@ -84,6 +89,29 @@ MANIFEST = {
     "lavandaio_capo": ("lavandaio_capo.png", "strip", {"frames": 6, "height": 80 * ART_SCALE, "ref_frame": 0, "shift_gold": 24}),
     # Its second sheet (idle, passing step, boot raised, kneeling and venting, collapsing, lying beaten).
     "lavandaio_capo_b": ("lavandaio_capo_b.png", "strip", {"frames": 6, "height": 80 * ART_SCALE, "ref_frame": 0, "shift_gold": 24}),
+    # Boss of the Sala dei Moduli (Act IV): scaled by the standing pose, about 1.5x Elia.
+    # A: standing, gliding step, light cone, stamp down, scalpel slash, hit.
+    "archivista": ("archivista.png", "strip", {"frames": 6, "height": 62 * ART_SCALE, "ref_frame": 0}),
+    # B: standing (head tilted), second step, lens warming, stamp raised, staggering, collapsed.
+    "archivista_b": ("archivista_b.png", "strip", {"frames": 6, "height": 62 * ART_SCALE, "ref_frame": 0}),
+    # C: two more gliding steps, leaning into the lens, pulling at the stuck stamp, the scalpel
+    # reaching further, looking round.
+    "archivista_c": ("archivista_c.png", "strip", {"frames": 6, "height": 62 * ART_SCALE, "ref_frame": 5}),
+    # Boss of the Sala di Collaudo (Act IV): Elia's copy, his height in its fighting stance.
+    # A: stance, run, dash with afterimage, punch, turrets firing, hit.
+    "ultimo_modello": ("ultimo_modello.png", "strip", {"frames": 6, "height": 41 * ART_SCALE, "ref_frame": 0}),
+    # B: stance, second run, jump, fist drawn back, kneeling cracked, shattered.
+    "ultimo_modello_b": ("ultimo_modello_b.png", "strip", {"frames": 6, "height": 41 * ART_SCALE, "ref_frame": 0}),
+    # Final boss, Valli (Act V): a little taller than Elia standing, hands clasped.
+    # A: standing, arms unfolding, scalpel sweep, resin spray, lunge, hit.
+    "valli_boss": ("valli_boss.png", "strip", {"frames": 6, "height": 46 * ART_SCALE, "ref_frame": 0}),
+    # B: standing, walking, crouched coiled (lunge tell), nozzle aimed (spray tell), staggered, kneeling.
+    "valli_boss_b": ("valli_boss_b.png", "strip", {"frames": 6, "height": 46 * ART_SCALE, "ref_frame": 0}),
+    # Secret boss Eco-0, Elia's resin double: his height, scaled by its swaying idle.
+    # A: idle, run, jump, punch, dash dripping, hit. B: idle, second run, falling, punch drawn back,
+    # melting to its knees, a puddle with shards.
+    "eco_zero": ("eco_zero.png", "strip", {"frames": 6, "height": 41 * ART_SCALE, "ref_frame": 0}),
+    "eco_zero_b": ("eco_zero_b.png", "strip", {"frames": 6, "height": 41 * ART_SCALE, "ref_frame": 0}),
     # The Centralino's floor sockets: lit, lit dim, just cut (sparks), dead. Scaled by the tallest (stub up): 26 px.
     # The Cantore's choir mouths, shut to screaming, three-quarter view turned right (the
     # front view tried first is raw/cantore_mouth_front.png): scaled by the widest open one (20 px tall),
@@ -109,6 +137,13 @@ MANIFEST = {
     "pipes": ("pipes.png", "items", {"names": ["pipe_pour", "pipe_drip"],
                                      "heights": {"pipe_pour": 40, "pipe_drip": 30}}),
     "catwalk_strip": ("catwalk_strip.png", "single", {"height": 20 * ART_SCALE}),
+    # One catwalk per wing, painted from catwalk_strip; room.gd measures each one (CATWALKS).
+    "catwalk_serbatoi": ("catwalk_serbatoi.png", "single", {"height": 44}),  # plates 40 px; algae hang below
+    "catwalk_serra": ("catwalk_serra.png", "single", {"height": 50}),  # plates 40 px; roots hang below
+    "catwalk_centralino": ("catwalk_centralino.png", "single", {"height": 46}),  # plates 40 px; cables sag below
+    "catwalk_rianimazione": ("catwalk_rianimazione.png", "single", {"height": 20 * ART_SCALE}),
+    "catwalk_settori": ("catwalk_settori.png", "single", {"height": 20 * ART_SCALE}),
+    "catwalk_bianco": ("catwalk_bianco.png", "single", {"height": 20 * ART_SCALE}),
     "terrain": ("terrain.png", "single", {"height": 64 * ART_SCALE}),
     "pipe_elbow": ("pipe_elbow.png", "single", {"height": 44 * ART_SCALE}),
     "barrier_ends": ("barrier_ends.png", "items", {"names": ["barrier_floor", "barrier_ceiling"],
@@ -128,6 +163,12 @@ MANIFEST = {
     # Three tiles wide, like every 'ggg' run in the layouts.
     "pontoon": ("pontoon.png", "single", {"width": 48 * ART_SCALE}),
     # Effects. fx_shock is painted on black and drawn additively.
+    "fx_acid_jet": ("fx_acid_jet.png", "items", {"names": ["acid_jet_a", "acid_jet_b", "acid_jet_splash", "acid_jet_muzzle", "acid_jet_dribble"],
+                                               "heights": {"acid_jet_a": 9, "acid_jet_b": 9, "acid_jet_splash": 26,
+                                                           "acid_jet_muzzle": 14, "acid_jet_dribble": 10}}),
+    "fx_archivista": ("fx_archivista.png", "items", {"names": ["arch_cone_a", "arch_cone_b", "arch_laser", "arch_spot_a", "arch_spot_b"],
+                                                   "heights": {"arch_cone_a": 40, "arch_cone_b": 40, "arch_laser": 3,
+                                                               "arch_spot_a": 14, "arch_spot_b": 14}}),
     "fx_shock": ("fx_shock.png", "strip", {"frames": 6, "height": 60 * ART_SCALE, "per_frame_height": False}),
     # Gorilla: impact growing (3), the shockwave's crest (2), the gold seams' flash; one scale, the impact 40 px tall.
     "fx_gorilla": ("fx_gorilla.png", "strip", {"frames": 6, "height": 40 * ART_SCALE, "per_frame_height": False}),
@@ -152,6 +193,8 @@ MANIFEST = {
     "bg_sfioratore": ("bg_sfioratore.png", "background", {}),
     "bg_vasca": ("bg_vasca.png", "background", {}),
     "bg_pompe": ("bg_pompe.png", "background", {}),
+    "bg_bonifica": ("bg_bonifica.png", "background", {}),
+    "bg_scarti": ("bg_scarti.png", "background", {}),
     "bg_galleria": ("bg_galleria.png", "background", {}),
     "bg_cisterna": ("bg_cisterna.png", "background", {}),
     "bg_camera_stagna": ("bg_camera_stagna.png", "background", {}),
@@ -159,6 +202,23 @@ MANIFEST = {
     "bg_colture": ("bg_colture.png", "background", {}),
     "bg_pozzo": ("bg_pozzo.png", "background", {}),
     "bg_recinto": ("bg_recinto.png", "background", {}),
+    "bg_varco": ("bg_varco.png", "background", {}),
+    "bg_corsia": ("bg_corsia.png", "background", {}),
+    "bg_rianimazione": ("bg_rianimazione.png", "background", {}),
+    "bg_settori": ("bg_settori.png", "background", {}),
+    "bg_avamposto": ("bg_avamposto.png", "background", {}),
+    "bg_sala_moduli": ("bg_sala_moduli.png", "background", {}),
+    "bg_ascensore": ("bg_ascensore.png", "background", {}),
+    "bg_collaudo": ("bg_collaudo.png", "background", {}),
+    "bg_atrio_bianco": ("bg_atrio_bianco.png", "background", {}),
+    "bg_soglia": ("bg_soglia.png", "background", {}),
+    "bg_sala_operatoria": ("bg_sala_operatoria.png", "background", {}),
+    "bg_dorsale": ("bg_dorsale.png", "background", {}),
+    "bg_smistamento": ("bg_smistamento.png", "background", {}),
+    "bg_studio_valli": ("bg_studio_valli.png", "background", {}),
+    "bg_centralino": ("bg_centralino.png", "background", {}),
+    "bg_linee": ("bg_linee.png", "background", {}),
+    "bg_quadro": ("bg_quadro.png", "background", {}),
     "title": ("title.png", "background", {}),
     "intro": ("intro.png", "background", {}),
 }
@@ -528,6 +588,8 @@ def make_strip(name: str, src: Image.Image, opts: dict) -> dict:
             sheet.save(OUT / f"{out}.png")
             info[out] = {"cell": [cw, ch], "frames": i1 - i0}
         return info
+    if opts.get("mirror"):  # Gemini painted it facing the other way: each pose turned round
+        frames = [ImageOps.mirror(f) for f in frames]
     sheet, cw, ch = pack(frames, anchored=True, middle=opts.get("middle", False))
     sheet.save(OUT / f"{name}.png")
     return {"cell": [cw, ch], "frames": opts["frames"]}

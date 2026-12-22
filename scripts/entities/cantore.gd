@@ -223,7 +223,9 @@ func _draw() -> void:
 	# Cables: from the node down to the floor sockets, sagging; cut ones hang loose.
 	for c in _cables:
 		var a := Vector2.ZERO
-		var b := c.position
+		# The socket stays bolted to the floor while the drum rises and sways above it,
+		# sunk into it like everything standing there.
+		var b := to_local(Vector2(_home.x + c.position.x, floor_y + Art.FLOOR_SINK))
 		var sock := Art.tex("cantore_socket")
 		if c.cut:
 			if not art:  # the sheet paints its own torn ends

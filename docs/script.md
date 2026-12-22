@@ -446,7 +446,25 @@ ECO: Polvere da sparo. E resina vecchia, come quella del vetro accanto al mio.
 ### L'Archivista del Consenso
 
 Boss nella sala d'archivio tra l'avamposto di Brando e l'Ascensore (vedi narrativa.md, «Boss e
-scontri»). Righe da scrivere.
+scontri»). Righe scritte per il gioco (`archivista_intro`, `archivista_end`):
+
+```
+SISTEMA: ARCHIVISTA DEL CONSENSO — PRATICA SOGGETTO 12 — IN REVISIONE
+FIRMWARE: Unità notarile dell'Aurea. Convalida i moduli di consenso dei donatori.
+FIRMWARE: Il cono di luce timbra l'ospite: l'Overdrive resta bloccato finché non si spezzano i due nodi di trasmissione ai lati della sala.
+FIRMWARE: Le sbarre di scansione basse si saltano. Le alte passano sopra chi resta a terra.
+ECO: Ha un timbro per ogni firma che non ho fatto.
+```
+
+Sconfitto (`archivista_end`):
+
+```
+FIRMWARE: Archivista offline. Pratica Soggetto 12: nessun consenso valido in archivio.
+ECO: Tutta questa carta, e nemmeno una riga scritta da noi.
+```
+
+All'ultimo modello si aggiunge una riga di FIRMWARE che spiega come colpirlo (in `last_model_intro`):
+«Di fronte para e risponde. Si gira in ritardo: passa oltre con lo scatto e colpisci alle spalle.»
 
 ### Ascensore di servizio — Brando, Moretti, Valli (`brando_meet`)
 

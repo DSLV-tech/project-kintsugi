@@ -24,6 +24,13 @@ $G --headless --path . res://tests/grapple_test.tscn # Filo d'oro nelle stanze d
 $G --headless --path . res://tests/flood_test.tscn   # acqua della Piena, valvole, galleggiante
 $G --headless --path . res://tests/serbatoi_test.tscn # i Serbatoi dall'Archivio alla Cisterna, salto per salto
 $G --headless --path . res://tests/ala_test.tscn       # Ala di Rianimazione: dal Quadro al «No.», Coro neurale, memorie 12 e 13
+$G --headless --path . res://tests/atti_test.tscn      # Atti IV e V: dall'Ala alla Sala Operatoria, memorie 14-16
+$G --headless --path . res://tests/bosses_test.tscn    # boss degli Atti IV e V: Archivista (cono, timbro, nodi, sbarre), ultimo modello (copia, guardia, spalle), Valli (spazzata, resina, crepa)
+$G --path . res://tests/bosses_capture.tscn           # i tre boss posa per posa (user://bosses); la finestra deve essere visibile
+$G --headless --path . res://tests/placement_check.tscn   # ogni nemico di ogni stanza: piedi sul pavimento, fuori dai muri, lontano dagli ingressi
+$G --path . res://tests/placement_check.tscn          # lo stesso, più un ritaglio per nemico (user://placement); poi uv run tools/placement_sheet.py <dir> <out.png>
+$G --path . res://tests/hits_capture.tscn             # ogni nemico e boss che colpisce Elia, impatto e contraccolpo (user://hits); HITS_ONLY=2,5 rifà solo quelle scene;
+                                                      # poi uv run tools/hits_sheet.py <dir> <prefisso> scrive <prefisso>_nemici.png e <prefisso>_boss.png
 $G --headless --path . res://tests/beasts_test.tscn   # gatti da corsia (Condotti, Contenimento) e cani da traccia (Sfioratore)
 $G --path . res://tests/beasts_capture.tscn           # fotogrammi di gatti e cani in gioco (user://beasts); la finestra deve essere visibile
 $G --headless --path . res://tests/gorilla_test.tscn  # il gorilla Kintsugi: onda d'urto, resina sui pugni, seconda fase, uscita
@@ -123,7 +130,7 @@ zip -qrj build/project-kintsugi-web.zip build/web
 - `scripts/room.gd` disegna i blocchi:
   - `terrain.png` per i bordi, con il periodo dei mattoni misurato;
   - un'ombra di profondità a gradiente, in base alla distanza dall'aria più vicina in ogni direzione;
-  - le passerelle (`catwalk_strip`), ripetute campata per campata.
+  - le passerelle (`catwalk_strip`), ripetute campata per campata. Ogni ala ha la sua (`CATWALKS` in `room.gd`: texture, righe e campata misurate); le ali senza voce usano `catwalk_strip`. Per una nuova: rifare `catwalk_strip` con Gemini cambiando solo il materiale, piastre alte 40 px (l'altezza in `process_gemini.py` include quello che pende sotto), poi misurare righe e campata dove la giuntura combacia meglio.
 - **Fondali.** `scripts/backdrop.gd` disegna `bg_<stanza>.png` con parallasse 0,6. I fondali devono mostrare **solo il muro di fondo**: niente pavimenti, sporgenze o prospettiva, perché con il parallasse non si allineerebbero ai blocchi. Oggetti e acqua sono oggetti di livello, non pittura. I vecchi fondali "diorama" sono in `raw/bg_*_scene.png`.
 - **Effetti di stanza.** Sono nella chiave `"fx"` di ogni stanza in `rooms_data.gd`, con coordinate UV del fondale: `lamp`, `alarm`, `fire`, `screen`, `sparks`, `dust`, `fog`, `bubbles`, `arc`, `flames`.
 - **Acqua.**
@@ -200,7 +207,7 @@ Sessione precedente (il Lavandaio):
 
 Centralino, le cinque stanze (vedi atto-ii.md, «Centralino: cinque stanze»):
 - **Cancello del Recinto.** Nuova chiave `"gate": [porta, beat]` di una stanza: quella porta ha una saracinesca già chiusa (`Shutter.shut`) finché il beat non è letto. Il Recinto ha `"gate": ["2", "gorilla_end"]`; battuto il gorilla, `seal_doors(false)` la alza insieme alle altre. `Room._shutters` tiene una saracinesca per porta, così chiudere le porte non ne raddoppia una.
-- Area `"Centralino"`: Dorsale dei Cavi, Sala di Smistamento, Studio di Valli, Il Centralino, Sala delle Linee. Grafica e suono provvisori (quelli dell'Ala).
+- Area `"Centralino"`: Dorsale dei Cavi, Sala di Smistamento, Studio di Valli, Il Centralino, Sala delle Linee, Quadro Generale. Fondali Gemini per tutte e sei (`bg_dorsale`, `bg_smistamento`, `bg_studio_valli`, `bg_centralino`, `bg_linee`, `bg_quadro`; prompt in art-prompts.md), con lampade, spie e allarmi in `fx`. Suono provvisorio (quello dell'Ala).
 - La riga «Fine della vertical slice» è passata da `gorilla_end` alla memoria 11. Memorie rinumerate: Centralino 10–11, Ala 12–13.
 - `tests/gorilla_test` ora si aspetta due saracinesche durante lo scontro (porta 1 e cancello).
 - Non fatto: il boss del Centralino, i fondali, il suono, la riga dell'osteotomo nell'aiuto (F1).
@@ -460,7 +467,7 @@ Immagini di riferimento: `docs/stanze_nuove.png`, `docs/officina.png`, `docs/for
 ## Piedi sul pavimento (regola per ogni nuovo personaggio od oggetto a terra)
 
 - **Perché.** Le piastrelle dipinte hanno un bordo scuro in cima: un piede appoggiato esattamente sul bordo sembra sospeso.
-- **Regola.** Chi sta a terra disegna i piedi `Art.FLOOR_SINK` (3 px) sotto il corpo: Rigetti, gatti, cani, lavatrici, gorilla, Lavandaio Capo, culle, terminali, altari, valvole. Il relitto del Custode scende di `WRECK_SINK` (8 px), perché le chele dipinte stanno sotto lo scafo.
+- **Regola.** Chi sta a terra disegna i piedi `Art.FLOOR_SINK` (3 px) sotto il corpo: Elia (`_draw_hero`; prima affondava di 1 px e sembrava 2 px più in alto dei nemici), Rigetti, gatti, cani, lavatrici, gorilla, Lavandaio Capo, culle, terminali, altari, valvole. Il relitto del Custode scende di `WRECK_SINK` (8 px), perché le chele dipinte stanno sotto lo scafo.
 - **Controlli.** `tests/floor_sink_test.tscn` (senza finestra) fallisce se `room.gd` mette a terra (`_feet`) una classe che non usa `FLOOR_SINK` e non è in `EXEMPT` con il motivo (ora: Cantore appeso, Custode in volo). `tests/floor_capture.tscn` scrive `floor/all.png`: i piedi di tutto ciò che sta a terra, stanza per stanza, con un segno magenta al filo del pavimento. Va guardato dopo ogni nuovo nemico od oggetto.
 
 ## Reazioni ai colpi di Elia
@@ -483,16 +490,16 @@ Immagini di riferimento: `docs/stanze_nuove.png`, `docs/officina.png`, `docs/for
 
 ## Lavandaio Capo (boss opzionale dell'Atto II, Vasca di Bonifica)
 
-- **Dove.** Stanza laterale `bonifica` (layout `BONIFICA`, fondale provvisorio `bg_pompe`), dalla porta 3 della Galleria dei Serbatoi: in alto a destra, su una mensola che si raggiunge dall'ultimo anello col filo. Carattere `N`.
+- **Dove.** Stanza laterale `bonifica` (layout `BONIFICA`, fondale Gemini `bg_bonifica`), dalla porta 3 della Galleria dei Serbatoi: in alto a destra, su una mensola che si raggiunge dall'ultimo anello col filo. Carattere `N`.
 - **Come combatte** (`scripts/entities/lavandaio_capo.gd`). Resta nella sua metà della stanza; gomma e acciaio, i colpi rimbalzano. Alterna:
-  - **getto:** cannoni alzati, mira all'altezza di Elia (0,9 s), poi un getto d'acido dritto per 1,3 s che si ferma sul primo pilastro; dopo si inginocchia surriscaldato e sfiata vapore per 2,2 s, unica finestra per colpirlo;
+  - **getto:** cannoni alzati, mira all'altezza di Elia (0,9 s), poi un getto d'acido dritto per 1,3 s che si ferma sul primo pilastro; dopo si inginocchia surriscaldato e sfiata vapore per 2,2 s, unica finestra per colpirlo. Tutto dipinto con Gemini (foglio `fx_acid_jet`): mentre mira, acido che cola dalle bocche (`acid_jet_dribble`); poi il getto parte dalle bocche dipinte della posa (`MOUTH_UP`) e scende o sale in linea retta fino a dove stava Elia, due segmenti che si alternano e scorrono (`acid_jet_a`/`_b`), la vampata alle bocche (`acid_jet_muzzle`) e lo schizzo sul muro (`acid_jet_splash`); una scossa alla partenza;
   - **pestone:** stivale alzato (0,7 s), poi onde d'acido a terra nei due versi: si saltano, o si rompono sui pilastri.
   - A metà vita (14 punti) tutto è più rapido. Sconfitto crolla, `lavandaio_end`, 24 frammenti; non torna.
 - **Non fatto.** Il Guanto d'acido / Neutralizzatore che dovrebbe dare.
 
 ## Secondi fogli dei boss e nuovi effetti del gorilla
 
-- **Secondi fogli.** Per avere più pose, a Gemini si dà il primo foglio approvato come riferimento e si chiedono altre sei pose dello stesso personaggio (prompt comune in art-prompts.md, «Secondi fogli dei boss»). Fatti: `cantore_b`, `custode_b`, `lavandaio_capo_b`, `gorilla_b` (in `assets/source/gemini/`). Poi `archivista_b`, `ultimo_modello_b`, `valli_boss_b`, `eco_zero_b`, uno alla volta: sette caricamenti in parallelo avevano fatto scattare il controllo anti-bot di Google.
+- **Secondi fogli.** Per avere più pose, a Gemini si dà il primo foglio approvato come riferimento e si chiedono altre sei pose dello stesso personaggio (prompt comune in art-prompts.md, «Secondi fogli dei boss»). Fatti: `cantore_b`, `custode_b`, `lavandaio_capo_b`, `gorilla_b` (in `assets/source/gemini/`). Poi `archivista_b`, `ultimo_modello_b`, `valli_boss_b`, `eco_zero_b`, uno alla volta: sette caricamenti in parallelo avevano fatto scattare il controllo anti-bot di Google. Poi i secondi fogli dei nemici con due sole pose in movimento (`ward_cat_b`, `hound_b`, `warden_b`) e un terzo foglio dell'Archivista (`archivista_c`: altri due passi, chino verso la lente durante il cono, che tira il timbro incastrato, il bisturi più lungo nella spazzata, in piedi che si guarda intorno). Nel gioco `Art.draw_pose` legge i frame 6-11 dal secondo foglio e, se manca, ricade sul primo: gatto (trotto a quattro passi, coda, sguardo, atterraggio, caduta), cane (fiuta, ascolta, galoppo a quattro passi, frenata dopo l'affondo, ringhio mentre aspetta), drone (si inclina nel volo, scansiona, rinculo del colpo, schiantato a terra, si rialza).
 - **Gorilla, dodici pose.** `gorilla_b` (respiro, passo, ruggito, salto, cuciture che parano, a terra) ha la stessa scala del primo foglio (`ref_frame` 0, 66 px). In `Gorilla._draw`: respiro A0/B0, passo A1 A0 B1 A0, ruggito alternato al petto, B3 in volo, B4 per 0,3 s quando le cuciture parano un colpo (`_seam_t`), B5 battuto. `_die` azzera il lampo e ridisegna, perché il dialogo mette in pausa l'albero.
 - **Effetti dipinti (Gemini).** `fx_gorilla.png` (impatto in tre fotogrammi, cresta dell'onda in due, lampo d'oro delle cuciture) e `fx_cantore.png` divisa in `fx_cantore_column` (due colonne di corrente, 100 px), `fx_cantore_wave` (due increspature) e `fx_cantore_cut` (cavo reciso). Il preavviso a puntini dipinto si spezzava nello split: nella copia di lavoro è oscurato e resta quello in codice. Si suonano con `SheetFx.play` (nuovo, `scripts/sheet_fx.gd`, una volta e si libera), la colonna si taglia all'altezza giusta con `Art.draw_frame_bottom`; corrente e increspature in additivo, polvere normale. Senza i png restano gli effetti in codice qui sotto.
 - **Effetti del gorilla in codice (ripiego).** L'onda d'urto non è più un triangolo
@@ -502,11 +509,69 @@ Immagini di riferimento: `docs/stanze_nuove.png`, `docs/officina.png`, `docs/for
 - **Tre stanze** dopo il Quadro Generale (porta 2, chiusa finché il Cantore non è battuto), grafica e suono provvisori come il Centralino:
   - **Varco di Sicurezza** (`varco`): culla, terminale `incident_report` (Soggetto 13, C4), un Rigetto e un Custode, frammento in cima a tre passerelle;
   - **Corsia dei Letti** (`corsia`): i letti sono passerelle basse, due cani da traccia e un gatto dal firmware rotto, memoria 12 sopra i letti;
-  - **Ala di Rianimazione** (`rianimazione`): senza nemici. Entrando parte `reanimation_wing` (il «No.», FIRMWARE passa a `SUSPENDED`); sull'altare il **Coro neurale** (`chorus`, dialogo `overdrive_upgrade`); memoria 13 in cima.
+  - **Ala di Rianimazione** (`rianimazione`): un gatto dal firmware rotto (prima era senza nemici). Entrando parte `reanimation_wing` (il «No.», FIRMWARE passa a `SUSPENDED`); sull'altare il **Coro neurale** (`chorus`, dialogo `overdrive_upgrade`); memoria 13 in cima.
 - **Coro neurale:** l'Overdrive consuma la metà (10 al secondo invece di 20). Nient'altro, per ora.
-- **Fine della vertical slice** spostata da `cantore_end` a `overdrive_upgrade`.
-- **Non fatto:** fondali e musica dell'Ala, Chiodo sdraiato accanto al primo letto, la voce di FIRMWARE e lo spegnimento dei telegraph dorati dopo il «No.».
+- **Fine della vertical slice** spostata da `cantore_end` alla Sala Operatoria (`slice_end`).
+- **Fondali Gemini** (`bg_varco`, `bg_corsia`, `bg_rianimazione`): finestra della guardiola, monitor di sorveglianza e strisce di pericolo; cinque testate dei letti con tende strappate; il monitor con la linea piatta e la firma cancellata, tra due defibrillatori (dal pavimento resta sopra l'inquadratura: si vede salendo verso la memoria 13). Prompt in art-prompts.md.
+- **Non fatto:** musica dell'Ala, Chiodo sdraiato accanto al primo letto, la voce di FIRMWARE e lo spegnimento dei telegraph dorati dopo il «No.».
 - **Test:** `tests/ala_test.tscn`.
+
+## Atti IV e V: le stanze (layout)
+
+Dall'Ala di Rianimazione (porta 2, aperta quando si prende il Coro neurale) otto stanze in fila verso sinistra, con gli schemi di passerelle già provati nell'Ala. Testi da `script.md`.
+
+| Stanza | id | Cosa c'è |
+|---|---|---|
+| Settori di Servizio | `settori` | `moretti_live` (Moretti in diretta), un Rigetto corazzato, un Rigetto, due Custodi, frammento |
+| Avamposto di Brando | `avamposto` | culla, terminale `brando_note`, frammento, un Rigetto |
+| Sala dei Moduli | `sala_moduli` | arena dell'Archivista del Consenso (`S`), due Rigetti e un Custode, frammento |
+| Ascensore di Servizio | `ascensore` | `brando_meet` (Brando, Moretti, «...Irene.»), memoria 14; fuori dalla cabina gli androidi dell'Aurea: due cani e un Rigetto corazzato |
+| Sala di Collaudo | `collaudo` | arena dell'ultimo modello dell'Aurea (`M`), due cani e un Rigetto corazzato, frammento |
+| Atrio del Reparto Bianco | `atrio_bianco` | `white_ward`: l'oro sparisce dall'HUD, FIRMWARE rifiuta il comando; culla, memoria 15; un cane e un Custode |
+| La Soglia | `soglia` | Reparto Bianco; due cani, un gatto dal firmware rotto, un Custode, frammento (il filtro sensoriale vero non è fatto) |
+| Sala Operatoria Centrale | `sala_operatoria` | Reparto Bianco; Valli (`I`), poi `slice_end`; memoria 16; la scelta finale e i finali **non fatti** |
+
+- **Fondali Gemini** per tutte e otto (`bg_settori` … `bg_sala_operatoria`, prompt in art-prompts.md), con luci e nebbia. Le piastrelle dei blocchi restano quelle in cemento di sempre, anche nel Reparto Bianco.
+- I dialoghi `MORETTI` e `BRANDO` usano il nome com'è (nessun colore proprio nell'HUD).
+- Non fatti: Chiodo, l'Ascensore come pozzo verticale, la musica delle due aree. I boss sono nella sezione qui sotto.
+- Test: `tests/atti_test.tscn`.
+
+## Boss degli Atti IV e V (Archivista, ultimo modello, Valli)
+
+- **Base comune** `Boss` (`scripts/entities/boss.gd`): sta a terra con la gravità; quando Elia arriva a 200 px partono le battute (`intro_beat`) e scendono le serrande; a metà vita `_angry` (tutto più rapido, `_on_angry`); sconfitto cade, `end_beat`, porte riaperte, e la stanza non lo rimette più (`room.gd` controlla la battuta di fine). `HP` e `TITLE` sono variabili con i nomi delle costanti degli altri boss, perché la barra dell'HUD li legge così. Ogni boss scrive `_fight`, `_takes_blow` e `_draw`.
+- **Grafica.** I sei fogli Gemini già generati, ora elaborati (`archivista`, `archivista_b` a 62 px; `ultimo_modello`, `ultimo_modello_b` a 41 px come Elia; `valli_boss`, `valli_boss_b` a 46 px). Le luci dei boss stanno sulla testa (lente, visore): al centro del corpo arrossavano il bacino.
+- **Archivista del Consenso** (`S`, `sala_moduli`, 20 punti). Tre attacchi a turno:
+  - **cono:** la lente si scalda e segue Elia (0,85 s), poi il cono si blocca e resta acceso 0,8 s. Tutto dipinto con Gemini (foglio `fx_archivista`), su un figlio additivo (`Archivista.Light`) sotto le piastrelle, così pavimento e muri tagliano la luce: mentre la lente si scalda, il laser a puntini (`arch_laser`) dalla lente a dove guarda, lampeggiante negli ultimi 0,35 s; il cono acceso è la pittura `arch_cone_a`/`_b` alternata, ruotata sulla mira, con il punto caldo (`arch_spot_a`/`_b`) dove il suo centro tocca pavimento o muro. Preso dentro, Elia perde un punto e l'**Overdrive viene timbrato** (`GameState.overdrive_stamped`): non parte più finché non spezza i due **nodi di trasmissione** (`Archivista.Relay`, disegnati in codice sui texel) ai capi dell'arena, che si accendono col timbro. Durante il cono l'Archivista tiene la posa con la lente accesa (B2): quella col cono dipinto (A2) ne avrebbe due sovrapposti;
+  - **timbro:** braccio alzato mentre scivola verso Elia (0,7 s), poi giù davanti a sé; resta chinato 1,1 s: il momento per colpirlo;
+  - **sbarre:** una riga a puntini (0,6 s), poi la sbarra dal bisturi al muro. Bassa (6 px) si salta, alta (46 px) passa sopra Elia a terra. Arrabbiato, una bassa e una alta di seguito.
+  - Battute nuove `archivista_intro`, `archivista_end` (anche in script.md). Moretti in `brando_meet` dice già che l'Archivista è offline.
+- **Ultimo modello dell'Aurea** (`M`, `collaudo`, 18 punti). Copia Elia senza ritardo: salta quando salta lui; un colpo di fronte trova la guardia e il contropugno arriva subito. Si gira in ritardo (0,45 s): passandogli attraverso con lo scatto gli si arriva alle spalle, e da dietro i colpi entrano; entrano anche durante i suoi preavvisi e dopo pugno e scatto. Mosse sue: pugno (pugno indietro, poi affondo), scatto attraverso la sala, due proiettili (`Bolt`) dalle torrette. A metà vita il **botto di Brando** spegne le torrette per sempre (scossa, avviso «Il botto di Brando: torrette fuori uso»). Battute `last_model_intro` (più una riga di FIRMWARE su come colpirlo) e `last_model_end` da script.md.
+- **Valli, Soggetto Zero** (`I`, `sala_operatoria`, 26 punti). Nel Reparto Bianco niente oro sull'HUD, quindi ogni preavviso ha un suono suo (`creak`, `pressure`, `growl`). Spazzata dei bisturi davanti a lei fino a 62 px (alle spalle manca: durante il preavviso non si gira); resina nera, tre gocce ad arco (`Valli.ResinGlob`), cinque nella seconda fase; affondo a braccia avanti, poi resta ferma 0,9 s. A metà vita la lacca si spacca (`boss_phase2`): barcolla, poi tutto è più rapido e dopo ogni affondo segue una spazzata. Battute `boss_intro`, `boss_phase2`, `boss_defeat` da script.md; finito il dialogo della sconfitta parte `slice_end` (la stanza non lo fa più all'ingresso).
+- **Valori da far provare all'autore:** punti vita, tempi di preavviso, portata di cono e spazzata, quanto è severo il contropugno dell'ultimo modello.
+- **Non fatti:** la scelta finale e i finali, suoni propri dei tre boss, il Sintonizzatore di soglia (parata dei coni) e l'Innesco di trincea.
+- **Test:** `tests/bosses_test.tscn` (senza finestra, anche Eco-0) e `tests/bosses_capture.tscn` (con finestra, `user://bosses`). `atti_test` controlla che i tre boss siano nelle loro stanze.
+
+## Eco-0 e i nemici nelle stanze che non ne avevano
+
+Richiesta dell'autore: nemici in tutte le stanze che non ne avevano, anche quelle sicure, ed Eco-0 subito, dietro una porta che si apre con tutte le memorie.
+
+- **Nemici nuovi** (leggeri nelle stanze sicure):
+
+| Stanza | Cosa |
+|---|---|
+| Vasca di Risveglio (`lab`) | un Rigetto sulla passerella bassa (ora il primo Rigetto del gioco: `first_reject` può partire qui) |
+| Officina di Saldatura (`workshop`) | un Rigetto sul pavimento, tra il terminale e il pilastro |
+| Sala pompe (`pompe`) | un Custode nell'aria sopra gli anelli |
+| Studio di Valli (`studio_valli`) | un Rigetto e un gatto calmo |
+| Ala di Rianimazione (`rianimazione`) | un gatto dal firmware rotto |
+| Avamposto di Brando (`avamposto`) | un Rigetto |
+| Ascensore di Servizio (`ascensore`) | due cani e un Rigetto corazzato (gli androidi che aspettano fuori dalla cabina) |
+| Atrio del Reparto Bianco (`atrio_bianco`) | un cane e un Custode |
+
+- **Cancello a memorie.** `"gate"` accetta, oltre a una battuta, un numero: la porta resta chiusa finché non si trovano tante memorie (`Room._gate_open`). La porta 3 dell'Officina, a destra oltre la barriera, usa `["3", 16]` (= `GameState.MEMORY_TOTAL`; un autoload non si può usare in una costante).
+- **Deposito degli Scarti** (`scarti`, layout `SCARTI`): stanza segreta dietro quella porta, fondale Gemini `bg_scarti` (parti di androidi scartate) con una luce rossastra, sulla minimappa accanto all'Officina. Eco-0 è il carattere `E`.
+- **Eco-0** (`scripts/entities/eco_zero.gd`, classe `EcoZero`, 22 punti). Non ha mosse sue: registra Elia passo per passo e rifà il suo percorso 1,2 s dopo (0,8 s a metà vita). All'inizio si scioglie dove sta e risorge sulle sue orme. Dove Elia si è fermato lo raggiunge (il contatto ferisce); dove ha colpito colpisce, e il braccio va indietro (B3) prima del colpo, perché il futuro di un'eco è già scritto; dove ha fatto lo scatto lo rifà e lascia gocce di resina (`EcoZero.Drop`) che restano a terra 2,5 s e feriscono. I colpi entrano sempre. In Overdrive rallenta come il resto e resta più indietro (al massimo 3 s). Sconfitto si scioglie in una pozza. Battute nuove `eco_zero_intro` e `eco_zero_end`. Fogli Gemini `eco_zero`, `eco_zero_b` elaborati a 41 px, come Elia; disegnato leggermente trasparente.
+- **Base dei boss.** `Boss._move()` è il passo di movimento (fisica e limiti dell'arena): Eco-0 lo sostituisce mentre ripete il percorso.
 
 ## Musiche d'azione
 
@@ -520,3 +585,25 @@ Richiesta dell'autore: «vorrei una musica più d'azione». Chiesto se intendess
 - **Loop** (`MANIFEST` di `process_audio.py` = `Sfx.MUSIC_LOOPS`): 48 battute ciascuno, tagliati su una linea di battuta della griglia misurata sul file, dove il volume coincide. Ala da 16,15 a 112,16 s (la coda sfuma nella pausa prima della cassa, poi riparte la cassa); Serbatoi da 12,64 a 115,49 s; Serra da 21,98 a 113,40 s. Misurato sugli ogg: nella dissolvenza i colpi della coda e quelli prima della ripartenza coincidono entro 18 ms (Serbatoi) e 1 ms (Serra); all'Ala cadono nella pausa.
 - **Gocce dei Serbatoi rimisurate:** griglia della cassa a 112 BPM esatti (209 colpi, 9 ms di scarto medio sul mp3, 12 ms sull'ogg), da 1,92 s; `Sfx.BEATS` = `60.0 / 112.0`, e `Sfx.DRIPS` passa a 4: una goccia a battuta, ogni 2,14 s, quasi il ritmo di prima. La griglia cade sulle stesse linee di battuta del loop, quindi resta a tempo dopo il ritorno.
 - **Misurati, non ascoltati.** Volume -20 dB RMS come prima. Energia sopra i 250 Hz: Ala 19%, Serbatoi e Serra sotto il 10% (prima Serra 34%, Serbatoi 4%): con la cassa forte gran parte dell'energia sta in basso, e da un portatile potrebbero sembrare più vuote di quanto sono. Non si è controllato quale battito sia il primo della battuta (gli accenti sono piatti). `smoke_test` e `custode_test` passano; in gioco `Sfx` carica i tre brani in loop con gli offset giusti. **Decide l'autore ascoltando.**
+
+## Posizioni ricontrollate e colpi catturati
+
+- `placement_check` ha trovato e fatto correggere: un cane della Sfioratore con il corpo nel muro (spostato di una casella); i Lavandai di Vasca e Galleria e il Rigetto corazzato della Galleria a 3-4 caselle dall'ingresso (spostati più dentro); i due nodi dell'Archivista sopra il punto in cui Elia entra (ora due caselle più verso il centro, e la `P` della Sala dei Moduli spostata a sinistra del nodo, fuori dalla vista dell'Archivista). Il gatto calmo vicino all'ingresso della Camera stagna resta: non fa male.
+- La base del Cantore: le prese dei cavi erano disegnate rispetto al tamburo, quindi quando canta (sale da 90 a 72 px e ondeggia) sprofondavano di 18 px nel pavimento e scivolavano di lato. Ora stanno ferme sul pavimento, affondate di `Art.FLOOR_SINK` come tutto ciò che sta a terra.
+- Ogni colpo su Elia usa la stessa reazione (`Player.hurt`): suono `hurt`, hitstop 0.08 s, scossa 0.5, 12 scintille d'oro, contraccolpo, e il glitch dello schermo (`main._glitch(0.6)`). Hanno un effetto d'impatto proprio solo: lo schianto del Custode, il pugno a terra del Gorilla (`fx_gorilla`), il timbro dell'Archivista, la colonna del Cantore, l'acido del Lavandaio. Rigetto, cane, gatto, pugno e scatto dell'ultimo modello, spazzata e affondo di Valli, pugno di Eco-0 si vedevano solo dalla reazione di Elia: ora hanno `HitFx` (sotto).
+- Non catturata: l'onda di latenza del Cantore. Mentre le bocche colpiscono, Elia è ancora invulnerabile quando l'onda passa.
+- **`HitFx`** (`scripts/hit_fx.gd`): il segno che lascia un colpo dove prende Elia, per gli attacchi senza effetto dipinto. Disegnato sulla griglia dei texel come i segnaposto, dura un quarto di secondo e resta fermo durante l'hitstop. Cinque tipi:
+  - `grab`: la presa del Rigetto (ruggine) e il contatto di Eco-0 (resina rossa);
+  - `claw`: tre graffi, cane e gatto;
+  - `punch`: stella e anello, pugno e contrattacco dell'ultimo modello, il colpo ripetuto di Eco-0;
+  - `slash`: mezzaluna, la spazzata di Valli;
+  - `ram`: scie di velocità e stella, lo scatto dell'ultimo modello e l'affondo di Valli.
+  Ognuno ha il suo suono (`grab`, `claw`, `punch`, `slash` in `Sfx.SYNTH`): per ora sono sostituti sintetizzati, un file ElevenLabs con lo stesso nome li rimpiazza.
+- Per usarlo: `Player.hurt` ora restituisce `true` se il colpo è andato a segno. `Enemy._strike(player, tipo, colore)` colpisce e mette il segno solo in quel caso. Un nemico che fa male al contatto dichiara `impact` e `impact_color`.
+
+## Pedane posate sui fondali
+
+- Nelle stanze da una schermata (40×23) il fondale è quasi fermo rispetto ai blocchi: un tile = 32 texel del dipinto, e il dipinto scende al massimo di 8 px quando la camera è giù. Le pedane si possono quindi mettere su ciò che è dipinto.
+- Spostate, prima erano lo stesso schema copiato in ogni stanza: **Corsia** (i letti sotto le cinque testate, fra le tende; la passerella della memoria 12 fra due tende), **Collaudo** (sei gradini sotto le sei capsule, il frammento su una mensola fra due capsule), **Soglia** (gradini sotto le finestre, la passerella del frammento sotto quella centrale), **Ala di Rianimazione** (non attraversano più la tenda), **Avamposto** (la passerella di mezzo è la mensola con le casse), **Sala dei Moduli** (fuori dal braccio meccanico), **Ascensore** (non copre la griglia), **Atrio del Reparto Bianco** (lontano dalla porta dipinta, l'ultima sul gradino del pannello a destra), **Deposito degli Scarti** (tre mensole dipinte più un gradino).
+- `ala_test` e `atti_test` seguono i percorsi nuovi (`_climb` in atti_test prende il percorso salto per salto).
+- Non toccate: le stanze più larghe di una schermata (il parallasse sposta il fondale) e quelle già coerenti (Varco, Settori, Sala Operatoria, Dorsale).

@@ -57,6 +57,9 @@ const WRECK := Color(0.42, 0.45, 0.5)
 ## move, attack or hurt, mid-air too, but blows land.
 const GLUE_TIME := 3.0
 var _glue_t := 0.0
+## What its touch leaves where it lands on Elia (HitFx kinds; "" for nothing of its own).
+var impact := ""
+var impact_color := Palette.HOSTILE
 
 
 func _ready() -> void:
@@ -281,7 +284,21 @@ func _wreck(delta: float) -> void:
 func _touch_player() -> void:
 	for b in contact.get_overlapping_bodies():
 		if b is Player:
-			b.hurt(1, global_position)
+			_strike(b, impact, impact_color)
+
+
+## Hurts Elia; if the blow lands, `kind` (a HitFx) marks it on him, on the side it
+## came from. True if it landed.
+func _strike(player: Player, kind := "", tint := Palette.HOSTILE) -> bool:
+	var side := signf(player.global_position.x - global_position.x)
+	if side == 0.0:
+		side = -player.facing
+	var at := player.global_position + Vector2(-side * 5.0, -float(HitFx.HEIGHT.get(kind, 14.0)))
+	if not player.hurt(1, global_position):
+		return false
+	if kind != "":
+		HitFx.play(get_parent(), at, kind, side, tint)
+	return true
 
 
 func _tint(base: Color) -> Color:

@@ -22,6 +22,8 @@ func _init() -> void:
 	contact_size = Vector2(14, HALF_H * 2.0)
 	hold = Vector2(0, -12)  # the plate
 	aim_box = Rect2(-10, -24, 20, 35)  # head to feet
+	impact = "grab"
+	impact_color = Color("b0643a")  # rust
 
 
 func _setup() -> void:

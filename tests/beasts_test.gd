@@ -162,7 +162,8 @@ func _run() -> void:
 		"Elia up on the shore: the pack stays in the basin (%s)" % [pack.map(func(n: Hound) -> Vector2: return n.global_position / TILE)])
 	hp = GameState.integrity
 	p.invuln_t = 0.0
-	await _put(Vector2(15 * TILE, 20 * TILE))
+	# Between the hounds, a few tiles from each: room to gallop, then lunge.
+	await _put(Vector2(22 * TILE, 20 * TILE))
 	var chased := false
 	var lunged := false
 	for i in 180:

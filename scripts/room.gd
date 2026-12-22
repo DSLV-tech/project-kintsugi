@@ -44,7 +44,7 @@ func build(room_id: String, room_info: Dictionary) -> void:
 	_build_runs()
 	_build_doors()
 	var gate: Array = info.get("gate", [])
-	if gate and not GameState.memories_read.has(String(gate[1])):  # a door shut until that beat
+	if gate and not _gate_open(gate):
 		_shut(String(gate[0]), true)
 	_spawn_entities()
 	_build_decor()
@@ -55,6 +55,13 @@ func build(room_id: String, room_info: Dictionary) -> void:
 		backdrop.setup(plate, pixel_size(), info.get("fx", []))
 		add_child(backdrop)
 	queue_redraw()
+
+
+## A gated door opens once its beat has played, or (a number) once that many memories are found.
+static func _gate_open(gate: Array) -> bool:
+	if gate[1] is int:
+		return GameState.memories.size() >= int(gate[1])
+	return GameState.memories_read.has(String(gate[1]))
 
 
 func pixel_size() -> Vector2:
@@ -410,6 +417,18 @@ func _spawn_entities() -> void:
 				"U":
 					if not GameState.memories_read.has("custode_end"):  # beaten, it is gone for good
 						_place(Custode.new(), _feet(x, y))
+				"S":
+					if not GameState.memories_read.has("archivista_end"):  # beaten, it is gone for good
+						_place_enemy(Archivista.new(), _feet(x, y) - Vector2(0, Archivista.HALF_H))
+				"M":
+					if not GameState.memories_read.has("last_model_end"):  # beaten, it is gone for good
+						_place_enemy(UltimoModello.new(), _feet(x, y) - Vector2(0, UltimoModello.HALF_H))
+				"I":
+					if not GameState.memories_read.has("boss_defeat"):  # beaten, she is gone for good
+						_place_enemy(Valli.new(), _feet(x, y) - Vector2(0, Valli.HALF_H))
+				"E":
+					if not GameState.memories_read.has("eco_zero_end"):  # beaten, it is gone for good
+						_place_enemy(EcoZero.new(), _feet(x, y) - Vector2(0, EcoZero.HALF_H))
 				"w", "v":
 					_place_leak("stream" if c == "w" else "drip", x, y)
 				"o":
@@ -749,20 +768,35 @@ func _tile_tint(x: int, y: int, mask: int) -> Color:
 const CATWALK_ROWS := Vector2i(2, 37)   # first full deck row, end of the truss
 const CATWALK_BAYS := Vector2i(46, 33)  # start and length of one truss bay (measured)
 const CATWALK_TINT := Color(0.74, 0.76, 0.76)  # down to the terrain's lip brightness
+## A wing's own catwalk, painted from catwalk_strip: [texture, rows, bays] measured on it
+## as above. Wings not listed, or whose texture is missing, keep catwalk_strip.
+const CATWALKS := {
+	"Serbatoi della Piena": ["catwalk_serbatoi", Vector2i(2, 42), Vector2i(47, 34)],
+	"Serra dei Tessuti": ["catwalk_serra", Vector2i(2, 45), Vector2i(63, 53)],
+	"Centralino": ["catwalk_centralino", Vector2i(2, 46), Vector2i(45, 33)],
+	"Ala di Rianimazione": ["catwalk_rianimazione", Vector2i(2, 40), Vector2i(46, 33)],
+	"Settori di Servizio": ["catwalk_settori", Vector2i(2, 40), Vector2i(71, 66)],
+	"Reparto Bianco": ["catwalk_bianco", Vector2i(2, 40), Vector2i(158, 33)],
+}
 
 
 func _draw_catwalk(x: int, y: int) -> void:
-	var strip := Art.tex("catwalk_strip")
+	var style: Array = CATWALKS.get(RoomsData.area_of(info), [])
+	var strip: Texture2D = Art.tex(String(style[0])) if style else null
+	var rows: Vector2i = style[1] if strip else CATWALK_ROWS
+	var bays: Vector2i = style[2] if strip else CATWALK_BAYS
+	if strip == null:
+		strip = Art.tex("catwalk_strip")
 	if strip:
 		var left_end := tile_at(Vector2i(x - 1, y)) != "="
 		var right_end := tile_at(Vector2i(x + 1, y)) != "="
 		var cols := _terrain_spans(x * TILE * Art.SCALE, int(left_end), int(right_end), 0,
-			strip.get_width() - TILE * Art.SCALE / 2, CATWALK_BAYS.x, CATWALK_BAYS.y, 0)
-		var h := CATWALK_ROWS.y - CATWALK_ROWS.x
+			strip.get_width() - TILE * Art.SCALE / 2, bays.x, bays.y, 0)
+		var h := rows.y - rows.x
 		for c in cols:
 			draw_texture_rect_region(strip,
 				Rect2(Vector2(x * TILE + c[0] / Art.SCALE, y * TILE), Vector2(c[2], h) / Art.SCALE),
-				Rect2(c[1], CATWALK_ROWS.x, c[2], h), CATWALK_TINT)
+				Rect2(c[1], rows.x, c[2], h), CATWALK_TINT)
 		return
 	var art := Art.tex("catwalk")
 	if art:

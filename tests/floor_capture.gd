@@ -34,7 +34,7 @@ func _ready() -> void:
 	GameState.save_path = "user://floor_capture_save.json"
 	for id in RoomsData.DIALOGUES:
 		GameState.memories_read[id] = true  # no dialogue over the feet
-	for id in ["custode_end", "gorilla_end", "cantore_end", "lavandaio_end"]:
+	for id in ["custode_end", "gorilla_end", "cantore_end", "lavandaio_end", "archivista_end", "last_model_end", "boss_defeat", "eco_zero_end"]:
 		GameState.memories_read.erase(id)  # but the bosses still spawn
 	main = load("res://scenes/main.tscn").instantiate()
 	main.show_title = false

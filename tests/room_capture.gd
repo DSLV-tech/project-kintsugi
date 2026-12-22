@@ -18,14 +18,26 @@ func _ready() -> void:
 	for i in 400: await get_tree().process_frame
 	main.hud._close_dialogue()
 	main.hud.visible = false
-	for room in ROOMS:
+	# ROOMS=corsia,soglia picks rooms (entered by door 1); their beats are skipped.
+	var rooms: Array = ROOMS
+	if OS.get_environment("ROOMS") != "":
+		rooms = Array(OS.get_environment("ROOMS").split(",")).map(func(id: String) -> Array: return [id, "1"])
+		for r in rooms:
+			var beat := String(RoomsData.ROOMS[r[0]].get("beat", ""))
+			if beat != "":
+				GameState.memories_read[beat] = true
+	for room in rooms:
 		main._load_room(room[0], room[1], false)
 		for i in 60: await get_tree().process_frame
 		var w: int = main.room.width
 		for k in 3:
 			main.player.global_position = Vector2((4 + k * (w - 8) / 2.0) * 16, main.player.global_position.y)
 			main.player.velocity = Vector2.ZERO
-			for i in 40: await get_tree().process_frame
+			for i in 40:
+				await get_tree().process_frame
+				get_tree().paused = false  # an entry banner or toast must not freeze the camera
+			get_viewport().get_camera_2d().reset_smoothing()
+			for i in 4: await get_tree().process_frame
 			RenderingServer.force_draw(false)
 			get_viewport().get_texture().get_image().save_png("%s/%s_%d.png" % [DIR, room[0], k])
 	print("Rooms: ", ProjectSettings.globalize_path(DIR))

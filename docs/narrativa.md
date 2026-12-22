@@ -58,6 +58,7 @@ essere fatto anche delle sue crepe.
   fuggito. Valli no.
 - **L'Aurea esiste ancora.** L'Istituto è in rovina, l'azienda no. Il suo proprietario credeva
   che tra le rovine fossero rimasti solo vecchi droidi e terminali guasti.
+- **Il logo dell'Aurea** è un esagono bianco pieno, attraversato da quattro tagli sottili (in alto, in basso e due obliqui ai lati), con un anello esagonale e il centro vuoto, come sul monitor dei Settori di Servizio (`bg_settori`, scelto dall'autore). Si ripete negli ambienti dell'Aurea (Atti IV e V), sugli schermi e nel Reparto Bianco.
 - **Regole del mondo:**
   - La resina conduce meglio dei nervi: dove un corpo si è rotto il segnale è più veloce.
   - Le barriere ad arco fermano i corpi vivi, non quelli che conducono.
