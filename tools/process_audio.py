@@ -77,6 +77,11 @@ MANIFEST = {
     "bark": ("shot", -15, {}),
     "roar": ("shot", -13, {}),
     "pound": ("shot", -12, {}),
+    # HitFx: the mark an enemy's blow leaves on Elia, under the "hurt" it plays with.
+    "grab": ("shot", -18, {}),
+    "claw": ("shot", -17, {}),
+    "punch": ("shot", -16, {}),
+    "slash": ("shot", -17, {}),
     # Osteotomo: the charge is ready; a cracked wall breaks open.
     "chisel_ready": ("shot", -20, {}),
     "wall_break": ("shot", -13, {}),

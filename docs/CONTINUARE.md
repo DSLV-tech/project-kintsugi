@@ -598,7 +598,7 @@ Richiesta dell'autore: «vorrei una musica più d'azione». Chiesto se intendess
   - `punch`: stella e anello, pugno e contrattacco dell'ultimo modello, il colpo ripetuto di Eco-0;
   - `slash`: mezzaluna, la spazzata di Valli;
   - `ram`: scie di velocità e stella, lo scatto dell'ultimo modello e l'affondo di Valli.
-  Ognuno ha il suo suono (`grab`, `claw`, `punch`, `slash` in `Sfx.SYNTH`): per ora sono sostituti sintetizzati, un file ElevenLabs con lo stesso nome li rimpiazza.
+  Ognuno ha il suo suono (`grab`, `claw`, `punch`, `slash`), da ElevenLabs (prompt in `audio-prompts.md`, misurati e non ascoltati); il tono sintetizzato in `Sfx.SYNTH` resta di riserva.
 - Per usarlo: `Player.hurt` ora restituisce `true` se il colpo è andato a segno. `Enemy._strike(player, tipo, colore)` colpisce e mette il segno solo in quel caso. Un nemico che fa male al contatto dichiara `impact` e `impact_color`.
 
 ## Pedane posate sui fondali
