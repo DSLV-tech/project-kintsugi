@@ -66,6 +66,9 @@ MANIFEST = {
     "ward_cat": ("ward_cat.png", "strip", {"frames": 6, "height": 15 * ART_SCALE, "ref_frame": 0}),
     # Waist-high, scaled by the standing, sniffing pose.
     "hound": ("hound.png", "strip", {"frames": 6, "height": 21 * ART_SCALE, "ref_frame": 0}),
+    # Chiodo, the companion (painted facing right): sitting, trot A, trot B, growling, leaping bite,
+    # yelping. Scaled by the first trot step, as tall as the hound; his kintsugi seams kept gold.
+    "dog": ("dog.png", "strip", {"frames": 6, "height": 21 * ART_SCALE, "ref_frame": 1, "gold": True}),
     # Second sheets of the plain enemies, drawn from the first (more idle, run, landing poses),
     # scaled like the first so the frames mix.
     "ward_cat_b": ("ward_cat_b.png", "strip", {"frames": 6, "height": 15 * ART_SCALE, "ref_frame": 0}),

@@ -163,6 +163,11 @@ func _load_room(id: String, door: String, with_fade: bool) -> void:
 	camera.limit_right = int(size.x)
 	camera.limit_bottom = int(size.y)
 	camera.reset_smoothing()
+	if GameState.memories_read.has("dog_meet"):  # Chiodo comes in with Elia
+		var dog := Chiodo.new()
+		dog.dir = float(player.facing)
+		dog.position = player.global_position
+		room.add_child(dog)
 	var info: Dictionary = RoomsData.info(id)
 	if GameState.enter_room(id):
 		hud.show_room_name(String(info["name"]), String(info.get("tip", "")))

@@ -33,6 +33,8 @@ $G --path . res://tests/hits_capture.tscn             # ogni nemico e boss che c
                                                       # poi uv run tools/hits_sheet.py <dir> <prefisso> scrive <prefisso>_nemici.png e <prefisso>_boss.png
 $G --headless --path . res://tests/beasts_test.tscn   # gatti da corsia (Condotti, Contenimento) e cani da traccia (Sfioratore)
 $G --path . res://tests/beasts_capture.tscn           # fotogrammi di gatti e cani in gioco (user://beasts); la finestra deve essere visibile
+$G --headless --path . res://tests/chiodo_test.tscn   # Chiodo: incontro nello Sfioratore, segue, recupera, morde, si tiene lontano dai boss, ogni stanza da ogni porta
+$G --path . res://tests/chiodo_capture.tscn          # Chiodo in gioco: attende, incontro, trotto, seduto, ringhio, morso, davanti al boss, Vasca (user://chiodo)
 $G --headless --path . res://tests/gorilla_test.tscn  # il gorilla Kintsugi: onda d'urto, resina sui pugni, seconda fase, uscita
 $G --path . res://tests/gorilla_capture.tscn          # fotogrammi del combattimento: cuciture colpite, pugni alzati, onda, resina, petto, ruggito, saracinesca, a terra (user://gorilla)
 $G --headless --path . res://tests/serra_test.tscn    # la Serra dei Tessuti dalla Cisterna al Recinto, salto per salto
@@ -607,3 +609,19 @@ Richiesta dell'autore: «vorrei una musica più d'azione». Chiesto se intendess
 - Spostate, prima erano lo stesso schema copiato in ogni stanza: **Corsia** (i letti sotto le cinque testate, fra le tende; la passerella della memoria 12 fra due tende), **Collaudo** (sei gradini sotto le sei capsule, il frammento su una mensola fra due capsule), **Soglia** (gradini sotto le finestre, la passerella del frammento sotto quella centrale), **Ala di Rianimazione** (non attraversano più la tenda), **Avamposto** (la passerella di mezzo è la mensola con le casse), **Sala dei Moduli** (fuori dal braccio meccanico), **Ascensore** (non copre la griglia), **Atrio del Reparto Bianco** (lontano dalla porta dipinta, l'ultima sul gradino del pannello a destra), **Deposito degli Scarti** (tre mensole dipinte più un gradino).
 - `ala_test` e `atti_test` seguono i percorsi nuovi (`_climb` in atti_test prende il percorso salto per salto).
 - Non toccate: le stanze più larghe di una schermata (il parallasse sposta il fondale) e quelle già coerenti (Varco, Settori, Sala Operatoria, Dorsale).
+
+## Chiodo, il cane compagno
+
+Richiesta dell'autore: mettere Chiodo nel gioco (narrativa.md, script.md `dog_meet`).
+
+- **Grafica.** Il foglio Gemini `dog.png` c'era già (prompt in art-prompts.md, «Compagno: il cane prototipo»), mai elaborato: ora è `assets/art/dog.png`, 6 pose (seduto, due passi di trotto, accucciato che ringhia, morso in salto, guaito), alto come il cane da traccia, saldature tenute sulla rampa dell'oro (`"gold"` in `process_gemini.py`). Dipinto verso destra.
+- **Incontro.** Carattere `c` nei layout: Chiodo aspetta seduto nello Sfioratore, a sinistra della valvola di destra (vicino alla culla la culla lo copriva). Dopo `flood_enter`, quando Elia arriva a 60 px parte `dog_meet` (testo di script.md). Entrando dalla porta 1 lo si incontra prima di vedere il branco (`first_hounds` scatta più a sinistra). Niente canile dipinto: per ora è la riva dello Sfioratore.
+- **Compagno** (`scripts/entities/chiodo.gd`, classe `Chiodo`, gruppo `companion`). Dopo `dog_meet` `main._load_room` lo mette accanto a Elia in ogni stanza, anche dopo la morte; il salvataggio lo ricorda con la battuta.
+  - Sta 26 px dietro Elia (davanti, se dietro c'è una porta o il bordo della stanza), trotta (80 px/s) e corre (150, poco più di Elia), si siede quando Elia si ferma. Salta gradini e buchi verso Elia, scende dalle passerelle quando Elia è sotto.
+  - Non entra in acqua, nel liquido elettrificato e nelle barriere ad arco. Se resta indietro oltre 240 px, o bloccato per 1,5 s, ricompare dove Elia ha toccato terra asciutta l'ultima volta (`Player.last_safe`).
+  - **Aiuta quando può:** ogni 4-8 s, con un nemico al suo livello entro 90 px, una volta su due ringhia (`growl`, 0,4 s) e salta a mordere (`bark`): 1 di danno.
+  - **Paure:** mai contro un boss. Con un boss vivo nella stanza resta a 64 px da Elia, dalla parte opposta al boss, accucciato che ringhia.
+  - Nessuno lo ferisce e non blocca nessuno (niente layer di collisione).
+- **Non fatto:** il canile vero (fondale o oggetti), suoni suoi (usa `growl` e `bark` del cane da traccia, robotici), le reazioni dell'Atto IV (abbaia ai vetri blindati, evita il pavimento lucido, va verso Brando), il suo ruolo nella Soglia del Reparto Bianco (i sensi di Chiodo contro il filtro sensoriale), la posa sdraiata dell'Ala di Rianimazione. La posa del guaito non è ancora usata.
+- **Valori da far provare all'autore:** quanto spesso morde (`BITE_COOL`, `BITE_CHANCE`), la distanza a cui sta, la velocità.
+- **Test:** `tests/chiodo_test.tscn` (anche il giro di tutte le stanze da tutte le porte: asciutto, a terra, vicino), `tests/chiodo_capture.tscn`. `beasts_test` toglie Chiodo dallo Sfioratore; `serbatoi_test` fa l'incontro sulla strada per la valvola.

@@ -403,6 +403,12 @@ func _spawn_entities() -> void:
 					_place_enemy(cat, _feet(x, y) - Vector2(0, WardCat.HALF_H))
 				"H":
 					_place_enemy(Hound.new(), _feet(x, y) - Vector2(0, Hound.HALF_H))
+				"c":
+					if not GameState.memories_read.has("dog_meet"):  # met, he comes in with Elia
+						var dog := Chiodo.new()
+						dog.waiting = true
+						dog.dir = 1.0  # toward the door Elia comes in by
+						_place(dog, _feet(x, y))
 				"G":
 					if not GameState.memories_read.has("gorilla_end"):  # beaten, it is gone for good
 						_place_enemy(Gorilla.new(), _feet(x, y) - Vector2(0, Gorilla.HALF_H))

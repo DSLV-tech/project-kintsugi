@@ -8,6 +8,7 @@ class_name RoomsData
 ##   L  Lavandaio, the cleaner: walks its ledge and lobs acid that stays on the floor
 ##   F  gatto da corsia, calm: runs from Elia and leaves by a door   Z  one with broken firmware: leaps at him
 ##   H  cane da traccia, the Aurea's hound: hunts in packs on its ledge, lunges
+##   c  Chiodo, the old prototype dog: waits here until dog_meet, then follows Elia
 ##   G  the Kintsugi gorilla, boss of the Recinto: only the resin on its fists opens it
 ##   S  the Archivista del Consenso, boss of the Sala dei Moduli: its cone stamps the Overdrive
 ##   M  the ultimo modello dell'Aurea, boss of the Sala di Collaudo: copies Elia, hit it from behind
@@ -167,7 +168,7 @@ const SFIORATORE := [
 	"#                                          #",
 	"2                                          1",
 	"2                                          1",
-	"2  f  V                            V  K    1",
+	"2  f  V                           cV  K    1",
 	"##########   ======    ======   ############",
 	"##########                      ############",
 	"##########                      ############",
@@ -1678,6 +1679,13 @@ const DIALOGUES := {
 	"first_cat": [
 		["FIRMWARE", "Unità di supporto emotivo, modello felino. Programma attivo: consolare il paziente."],
 		["ECO", "Facevano così anche quelli veri. Ti guardano, poi decidono loro."],
+	],
+	"dog_meet": [
+		["FIRMWARE", "Unità canina, serie prototipo. Trattamento Kintsugi completo. Antecedente all'ospite."],
+		["FIRMWARE", "Firmware compatibile. Segnale residuo presente."],
+		["ECO", "Ha la stessa crepa sul muso. Mi annusa la mano come si annusa uno che si conosce."],
+		["FIRMWARE", "L'unità segue l'ospite. Nessun comando inviato."],
+		["ECO", "Lo so. Ha deciso lui."],
 	],
 	"first_hounds": [
 		["FIRMWARE", "Tre unità quadrupedi in avvicinamento. Stanno seguendo la traccia della resina."],

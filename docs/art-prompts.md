@@ -213,6 +213,8 @@ standing, snout low, sniffing; 2, 3: galloping; 4: crouched, ready to pounce; 5:
 
 ### Compagno: il cane prototipo
 
+In uso: `dog.png`, elaborato in `assets/art/dog.png` per Chiodo (vedi CONTINUARE.md).
+
 Stessa chat del gatto e del cane da traccia, allegato `hero.png` (è un alleato: stile e oro dell'eroe).
 
 ```text

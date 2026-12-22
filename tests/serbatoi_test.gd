@@ -393,6 +393,15 @@ func _sfioratore() -> void:
 	_check(valves.size() == 2 and rejects.size() == 2 and main.room.flood.level == 20 * TILE,
 		"two valves, two Rejects in the dry basin")
 	var right: Valve = valves[1]
+	# Chiodo sits by the cradle, on the way to the valve: dog_meet, then he follows.
+	var dog: Array = _nodes(Chiodo)
+	_check(dog.size() == 1 and dog[0].waiting, "Chiodo waits by the cradle")
+	Input.action_press("move_left")
+	var met: bool = await _until(func() -> bool: return get_tree().paused, 120)
+	_release_all()
+	_check(met and GameState.memories_read.has("dog_meet"), "walking in, Elia meets him: dog_meet")
+	await _close_dialogue()
+	await _steps(4)
 	await _walk_to(right.global_position.x + 8.0)
 	await _turn(right, 14)
 	var gurgle: AudioStreamPlayer = main.room.flood._gurgle

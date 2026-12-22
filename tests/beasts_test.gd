@@ -53,10 +53,11 @@ func _put(at: Vector2) -> void:
 	await _frames(4)
 
 
-## Only the beasts stay: the other foes would muddle what is checked.
+## Only the beasts stay: the other foes, and Chiodo waiting to meet Elia, would
+## muddle what is checked.
 func _alone() -> void:
 	for n in main.room.get_children():
-		if n is Enemy and not (n is WardCat or n is Hound):
+		if (n is Enemy and not (n is WardCat or n is Hound)) or n is Chiodo:
 			n.queue_free()
 	await _frames(2)
 
@@ -144,6 +145,7 @@ func _run() -> void:
 
 	print("== Sfioratore: the hounds")
 	GameState.memories_read["flood_enter"] = true
+	GameState.memories_read["dog_meet"] = true  # Elia starts by the cradle, where Chiodo waits
 	await _room("sfioratore")
 	await _alone()
 	var pack := _of(Hound)
