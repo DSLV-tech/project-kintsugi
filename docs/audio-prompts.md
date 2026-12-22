@@ -63,6 +63,10 @@ sibilo d'aria, ronzio di neon, griglie che vibrano. Ogni candidato è stato misu
 - **growl** (1 s): Robotic tracking dog low menacing growl: a rumbling canine snarl layered with a grinding servo motor and a rattling metal jaw, building for a moment, close, dry, clearly audible midrange, video game sound. No music.
 - **bark** (0.6 s): Robotic attack dog lunging: one single harsh aggressive bark with a distorted metallic edge and the snap of steel jaws, close, dry, clearly audible, video game sound. One bark only, no music.
 - **roar** (1.5 s): Huge enraged gorilla roar followed by fast heavy chest beating, the chest sounding hollow and slightly metallic like cracked armour plates, close, powerful, clearly audible midrange, video game boss sound. No music, no human voice.
+- **lament** (tre prese da 1,6 s unite in `lament.mp3`, tagliate in `lament_1..3`; le bocche del Cantore, al posto delle frasi da tradurre). Misurati, non ascoltati: la 1 e la 2 sono tutte sopra i 250 Hz (centro a 490 e 560 Hz), la 3 ha solo il 37% sopra i 250 Hz e da un portatile si sentirà poco. **Decide l'autore ascoltando.**
+  1. A single wordless human wail from a ghostly choir, several hollow voices moaning together in sorrow, falling in pitch, distant hospital reverb, eerie, no words, no music
+  2. A short anguished human lament, a woman and men moaning one long vowel together, ghostly and thin like through an old telephone line, slight distortion, no words, no music
+  3. A low eerie choir groan rising into a wailing cry, many sad wordless voices at once, hollow, echoing in a tiled hospital room, no words, no music
 - **pound** (1 s): Giant gorilla slamming both fists onto a concrete floor: one massive heavy impact, cracking concrete and a short rattle of debris, with a brief electric crackle, close, punchy, clearly audible, video game boss sound. One impact only, no music.
 
 ## Scartati

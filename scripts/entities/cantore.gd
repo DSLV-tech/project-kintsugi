@@ -4,10 +4,10 @@ extends Enemy
 ## Phase 1, il Centralino: a switchboard node hung high on four cables run down to
 ## floor sockets. Blows glance off; a cable gives only to the osteotomo's charged
 ## strike (each one joins the "cracked" group, as a CrackedWall does). While any
-## holds, a column of current comes down where Elia stands, after a lit mark.
+## holds, an arc of current jumps from the drum to where Elia stands, after a lit mark.
 ## Phase 2, il Cantore del Coro: the cables cut, it sinks within a jump's reach and
-## sings. Patients' phrases fly along the floor: low ones (jump them) or at jump
-## height (stay down). Its latency wave runs along the floor: touched, Elia's
+## sings. The mouths of its choir, wailing with no words, fly along the floor: low
+## ones (jump them) or at jump height (stay down). Its latency wave runs along the floor: touched, Elia's
 ## left/right come late for a while (Player.lag). Blows land; at half health it
 ## sings faster. Beaten, it goes dark and falls, cantore_end plays and the doors
 ## open. It stays gone (cantore_end read).
@@ -17,8 +17,8 @@ enum State { WAIT, WIRED, WAKE, SING, BEATEN }
 
 const HP := 12
 const TITLES := ["Il Centralino", "Il Cantore del Coro"]
-const FLOOR_UP := 100.0  ## how high it hangs on its cables, px above the floor
-const SING_UP := 64.0  ## how high it floats once they are cut: one jump reaches it
+const FLOOR_UP := 90.0  ## how high it hangs on its cables, px above the floor (its top stays under the HUD)
+const SING_UP := 72.0  ## how high it floats once they are cut: one jump reaches it, Elia walks under its drum
 const SOCKETS: Array[float] = [-136.0, -64.0, 64.0, 136.0]  ## floor sockets, dx
 const NOTICE := 200.0  ## cantore_intro the first time Elia comes this close
 const COLUMN_EVERY := 1.9
@@ -27,12 +27,12 @@ const STEP := 0.95  ## s between two things it sings; less when angry
 const SWAY := 44.0  ## px it drifts either side while singing
 ## Where the sheet sits on the node: the drum's centre is ART_FEET above the cell's
 ## bottom; frame 0's hanging cables leave the cell's top at these x, at ART_TOP.
-const ART_FEET := 25.0
-const ART_CABLES: Array[float] = [-7.25, -3.25, 3.25, 7.25]
-const ART_TOP := -42.0
+const ART_FEET := 50.0
+const ART_CABLES: Array[float] = [-14.5, -6.5, 6.5, 14.5]
+const ART_TOP := -85.0
+const REST_UP := 24.0  ## beaten, lying on its side: its centre this far above the floor
 ## cantore_socket.png: the cable's stub rises this far above the floor before the drawn cable takes over.
 const SOCKET_STUB := 25.5
-const PHRASES := ["Acconsento.", "Sì.", "Ho firmato.", "Non ricordo.", "Va bene così.", "Sì, dottoressa."]
 
 var TITLE: String = TITLES[0]  ## its name on the HUD's boss bar
 var state := State.WAIT
@@ -46,21 +46,21 @@ var _angry := false
 var _noticed := false
 var _fall_v := 0.0
 var _ripple_t := 0.0  ## the latency wave's pose, s left
-var _tell_t := 0.0  ## the tell before a phrase flies, s left
+var _tell_t := 0.0  ## the tell before a mouth flies, s left
 var _hit_t := 0.0  ## the hit pose, s left
 var _ceiling := 0.0  ## local y of the ceiling above it: where its hanging cables are fixed
 
 
 func _init() -> void:
-	contact_size = Vector2(30, 30)
-	aim_box = Rect2(-16, -16, 32, 32)
+	contact_size = Vector2(48, 48)  # the drum only: the faces and dangling cables around it do not hurt
+	aim_box = Rect2(-32, -32, 64, 64)
 
 
 func _setup() -> void:
 	hp = HP
 	drop = 20
 	collision_mask = 0
-	add_child(Fx.make_light(Palette.HOSTILE, 0.35, 0.6))
+	add_child(Fx.make_light(Palette.HOSTILE, 0.35, 1.2))
 	add_to_group("boss")
 	floor_y = global_position.y + FLOOR_UP
 	_home = global_position
@@ -95,6 +95,8 @@ func _physics_process(delta: float) -> void:
 				var col := Column.new()
 				col.top = global_position.y + 16.0
 				col.global_position = Vector2(player.global_position.x, floor_y)
+				# It strikes from the drum's edge, on the side facing the mark.
+				col.from = global_position + (col.global_position - global_position).normalized() * 30.0
 				get_parent().add_child(col)
 		State.WAKE:
 			_act_t -= dt
@@ -110,26 +112,26 @@ func _physics_process(delta: float) -> void:
 				_sing(player)
 			_touch_player()
 		State.BEATEN:
-			if global_position.y < floor_y - 12.0:
+			if global_position.y < floor_y - REST_UP:
 				_fall_v = minf(_fall_v + 900.0 * delta, 400.0)
-				global_position.y = minf(global_position.y + _fall_v * delta, floor_y - 12.0)
+				global_position.y = minf(global_position.y + _fall_v * delta, floor_y - REST_UP)
 
 
-## One thing sung: three phrases, then the latency wave, then a breath.
+## One thing sung: three mouths, then the latency wave, then a breath.
 func _sing(player: Player) -> void:
 	var quick := 0.65 if _angry else 1.0
 	var side := signf(player.global_position.x - global_position.x)
 	if side == 0.0:
 		side = 1.0
 	if _beat % 4 < 3:
-		var p := Phrase.new()
-		p.text = PHRASES[randi() % PHRASES.size()]
+		var p := Mouth.new()
 		p.high = randf() < 0.5
 		p.dir = side
-		p.speed = Phrase.SPEED / quick
-		_tell_t = Phrase.SHOW  # it draws breath while the phrase forms
-		p.global_position = Vector2(global_position.x, floor_y - (Phrase.HIGH_Y if p.high else Phrase.LOW_Y))
+		p.speed = Mouth.SPEED / quick
+		_tell_t = Mouth.SHOW  # it draws breath while the mouth opens
+		p.global_position = Vector2(global_position.x, floor_y - (Mouth.HIGH_Y if p.high else Mouth.LOW_Y))
 		get_parent().add_child(p)
+		Sfx.play("lament", 0.15)
 		_act_t = STEP * quick
 	else:
 		for s in [-1.0, 1.0]:
@@ -280,7 +282,7 @@ func _cable(pts: PackedVector2Array) -> void:
 
 ## Two sheets. cantore.png (A): hung on its cables, cables snapped and waking, two
 ## singing poses, the latency ripple, dark and falling. cantore_b.png (B): three idle
-## poses on the cables, the tell before a phrase, hit, lying beaten. Facing the viewer.
+## poses on the cables, the tell before a mouth, hit, lying beaten. Facing the viewer.
 func _draw_art(art: Texture2D) -> void:
 	var b := Art.tex("cantore_b")
 	var sheet := art
@@ -304,9 +306,9 @@ func _draw_art(art: Texture2D) -> void:
 				f = 4 if _ripple_t > 0.0 else (2 if int(_t * 3.0) % 2 == 0 else 3)
 		State.BEATEN:
 			f = 5
-			if b and global_position.y >= floor_y - 12.5:  # down: lying on its side
+			if b and global_position.y >= floor_y - REST_UP - 0.5:  # down: lying on its side
 				sheet = b
-				feet = 12.0
+				feet = REST_UP
 	if state == State.WAIT or state == State.WIRED:  # its hanging cables run on up to the ceiling
 		for x in ART_CABLES:
 			var cx := roundf(x * Art.SCALE) / Art.SCALE
@@ -338,21 +340,30 @@ class Cable extends Node2D:
 		boss._cable_cut()
 
 
-## Phase 1: a lit mark on the floor, then current comes down the column above it.
+## Phase 1: a lit mark on the floor under Elia, a dotted line from the drum to it,
+## then an arc of current jumps from the drum down that line and strikes the mark.
+## Only its foot hurts, HALF_W either side of the mark. Drawn on the texel grid: a
+## jagged bolt re-rolled FLICKER times a second, a fork, a white core, a glow.
 class Column extends Node2D:
 	const WARN := 0.75
 	const LIVE := 0.3
 	const HALF_W := 8.0
+	const FLICKER := 18.0
+	const STEP := 7.0  ## px between two kinks of the bolt
+	const JAG := 4.5  ## px a kink strays from the straight line
 
 	var top := 0.0  ## world y where it starts, under the node
+	var from := Vector2.ZERO  ## world point it jumps from, on the drum's edge
 	var _t := 0.0
-	var _bolt: ShockFx
+	var _struck := false
 
 	func _ready() -> void:
 		add_to_group("cantore_column")
-		var m := CanvasItemMaterial.new()  # the painted current glows over the room
+		var m := CanvasItemMaterial.new()  # the current glows over the room
 		m.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
 		material = m
+		if from == Vector2.ZERO:
+			from = Vector2(global_position.x, top)
 
 	func _physics_process(delta: float) -> void:
 		_t += delta * GameState.world_time_scale()
@@ -360,56 +371,155 @@ class Column extends Node2D:
 			queue_free()
 			return
 		if _t > WARN:
+			if not _struck:
+				_struck = true
+				Fx.burst(get_parent(), global_position + Vector2(0, -2), Palette.ELECTRIC, 10, 90.0)
+				Sfx.play("zap", 0.1)
+				GameState.shake(0.2)
 			var player := get_tree().get_first_node_in_group("player") as Player
 			if player and absf(player.global_position.x - global_position.x) < HALF_W + 5.0 \
 					and player.global_position.y > top:
 				player.hurt(1, global_position + Vector2(0, -20))
 		queue_redraw()
 
+	## A jagged line from a to b: kinks every STEP px, strayed sideways by up to
+	## `jag`, the ends fixed. Seeded, so one flicker step draws the same bolt.
+	static func bolt(a: Vector2, b: Vector2, jag: float, seed_: int) -> PackedVector2Array:
+		var rng := RandomNumberGenerator.new()
+		rng.seed = seed_
+		var n := maxi(int(a.distance_to(b) / STEP), 2)
+		var side := (b - a).normalized().orthogonal()
+		var pts := PackedVector2Array()
+		for i in n + 1:
+			var u := float(i) / n
+			var k := 0.0 if i == 0 or i == n else rng.randf_range(-jag, jag) * sin(u * PI)
+			pts.append(a.lerp(b, u) + side * k)
+		return pts
+
 	func _draw() -> void:
-		var h := top - global_position.y
+		var src := from - global_position  # the drum's edge, local
 		if _t < WARN:
 			var a := 0.3 + 0.5 * _t / WARN
 			draw_rect(Rect2(-HALF_W, -2, HALF_W * 2.0, 2), Color(Palette.HOSTILE, a))
-			draw_rect(Rect2(-HALF_W, -2, HALF_W * 2.0, 0.5), Color(Palette.HOSTILE.lerp(Color.WHITE, 0.4), a))
-			# A dotted plumb line up to the node, two texels on, two off, sliding down.
-			var off := fmod(_t * 24.0, 2.0)
-			var y := -2.0 - off
-			while y > h:
-				draw_rect(Rect2(-0.25, y - 1.0, 0.5, 1.0), Color(Palette.HOSTILE, a * 0.45))
-				y -= 2.0
-		else:
-			var art := Art.tex("fx_cantore_column")
-			if art:  # the painted column of current, cut to the node's height, flickering
-				Art.draw_frame_bottom(self, art, 2, int(_t * 16.0) % 2, Vector2(0, 1), -h)
-				return
-			# Fallback: the generic bolt (fx_shock); a faint glow marks its width.
-			if _bolt == null:
-				_bolt = ShockFx.new(-h, true)
-				_bolt.position = Vector2(0, h)
-				add_child(_bolt)
-			draw_rect(Rect2(-HALF_W * 0.5, h, HALF_W, -h), Color(Palette.ELECTRIC, 0.18))
-			draw_rect(Rect2(-HALF_W, -2, HALF_W * 2.0, 2), Palette.ELECTRIC)
+			draw_rect(Rect2(-HALF_W, -0.5 - 1.5, HALF_W * 2.0, 0.5), Color(Palette.HOSTILE.lerp(Color.WHITE, 0.4), a))
+			# The path it will take: dots from the drum to the mark, sliding down it.
+			var dist := src.length()
+			var d := fmod(_t * 30.0, 4.0)
+			while d < dist:
+				var at := ((src * (1.0 - d / dist)) * Art.SCALE).round()
+				for o: Vector2i in [Vector2i.ZERO, Vector2i(1, 0), Vector2i(0, 1), Vector2i(1, 1)]:  # 2x2 texels
+					Art.texel(self, Vector2i(at) + o, Color(Palette.HOSTILE, a))
+				d += 4.0
+			return
+		var k := int(_t * FLICKER)
+		var fade := 1.0 - clampf((_t - WARN) / LIVE, 0.0, 1.0) * 0.5
+		var arc := bolt(src, Vector2(0, -1), JAG, k * 7919 + int(global_position.x))
+		var mid := arc[arc.size() / 2]
+		var fork := bolt(mid, mid.lerp(Vector2(signf(src.x + 0.01) * -14.0, -1), 0.7), 3.0, k * 104729)
+		var glow := Color(Palette.ELECTRIC, 0.28 * fade)
+		for o in [Vector2i(-2, 0), Vector2i(2, 0), Vector2i(0, -2), Vector2i(0, 2), Vector2i(-1, -1), Vector2i(1, 1)]:
+			Art.texel_path(self, arc, glow, o)
+		for o in [Vector2i(-1, 0), Vector2i(1, 0), Vector2i(0, 1)]:
+			Art.texel_path(self, arc, Color(Palette.ELECTRIC, fade), o)
+		Art.texel_path(self, arc, Color(1, 1, 1, fade))
+		Art.texel_path(self, fork, Color(Palette.ELECTRIC, 0.7 * fade))
+		# Where it lands: a flat white-hot splash on the floor, and a flare at the drum.
+		draw_rect(Rect2(-HALF_W, -2, HALF_W * 2.0, 2), Color(Palette.ELECTRIC, fade))
+		draw_rect(Rect2(-HALF_W * 0.5, -1.5, HALF_W, 1), Color(1, 1, 1, fade))
+		draw_circle(src, 3.0 + (k % 2), Color(Palette.ELECTRIC, 0.5 * fade))
 
 
-## Phase 2: a patient's phrase sung along the floor. It shows at the node for a
-## moment, then flies. Low: jump it. High (at a jump's height): stay down.
-class Phrase extends Node2D:
+## Phase 2: a mouth of the choir, one of the patients who said yes, wailing with no
+## words (Sfx "lament"). It opens at the node while the Cantore draws breath (SHOW),
+## then flies along the floor (jump it) or at jump height (stay down), two fading
+## echoes behind it. Painted by Gemini (cantore_mouth.png); without the sheet, the
+## frames are built once, texel by texel (frames()).
+class Mouth extends Node2D:
 	const SPEED := 120.0
 	const LOW_Y := 9.0  ## its centre, px above the floor
 	const HIGH_Y := 54.0
 	const SHOW := 0.45
+	const W := 16.0  ## hitbox, px
+	const H := 10.0
+	const OPEN_STEPS := 5
+	const SIZE := Vector2i(40, 30)  ## a frame, texels
+	const ECHOES := [[7.0, 0.35], [14.0, 0.14]]  ## px behind, alpha
 
-	var text := ""
+	static var _frames: Array[ImageTexture] = []
+
 	var high := false
 	var dir := 1.0
 	var speed := SPEED
 	var _t := 0.0
-	var _w := 0.0
+	var _phase := 0.0
 
 	func _ready() -> void:
 		add_to_group("cantore_song")
-		_w = Fonts.body().get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, Fonts.BODY).x
+		texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		_phase = randf() * TAU
+
+	## The mouth from shut (0) to wide open (OPEN_STEPS - 1): pale lips as a lens
+	## with a cupid's bow, a dark outline and a red halo, the throat dark red,
+	## upper teeth once it is open enough.
+	static func frames() -> Array[ImageTexture]:
+		if not _frames.is_empty():
+			return _frames
+		var lip_top := Color("a57f74")
+		var lip_low := Color("cdaea2")
+		var lip_hi := Color("eddcd0")
+		var outline := Color("1a0d0b")
+		var throat := Color("140405")
+		var tongue := Color("6e1d16")
+		var teeth := Color("eee4d6")
+		var halo := Color(Palette.HOSTILE, 0.5)
+		var c := Vector2(SIZE) * 0.5 - Vector2(0.5, 0.5)
+		for k in OPEN_STEPS:
+			var open := float(k) / (OPEN_STEPS - 1)
+			var img := Image.create(SIZE.x, SIZE.y, false, Image.FORMAT_RGBA8)
+			var lip := func(x: float, y: float) -> bool:  # inside the lips
+				var u := x / 17.0
+				if absf(u) > 1.0:
+					return false
+				var bow := 1.0 if y < 0.0 and absf(x) < 2.0 else 0.0
+				var top := (4.0 + 5.0 * open) * (1.0 - u * u) - bow
+				var low := (5.0 + 6.0 * open) * (1.0 - u * u)
+				return y >= -top and y <= low
+			var mouth := func(x: float, y: float) -> bool:  # the open gap
+				var u := x / 12.0
+				if absf(u) > 1.0:
+					return false
+				var r := (0.6 + 5.0 * open) * (1.0 - u * u)
+				return absf(y - 0.5) <= r
+			for y in SIZE.y:
+				for x in SIZE.x:
+					var dx := x - c.x
+					var dy := y - c.y
+					var col := Color(0, 0, 0, 0)
+					if lip.call(dx, dy):
+						if mouth.call(dx, dy):
+							col = throat
+							if dy > 0.5 + 3.0 * open:
+								col = tongue
+							elif open > 0.45 and not mouth.call(dx, dy - 2.0) and int(dx + 40.0) % 4 != 0:
+								col = teeth
+						elif dy < 0.5:
+							col = lip_hi if not lip.call(dx, dy - 1.0) else lip_top
+						else:
+							col = lip_hi if lip.call(dx, dy + 2.0) and not lip.call(dx, dy + 3.0) else lip_low
+					else:
+						var near := 0
+						for o: Vector2 in [Vector2(1, 0), Vector2(-1, 0), Vector2(0, 1), Vector2(0, -1)]:
+							if lip.call(dx + o.x, dy + o.y):
+								near = 1
+							elif lip.call(dx + o.x * 2.0, dy + o.y * 2.0) and near == 0:
+								near = 2
+						if near == 1:
+							col = outline
+						elif near == 2:
+							col = halo
+					img.set_pixel(x, y, col)
+			_frames.append(ImageTexture.create_from_image(img))
+		return _frames
 
 	func _physics_process(delta: float) -> void:
 		var dt := delta * GameState.world_time_scale()
@@ -417,22 +527,42 @@ class Phrase extends Node2D:
 		if _t > SHOW:
 			position.x += dir * speed * dt
 		var room := get_parent() as Room
-		if room and (global_position.x < -_w or global_position.x > room.pixel_size().x + _w):
+		if room and (global_position.x < -W - 20.0 or global_position.x > room.pixel_size().x + W + 20.0):
 			queue_free()
 			return
 		var player := get_tree().get_first_node_in_group("player") as Player
 		if _t > SHOW and player:
-			var me := Rect2(global_position + Vector2(-_w * 0.5, -6), Vector2(_w, 12))
+			var me := Rect2(global_position - Vector2(W, H) * 0.5, Vector2(W, H))
 			var him := Rect2(player.global_position + Vector2(-6, -40), Vector2(12, 40))
 			if me.intersects(him):
 				player.hurt(1, global_position)
 		queue_redraw()
 
+	## How open it is at time t: shut while it forms, then wailing.
+	func _open(t: float) -> int:
+		if t < SHOW:
+			return int(t / SHOW * (OPEN_STEPS - 1))
+		return int((0.5 + 0.5 * sin(_phase + t * 9.0)) * (OPEN_STEPS - 0.01))
+
 	func _draw() -> void:
-		var a := clampf(_t / SHOW, 0.3, 1.0)
-		var at := Vector2(-_w * 0.5, 4)
-		draw_string(Fonts.body(), at + Vector2(1, 1), text, HORIZONTAL_ALIGNMENT_LEFT, -1, Fonts.BODY, Color(0, 0, 0, 0.6 * a))
-		draw_string(Fonts.body(), at, text, HORIZONTAL_ALIGNMENT_LEFT, -1, Fonts.BODY, Color(Palette.HOSTILE.lerp(Color.WHITE, 0.35), a))
+		var a := clampf(_t / SHOW, 0.0, 1.0)
+		draw_set_transform(Vector2.ZERO, 0.0, Vector2(dir, 1.0))  # the sheet is turned to the right
+		if _t > SHOW:
+			for e in ECHOES:
+				_mouth(_open(_t - float(e[0]) / speed), Vector2(-float(e[0]), 0), Color(1, 1, 1, float(e[1])))
+		_mouth(_open(_t), Vector2(0, roundf(sin(_t * 5.0) * 1.0)), Color(1, 1, 1, a))
+		draw_set_transform(Vector2.ZERO)
+
+	## The painted mouth (cantore_mouth.png, Gemini, three-quarter view turned right,
+	## centred in its cells) or, without
+	## it, the texel-built one.
+	func _mouth(open: int, at: Vector2, modulate: Color) -> void:
+		var art := Art.tex("cantore_mouth")
+		if art:
+			Art.draw_frame(self, art, OPEN_STEPS, open, at + Vector2(0, art.get_height() * 0.5 / Art.SCALE), modulate)
+			return
+		var size := Vector2(SIZE) / Art.SCALE
+		draw_texture_rect(frames()[open], Rect2(at - size * 0.5, size), false, modulate)
 
 
 ## Phase 2: a ripple running along the floor. It does no harm: touched, Elia's

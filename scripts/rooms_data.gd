@@ -1399,7 +1399,7 @@ const DIALOGUES := {
 	"cantore_wake": [
 		["SISTEMA", "LINEE RECISE. INSTRADAMENTO LOCALE ATTIVO."],
 		["ECO", "Non è una macchina. È un coro. Tutti quelli che hanno detto sì."],
-		["FIRMWARE", "Le sue frasi viaggiano a due altezze: le basse si saltano, le alte si lasciano passare restando a terra."],
+		["FIRMWARE", "Le voci del coro viaggiano a due altezze: le basse si saltano, le alte si lasciano passare restando a terra."],
 		["FIRMWARE", "L'onda a terra non ferisce: sfasa i comandi. Saltala."],
 	],
 	"cantore_end": [

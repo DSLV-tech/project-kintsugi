@@ -3,7 +3,7 @@ extends Node
 ## direct calls: coming close plays cantore_intro and shuts the door; hung on its
 ## cables it takes no blow; a column of current hurts where Elia stands; a tap
 ## leaves a cable whole, the charged strike cuts it; four cut wake the Cantore
-## (cantore_wake), which sinks within a jump's reach. Then: a high phrase passes
+## (cantore_wake), which sinks within a jump's reach. Then: a high mouth passes
 ## over Elia standing, a low one hits; the latency wave does no harm but makes
 ## left/right late; a jump attack lands; beaten, cantore_end plays, the door opens,
 ## and it is not there when the room is built again.
@@ -135,17 +135,16 @@ func _run() -> void:
 	for high in [true, false]:
 		p.invuln_t = 0.0
 		hp0 = GameState.integrity
-		var ph := Cantore.Phrase.new()
-		ph.text = "Acconsento."
+		var ph := Cantore.Mouth.new()
 		ph.high = high
 		ph.dir = 1.0
-		ph.global_position = Vector2(p.global_position.x - 70.0, fl - (Cantore.Phrase.HIGH_Y if high else Cantore.Phrase.LOW_Y))
+		ph.global_position = Vector2(p.global_position.x - 70.0, fl - (Cantore.Mouth.HIGH_Y if high else Cantore.Mouth.LOW_Y))
 		main.room.add_child(ph)
 		await _steps(90)
 		if high:
-			_check(GameState.integrity == hp0, "a high phrase passes over Elia standing")
+			_check(GameState.integrity == hp0, "a high mouth passes over Elia standing")
 		else:
-			_check(GameState.integrity < hp0, "a low phrase hits him")
+			_check(GameState.integrity < hp0, "a low mouth hits him")
 	_clear_song()
 	await _place(Vector2(c._home.x + 120.0, fl - 1.0), -1)
 	p.invuln_t = 0.0
@@ -167,8 +166,8 @@ func _run() -> void:
 	_clear_song()
 
 	var hp1 := c.hp
-	await _place(Vector2(c.global_position.x - 32.0, fl - 1.0), 1)
-	p.global_position.x = c.global_position.x - 32.0  # it sways: line up again, from the side (under it, its body hurts)
+	await _place(Vector2(c.global_position.x - 36.0, fl - 1.0), 1)
+	p.global_position.x = c.global_position.x - 36.0  # it sways: line up again, from the side (under it, its body hurts)
 	await _tap("jump", 8)
 	await _steps(6)
 	await _tap("attack", 2)
@@ -182,7 +181,7 @@ func _run() -> void:
 	await _close_dialogue()
 	await _steps(30)
 	_check(main.room._shutters.is_empty(), "the door opens again")
-	_check(absf(c.global_position.y - (fl - 12.0)) < 2.0, "it lies dark on the floor")
+	_check(absf(c.global_position.y - (fl - Cantore.REST_UP)) < 2.0, "it lies dark on the floor")
 
 	main._load_room("quadro", "1", false)
 	await _steps(4)

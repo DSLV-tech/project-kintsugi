@@ -86,6 +86,8 @@ MANIFEST = {
     # Drops into a pot of water: "water_drops.wav" by Mystikuum, freesound.org/s/377329 (CC0).
     "drip": ("slices", -26, {"src": "freesound/water_drops_377329.mp3",
                              "at": [0.93, 3.01, 5.14, 7.20, 11.51, 13.61], "len": 0.8}),
+    # The Cantore's choir mouths: three wordless wails (three ElevenLabs takes joined in lament.mp3).
+    "lament": ("slices", -19, {"src": "elevenlabs/lament.mp3", "at": [0.03, 1.63, 3.23], "len": 1.55}),
     "gurgle": ("loop", -18, {}),
     "forge": ("loop", -20, {}),
     # The intro: the monitor's beep (the file has two, one is taken), the flatline

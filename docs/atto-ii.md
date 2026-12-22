@@ -170,12 +170,14 @@ con la memoria 11.
 
 Il boss del Centralino è nel **Quadro Generale**, a sinistra della Sala delle Linee (`Q`,
 `scripts/entities/cantore.gd`, con il foglio di Gemini `cantore.png`). Due fasi:
-- **il Centralino**: un nodo appeso a 100 px su quattro cavi che scendono a prese sul pavimento.
-  I colpi rimbalzano; ogni cavo cede solo al colpo caricato dell'osteotomo. Intanto una colonna
-  di corrente scende dove sta Elia, dopo un segno rosso a terra (0,75 s).
-- **il Cantore del Coro**: tagliati i cavi, scende a 64 px (lo si colpisce saltando, di lato:
-  sotto, il corpo ferisce) e canta. Frasi di pazienti («Acconsento.», «Ho firmato.»…) volano a
-  terra, da saltare, o all'altezza del salto, da lasciar passare restando giù. Ogni quarta
+- **il Centralino**: un nodo appeso a 90 px su quattro cavi che scendono a prese sul pavimento.
+  I colpi rimbalzano; ogni cavo cede solo al colpo caricato dell'osteotomo. Intanto un arco
+  di corrente scocca dal tamburo fino a dove sta Elia, dopo un segno rosso a terra e una fila di
+  puntini sul suo percorso (0,75 s).
+- **il Cantore del Coro**: tagliati i cavi, scende a 72 px (lo si colpisce saltando, di lato:
+  sotto, il corpo ferisce) e canta. Bocche del coro, una per paziente che ha detto sì, si aprono al nodo mentre
+  prende fiato e volano urlando senza parole (lamento `lament`, niente testo da tradurre;
+  hitbox fissa, 16×10 px): a terra, da saltare, o all'altezza del salto, da lasciar passare restando giù. Ogni quarta
   battuta un'onda di latenza a terra: non ferisce, ma per 2,5 s sinistra e destra arrivano con
   0,3 s di ritardo. A metà vita canta più in fretta. 12 colpi.
 - Battuto, si spegne e cade; `cantore_end` chiude la vertical slice. Non torna più.

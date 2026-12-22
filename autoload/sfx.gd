@@ -59,6 +59,7 @@ const SYNTH := {
 	"spray": [3200.0, 1400.0, 0.22, "noise", 0.2],  # a Lavandaio's lance
 	"sizzle": [4200.0, 2600.0, 0.4, "noise", 0.12],  # and its acid landing
 	"pressure": [400.0, 2800.0, 0.7, "noise", 0.14, true],  # its tank before a throw
+	"lament": [330.0, 220.0, 0.9, "sine", 0.12, true],  # a mouth of the Cantore's choir
 }
 
 var _sounds := {}

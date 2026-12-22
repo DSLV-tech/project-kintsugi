@@ -888,6 +888,40 @@ edge glinting red-orange (#ff5a3c). Frame 6: a round flash of bright gold (#f2b8
 cracked pottery seams lighting up as a blow is parried.
 ```
 
+**`cantore_mouth.png`**, bocche del coro del Cantore (allegato `cantore.png`, sfondo magenta). Prima presa di fronte (in `raw/cantore_mouth_front.png`); poi, nella stessa chat, l'autore le ha chieste in prospettiva: in uso quella di tre quarti.
+
+```text
+Generate an image. The attached picture is the sprite sheet of a boss from my 2D pixel-art
+side-scroller: the CANTOR OF THE CHOIR, a hanging switchboard drum with three cracked
+porcelain-white mannequin faces fused on its front. Use it ONLY as the reference for the pixel
+art style, palette, pixel density, light from top-left and the flat #FF00FF magenta background.
+Paint a NEW small sprite sheet: 5 frames on one row, evenly spaced, same scale in every frame,
+all centred on the same horizontal line, each frame fully separated from the next by clear
+magenta space, plain flat solid #FF00FF magenta background, no ground, no shadow, no text. The
+subject is a disembodied HUMAN MOUTH, a projectile the boss sings into the room: the mouth of
+one of the patients it swallowed, wailing without words. Seen from the front, about twice as
+wide as it is tall: pale porcelain-white lips like the boss's mannequin faces, thin hairline
+cracks, a dark outline and a faint red-orange (#ff5a3c) glow around the edge. Only the lips
+float: no face, no nose, no chin, no skin around them. Frame 1: lips shut, a thin dark line
+between them. Frames 2, 3, 4: opening wider and wider in a long wail, a dark throat inside, a
+row of upper teeth showing, a dark red tongue, the lips stretching. Frame 5: wide open,
+screaming, a red-orange glow deep in the throat. Hard-edged pixels, no anti-aliasing, no blur.
+```
+
+Seconda richiesta, nella stessa chat:
+
+```text
+Generate an image. Repaint the SAME 5-frame sheet of this wailing porcelain mouth (same design,
+colours, cracks, teeth, tongue, red-orange throat glow, pixel density, same 5 opening steps from
+shut to screaming, same flat #FF00FF magenta background, one row, evenly spaced, each frame
+separated by clear magenta space, no text, no shadow), but in PERSPECTIVE: a three-quarter view,
+the mouth turned about 45 degrees towards the RIGHT, as if it were flying to the right through a
+side-view game level. The near (left) corner of the lips is larger, the far (right) corner is
+foreshortened and narrower, the lips curve around a rounded volume, and in the open frames we see
+the depth of the throat and the inside of the far cheek. Still only the floating lips: no face,
+no nose, no chin. Hard-edged pixels, no anti-aliasing, no blur.
+```
+
 **`cantore_socket.png`**, prese a terra dei cavi (allegato `cantore.png`, sfondo magenta).
 
 ```text

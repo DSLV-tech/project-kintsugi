@@ -71,10 +71,11 @@ MANIFEST = {
     "gorilla": ("gorilla.png", "strip", {"frames": 6, "height": 66 * ART_SCALE, "ref_frame": 0, "gold": True}),
     # Its second sheet (breathing in, walk, roar, leap, the seams taking a blow, lying beaten), drawn from the first.
     "gorilla_b": ("gorilla_b.png", "strip", {"frames": 6, "height": 66 * ART_SCALE, "ref_frame": 0, "gold": True}),
-    # Boss of the Centralino, hanging: scaled by the singing pose (no cables), as wide as Elia is tall.
-    "cantore": ("cantore.png", "strip", {"frames": 6, "height": 38 * ART_SCALE, "ref_frame": 2}),
+    # Boss of the Centralino, hanging: scaled by the singing pose (no cables), about 1.85x Elia
+    # (38 px at first, then 57: the author found both too small).
+    "cantore": ("cantore.png", "strip", {"frames": 6, "height": 76 * ART_SCALE, "ref_frame": 2}),
     # Its second sheet (idle loop on the cables, tell, hit, lying beaten), drawn from the first.
-    "cantore_b": ("cantore_b.png", "strip", {"frames": 6, "height": 38 * ART_SCALE, "ref_frame": 3}),
+    "cantore_b": ("cantore_b.png", "strip", {"frames": 6, "height": 76 * ART_SCALE, "ref_frame": 3}),
     # Boss of the Archivio Clinico, flying: scaled by the hovering pose, about 1.5x Elia with the arms.
     "custode": ("custode.png", "strip", {"frames": 6, "height": 60 * ART_SCALE, "ref_frame": 0}),
     # Its second sheet (hover, arms-up tell, pull-up, dazed, falling, wrecked), drawn from the first.
@@ -84,6 +85,11 @@ MANIFEST = {
     # Its second sheet (idle, passing step, boot raised, kneeling and venting, collapsing, lying beaten).
     "lavandaio_capo_b": ("lavandaio_capo_b.png", "strip", {"frames": 6, "height": 80 * ART_SCALE, "ref_frame": 0, "shift_gold": 24}),
     # The Centralino's floor sockets: lit, lit dim, just cut (sparks), dead. Scaled by the tallest (stub up): 26 px.
+    # The Cantore's choir mouths, shut to screaming, three-quarter view turned right (the
+    # front view tried first is raw/cantore_mouth_front.png): scaled by the widest open one (20 px tall),
+    # centred on one row (middle) so they open about their middle as they fly.
+    "cantore_mouth": ("cantore_mouth.png", "strip", {"frames": 5, "height": 20 * ART_SCALE, "per_frame_height": False,
+                                                      "middle": True}),
     "cantore_socket": ("cantore_socket.png", "strip", {"frames": 4, "height": 26 * ART_SCALE, "per_frame_height": False}),
     "props": ("props.png", "items", {"names": ["cradle", "altar", "terminal", "barrier", "fragments"],
                                      "heights": {"cradle": 30, "altar": 40, "terminal": 38,
@@ -480,7 +486,8 @@ def anchor_x(f: Image.Image) -> int:
     return int(round(xs.mean())) if len(xs) else f.width // 2
 
 
-def pack(frames: list[Image.Image], anchored: bool = False) -> tuple[Image.Image, int, int]:
+def pack(frames: list[Image.Image], anchored: bool = False, middle: bool = False) -> tuple[Image.Image, int, int]:
+    """middle: frames centred on the cell's middle row instead of standing on its bottom."""
     ch = max(f.height for f in frames) + 1
     if anchored:
         ax = [anchor_x(f) for f in frames]
@@ -492,7 +499,7 @@ def pack(frames: list[Image.Image], anchored: bool = False) -> tuple[Image.Image
         xs = [(cw - f.width) // 2 for f in frames]
     sheet = Image.new("RGBA", (cw * len(frames), ch), (0, 0, 0, 0))
     for i, f in enumerate(frames):
-        sheet.alpha_composite(f, (i * cw + xs[i], ch - f.height))
+        sheet.alpha_composite(f, (i * cw + xs[i], (ch - f.height) // 2 if middle else ch - f.height))
     return sheet, cw, ch
 
 
@@ -521,7 +528,7 @@ def make_strip(name: str, src: Image.Image, opts: dict) -> dict:
             sheet.save(OUT / f"{out}.png")
             info[out] = {"cell": [cw, ch], "frames": i1 - i0}
         return info
-    sheet, cw, ch = pack(frames, anchored=True)
+    sheet, cw, ch = pack(frames, anchored=True, middle=opts.get("middle", False))
     sheet.save(OUT / f"{name}.png")
     return {"cell": [cw, ch], "frames": opts["frames"]}
 

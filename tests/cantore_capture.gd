@@ -1,6 +1,6 @@
 extends Node
 ## The Quadro Generale: phase 1 (cables, a column's mark), phase 2 (singing,
-## phrases and the latency wave), beaten. Output: user://cantore. Window visible.
+## mouths and the latency wave), beaten. Output: user://cantore. Window visible.
 
 const DIR := "user://cantore"
 var main: Node
@@ -46,11 +46,14 @@ func _ready() -> void:
 	p.facing = -1
 	await _wait(80)
 	_shot("1_cables")
-	for i in 240:  # a column of current coming down
+	var warned := false
+	for i in 240:  # an arc of current: the dotted warning, then the strike
 		await _wait(1)
-		var live := get_tree().get_nodes_in_group("cantore_column").filter(
-			func(n: Node) -> bool: return n._t > Cantore.Column.WARN + 0.05)
-		if not live.is_empty():
+		var cols := get_tree().get_nodes_in_group("cantore_column")
+		if not warned and cols.any(func(n: Node) -> bool: return n._t > 0.5):
+			warned = true
+			_shot("1d_warn")
+		if cols.any(func(n: Node) -> bool: return n._t > Cantore.Column.WARN + 0.05):
 			_shot("1c_column")
 			break
 	c._cables[2].open()  # the one in view: sparks, then the dead stub
@@ -65,6 +68,18 @@ func _ready() -> void:
 	await _close()
 	await _wait(150)
 	_shot("3_singing")
+	var shots := {"3c_opening": 0.3, "3d_flying": 0.9}
+	for i in 300:  # a mouth opening at the node, then in flight
+		await _wait(1)
+		var sig := get_tree().get_nodes_in_group("cantore_song").filter(func(n: Node) -> bool: return n is Cantore.Mouth)
+		if sig.is_empty():
+			continue
+		for k in shots.keys():
+			if sig[0]._t >= shots[k]:
+				_shot(k)
+				shots.erase(k)
+		if shots.is_empty():
+			break
 	for i in 240:  # a latency ripple on the floor
 		await _wait(1)
 		if get_tree().get_nodes_in_group("cantore_song").any(func(n: Node) -> bool: return n is Cantore.LatencyWave):
