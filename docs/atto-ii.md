@@ -138,17 +138,19 @@ gorilla (`gorilla_end`). Testi nuovi: `serra_enter`, memorie 8 e 9, `gorilla_int
 
 **Il gorilla Kintsugi** (boss, `assets/art/gorilla.png`, 6 pose) — *fatto* (`Gorilla`, carattere `G`,
 giocato da `tests/gorilla_test.tscn`): 16 di vita, i colpi rimbalzano sulle saldature finché la
-resina non gli incolla i pugni a terra subito dopo un pugno a terra (finestra di 1,3 s; tiene 3 s,
+resina non gli incolla i pugni a terra subito dopo un attacco (finestra di 1,3 s; tiene 3 s,
 1,5 nella seconda fase). Battuto, non torna più. Da tarare con l'autore: nel test bastano tre
 incollate, forse è corto. Un prototipo di primate, riparato
 con l'oro come Elia, che non esce mai dal recinto anche se la porta è aperta. È lo specchio del
 difetto di Elia: tornare sempre indietro.
 
-- **Attacchi:** pugni a terra che mandano un'onda lungo il pavimento (si salta); balzo da una
-  sporgenza all'altra; carica breve.
+- **Attacchi:** da vicino, pugni a terra che feriscono dove cadono e mandano un'onda lungo il
+  pavimento (si salta); da lontano, a turno, il balzo (prima arretra) e la carica (prima ruggisce:
+  si passa con lo scatto o da una passerella; contro un muro resta stordito 1,9 s). Elia su una
+  passerella: sempre il balzo. A piedi il corpo non ferisce e si ferma a 44 px.
 - **La pistola serve:** una goccia sulla mano dopo un pugno a terra la incolla al pavimento per
   qualche secondo, ed è lì che si colpisce. Senza resina il gorilla non si apre quasi mai.
-- **Seconda fase:** le crepe d'oro si accendono e il gorilla si stacca da solo dalla resina, più in
+- **Seconda fase:** ogni attacco arriva due volte prima dell'apertura. Le crepe d'oro si accendono e il gorilla si stacca da solo dalla resina, più in
   fretta. Niente acqua nel recinto: è un corpo Riparato, e l'acqua lo chiuderebbe da sola.
 - **Fine:** non muore. Si siede; Elia apre il cancello; il gorilla esce. Righe da scrivere in
   script.md (`gorilla_end`).

@@ -1,7 +1,7 @@
 extends Node
 ## Plays the fight with the Kintsugi gorilla in the Recinto with simulated input:
 ## its lines as Elia comes near; blows glance off; the resin holds only fists
-## already on the floor; a pound's shockwave hurts on the floor and is jumped;
+## already on the floor; far off, the leap and the charge, both ending there too; a pound's shockwave hurts on the floor and is jumped;
 ## then a driven fight (Elia kept from contact damage, which is not what is checked
 ## here): wait for a pound, jump the wave, glue the fists, strike until it lets
 ## go, again; the chest beat at half health, the shorter hold after it; beaten, it
@@ -161,6 +161,68 @@ func _run() -> void:
 			break
 	GameState.overdrive = false
 	_check(rise > 50.0 and rise < 70.0, "slowed down, it leaps no higher than usual (%.0f px)" % rise)
+	await _until(func() -> bool: return _of(Gorilla.Shockwave).is_empty(), 300)
+
+	print("== Far from it")
+	const S := Gorilla.State
+	var ready := func(x: float, gap: float, up: float, turn: int) -> void:
+		await _until(func() -> bool: return g.state == S.WALK and g.is_on_floor(), 400)
+		g.global_position.x = x
+		g._cool = 99.0
+		p.global_position = Vector2(x + gap, g.global_position.y + Gorilla.HALF_H - up)
+		p.velocity = Vector2.ZERO
+		await _steps(5)
+		GameState.integrity = GameState.max_integrity
+		p.invuln_t = 0.0
+		g._turn = turn
+		g._cool = 0.0
+		await _until(func() -> bool: return g.state != S.WALK, 10)
+	await ready.call(18.0 * TILE, 30.0, 0.0, 0)
+	g._enter(S.WALK, 0.0)
+	g._cool = 99.0
+	hp = GameState.integrity
+	await _steps(60)
+	_check(GameState.integrity == hp, "on its feet, close by, its body does not hurt")
+	await ready.call(18.0 * TILE, 110.0, 0.0, 0)
+	_check(g.state == S.CROUCH, "far, it rocks back before the leap (%s)" % S.keys()[g.state])
+	p.invuln_t = 999.0
+	await _until(func() -> bool: return g.state in [S.RECOVER, S.WALK], 200)
+	_check(g.state == S.RECOVER, "and its fists stay on the floor where it lands")
+	g.glue()
+	_check(g._glue_t > 0.0, "so the resin holds it there too")
+	g._glue_t = 0.01
+	await _steps(4)
+	_check(g.state != S.RECOVER, "free again, it does not wait")
+	await ready.call(18.0 * TILE, 110.0, 0.0, 1)
+	_check(g.state == S.ROUSE, "then the roar before a charge (%s)" % S.keys()[g.state])
+	hp = GameState.integrity
+	await _until(func() -> bool: return g.state == S.RECOVER, 200)
+	_check(GameState.integrity == hp - 1, "it runs him over once (%d -> %d)" % [hp, GameState.integrity])
+	await ready.call(25.0 * TILE, 136.0, 48.0, 1)
+	_check(g.state == S.CROUCH, "on a catwalk, it leaps up at him")
+	g._enter(S.ROUSE, 0.0)
+	hp = GameState.integrity
+	await _until(func() -> bool: return g.state == S.RECOVER, 200)
+	_check(GameState.integrity == hp, "a charge passes under it")
+	await ready.call(8.0 * TILE, -76.0, 0.0, 1)
+	p.invuln_t = 999.0
+	g._enter(S.ROUSE, 0.0)
+	await _until(func() -> bool: return g.state == S.RECOVER, 200)
+	_check(g._state_t > Gorilla.RECOVER, "into a wall, it is stunned longer (%.1f s)" % g._state_t)
+	g._angry = true
+	await ready.call(18.0 * TILE, 56.0, 0.0, 0)
+	p.invuln_t = 999.0
+	var pounds := 1
+	var left := g._state_t
+	for i in 300:
+		await _steps(1)
+		if g.state != S.RAISE:
+			break
+		if g._state_t > left:  # the fists go up again
+			pounds += 1
+		left = g._state_t
+	_check(pounds == 2 and g.state == S.RECOVER, "angry, it pounds twice before it opens (%d)" % pounds)
+	g._angry = false
 	await _until(func() -> bool: return _of(Gorilla.Shockwave).is_empty(), 300)
 
 	print("== The fight")
