@@ -111,6 +111,16 @@ MANIFEST = {
     "ultimo_modello": ("ultimo_modello.png", "strip", {"frames": 6, "height": 41 * ART_SCALE, "ref_frame": 0}),
     # B: stance, second run, jump, fist drawn back, kneeling cracked, shattered.
     "ultimo_modello_b": ("ultimo_modello_b.png", "strip", {"frames": 6, "height": 41 * ART_SCALE, "ref_frame": 0}),
+    # Boss of the Camera di Calata (Act II), the Androide Modello 1: Elia's height standing.
+    # A: standing, run, run, blade unfolding, lunge, hit.
+    "android": ("android.png", "strip", {"frames": 6, "height": 41 * ART_SCALE, "ref_frame": 0}),
+    # B: standing, crouched to leap, in the air, blade stuck in the floor, blade drawn back, slash.
+    "android_b": ("android_b.png", "strip", {"frames": 6, "height": 41 * ART_SCALE, "ref_frame": 0}),
+    # C: two strides, overreached, pulled by the wire, kneeling, lying. Scaled by the first
+    # stride, as tall as sheet A's (79 texels where the standing pose is 82).
+    "android_c": ("android_c.png", "strip", {"frames": 6, "height": 79, "ref_frame": 0}),
+    # Its run cycle: passing, wide stride, passing, stride; scaled by the wide stride.
+    "android_run": ("android_run.png", "strip", {"frames": 4, "height": 79, "ref_frame": 1}),
     # Final boss, Valli (Act V): a little taller than Elia standing, hands clasped.
     # A: standing, arms unfolding, scalpel sweep, resin spray, lunge, hit.
     "valli_boss": ("valli_boss.png", "strip", {"frames": 6, "height": 46 * ART_SCALE, "ref_frame": 0}),
@@ -220,6 +230,7 @@ MANIFEST = {
     "bg_vasca": ("bg_vasca.png", "background", {}),
     "bg_pompe": ("bg_pompe.png", "background", {}),
     "bg_bonifica": ("bg_bonifica.png", "background", {}),
+    "bg_calata": ("bg_calata.png", "background", {}),
     "bg_scarti": ("bg_scarti.png", "background", {}),
     "bg_galleria": ("bg_galleria.png", "background", {}),
     "bg_cisterna": ("bg_cisterna.png", "background", {}),

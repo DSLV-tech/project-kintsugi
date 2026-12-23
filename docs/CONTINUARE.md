@@ -491,6 +491,20 @@ Immagini di riferimento: `docs/stanze_nuove.png`, `docs/officina.png`, `docs/for
 - **Grafica.** I due fogli Gemini (`custode`, `custode_b`, 12 pose, alti 60 px in volo), base del disegno a `ART_FEET` 33 px sotto il centro.
 - **Test.** `smoke_test`, `serbatoi_test` e `serbatoi_room` segnano `custode_end` come già visto: lo scontro ha il suo test.
 
+## Androide Modello 1 (boss dell'Atto II, Camera di Calata)
+
+- **Dove.** Stanza nuova `calata` (layout `CALATA`, fondale Gemini `bg_calata`), tra la porta 2 della Sala Pompe e la porta 1 della Galleria: ci si passa per forza, appena preso il Filo d'oro. Carattere `O`. Pavimento piatto, due anelli, un pozzo aperto in alto da cui l'hanno calato. Sulla minimappa Galleria, Bonifica e Cisterna si sono spostate di uno schermo a sinistra. La culla più vicina è quella della Sala Pompe.
+- **Come combatte** (`scripts/entities/modello_uno.gd`, base `Boss`, 12 punti). In guardia i colpi rimbalzano; ferisce solo la lama, mai il contatto. Fissa il bersaglio e non corregge, quindi si apre da solo:
+  - **affondo:** la lama si apre (0,5 s), poi 115 px dritti; sbilanciato per 1 s;
+  - **balzo:** si accuccia (0,55 s), salta dove stava Elia, la lama resta piantata 1,3 s: la finestra più lunga;
+  - **fendente** da vicino: braccio indietro (0,42 s), colpo, scoperto 0,7 s;
+  - **Filo d'oro:** in guardia lo strattona e lo apre per 1,1 s, ma non due volte in 6 s.
+  - A metà vita prepara tutto più in fretta e raddoppia l'affondo. Sconfitto si inginocchia e crolla, `first_android_end`, 20 frammenti; non torna.
+- **Grafica.** Quattro fogli Gemini: `android` (c'era già), `android_b`, `android_c` e la corsa `android_run` (quattro passi), 41 px come Elia. I passi di `android` e `android_c` non si usano: quasi uguali fra loro.
+- **Test:** `tests/bosses_test.tscn` e `tests/bosses_capture.tscn`; `BOSSES_ONLY=_modello_uno` prova o cattura solo lui. `serbatoi_test` ci passa in mezzo.
+- **Da far provare all'autore:** 12 punti vita, i tempi di preavviso, i 6 s del Filo.
+- **Non fatto:** la `[CARD]` dell'ufficio di Moretti dopo la sconfitta (per ora è un dialogo) e suoni propri.
+
 ## Lavandaio Capo (boss opzionale dell'Atto II, Vasca di Bonifica)
 
 - **Dove.** Stanza laterale `bonifica` (layout `BONIFICA`, fondale Gemini `bg_bonifica`), dalla porta 3 della Galleria dei Serbatoi: in alto a destra, su una mensola che si raggiunge dall'ultimo anello col filo. Carattere `N`.

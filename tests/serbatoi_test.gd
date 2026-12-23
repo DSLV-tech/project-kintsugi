@@ -376,6 +376,8 @@ func _run() -> void:
 	await _vasca()
 	await _door("move_left", "pompe")
 	await _pompe()
+	await _door("move_left", "calata")
+	await _calata()
 	await _door("move_left", "galleria")
 	await _galleria()
 	await _door("move_left", "cisterna")
@@ -548,6 +550,27 @@ func _pompe() -> void:
 	_check(_heard.has("swing"), "the swing whooshes as he passes under the ring")
 	await _walk_to(7 * TILE)
 	await _climb("wire up to the exit ledge", "move_left", Vector2(1, 5.9) * TILE, 11 * TILE)
+
+
+## The Androide Modello 1 in the way (its fight: bosses_test): shut in with it, out once it is beaten.
+func _calata() -> void:
+	print("== Camera di Calata")
+	_check(_standing(Vector2(36, 39) * TILE, 21 * TILE), "arrives on the floor (%s)" % _at())
+	Input.action_press("move_left")
+	await _until(func() -> bool: return get_tree().paused, 400)
+	Input.action_release("move_left")
+	_check(GameState.memories_read.has("first_android"), "coming near plays first_android")
+	await _close_dialogue()
+	var m: ModelloUno = _nodes(ModelloUno)[0]
+	_check(_nodes(Shutter).size() == 2, "both doors shut")
+	await _until(func() -> bool: return m._is_open(), 600)
+	m.hit(99, p.global_position)
+	await _until(func() -> bool: return get_tree().paused, 60)
+	_check(GameState.memories_read.has("first_android_end"), "beaten, first_android_end plays")
+	await _close_dialogue()
+	GameState.integrity = GameState.max_integrity  # its blade may have landed
+	GameState.integrity_changed.emit()
+	await _steps(60)
 
 
 func _galleria() -> void:

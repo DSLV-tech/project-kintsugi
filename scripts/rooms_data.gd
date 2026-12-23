@@ -9,6 +9,7 @@ class_name RoomsData
 ##   F  gatto da corsia, calm: runs from Elia and leaves by a door   Z  one with broken firmware: leaps at him
 ##   H  cane da traccia, the Aurea's hound: hunts in packs on its ledge, lunges
 ##   c  Chiodo, the old prototype dog: waits here until dog_meet, then follows Elia
+##   O  the Androide Modello 1, boss of the Camera di Calata: open only when its blade is spent, or pulled by the wire
 ##   G  the Kintsugi gorilla, boss of the Recinto: only the resin on its fists opens it
 ##   S  the Archivista del Consenso, boss of the Sala dei Moduli: its cone stamps the Overdrive
 ##   M  the ultimo modello dell'Aurea, boss of the Sala di Collaudo: copies Elia, hit it from behind
@@ -236,6 +237,31 @@ const POMPE := [
 	"########################################",
 ]
 
+const CALATA := [
+	"########################################",
+	"########################################",
+	"#############              #############",
+	"#############              #############",
+	"#############              #############",
+	"#############              #############",
+	"#############              #############",
+	"#############              #############",
+	"#                                      #",
+	"#                                      #",
+	"#                                      #",
+	"#                                      #",
+	"#                                      #",
+	"#       o                      o       #",
+	"#                                      #",
+	"#                                      #",
+	"#                                      #",
+	"#                                      #",
+	"2                                      1",
+	"2                                      1",
+	"2                O                  P  1",
+	"########################################",
+	"########################################",
+]
 const GALLERIA := [
 	"################################################################",
 	"################################################################",
@@ -1241,13 +1267,28 @@ const ROOMS := {
 			{"type": "fog", "rect": [0.0, 0.6, 1.0, 0.4], "density": 0.2},
 		],
 		"graft": "grapple",
-		"doors": {"1": ["vasca", "2"], "2": ["galleria", "1"]},
+		"doors": {"1": ["vasca", "2"], "2": ["calata", "1"]},
+		"tip": "",
+	},
+	"calata": {
+		"area": "Serbatoi della Piena",
+		"name": "Camera di Calata",
+		"map": [2.8, 0.0],
+		"layout": CALATA,
+		"backdrop": "bg_calata",
+		"fx": [
+			{"type": "lamp", "at": [0.5, 0.08], "color": Color(0.8, 0.92, 1.0), "radius": 130.0, "energy": 0.55},
+			{"type": "dust", "rect": [0.38, 0.04, 0.24, 0.6]},
+			{"type": "fog", "rect": [0.0, 0.6, 1.0, 0.4], "density": 0.2, "color": Color(0.45, 0.65, 0.7)},
+		],
+		# Arena of the Androide Modello 1 ('O').
+		"doors": {"1": ["pompe", "2"], "2": ["galleria", "1"]},
 		"tip": "",
 	},
 	"galleria": {
 		"area": "Serbatoi della Piena",
 		"name": "Galleria dei Serbatoi",
-		"map": [2.2, 0.0],
+		"map": [1.1, 0.0],
 		"layout": GALLERIA,
 		"backdrop": "bg_galleria",
 		"fx": [
@@ -1258,13 +1299,13 @@ const ROOMS := {
 		# A tile under the ledges: the swings' lowest point stays dry. A rung at the
 		# waterline by each ledge is the way out for whoever falls in.
 		"flood": {"level": 13},
-		"doors": {"1": ["pompe", "2"], "2": ["cisterna", "1"], "3": ["bonifica", "1"]},
+		"doors": {"1": ["calata", "2"], "2": ["cisterna", "1"], "3": ["bonifica", "1"]},
 		"tip": "U su un Custode: lo tira giù, e nell'acqua va in corto  ·  U su un Rigetto corazzato: gli strappa la piastra",
 	},
 	"bonifica": {
 		"area": "Serbatoi della Piena",
 		"name": "Vasca di Bonifica",
-		"map": [3.2, -1.0],
+		"map": [2.1, -1.0],
 		"layout": BONIFICA,
 		"backdrop": "bg_bonifica",
 		"fx": [
@@ -1277,7 +1318,7 @@ const ROOMS := {
 	"cisterna": {
 		"area": "Serbatoi della Piena",
 		"name": "Cisterna",
-		"map": [1.1, 0.0],
+		"map": [0.0, 0.0],
 		"layout": CISTERNA,
 		"backdrop": "bg_cisterna",
 		"fx": [
@@ -1705,6 +1746,18 @@ const DIALOGUES := {
 	"first_hounds": [
 		["FIRMWARE", "Tre unità quadrupedi in avvicinamento. Stanno seguendo la traccia della resina."],
 		["ECO", "Mi stanno annusando. Come si annusa una cosa da riportare indietro."],
+	],
+	"first_android": [
+		["FIRMWARE", "Unità sconosciuta. Costruzione recente. Nessun danno da acqua."],
+		["ECO", "Questo non è rimasto qui sotto. L'hanno mandato."],
+		["FIRMWARE", "Trasmissione in uscita dall'unità. Qualcuno sta guardando."],
+		["FIRMWARE", "In guardia respinge i colpi. Calcola dove si trova l'ospite e non corregge: quando manca il bersaglio, resta scoperta."],
+	],
+	"first_android_end": [
+		["FIRMWARE", "Unità inattiva. La trasmissione si chiude adesso."],
+		["SISTEMA", "Un ufficio, in alto. Un monitor si spegne a scatti."],
+		["MORETTI", "Due minuti e quaranta. La 13 ci metteva meno."],
+		["MORETTI", "Mandate il modello successivo."],
 	],
 	"first_washer": [
 		["FIRMWARE", "Unità di sanificazione neutralizzata. Classificazione: Lavandaio."],

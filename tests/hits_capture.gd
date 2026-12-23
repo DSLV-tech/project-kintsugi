@@ -21,6 +21,7 @@ var SCENES := [
 	["archive", "Custode", [50.0, -50.0], 2, 24.0, ""],
 	["recinto", "Gorilla", [70.0, 140.0, -70.0], 3, 30.0, ""],
 	["quadro", "Cantore", [110.0, -110.0], 3, 70.0, "cables"],
+	["calata", "ModelloUno", [90.0, 30.0, -90.0], 3, 40.0, ""],
 	["bonifica", "LavandaioCapo", [80.0, 40.0, -80.0], 2, 30.0, ""],
 	["sala_moduli", "Archivista", [110.0, 30.0, -60.0], 3, 40.0, ""],
 	["collaudo", "UltimoModello", [200.0, 30.0, -200.0, -30.0], 4, 60.0, "swing"],
