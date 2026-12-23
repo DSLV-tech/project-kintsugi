@@ -1,8 +1,9 @@
 class_name PauseMenu
 extends CanvasLayer
-## Pause: Riprendi, Memorie, Comandi, Opzioni, Torna al titolo. Opened with Esc / P /
-## Start when `can_open` allows it (main: not during a dialogue, help or room change).
-## The Memorie page lists the ECO memories: the found ones with their lines.
+## Pause: Riprendi, Mappa, Memorie, Comandi, Opzioni, Torna al titolo. Opened with Esc /
+## P / Start when `can_open` allows it (main: not during a dialogue or room change).
+## The Mappa page is MapView's, with a room to pick. The Memorie page lists the ECO
+## memories: the found ones with their lines.
 
 signal quit_to_title
 signal opened
@@ -15,12 +16,17 @@ const SLOT_GAP := 8.0
 const GRID_TOP := 92.0
 const ROW_STEP := 44.0  # slot height plus the gap between columns
 
+## Actions that open one page straight from the game; there, going back resumes.
+const SHORTCUTS := {"help": "help", "map": "map"}
+
 ## Returns true when gameplay may be paused.
 var can_open: Callable = func() -> bool: return true
-var page := ""  ## "" closed, "main", "memories", "help", "options"
+var page := ""  ## "" closed, "main", "map", "memories", "help", "options"
+var _direct := false  ## the page was opened by its own key
 var _menu: MenuList
 var _root: Control
 var _detail: RichTextLabel
+var _map_sel := ""  ## the room highlighted on the map
 var _mem_sel := 0
 var _input_from_frame := 0
 var _t := 0.0
@@ -62,6 +68,9 @@ func _process(delta: float) -> void:
 	if page == "":
 		if Input.is_action_just_pressed("pause") and can_open.call():
 			open()
+		for action: String in SHORTCUTS:
+			if page == "" and Input.is_action_just_pressed(action) and can_open.call():
+				open(SHORTCUTS[action])
 		return
 	_root.queue_redraw()
 	if Engine.get_process_frames() < _input_from_frame:
@@ -73,35 +82,51 @@ func _process(delta: float) -> void:
 				close()
 		"options":
 			if back:
-				_leave_options()
+				_leave_page("options")
 		"help":
 			if back or MenuList._just(["ui_accept", "interact", "jump", "help"]):
-				_show_main(2)
+				_leave_page("help")
+		"map":
+			if back or MenuList._just(["ui_accept", "interact", "jump", "map"]):
+				_leave_page("map")
+			else:
+				_map_input()
 		"memories":
 			if back or MenuList._just(["ui_accept", "interact", "jump"]):
-				_show_main(1)
+				_leave_page("memories")
 			else:
 				_memories_input()
 
 
 func _input(event: InputEvent) -> void:
-	if page != "memories" or not (event is InputEventMouseMotion or event is InputEventMouseButton):
+	if page not in ["map", "memories"] or not (event is InputEventMouseMotion or event is InputEventMouseButton):
 		return
-	var p := _root.get_local_mouse_position()
-	for i in GameState.MEMORY_TOTAL:
-		if _slot_rect(i).has_point(p) and i != _mem_sel:
-			_select_memory(i)
+	var p: Vector2 = _root.make_input_local(event).position
+	if page == "map":
+		var placed := MapView.page_rooms()
+		for id: String in placed:
+			if placed[id].grow(1.0).has_point(p):  # the gap between rooms too
+				_select_room(id)
+	else:
+		for i in GameState.MEMORY_TOTAL:
+			if _slot_rect(i).has_point(p) and i != _mem_sel:
+				_select_memory(i)
 	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT \
 			and _back_rect().has_point(p):
-		_show_main(1)
+		_leave_page(page)
 
 
-func open() -> void:
+## `start`: "main", or the page to open on its own.
+func open(start := "main") -> void:
 	get_tree().paused = true
 	visible = true
 	opened.emit()
 	Sfx.play("blip", 0.0)
-	_show_main(0)
+	_direct = start != "main"
+	if _direct:
+		_set_page(start)
+	else:
+		_show_main()
 
 
 func close() -> void:
@@ -122,15 +147,29 @@ func _set_page(p: String) -> void:
 	_menu.visible = p == "main" or p == "options"
 	_menu.active = _menu.visible
 	_detail.visible = p == "memories"
+	if p == "map":
+		_map_sel = MapView.first()
 
 
-func _show_main(sel := 0) -> void:
+## The menu, on the item `id`.
+func _show_main(id := "resume") -> void:
 	_set_page("main")
-	_menu.set_items([{"id": "resume", "label": "Riprendi"},
+	var items: Array[Dictionary] = [{"id": "resume", "label": "Riprendi"},
+		{"id": "map", "label": "Mappa"},
 		{"id": "memories", "label": "Memorie"},
 		{"id": "help", "label": "Comandi"},
 		{"id": "options", "label": "Opzioni"},
-		{"id": "title", "label": "Torna al titolo"}], sel)
+		{"id": "title", "label": "Torna al titolo"}]
+	_menu.set_items(items, items.find_custom(func(item: Dictionary) -> bool: return item["id"] == id))
+
+
+## Back from a page: to the menu, on that page's item, or to the game if the page was
+## opened by its own key.
+func _leave_page(id: String) -> void:
+	if _direct:
+		close()
+		return
+	_show_main(id)
 
 
 func _on_chosen(id: String, dir: int) -> void:
@@ -143,21 +182,32 @@ func _on_chosen(id: String, dir: int) -> void:
 		"memories":
 			_set_page("memories")
 			_select_memory(_first_found())
-		"help":
-			_set_page("help")
+		"map", "help":
+			_set_page(id)
 		"options":
 			_set_page("options")
 			_menu.set_items(MenuList.options_items())
 		"back":
-			_leave_options()
+			_leave_page("options")
 		"title":
 			_menu.active = false
 			GameState.save_game()  # any moment is a consistent snapshot
 			quit_to_title.emit()
 
 
-func _leave_options() -> void:
-	_show_main(3)
+# --- Map page ----------------------------------------------------------------------
+
+func _map_input() -> void:
+	for dir: Array in [[Vector2.LEFT, "left"], [Vector2.RIGHT, "right"], [Vector2.UP, "up"], [Vector2.DOWN, "down"]]:
+		if MenuList._just(["ui_" + dir[1], "move_" + dir[1]]):
+			_select_room(MapView.step(_map_sel, dir[0]))
+			return
+
+
+func _select_room(id: String) -> void:
+	if id != _map_sel:
+		_map_sel = id
+		Sfx.play("blip", 0.05)
 
 
 # --- Memories page -----------------------------------------------------------------
@@ -232,12 +282,13 @@ func _draw_page() -> void:
 			var info: Dictionary = RoomsData.ROOMS.get(GameState.current_room, {})
 			_text(c, Vector2(VIEW.x * 0.5, 300), RoomsData.area_of(info) + "  ·  " + String(info.get("name", "")), Palette.TEXT_DIM)
 		"help":
-			_title(c, "COMANDI", 112)
-			var y := 150.0
-			for line in Hud.HELP_TEXT.split("\n"):
-				_text(c, Vector2(VIEW.x * 0.5, y), line.strip_edges(), Palette.TEXT)
-				y += 18.0
-			_text(c, Vector2(VIEW.x * 0.5, 340), "[Esc] Indietro", Palette.TEXT_DIM)
+			_title(c, "COMANDI", 58)
+			ControlsPage.draw(c)
+			_draw_back(c)
+		"map":
+			_title(c, "MAPPA", 44)
+			MapView.draw_page(c, get_tree().get_first_node_in_group("player") as Player, _map_sel, _t)
+			_draw_back(c)
 		"memories":
 			_draw_memories(c)
 
@@ -249,10 +300,15 @@ func _title(c: Control, text: String, y: float) -> void:
 	c.draw_string(f, Vector2(roundf((VIEW.x - w) * 0.5), y), text, HORIZONTAL_ALIGNMENT_LEFT, -1, size, Palette.GOLD)
 
 
-func _text(c: Control, centre: Vector2, text: String, color: Color) -> void:
+## Plain text, in the middle of `at` or starting there.
+static func _text(c: Control, at: Vector2, text: String, color: Color, centred := true) -> void:
 	var f := Fonts.body()
-	var w := f.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, Fonts.BODY).x
-	c.draw_string(f, Vector2(roundf(centre.x - w * 0.5), centre.y), text, HORIZONTAL_ALIGNMENT_LEFT, -1, Fonts.BODY, color)
+	var w := f.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, Fonts.BODY).x if centred else 0.0
+	c.draw_string(f, Vector2(roundf(at.x - w * 0.5), at.y), text, HORIZONTAL_ALIGNMENT_LEFT, -1, Fonts.BODY, color)
+
+
+func _draw_back(c: Control) -> void:
+	_text(c, Vector2(VIEW.x * 0.5, 342), "[%s] Indietro" % Keys.cap("ui_cancel"), Palette.TEXT_DIM)
 
 
 func _draw_memories(c: Control) -> void:
@@ -279,4 +335,4 @@ func _draw_memories(c: Control) -> void:
 			var pos := (r.get_center() - cell * 0.5).round()
 			c.draw_texture_rect_region(art, Rect2(pos, cell), Rect2(Vector2(cell.x * f, 0), cell),
 				Color.WHITE if found else Color(0.13, 0.15, 0.15))
-	_text(c, Vector2(VIEW.x * 0.5, 340), "[Esc] Indietro", Palette.TEXT_DIM)
+	_draw_back(c)

@@ -85,6 +85,7 @@ var _hitstop: SceneTreeTimer = null  ## runs while the game is frozen
 
 func _ready() -> void:
 	_setup_input()
+	get_tree().root.window_input.connect(Keys.hear)
 	load_options()
 
 
@@ -388,6 +389,7 @@ func _setup_input() -> void:
 	_bind("interact", [KEY_E], [JOY_BUTTON_Y])
 	_bind("repair", [KEY_R], [JOY_BUTTON_LEFT_SHOULDER])
 	_bind("help", [KEY_F1, KEY_TAB], [JOY_BUTTON_BACK])
+	_bind("map", [KEY_M], [])
 	_bind("pause", [KEY_ESCAPE, KEY_P], [JOY_BUTTON_START])
 	_bind("ui_cancel", [], [JOY_BUTTON_B])  # Godot gives it only Esc
 

@@ -196,6 +196,10 @@ func _run() -> void:
 	_check(pm.page == "main", "Start pauses")
 	await _button(JOY_BUTTON_DPAD_DOWN)
 	await _button(JOY_BUTTON_A)
+	_check(pm.page == "map", "Mappa")
+	await _button(JOY_BUTTON_B)
+	await _button(JOY_BUTTON_DPAD_DOWN)
+	await _button(JOY_BUTTON_A)
 	_check(pm.page == "memories", "Memorie")
 	await _button(JOY_BUTTON_DPAD_RIGHT)
 	_check(pm._mem_sel == 1, "the d-pad moves over the memories")
@@ -218,9 +222,9 @@ func _run() -> void:
 	await _button(JOY_BUTTON_START)
 	_check(pm.page == "" and not get_tree().paused, "Start resumes")
 	await _button(JOY_BUTTON_BACK)
-	_check(main.hud.help_label.visible, "Back opens the help")
+	_check(pm.page == "help" and get_tree().paused, "Back opens the help")
 	await _button(JOY_BUTTON_BACK)
-	_check(not get_tree().paused, "and closes it")
+	_check(pm.page == "" and not get_tree().paused, "and closes it")
 
 	print("== Triggers")
 	for t in [[JOY_AXIS_TRIGGER_RIGHT, "grapple", "resin"], [JOY_AXIS_TRIGGER_LEFT, "resin", "grapple"]]:

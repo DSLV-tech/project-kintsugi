@@ -281,7 +281,9 @@ Sessione precedente (le stanze dei Serbatoi):
   - **Cisterna.** Si entra in alto a destra; tre anelli in alto portano all'uscita a sinistra. Lì c'è la paratia verso la Serra, sigillata, con il terminale `cistern_end`: ora contiene la riga di fine vertical slice, tolta da `archive_file`. In fondo c'è l'altra memoria dei Serbatoi (`memory_7` nei dati): presa, l'acqua sale fino a una tile sotto le sporgenze alte (`"rise": {"to": 10, "speed": 18}`), e si risale a sinistra su passerelle e un anello. Rientrando, la Cisterna è già piena.
 - **Livello dell'acqua salvato** per stanza in `GameState.flood_levels`, anche nel file di salvataggio. Un Rigetto che nascerebbe sott'acqua non viene ricreato.
 - **Nessun numero di memoria a schermo.** Il toast dice solo "MEMORIA RECUPERATA", la pausa "Memorie" e "Quelle ritrovate brillano": il conteggio avrebbe mostrato il numero da evitare.
-- **Minimappa per area.** Mostra solo le stanze dell'ala corrente, adattate al riquadro, anche quelle alte.
+- **Mappa e minimappa** (`scripts/ui/map_view.gd`, stessa geometria per entrambe). La pagina Mappa sta nella pausa e si apre anche con M: solo ali e stanze visitate, culle, Elia e una freccia sulle uscite non ancora prese. La minimappa mostra l'ala corrente, grande quanto la parte vista, senza griglia né nome fisso.
+  - Un'uscita dietro un cancello chiuso non ha freccia. Quella che dipende dal numero di memorie (Deposito degli Scarti) non ce l'ha mai: la stanza compare solo dopo esserci entrati.
+  - Test: `tests/map_test.tscn`.
 - **Camera.** Se l'anello che il filo tiene o prenderebbe è sopra il bordo dello schermo, la camera sale quanto basta (al massimo 80 px). Serve agli anelli per salire; quelli delle oscillazioni non la muovono.
 - **Porte.** I Rigetti girano anche davanti a una porta (`Room.is_door_at`). Aiuto (F1): aggiunta la riga del filo, tasto U.
 - **Test.**
@@ -601,7 +603,14 @@ Dall'Ala di Rianimazione (porta 2, aperta quando si prende il Coro neurale) otto
   - Il Guanto vale per tutto ciò che corrode (`Player.corrode`): acido dei Lavandai e del Capo, ma anche la resina nera di Valli e le gocce di Eco-0, altrimenti dopo la Galleria non servirebbe più.
   - I due altari stanno prima dell'Archivista, così la parata serve subito. Nessuna porta li richiede: tutto resta battibile senza.
 - **Parata.** Chi proietta un cono chiede `player.parries(da_dove)` quando prende Elia: se è vero non ferisce, e decide lui l'effetto. L'Archivista perde 2 punti, non timbra e resta accecato 1,8 s (`DAZZLED`). Elia deve guardare verso la luce. Altri attacchi non si parano.
-- **HUD.** Guanto, Sintonizzatore e Innesco hanno uno slot dopo la pistola, che compare solo quando si possiedono; il Guanto è scuro mentre si ricarica. La Saldatura completa si vede dalla barra più lunga. Icone Gemini `ui_glove`, `ui_tuner`, `ui_trench`.
+- **HUD** (`scripts/ui/hud.gd`), in alto a sinistra su tre righe:
+  - Integrità: una scheggia per punto, divise da crepe; la Saldatura completa ne aggiunge una. Accanto i frammenti, e `[R] Ripara` fisso quando si può riparare.
+  - Overclock: un pixel per punto, con la tacca a 25 dove l'Overdrive può partire; sotto la tacca la barra è spenta.
+  - Innesti: l'Overdrive c'è sempre, gli altri (`Hud.GRAFTS`) compaiono solo quando si possiedono. Uno slot è scuro finché l'innesto non si può usare (resina senza overclock, Guanto che si ricarica, Overdrive timbrato). Icone Gemini `ui_glove`, `ui_tuner`, `ui_trench`.
+  - Tutti i testi dell'HUD hanno un contorno scuro (`_ptext`), per leggersi anche nel Reparto Bianco e sul fuoco.
+  - Il riquadro dei dialoghi sta sotto i piedi di Elia e tiene due righe: una battuta più lunga lo allarga verso l'alto e copre Elia.
+- **Tasti a schermo** (`scripts/ui/keys.gd`): seguono l'ultimo dispositivo toccato e si leggono dall'InputMap. Nei testi di `rooms_data.gd` non si scrive mai una lettera: si usa `{jump}`, `{attack}` o `{move_left/move_right}`, che `Keys.fill` riempie quando il testo appare. I nomi del gamepad sono sempre quelli Xbox.
+- **Pagina Comandi** (`scripts/ui/controls_page.gd`), aperta anche con F1: un innesto nuovo con un tasto va aggiunto a `RIGHT`, e la riga compare solo quando Elia lo possiede. La mappa non ha un tasto sul gamepad: ci si arriva dalla pausa. Test: `tests/keys_test.tscn`; con finestra e `-- --capture` salva le immagini in `user://keys`.
 - **Da far provare all'autore:** finestra della parata, ricarica del Guanto, danno dell'Innesco. La posa della parata è quella del pugno (nessuna posa propria), i suoni sono quelli esistenti.
 - **Test:** `tests/innesti_test.tscn`; con finestra e `-- --capture` salva le immagini in `user://innesti`.
 

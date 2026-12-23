@@ -1137,14 +1137,14 @@ const PROTOTYPES := {
 		"name": "Prova · Filo d'oro",
 		"layout": PROTO_GRAPPLE,
 		"map": [0.0, 0.0],
-		"tip": "Filo d'oro: tieni U vicino a un anello  ·  su/giù accorcia e allunga  ·  Spazio: salto e via",
+		"tip": "Filo d'oro: tieni {grapple} vicino a un anello  ·  su/giù accorcia e allunga  ·  {jump}: salto e via",
 		"doors": {"1": ["prova_lotta", "1"]},
 	},
 	"prova_lotta": {
 		"name": "Prova · Filo d'oro in combattimento",
 		"layout": PROTO_FIGHT,
 		"map": [0.0, 0.0],
-		"tip": "U su un Custode: lo tira giù  ·  U su un Rigetto corazzato: gli strappa la piastra",
+		"tip": "{grapple} su un Custode: lo tira giù  ·  {grapple} su un Rigetto corazzato: gli strappa la piastra",
 		"doors": {"1": ["prova_filo", "1"], "2": ["prova_piena", "1"]},
 	},
 	"prova_resina": {
@@ -1152,14 +1152,14 @@ const PROTOTYPES := {
 		"layout": PROTO_RESIN,
 		"map": [0.0, 0.0],
 		"graft": "resin",
-		"tip": "I: goccia di resina (10 overclock)  ·  sul muro fa un gradino  ·  sul nemico lo blocca",
+		"tip": "{resin}: goccia di resina (10 overclock)  ·  sul muro fa un gradino  ·  sul nemico lo blocca",
 	},
 	"prova_osteotomo": {
 		"name": "Prova · Osteotomo",
 		"layout": PROTO_CHISEL,
 		"map": [0.0, 0.0],
 		"graft": "chisel",
-		"tip": "Tieni J: carica l'osteotomo  ·  lascia: colpo forte  ·  apre i muri con le crepe d'oro",
+		"tip": "Tieni {attack}: carica l'osteotomo  ·  lascia: colpo forte  ·  apre i muri con le crepe d'oro",
 	},
 	"prova_bianco": {
 		"name": "Prova · Reparto Bianco",
@@ -1172,7 +1172,7 @@ const PROTOTYPES := {
 		"name": "Prova · Acqua della Piena",
 		"layout": PROTO_FLOOD,
 		"map": [0.0, 0.0],
-		"tip": "E: gira la valvola  ·  l'acqua manda in corto la resina  ·  Spazio in acqua: bracciata",
+		"tip": "{interact}: gira la valvola  ·  l'acqua manda in corto la resina  ·  {jump} in acqua: bracciata",
 		# Valves in reading order: right ledge drains, left ledge drains, bottom fills.
 		"flood": {"level": 12, "valves": [17, 17, 7]},
 		"doors": {"1": ["prova_lotta", "2"], "2": ["prova_filo", "P"]},
@@ -1229,7 +1229,7 @@ const ROOMS := {
 		"layout": DUCTS,
 		"memory": 2,
 		"doors": {"1": ["lab", "1"], "3": ["contain", "2"]},
-		"tip": "Attacco: J / X  ·  in aria, giù + attacco rimbalza sui nemici",
+		"tip": "Attacco: {attack}  ·  in aria, giù + attacco rimbalza sui nemici",
 	},
 	"contain": {
 		"backdrop": "bg_contain",
@@ -1247,7 +1247,7 @@ const ROOMS := {
 		"layout": CONTAIN,
 		"memory": 3,
 		"doors": {"2": ["ducts", "3"], "4": ["workshop", "4"]},
-		"tip": "Neural Overdrive: L / Q  ·  rallenta il mondo, raddoppia i danni, consuma Overclock",
+		"tip": "Neural Overdrive: {overdrive}  ·  rallenta il mondo, raddoppia i danni, consuma Overclock",
 	},
 	"workshop": {
 		"backdrop": "bg_workshop",
@@ -1314,7 +1314,7 @@ const ROOMS := {
 		"flood": {"level": 20, "valves": [20, 14]},
 		"doors": {"1": ["archive", "6"], "2": ["vasca", "1"]},
 		"beat": "flood_enter",
-		"tip": "E: gira la valvola  ·  l'acqua manda in corto la resina, anche la tua  ·  Spazio in acqua: bracciata",
+		"tip": "{interact}: gira la valvola  ·  l'acqua manda in corto la resina, anche la tua  ·  {jump} in acqua: bracciata",
 	},
 	"vasca": {
 		"area": "Serbatoi della Piena",
@@ -1391,7 +1391,7 @@ const ROOMS := {
 		# waterline by each ledge is the way out for whoever falls in.
 		"flood": {"level": 13},
 		"doors": {"1": ["calata", "2"], "2": ["cisterna", "1"], "3": ["bonifica", "1"]},
-		"tip": "U su un Custode: lo tira giù, e nell'acqua va in corto  ·  U su un Rigetto corazzato: gli strappa la piastra",
+		"tip": "{grapple} su un Custode: lo tira giù, e nell'acqua va in corto  ·  {grapple} su un Rigetto corazzato: gli strappa la piastra",
 	},
 	"bonifica": {
 		"area": "Serbatoi della Piena",
@@ -1494,7 +1494,7 @@ const ROOMS := {
 		"layout": COLTURE,
 		"graft": "resin",
 		"doors": {"1": ["vivaio", "2"], "2": ["pozzo", "1"]},
-		"tip": "I: goccia di resina  ·  sul muro fa un gradino  ·  colpire i nemici ricarica l'overclock",
+		"tip": "{resin}: goccia di resina  ·  sul muro fa un gradino  ·  colpire i nemici ricarica l'overclock",
 	},
 	"pozzo": {
 		"area": "Serra dei Tessuti",
@@ -1967,7 +1967,7 @@ const DIALOGUES := {
 		["ECO", "...la sveglia suona da ore. Perché nessuno la spegne?"],
 		["FIRMWARE", "È l'allarme di contenimento. Suona da nove anni."],
 		["ECO", "Avevo freddo anche prima. Prima di cosa?"],
-		["SISTEMA", "Comandi — Muovi: A/D · Salta: Spazio · Attacca: J · Interagisci: E · Ripara: tieni R (10 frammenti) · Aiuto: F1"],
+		["SISTEMA", "Comandi — Muovi: {move_left/move_right} · Salta: {jump} · Attacca: {attack} · Interagisci: {interact} · Ripara: tieni {repair} (10 frammenti) · Aiuto: {help}"],
 	],
 	"c4_mark": [
 		["ECO", "Tre graffi sul muro, poi uno spazio. Poi di nuovo tre."],
@@ -2030,7 +2030,7 @@ const DIALOGUES := {
 	"dash_unlock": [
 		["SISTEMA", "INNESTO ACQUISITO — SALDATURA D'ORO"],
 		["FIRMWARE", "Filamento conduttivo saldato lungo le fratture degli arti inferiori. Impulso di spostamento disponibile."],
-		["SISTEMA", "Scatto: K / Shift. Utilizzabile una volta in aria. Le barriere ad arco elettrico non possono fermare un corpo che conduce."],
+		["SISTEMA", "Scatto: {dash}. Utilizzabile una volta in aria. Le barriere ad arco elettrico non possono fermare un corpo che conduce."],
 		["ECO", "Brucia. Come quando si torna a camminare dopo tanto tempo."],
 	],
 	"memory_1": [
@@ -2068,19 +2068,19 @@ const DIALOGUES := {
 	"grapple_unlock": [
 		["SISTEMA", "INNESTO ACQUISITO — FILO D'ORO"],
 		["FIRMWARE", "Filamento conduttivo esteso dal palmo. Aggancio ai punti metallici disponibile."],
-		["SISTEMA", "Filo d'oro: tieni U vicino a un anello. Su/giù accorcia e allunga il filo, Spazio salta e lascia la presa. Su un nemico lo strattona verso di te."],
+		["SISTEMA", "Filo d'oro: tieni {grapple} vicino a un anello. Su/giù accorcia e allunga il filo, {jump} salta e lascia la presa. Su un nemico lo strattona verso di te."],
 		["ECO", "Come tenere una cosa che sta cadendo. Stavolta la tengo."],
 	],
 	"chisel_unlock": [
 		["SISTEMA", "STRUMENTO ACQUISITO — OSTEOTOMO"],
 		["FIRMWARE", "Strumento chirurgico per il taglio dell'osso. Proprietaria registrata: I.V."],
-		["SISTEMA", "Osteotomo: tieni premuto J per caricare, lascia per un colpo forte. Apre i muri con le crepe d'oro."],
+		["SISTEMA", "Osteotomo: tieni premuto {attack} per caricare, lascia per un colpo forte. Apre i muri con le crepe d'oro."],
 		["ECO", "Uno scalpello. Si batte piano sulla crepa, finché non decide lei dove aprirsi."],
 	],
 	"resin_unlock": [
 		["SISTEMA", "STRUMENTO ACQUISITO — PISTOLA A RESINA"],
 		["FIRMWARE", "Resina conduttiva a presa rapida. Uso previsto: sutura. Uso dell'ospite: non previsto."],
-		["SISTEMA", "Pistola a resina: I. Ogni goccia consuma overclock; colpire i nemici lo ricarica. Sul muro la goccia fa un gradino per pochi secondi, sul nemico lo blocca."],
+		["SISTEMA", "Pistola a resina: {resin}. Ogni goccia consuma overclock; colpire i nemici lo ricarica. Sul muro la goccia fa un gradino per pochi secondi, sul nemico lo blocca."],
 		["ECO", "Due gocce e si tiene. Lei diceva che ne mettevo troppa."],
 	],
 	"memory_6": [
@@ -2206,13 +2206,13 @@ const DIALOGUES := {
 	"tuner_unlock": [
 		["SISTEMA", "INNESTO ACQUISITO — SINTONIZZATORE DI SOGLIA"],
 		["FIRMWARE", "Filamento accordato sui sensori ottici dell'Istituto. La luce ricevuta può tornare alla sorgente."],
-		["SISTEMA", "Parata: O, rivolto verso la luce, nell'istante in cui il cono si accende. Il cono torna indietro e acceca chi lo proietta."],
+		["SISTEMA", "Parata: {parry}, rivolto verso la luce, nell'istante in cui il cono si accende. Il cono torna indietro e acceca chi lo proietta."],
 		["ECO", "Mi hanno guardato per nove anni. Adesso guardo io."],
 	],
 	"trench_unlock": [
 		["SISTEMA", "INNESTO ACQUISITO — INNESCO DI TRINCEA"],
 		["FIRMWARE", "Percussore militare, adattabile al polso. Proprietario precedente: Soggetto 13."],
-		["SISTEMA", "Contrattacco: premi J durante lo scatto o subito dopo. Il colpo arriva più lontano e fa il doppio del danno."],
+		["SISTEMA", "Contrattacco: premi {attack} durante lo scatto o subito dopo. Il colpo arriva più lontano e fa il doppio del danno."],
 		["ECO", "Prima si passa. Poi ci si gira. Qualcuno l'ha imparato a sue spese."],
 	],
 	"brando_note": [

@@ -127,7 +127,7 @@ func _show_name() -> void:
 	box.add_child(band)
 	var color := Palette.TEXT if id == "ending_white" else Palette.GOLD
 	for line in [["Finale: %s" % NAMES[id], Fonts.BODY * 2, color, 310],
-			["Grazie per aver giocato.  ·  [E] Crediti", Fonts.BODY, Palette.TEXT_DIM, 336]]:
+			["Grazie per aver giocato.  ·  [%s] Crediti" % Keys.cap("interact"), Fonts.BODY, Palette.TEXT_DIM, 336]]:
 		var l := Label.new()
 		l.text = line[0]
 		l.add_theme_font_override("font", Fonts.body())
