@@ -816,5 +816,19 @@
  "cracked_wall": [
   64,
   128
- ]
+ ],
+ "ui_icons_c": {
+  "ui_glove": [
+   12,
+   18
+  ],
+  "ui_tuner": [
+   13,
+   18
+  ],
+  "ui_trench": [
+   25,
+   16
+  ]
+ }
 }

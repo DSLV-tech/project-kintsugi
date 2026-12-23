@@ -141,6 +141,9 @@ MANIFEST = {
     # The Filo d'oro and pistola a resina slots, drawn from "ui_icons" as reference.
     "ui_icons_b": ("ui_icons_b.png", "items", {"names": ["ui_grapple", "ui_resin"],
                                                "heights": {"ui_grapple": 9, "ui_resin": 9}}),
+    # The Guanto d'acido, Sintonizzatore di soglia and Innesco di trincea slots.
+    "ui_icons_c": ("ui_icons_c.png", "items", {"names": ["ui_glove", "ui_tuner", "ui_trench"],
+                                               "heights": {"ui_glove": 9, "ui_tuner": 9, "ui_trench": 8}}),
     # Standalone props drawn flat-bottomed, side-on; they replace the sheet's versions.
     "terminal": ("terminal.png", "single", {"height": 40 * ART_SCALE}),
     "pipes": ("pipes.png", "items", {"names": ["pipe_pour", "pipe_drip"],

@@ -286,7 +286,7 @@ class ResinGlob extends Area2D:
 
 	func _on_body(body: Node2D) -> void:
 		if body is Player:
-			body.hurt(1, global_position)
+			body.corrode(1, global_position)
 			Fx.burst(get_parent(), global_position, Valli.RESIN, 6, 40.0)
 			queue_free()
 

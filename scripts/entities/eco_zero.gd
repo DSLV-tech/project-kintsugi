@@ -239,7 +239,7 @@ class Drop extends Area2D:
 		else:
 			for b in get_overlapping_bodies():
 				if b is Player:
-					b.hurt(1, global_position)
+					b.corrode(1, global_position)
 		queue_redraw()
 
 	## On the texel grid: a falling drop, then a flat lump with a glint.

@@ -761,7 +761,7 @@ const SETTORI := [
 	"#                                      #",
 	"2             ======                   1",
 	"2                                      1",
-	"2       R               C         P    1",
+	"2   A   R               C         P    1",
 	"########################################",
 	"########################################",
 ]
@@ -787,7 +787,7 @@ const AVAMPOSTO := [
 	"#                                      #",
 	"2             ======                   1",
 	"2                                      1",
-	"2      T      C      K           P     1",
+	"2      T      C      K      A    P     1",
 	"########################################",
 	"########################################",
 ]
@@ -1537,6 +1537,7 @@ const ROOMS := {
 		"dog": {"at": 540, "near": 110, "do": "bark", "look": 1},  # under an armoured porthole
 		"props": [["floor_polish", 368, 344]],
 		"polish": [336, 400],
+		"graft": "tuner",
 		"beat": "moretti_live",
 		"doors": {"1": ["rianimazione", "2"], "2": ["avamposto", "1"]},
 		"tip": "",
@@ -1553,6 +1554,7 @@ const ROOMS := {
 		"map": [-6.2, 0.0],
 		"layout": AVAMPOSTO,
 		"dog": {"at": 268, "near": 110, "do": "sniff", "look": 1},  # Brando's charge taped to the wall
+		"graft": "trench",
 		"terminal": "brando_note",
 		"doors": {"1": ["settori", "2"], "2": ["sala_moduli", "1"]},
 		"tip": "",
@@ -1890,6 +1892,18 @@ const DIALOGUES := {
 		["FIRMWARE", "Trasmissione in tempo reale. Origine: piani alti. L'Istituto è operativo."],
 		["ECO", "Non hanno mai chiuso. Hanno solo chiuso sotto."],
 	],
+	"tuner_unlock": [
+		["SISTEMA", "INNESTO ACQUISITO — SINTONIZZATORE DI SOGLIA"],
+		["FIRMWARE", "Filamento accordato sui sensori ottici dell'Istituto. La luce ricevuta può tornare alla sorgente."],
+		["SISTEMA", "Parata: O, rivolto verso la luce, nell'istante in cui il cono si accende. Il cono torna indietro e acceca chi lo proietta."],
+		["ECO", "Mi hanno guardato per nove anni. Adesso guardo io."],
+	],
+	"trench_unlock": [
+		["SISTEMA", "INNESTO ACQUISITO — INNESCO DI TRINCEA"],
+		["FIRMWARE", "Percussore militare, adattabile al polso. Proprietario precedente: Soggetto 13."],
+		["SISTEMA", "Contrattacco: premi J durante lo scatto o subito dopo. Il colpo arriva più lontano e fa il doppio del danno."],
+		["ECO", "Prima si passa. Poi ci si gira. Qualcuno l'ha imparato a sue spese."],
+	],
 	"brando_note": [
 		["DOC", "Nota a mano, su un foglio di registro dell'Aurea."],
 		["DOC", "«La vasca 12 si è accesa. Dopo nove anni. Se è un altro dei loro, lo fermo io. Se non lo è, non so cosa farò.»"],
@@ -1988,6 +2002,9 @@ const DIALOGUES := {
 	"last_model_end": [
 		["FIRMWARE", "Unità avversaria inattiva. Nessuna memoria residua da archiviare."],
 		["MORETTI", "...Trasmissione chiusa."],
+		["SISTEMA", "INNESTO ACQUISITO — SALDATURA COMPLETA"],
+		["FIRMWARE", "Leghe dell'unità compatibili. Ultima frattura colmata. Integrità strutturale: 6 schegge su 6."],
+		["ECO", "Lui non aveva crepe. Io le ho tutte, e tengono."],
 	],
 	"boss_intro": [
 		["VALLI", "Mi sono innestata da sola, la notte della Piena. Nessuno ha dovuto firmare per me."],
@@ -2034,6 +2051,9 @@ const DIALOGUES := {
 		["FIRMWARE", "Unità di bonifica ferma. Serbatoi d'acido scarichi."],
 		["ECO", "Voleva che non restasse niente. Nemmeno le crepe."],
 		["FIRMWARE", "Le crepe sono dati. Conservate."],
+		["SISTEMA", "INNESTO ACQUISITO — GUANTO D'ACIDO"],
+		["FIRMWARE", "Neutralizzatore recuperato dall'unità. Il guanto assorbe una bruciatura d'acido o di resina nera, poi si ricarica."],
+		["ECO", "Serviva a cancellare. Adesso serve a restare."],
 	],
 	"archive_file": [
 		["SISTEMA", "FASCICOLO SOGGETTO 12 — CAMPO NOME RIMOSSO"],

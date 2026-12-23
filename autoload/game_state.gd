@@ -22,6 +22,8 @@ signal gold_suppression_changed(suppressed: bool)
 ## (FIRMWARE_RELEASE), SUSPENDED after it, WHITE_WARD while a room overrides it.
 enum FirmwareMode { ENFORCED, SUSPENDED, WHITE_WARD }
 const FIRMWARE_RELEASE := "reanimation_wing"
+## Grafts a beaten boss leaves: its end lines grant them (the others come from an Altar).
+const BEAT_GRAFTS := {"lavandaio_end": "glove", "last_model_end": "full_weld"}
 
 const MAX_OVERCLOCK := 100.0
 const OVERDRIVE_MIN := 25.0
@@ -33,7 +35,11 @@ const OVERDRIVE_TIME_SCALE := 0.4
 const MEMORY_TOTAL := 16
 const OPTIONS_PATH := "user://options.cfg"
 
-var max_integrity := 5
+const BASE_INTEGRITY := 5
+## With the Saldatura completa. Not more: Integrity would pass through a number the author keeps out.
+const FULL_INTEGRITY := 6
+
+var max_integrity := BASE_INTEGRITY
 var integrity := 5
 var overclock := 30.0
 var fragments := 0
@@ -160,6 +166,9 @@ func unlock(id: String) -> void:
 	if abilities.has(id):
 		return
 	abilities[id] = true
+	if id == "full_weld":
+		max_integrity = FULL_INTEGRITY
+		restore_full()
 	ability_unlocked.emit(id)
 
 
@@ -194,6 +203,8 @@ func request_dialogue(id: String) -> void:
 	memories_read[id] = true
 	if id == FIRMWARE_RELEASE and firmware_mode == FirmwareMode.ENFORCED:
 		firmware_mode = FirmwareMode.SUSPENDED
+	if BEAT_GRAFTS.has(id):
+		unlock(String(BEAT_GRAFTS[id]))
 	dialogue_requested.emit(id)
 
 
@@ -235,7 +246,7 @@ func hitstop(duration: float) -> void:
 func reset_run() -> void:
 	set_overdrive(false)
 	overdrive_stamped = false
-	max_integrity = 5
+	max_integrity = BASE_INTEGRITY
 	integrity = max_integrity
 	overclock = 30.0
 	fragments = 0
@@ -292,6 +303,11 @@ func load_game() -> bool:
 	abilities = _set_of(data.get("abilities", []))
 	collected = _set_of(data.get("collected", []))
 	memories_read = _set_of(data.get("story", []))
+	for beat in BEAT_GRAFTS:  # saves from before these grafts: the boss is already beaten
+		if memories_read.has(beat):
+			abilities[BEAT_GRAFTS[beat]] = true
+	max_integrity = FULL_INTEGRITY if has_ability("full_weld") else BASE_INTEGRITY
+	restore_full()  # Continua starts in a cradle
 	firmware_mode = _story_firmware_mode()
 	visited_rooms = _set_of(data.get("visited", []))
 	flood_levels = {}
@@ -353,6 +369,7 @@ func _setup_input() -> void:
 	_bind("overdrive", [KEY_L, KEY_Q], [JOY_BUTTON_RIGHT_SHOULDER])
 	_bind("grapple", [KEY_U], [], JOY_AXIS_TRIGGER_RIGHT, 1.0)
 	_bind("resin", [KEY_I], [], JOY_AXIS_TRIGGER_LEFT, 1.0)
+	_bind("parry", [KEY_O], [JOY_BUTTON_RIGHT_STICK])
 	_bind("interact", [KEY_E], [JOY_BUTTON_Y])
 	_bind("repair", [KEY_R], [JOY_BUTTON_LEFT_SHOULDER])
 	_bind("help", [KEY_F1, KEY_TAB], [JOY_BUTTON_BACK])

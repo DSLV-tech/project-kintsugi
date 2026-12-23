@@ -5,7 +5,9 @@ extends Boss
 ## turns between three attacks:
 ## - the cone: the lens warms and follows Elia (tell), then locks and throws a cone
 ##   of red light for CONE; caught in it, Elia is hurt and "stamped": the Overdrive
-##   stays locked until he breaks both transmission nodes (Relay) by the walls;
+##   stays locked until he breaks both transmission nodes (Relay) by the walls. With
+##   the Sintonizzatore di soglia he can parry it: it goes back into the lens, hurts the
+##   Archivista (GLARE_DAMAGE) and leaves it DAZZLED, open to blows;
 ## - the stamp: stamp arm up while it glides at him (tell), then down in front of
 ##   it; it stays bent over the stamp for STUCK, the best time to hit it;
 ## - the bars: a dotted scan line ahead of it (tell), then a laser bar from the
@@ -13,7 +15,7 @@ extends Boss
 ##   the floor. Angry, a low and a high one follow each other.
 ## Beaten, it staggers and collapses; archivista_end plays and it is gone for good.
 
-enum State { GLIDE, WARM, CONE, RAISE, STAMP, STUCK, SCAN, BAR }
+enum State { GLIDE, WARM, CONE, RAISE, STAMP, STUCK, SCAN, BAR, DAZZLED }
 
 const HALF_H := 28.0
 const GLIDE := 46.0
@@ -23,6 +25,9 @@ const WARM := 0.85
 const CONE := 0.8
 const CONE_REACH := 175.0
 const CONE_HALF := 0.2  ## half the cone's opening, rad
+const GLARE_DAMAGE := 2
+const DAZZLED := 1.8
+const GLARE := 0.3  ## the light seen going back into the lens, s
 const LENS := Vector2(9, -24)  ## from the origin, facing right
 const RAISE := 0.7
 const STAMP := 0.2
@@ -119,6 +124,9 @@ func _fight(dt: float, player: Player) -> void:
 			_cone(player)
 			if _state_t <= 0.0:
 				_back(quick)
+		State.DAZZLED:
+			if _state_t <= 0.0:
+				_back(quick)
 		State.RAISE:
 			_face(player)
 			if absf(player.global_position.x - global_position.x) > STAMP_REACH * 0.7:
@@ -179,6 +187,10 @@ func _cone(player: Player) -> void:
 	if absf(d.y - u * tan(_cone_aim)) > u * tan(CONE_HALF) + 8.0:
 		return
 	_cone_done = true
+	if player.parries(global_position):
+		_go(State.DAZZLED, DAZZLED)
+		hit(GLARE_DAMAGE, player.global_position)
+		return
 	player.hurt(1, global_position)
 	_stamp_overdrive()
 
@@ -290,6 +302,9 @@ func _draw() -> void:
 				# the lens at any angle, and the cone pose (A2) has a wedge of its own.
 				sheet = c if c and fmod(_t, 0.24) < 0.12 else b
 				f = 2
+			State.DAZZLED:  # B4: staggering
+				sheet = b
+				f = 4
 			State.RAISE:
 				sheet = b
 				f = 3
@@ -330,6 +345,8 @@ func _draw_light(on: CanvasItem) -> void:
 		return
 	if state == State.CONE:
 		_draw_cone(on, Art.tex("arch_cone_a" if fmod(_t, 0.1) < 0.05 else "arch_cone_b"), 1.0, true)
+	elif state == State.DAZZLED and _state_t > DAZZLED - GLARE:
+		_draw_glare(on)
 	elif state == State.WARM:
 		_draw_laser(on)
 		if _state_t < 0.35 and fmod(_t, 0.12) < 0.06:
@@ -348,6 +365,20 @@ func _draw_cone(on: CanvasItem, cone: Texture2D, alpha: float, spot: bool) -> vo
 	on.draw_set_transform(Vector2.ZERO)
 	if spot:
 		_spot = _first_solid(lens, reach)
+
+
+## The parried cone: the same painting turned round, from Elia's fist into the lens.
+func _draw_glare(on: CanvasItem) -> void:
+	var cone := Art.tex("arch_cone_a" if fmod(_t, 0.1) < 0.05 else "arch_cone_b")
+	var player := get_tree().get_first_node_in_group("player") as Player
+	if cone == null or player == null:
+		return
+	var fist := to_local(player.global_position + Vector2(Player.FIST.x * player.facing, Player.FIST.y))
+	var way := _lens() - fist
+	var tall := maxf(2.0 * way.length() * tan(CONE_HALF), 12.0)
+	on.draw_set_transform(fist, way.angle())
+	on.draw_texture_rect(cone, Rect2(Vector2(0, -tall * 0.5), Vector2(way.length(), tall)), false, Color(CONE_GAIN, CONE_GAIN, CONE_GAIN))
+	on.draw_set_transform(Vector2.ZERO)
 
 
 ## Where the middle of the light first meets the floor or a wall, local; INF if nowhere.

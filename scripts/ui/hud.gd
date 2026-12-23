@@ -19,7 +19,7 @@ const MAP_CELL := Vector2(18, 10)
 const CLINICAL_SHADER := preload("res://shaders/hud_clinical.gdshader")
 const VOICE_STEP := 6  ## characters typed per syllable of FIRMWARE
 const GOLD_FADE := 0.6  ## s for the gold to leave the HUD or come back
-const HELP_TEXT := "A/D o frecce · muovi        Spazio · salta (giù+Spazio scende dalle passerelle)\nJ / X · attacca (in aria, giù+J: pogo)        K / Shift · scatto dorato (dopo l'innesto)\nL / Q · Neural Overdrive        E · interagisci        tieni R · ripara (10 frammenti)\nU · filo d'oro (dopo l'innesto)        Esc / P · pausa        F1 / Tab · chiudi aiuto"
+const HELP_TEXT := "A/D o frecce · muovi        Spazio · salta (giù+Spazio scende dalle passerelle)\nJ / X · attacca (in aria, giù+J: pogo)        K / Shift · scatto dorato (dopo l'innesto)\nL / Q · Neural Overdrive        E · interagisci        tieni R · ripara (10 frammenti)\nU · filo d'oro (dopo l'innesto)        I · pistola a resina (consuma overclock)\ntieni J e lascia · osteotomo, colpo forte che apre i muri crepati\nO · parata dei coni di luce (Sintonizzatore)        J nello scatto o subito dopo · contrattacco (Innesco)\nEsc / P · pausa        F1 / Tab · chiudi aiuto"
 
 var player: Player
 var root: Control
@@ -389,6 +389,21 @@ func _draw_status(c: Control) -> void:
 		c.draw_colored_polygon(PackedVector2Array([g + Vector2(-4, 1), g + Vector2(0, -7), g + Vector2(4, 1)]), rc)
 	if has_gun:
 		_ptext(c, Vector2(gun.get_center().x, gun.end.y + 10), "I", Palette.TEXT_DIM, 1)
+	# Later grafts, in the order they are met, each shown only once it is owned (the
+	# Saldatura completa is the longer Integrity bar): the glove, dark until it has
+	# recharged, the parry and the counter-blow, hot while it is ready to land.
+	var x := gun.end.x + 6.0
+	for g: Array in [["glove", "ui_glove", ""], ["tuner", "ui_tuner", "O"], ["trench", "ui_trench", "J"]]:
+		if not GameState.has_ability(g[0]):
+			continue
+		var r := Rect2(x, 45, 22, 22)
+		var lit: bool = g[0] != "glove" or player == null or player.glove_cd <= 0.0
+		_slot(c, r, lit, g[0] == "trench" and player != null and player.trench_t > 0.0)
+		# The glove and the fist are painted in black rubber: lifted to read on the dark slot.
+		var gain := 1.0 if g[0] == "tuner" else 2.4
+		_icon(c, g[1], r.grow(-2.0), Color(gain, gain, gain) if lit else Color(0.8, 0.8, 0.8))
+		_ptext(c, Vector2(r.get_center().x, r.end.y + 10), g[2], Palette.TEXT_DIM, 1)
+		x = r.end.x + 6.0
 
 
 ## Top-right: grid minimap of visited rooms and the current area's name.

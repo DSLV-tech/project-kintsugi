@@ -164,7 +164,7 @@ class Glob extends Area2D:
 
 	func _on_body(body: Node2D) -> void:
 		if body is Player:
-			body.hurt(1, global_position)
+			body.corrode(1, global_position)
 			queue_free()
 
 	func _draw() -> void:
@@ -234,7 +234,7 @@ class Puddle extends Area2D:
 			return
 		for b in get_overlapping_bodies():
 			if b is Player:
-				b.hurt(1, global_position)
+				b.corrode(1, global_position)
 		queue_redraw()
 
 	func _draw() -> void:
