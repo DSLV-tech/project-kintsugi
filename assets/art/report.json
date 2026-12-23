@@ -741,5 +741,23 @@
    60
   ],
   "frames": 6
+ },
+ "ending_gold": {
+  "size": [
+   1280,
+   720
+  ]
+ },
+ "ending_white": {
+  "size": [
+   1280,
+   720
+  ]
+ },
+ "ending_crack": {
+  "size": [
+   1280,
+   720
+  ]
  }
 }

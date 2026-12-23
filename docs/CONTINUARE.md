@@ -513,7 +513,7 @@ Immagini di riferimento: `docs/stanze_nuove.png`, `docs/officina.png`, `docs/for
   - **Corsia dei Letti** (`corsia`): i letti sono passerelle basse, due cani da traccia e un gatto dal firmware rotto, memoria 12 sopra i letti;
   - **Ala di Rianimazione** (`rianimazione`): un gatto dal firmware rotto (prima era senza nemici). Entrando parte `reanimation_wing` (il «No.», FIRMWARE passa a `SUSPENDED`); sull'altare il **Coro neurale** (`chorus`, dialogo `overdrive_upgrade`); memoria 13 in cima.
 - **Coro neurale:** l'Overdrive consuma la metà (10 al secondo invece di 20). Nient'altro, per ora.
-- **Fine della vertical slice** spostata da `cantore_end` alla Sala Operatoria (`slice_end`).
+- Il gioco finisce nella Sala Operatoria (vedi «Scelta finale e finali»).
 - **Fondali Gemini** (`bg_varco`, `bg_corsia`, `bg_rianimazione`): finestra della guardiola, monitor di sorveglianza e strisce di pericolo; cinque testate dei letti con tende strappate; il monitor con la linea piatta e la firma cancellata, tra due defibrillatori (dal pavimento resta sopra l'inquadratura: si vede salendo verso la memoria 13). Prompt in art-prompts.md.
 - **Non fatto:** musica dell'Ala, Chiodo sdraiato accanto al primo letto, la voce di FIRMWARE e lo spegnimento dei telegraph dorati dopo il «No.».
 - **Test:** `tests/ala_test.tscn`.
@@ -531,7 +531,7 @@ Dall'Ala di Rianimazione (porta 2, aperta quando si prende il Coro neurale) otto
 | Sala di Collaudo | `collaudo` | arena dell'ultimo modello dell'Aurea (`M`), due cani e un Rigetto corazzato, frammento |
 | Atrio del Reparto Bianco | `atrio_bianco` | `white_ward`: l'oro sparisce dall'HUD, FIRMWARE rifiuta il comando; culla, memoria 15; un cane e un Custode |
 | La Soglia | `soglia` | Reparto Bianco; due cani, un gatto dal firmware rotto, un Custode, frammento (il filtro sensoriale vero non è fatto) |
-| Sala Operatoria Centrale | `sala_operatoria` | Reparto Bianco; Valli (`I`), poi `slice_end`; memoria 16; la scelta finale e i finali **non fatti** |
+| Sala Operatoria Centrale | `sala_operatoria` | Reparto Bianco; Valli (`I`), poi la scelta finale e i finali; memoria 16 |
 
 - **Fondali Gemini** per tutte e otto (`bg_settori` … `bg_sala_operatoria`, prompt in art-prompts.md), con luci e nebbia. Le piastrelle dei blocchi restano quelle in cemento di sempre, anche nel Reparto Bianco.
 - I dialoghi `MORETTI` e `BRANDO` usano il nome com'è (nessun colore proprio nell'HUD).
@@ -548,10 +548,21 @@ Dall'Ala di Rianimazione (porta 2, aperta quando si prende il Coro neurale) otto
   - **sbarre:** una riga a puntini (0,6 s), poi la sbarra dal bisturi al muro. Bassa (6 px) si salta, alta (46 px) passa sopra Elia a terra. Arrabbiato, una bassa e una alta di seguito.
   - Battute nuove `archivista_intro`, `archivista_end` (anche in script.md). Moretti in `brando_meet` dice già che l'Archivista è offline.
 - **Ultimo modello dell'Aurea** (`M`, `collaudo`, 18 punti). Copia Elia senza ritardo: salta quando salta lui; un colpo di fronte trova la guardia e il contropugno arriva subito. Si gira in ritardo (0,45 s): passandogli attraverso con lo scatto gli si arriva alle spalle, e da dietro i colpi entrano; entrano anche durante i suoi preavvisi e dopo pugno e scatto. Mosse sue: pugno (pugno indietro, poi affondo), scatto attraverso la sala, due proiettili (`Bolt`) dalle torrette. A metà vita il **botto di Brando** spegne le torrette per sempre (scossa, avviso «Il botto di Brando: torrette fuori uso»). Battute `last_model_intro` (più una riga di FIRMWARE su come colpirlo) e `last_model_end` da script.md.
-- **Valli, Soggetto Zero** (`I`, `sala_operatoria`, 26 punti). Nel Reparto Bianco niente oro sull'HUD, quindi ogni preavviso ha un suono suo (`creak`, `pressure`, `growl`). Spazzata dei bisturi davanti a lei fino a 62 px (alle spalle manca: durante il preavviso non si gira); resina nera, tre gocce ad arco (`Valli.ResinGlob`), cinque nella seconda fase; affondo a braccia avanti, poi resta ferma 0,9 s. A metà vita la lacca si spacca (`boss_phase2`): barcolla, poi tutto è più rapido e dopo ogni affondo segue una spazzata. Battute `boss_intro`, `boss_phase2`, `boss_defeat` da script.md; finito il dialogo della sconfitta parte `slice_end` (la stanza non lo fa più all'ingresso).
+- **Valli, Soggetto Zero** (`I`, `sala_operatoria`, 26 punti). Nel Reparto Bianco niente oro sull'HUD, quindi ogni preavviso ha un suono suo (`creak`, `pressure`, `growl`). Spazzata dei bisturi davanti a lei fino a 62 px (alle spalle manca: durante il preavviso non si gira); resina nera, tre gocce ad arco (`Valli.ResinGlob`), cinque nella seconda fase; affondo a braccia avanti, poi resta ferma 0,9 s. A metà vita la lacca si spacca (`boss_phase2`): barcolla, poi tutto è più rapido e dopo ogni affondo segue una spazzata. Battute `boss_intro`, `boss_phase2`, `boss_defeat` da script.md; finito il dialogo della sconfitta resta in ginocchio per la scelta finale.
 - **Valori da far provare all'autore:** punti vita, tempi di preavviso, portata di cono e spazzata, quanto è severo il contropugno dell'ultimo modello.
-- **Non fatti:** la scelta finale e i finali, suoni propri dei tre boss, il Sintonizzatore di soglia (parata dei coni) e l'Innesco di trincea.
+- **Non fatti:** suoni propri dei tre boss, il Sintonizzatore di soglia (parata dei coni) e l'Innesco di trincea.
 - **Test:** `tests/bosses_test.tscn` (senza finestra, anche Eco-0) e `tests/bosses_capture.tscn` (con finestra, `user://bosses`). `atti_test` controlla che i tre boss siano nelle loro stanze.
+
+## Scelta finale e finali
+
+- **Valli resta in ginocchio** dopo `boss_defeat`, anche quando la stanza si ricarica (`Valli.kneeling`): vicino a lei `[E] Ascolta Valli`. Così si può ancora prendere la memoria 16 o tornare da Eco-0 prima di scegliere.
+- **`Ending`** (`scripts/ui/ending.gd`, avviato da `main.gd`): `final_choice`, le due risposte (sorde per 0,6 s, per non rispondere saltando le battute), battute del finale, immagine a tutto schermo, nome del finale, poi il titolo.
+- **Quale finale** (`Ending.pick`): `Ripristino` → Bianco. `Tenere le crepe` → Crepa se Elia non si è mai riparato, altrimenti Oro con almeno 12 memorie, altrimenti Bianco. Il numero di memorie non si mostra mai.
+- **Condizione della Crepa:** «mai usare la saldatura d'oro» vuol dire mai riparare l'Integrità con [R] (`first_repair` non letto). L'innesto omonimo, lo scatto, è obbligatorio, quindi non poteva essere la condizione.
+- **Salvataggio:** si salva prima della scelta. Continua riporta alla culla dell'Atrio con Valli in ginocchio, e gli altri finali restano raggiungibili.
+- **Immagini Gemini** `ending_gold`, `ending_white`, `ending_crack` (prompt in art-prompts.md); con tutti i colori (`all_colors`), perché con la tavolozza da 64 l'oro diventa marrone.
+- **Non fatti:** musica e suoni propri dei finali, titoli di coda.
+- **Test:** `tests/endings_test.tscn`; con finestra e `-- --capture` salva le immagini in `user://endings`.
 
 ## Eco-0 e i nemici nelle stanze che non ne avevano
 

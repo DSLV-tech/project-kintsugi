@@ -1638,8 +1638,8 @@ const ROOMS := {
 		"map": [-12.2, 0.0],
 		"layout": SALA_OPERATORIA,
 		"white_ward": true,  # the gold leaves the HUD; FIRMWARE in WHITE_WARD mode
-		# Valli ('I'): boss_intro, boss_phase2, boss_defeat, then slice_end (the final
-		# choice and the endings are not built yet).
+		# Valli ('I'): boss_intro, boss_phase2, boss_defeat; then she kneels, and her last offer
+		# (final_choice) leads to the Ending.
 		"memory": 16,
 		"doors": {"1": ["soglia", "2"]},
 		"tip": "",
@@ -1910,8 +1910,26 @@ const DIALOGUES := {
 		["ECO", "Perché?"],
 		["FIRMWARE", "L'ospite è composto anche dalle fratture. Rimuoverle non è preservarlo."],
 	],
-	"slice_end": [
-		["SISTEMA", "Fine della vertical slice di Project Kintsugi. Grazie per aver giocato."],
+	"final_choice": [
+		["VALLI", "Ultima offerta. Il ripristino è pronto. Esci intero. Esci senza ricordare l'acqua."],
+		["FIRMWARE", "Decisione fuori dai miei parametri. Per la prima volta, chiedo: cosa vuoi fare?"],
+	],
+	"ending_gold": [
+		["FIRMWARE", "Io resto. Se l'ospite... se Elia è d'accordo."],
+		["ELIA", "Resta."],
+		["SISTEMA", "Obiettivo secondario definito: tornare a casa."],
+	],
+	"ending_gold_card": [
+		["NORA", "Sei lento."],
+		["ELIA", "Lo so."],
+	],
+	"ending_white": [
+		["SISTEMA", "Memoria residua: 0%. Ospite stabile."],
+		["FIRMWARE", "Obiettivo primario completato. Obiettivo secondario: non definito."],
+	],
+	"ending_crack": [
+		["FIRMWARE", "Integrità: zero. Impossibile preservare l'ospite."],
+		["ECO", "Va bene. Raccoglieteli tutti."],
 	],
 	"memory_14": [
 		["ECO", "Avevo paura di uscire. Anche prima."],

@@ -579,7 +579,7 @@ VALLI: Volevo solo che nessuno si svegliasse più con quel freddo.
 ECO: Lo so. Anch'io avevo freddo.
 ```
 
-### Scelta finale (`final_choice`)
+### Scelta finale (`final_choice`) ✅
 
 ```
 VALLI: Ultima offerta. Il ripristino è pronto. Esci intero. Esci senza ricordare l'acqua.
@@ -588,7 +588,7 @@ FIRMWARE: Decisione fuori dai miei parametri. Per la prima volta, chiedo: cosa v
 
 Scelte: `Ripristino` · `Tenere le crepe`
 
-## Finali
+## Finali ✅
 
 ### Oro — `Tenere le crepe` con almeno 12 memorie (`ending_gold`)
 
@@ -617,7 +617,7 @@ FIRMWARE: Obiettivo primario completato. Obiettivo secondario: non definito.
 
 ### Crepa — segreto (`ending_crack`)
 
-Condizione: arrivare al boss senza aver mai usato la saldatura d'oro.
+Condizione: `Tenere le crepe` senza essersi mai riparato con l'oro ([R]). Vale più del numero di memorie.
 
 ```
 FIRMWARE: Integrità: zero. Impossibile preservare l'ospite.

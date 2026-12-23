@@ -3,6 +3,8 @@ extends CanvasLayer
 ## HUD: Integrity shards, Overclock bar, fragment counter, room minimap,
 ## contextual prompts, toasts, dialogue box (pauses the game) and fades.
 
+signal dialogue_closed
+
 const SPEAKERS := {
 	"FIRMWARE": ["FIRMWARE", Palette.FIRMWARE],
 	"ECO": ["ECO", Palette.ECO],
@@ -249,6 +251,7 @@ func _close_dialogue() -> void:
 	dialog_box.visible = false
 	get_tree().paused = false
 	GameState.lock_input(0.15)
+	dialogue_closed.emit()
 
 
 # --- Drawing --------------------------------------------------------------------

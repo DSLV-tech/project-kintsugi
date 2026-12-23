@@ -67,6 +67,7 @@ func _ready() -> void:
 	player.died.connect(_on_player_died)
 	GameState.shake_requested.connect(func(a: float) -> void: _trauma = minf(_trauma + a, 1.0))
 	GameState.overdrive_changed.connect(_on_overdrive)
+	GameState.final_choice_reached.connect(_on_final_choice)
 	GameState.integrity_changed.connect(_on_integrity)
 	GameState.overload.connect(func() -> void: _glitch(1.0))
 	_last_integrity = GameState.integrity
@@ -121,6 +122,20 @@ func _quit_to_title() -> void:
 	get_tree().paused = false
 	GameState.reset_run()
 	get_tree().reload_current_scene()
+
+
+## The end of the game. Saved first: Continua leads back to Valli, still kneeling,
+## for another answer.
+func _on_final_choice() -> void:
+	if _busy or player.dead:
+		return
+	_busy = true
+	GameState.save_game()
+	var ending := Ending.new()
+	ending.hud = hud
+	add_child(ending)
+	await ending.finished
+	_quit_to_title()
 
 
 func _process(delta: float) -> void:

@@ -430,8 +430,9 @@ func _spawn_entities() -> void:
 					if not GameState.memories_read.has("last_model_end"):  # beaten, it is gone for good
 						_place_enemy(UltimoModello.new(), _feet(x, y) - Vector2(0, UltimoModello.HALF_H))
 				"I":
-					if not GameState.memories_read.has("boss_defeat"):  # beaten, she is gone for good
-						_place_enemy(Valli.new(), _feet(x, y) - Vector2(0, Valli.HALF_H))
+					var valli := Valli.new()
+					valli.kneeling = GameState.memories_read.has("boss_defeat")  # until the final choice
+					_place_enemy(valli, _feet(x, y) - Vector2(0, Valli.HALF_H))
 				"E":
 					if not GameState.memories_read.has("eco_zero_end"):  # beaten, it is gone for good
 						_place_enemy(EcoZero.new(), _feet(x, y) - Vector2(0, EcoZero.HALF_H))

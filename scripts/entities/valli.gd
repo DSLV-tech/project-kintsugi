@@ -11,7 +11,8 @@ extends Boss
 ##   forward, past where he was; after it she stands open for RECOVER.
 ## At half health the white lacquer cracks (boss_phase2): she staggers, then
 ## everything is quicker, more resin, and a sweep follows every lunge.
-## Beaten, she kneels; boss_defeat plays, then the end of the slice (slice_end).
+## Beaten, she kneels and boss_defeat plays. She stays there, also when the room
+## reloads (`kneeling`), and going to her gives her last offer: the Ending.
 
 enum State { WALK, UNFOLD, SWEEP, AIM, SPRAY, COIL, LUNGE, RECOVER, CRACK }
 
@@ -31,6 +32,7 @@ const LUNGE := 260.0
 const LUNGE_RUN := 170.0
 const RECOVER := 0.9
 const CRACK := 1.0
+const KNEEL := 1.4  ## after the last blow she is down, s
 const RESIN := Color("15121a")
 const RESIN_HI := Color("4a3f55")
 
@@ -40,6 +42,8 @@ var _turn := 0
 var _lunge_from := 0.0
 var _hit_done := false
 var _phase_two := false
+var kneeling := false  ## beaten on an earlier visit: set before she enters the room
+var _offer: Offer
 
 
 func _init() -> void:
@@ -57,6 +61,12 @@ func _setup() -> void:
 	super._setup()
 	drop = 40
 	add_child(Fx.make_light(Color(0.95, 0.97, 1.0), 0.35, 0.45))
+	if kneeling:
+		_dead = true
+		_beaten_t = KNEEL
+		remove_from_group("enemy")
+		collision_layer = 0
+		contact.monitoring = false
 
 
 func _on_notice() -> void:
@@ -65,9 +75,10 @@ func _on_notice() -> void:
 
 func _physics_process(delta: float) -> void:
 	super._physics_process(delta)
-	# Once boss_defeat is over (the dialogue pauses the tree), the slice ends.
-	if _beaten_t > 1.4:
-		GameState.story_beat("slice_end")
+	if _beaten_t >= KNEEL and _offer == null:
+		_offer = Offer.new()
+		_offer.position.y = HALF_H
+		add_child(_offer)
 
 
 func _fight(dt: float, player: Player) -> void:
@@ -232,6 +243,15 @@ func _draw() -> void:
 					sheet = b if int(_t * 1.5) % 2 == 1 else a
 	# Cracked, the black resin under the lacquer shows through in a slow pulse.
 	_draw_pose(sheet, f, Vector2(0, HALF_H + Art.FLOOR_SINK), Color(0.55, 0.5, 0.62))
+
+
+## Kneeling, she can be heard out: her last offer.
+class Offer extends Interactable:
+	func _setup() -> void:
+		prompt_text = "Ascolta Valli"
+
+	func interact(_player: Player) -> void:
+		GameState.final_choice_reached.emit()
 
 
 ## A glob of black resin in flight: it hurts Elia on contact and sets where it lands.

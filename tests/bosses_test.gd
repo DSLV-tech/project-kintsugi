@@ -9,7 +9,7 @@ extends Node
 ##   half health the turrets go dark;
 ## - Valli (sala_operatoria): boss_intro; the sweep hurts in front, not behind her; the
 ##   resin globs fly; at half health the lacquer cracks (boss_phase2); beaten,
-##   boss_defeat then slice_end;
+##   boss_defeat, then she kneels and can be heard out (the endings: endings_test);
 ## - Eco-0 (scarti): the Officina's door stays shut until all the memories are found;
 ##   the echo melts, then walks Elia's own path a second late; his blow comes back and
 ##   hurts him where he stood; his dash comes back with resin drops on the floor.
@@ -319,14 +319,14 @@ func _valli() -> void:
 	await _until(func() -> bool: return get_tree().paused, 120)
 	_check(GameState.memories_read.has("boss_defeat"), "beaten, boss_defeat plays")
 	await _close_dialogue()
-	var ended: bool = await _until(func() -> bool: return GameState.memories_read.has("slice_end"), 200)
-	_check(ended, "then the slice ends (slice_end)")
-	await _close_dialogue()
+	var kneels: bool = await _until(func() -> bool: return v._offer != null, 200)
+	_check(kneels, "then she kneels and can be heard out")
 	await _steps(30)
 	_check(_of(Shutter).all(func(s: Shutter) -> bool: return not s.shut), "the door opens again")
 	main._load_room("sala_operatoria", "P", false)
 	await _steps(10)
-	_check(_of(Valli).is_empty(), "she is gone for good when the room reloads")
+	_check(_of(Valli).size() == 1 and not _of(Valli)[0].boss_active() and _of(Valli)[0]._offer != null,
+		"when the room reloads she still kneels, beaten")
 
 
 func _eco_zero() -> void:

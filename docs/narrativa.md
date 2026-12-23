@@ -362,11 +362,11 @@ specchio di Elia: un modo sbagliato di essere riparati.
 
 - **Oro (finale vero, ≥ 12 memorie di ECO):** Elia rifiuta. FIRMWARE, per la prima volta, dice
   "io" e chiede il permesso di restare. In superficie c'è la bottega, mezza allagata. Nora sul
-  primo gradino delle scale.
-- **Bianco (< 12 memorie):** Elia accetta il ripristino. Esce perfetto, silenzioso, obbediente.
+  terzo gradino delle scale.
+- **Bianco (ripristino, oppure < 12 memorie):** Elia torna intero. Esce perfetto, silenzioso, obbediente.
   Supera Nora sulle scale senza riconoscerla. FIRMWARE: "Obiettivo primario completato.
   Obiettivo secondario: non definito."
-- **Crepa (segreto, arrivare al boss senza mai usare la saldatura d'oro):** Elia si rompe del tutto e i
+- **Crepa (segreto, tenere le crepe senza essersi mai riparato con l'oro):** Elia si rompe del tutto e i
   frammenti vengono raccolti da Nora, che li salda nella bottega. Ultimo frame: una tazza con
   una crepa d'oro a forma di X.
 

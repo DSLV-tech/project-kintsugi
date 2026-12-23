@@ -153,6 +153,51 @@ haired man in a charcoal suit, stands with his back to us in front of the monito
 his pocket. Cold blue light, deep shadows. No text, no labels.
 ```
 
+### Immagini dei finali (`ending_gold`, `ending_white`, `ending_crack`)
+
+**Oro**: chat nuova, allegato `intro.png`.
+
+```text
+Generate an image, 16:9, a story card for my game in exactly the same pixel art style, palette
+depth and layout as the attached card: the painting is a wide band with plain near-black bars above
+and below, the bottom bar taller. Scene: dawn after a flood, outside a small old ceramics repair
+shop in a sunken Italian coastal town, street half under still water reflecting a pale gold and pink
+sky. On the right, worn stone steps climb to the shop door with a small brass bell above it; on the
+third step sits a woman in her thirties, dark hair tied back, work apron, looking up at the man. On
+the left, seen from behind, the man of the attached card, standing in the shallow water, black hair,
+dark t-shirt, torn trousers, thin glowing gold cracks on his arms and neck, a scruffy grey dog with
+one gold seam beside him. Repaired bowls with gold seams in the shop window. Quiet, tender. No text,
+no letters.
+```
+
+Poi, in una chat nuova con quell'immagine allegata, il cane come Chiodo:
+
+```text
+Edit this image: change only the dog. Make it a lean, short-haired, dark brown mongrel with pointed
+half-folded ears, a longer muzzle and a few thin gold seams on its flank. Keep everything else
+identical.
+```
+
+**Bianco**, stessa chat:
+
+```text
+Edit this image into another card: same street, shop, woman on the steps and dark bars. Remove the
+dog. Cold white overcast light, grey water, no gold anywhere. The man now wears plain white clothes,
+has smooth porcelain-white skin with no cracks, and walks past the steps toward the right, in
+profile, looking straight ahead, not noticing her.
+```
+
+**Crepa**, stessa chat:
+
+```text
+Generate a new image, 16:9, a third card in the same pixel art style with the same plain dark bars
+above and below. Scene: inside the ceramics repair shop, close view of a worn wooden workbench at
+night, one warm lamp. The hands and forearms of the same woman, sleeves rolled up, no face visible,
+mend a porcelain cup that was broken into many pieces: with a fine brush she lays bright gold along a
+crack shaped like an X on the cup. Some shards still wait on a cloth, beside a small dish of gold.
+Behind, dark shelves and a window with rain. Quiet, sorrowful, tender. No text.
+```
+
 ### Nemico: androide dell'Aurea (primo modello)
 
 Chat nuova, allegato `reject.png` come riferimento di stile, scala e sfondo (come il Lavandaio).

@@ -224,6 +224,11 @@ MANIFEST = {
     "bg_quadro": ("bg_quadro.png", "background", {}),
     "title": ("title.png", "background", {}),
     "intro": ("intro.png", "background", {}),
+    # The endings' cards (Ending), full screen like the intro. Warm walls and wood
+    # everywhere: in a limited palette the gold seams turn brown, so they keep all colours.
+    "ending_gold": ("ending_gold.png", "background", {"all_colors": True}),
+    "ending_white": ("ending_white.png", "background", {"all_colors": True}),
+    "ending_crack": ("ending_crack.png", "background", {"all_colors": True}),
 }
 
 
@@ -722,7 +727,9 @@ def make_background(name: str, src: Image.Image, opts: dict) -> dict:
     img = img.resize((round(img.width * s), round(img.height * s)), Image.BOX)
     x, y = (img.width - w) // 2, (img.height - h) // 2
     img = img.crop((x, y, x + w, y + h))
-    Image.fromarray(quantize(np.asarray(img), 64)).save(OUT / f"{name}.png")
+    if not opts.get("all_colors"):
+        img = Image.fromarray(quantize(np.asarray(img), 64))
+    img.save(OUT / f"{name}.png")
     return {"size": [w, h]}
 
 
