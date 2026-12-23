@@ -259,6 +259,19 @@ Nel gioco, prima di ECO, una riga SISTEMA spiega il tasto: «Pistola a resina: I
 consuma overclock; colpire i nemici lo ricarica. Sul muro la goccia fa un gradino per pochi
 secondi, sul nemico lo blocca.»
 
+### Innesto — Guanto d'acido (`lavandaio_end`)
+
+Il Lavandaio Capo, sconfitto nella Vasca di Bonifica, lascia il suo neutralizzatore.
+
+```
+FIRMWARE: Unità di bonifica ferma. Serbatoi d'acido scarichi.
+ECO: Voleva che non restasse niente. Nemmeno le crepe.
+FIRMWARE: Le crepe sono dati. Conservate.
+SISTEMA: INNESTO ACQUISITO — GUANTO D'ACIDO
+FIRMWARE: Neutralizzatore recuperato dall'unità. Il guanto assorbe una bruciatura d'acido o di resina nera, poi si ricarica.
+ECO: Serviva a cancellare. Adesso serve a restare.
+```
+
 ### Recinto — il gorilla Kintsugi (`gorilla_intro`, `gorilla_end`)
 
 Proposta, già nel gioco. `gorilla_intro` quando Elia si avvicina:
@@ -430,6 +443,28 @@ FIRMWARE: Trasmissione in tempo reale. Origine: piani alti. L'Istituto è operat
 ECO: Non hanno mai chiuso. Hanno solo chiuso sotto.
 ```
 
+### Innesto — Sintonizzatore di soglia (`tuner_unlock`)
+
+Altare in fondo ai Settori di Servizio.
+
+```
+SISTEMA: INNESTO ACQUISITO — SINTONIZZATORE DI SOGLIA
+FIRMWARE: Filamento accordato sui sensori ottici dell'Istituto. La luce ricevuta può tornare alla sorgente.
+SISTEMA: Parata: O, rivolto verso la luce, nell'istante in cui il cono si accende. Il cono torna indietro e acceca chi lo proietta.
+ECO: Mi hanno guardato per nove anni. Adesso guardo io.
+```
+
+### Innesto — Innesco di trincea (`trench_unlock`)
+
+Altare nell'Avamposto di Brando: un pezzo da mercenario, rimasto lì.
+
+```
+SISTEMA: INNESTO ACQUISITO — INNESCO DI TRINCEA
+FIRMWARE: Percussore militare, adattabile al polso. Proprietario precedente: Soggetto 13.
+SISTEMA: Contrattacco: premi J durante lo scatto o subito dopo. Il colpo arriva più lontano e fa il doppio del danno.
+ECO: Prima si passa. Poi ci si gira. Qualcuno l'ha imparato a sue spese.
+```
+
 ### Avamposto di Brando (`brando_note`)
 
 `[CARD]` — un rifugio improvvisato: munizioni, vecchie cariche disinnescate, un terminale
@@ -539,7 +574,12 @@ Sconfitto (`last_model_end`):
 ```
 FIRMWARE: Unità avversaria inattiva. Nessuna memoria residua da archiviare.
 MORETTI: ...Trasmissione chiusa.
+SISTEMA: INNESTO ACQUISITO — SALDATURA COMPLETA
+FIRMWARE: Leghe dell'unità compatibili. Ultima frattura colmata. Integrità strutturale: 6 schegge su 6.
+ECO: Lui non aveva crepe. Io le ho tutte, e tengono.
 ```
+
+Le ultime tre righe sono l'innesto **Saldatura completa**: la scheggia in più dopo il «5 su 5» dell'intro.
 
 ## Atto V — Lacca e resina
 

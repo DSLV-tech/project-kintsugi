@@ -2,7 +2,7 @@ class_name Altar
 extends Interactable
 ## Graft altar: grants the ability its room names ("graft" in RoomsData): the
 ## golden weld (dash) that opens arc barriers, the Filo d'oro (grapple), the pistola a resina (resin),
-## the osteotomo (chisel) or the Coro neurale (chorus: the Overdrive drains at half the rate).
+## the osteotomo (chisel), the Sintonizzatore di soglia (tuner), the Innesco di trincea (trench) or the Coro neurale (chorus: the Overdrive drains at half the rate).
 
 ## ability -> [prompt, dialogue played on taking it]
 const GRAFTS := {
@@ -10,6 +10,8 @@ const GRAFTS := {
 	"grapple": ["Filo d'oro", "grapple_unlock"],
 	"resin": ["Pistola a resina", "resin_unlock"],
 	"chisel": ["Osteotomo", "chisel_unlock"],
+	"tuner": ["Sintonizzatore di soglia", "tuner_unlock"],
+	"trench": ["Innesco di trincea", "trench_unlock"],
 	"chorus": ["Coro neurale", "overdrive_upgrade"],
 }
 

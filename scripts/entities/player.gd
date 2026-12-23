@@ -66,6 +66,16 @@ const RESIN_POSE := 0.14
 const CHARGE_TIME := 0.45
 const HEAVY_DAMAGE := 3
 const HEAVY_REACH := Vector2(44, 22)
+## Innesco di trincea: attack pressed during the dash, or within TRENCH_TIME s after
+## it, is a counter-blow: TRENCH_DAMAGE, with the osteotomo's reach.
+const TRENCH_TIME := 0.3
+const TRENCH_DAMAGE := 2
+## Sintonizzatore di soglia: for PARRY_TIME s after the key, a cone of light that
+## catches him from the front goes back to its source (parries).
+const PARRY_TIME := 0.35
+const PARRY_COOLDOWN := 0.6
+## Guanto d'acido: it takes one acid burn in his place, then recharges this long, s (corrode).
+const GLOVE_RECHARGE := 6.0
 
 var room: Room
 var facing := 1
@@ -86,6 +96,12 @@ var resin_cd := 0.0
 var _resin_pose := 0.0
 var charge_t := 0.0  ## how long attack has been held, with the osteotomo
 var heavy := false  ## the strike under way is the charged one
+var counter := false  ## the strike under way is the Innesco di trincea's
+var trench_t := 0.0  ## a blow within this is a counter-blow, s left
+var _trench_queued := false  ## attack pressed during the dash
+var parry_t := 0.0
+var _parry_cd := 0.0
+var glove_cd := 0.0
 var anchor: Anchor = null  ## the ring the wire holds
 var rope_len := 0.0
 var _target: Node2D = null  ## what the wire would catch now: an Anchor or an Enemy
@@ -232,6 +248,8 @@ func _physics_process(delta: float) -> void:
 		_charge(delta)
 		if Input.is_action_just_pressed("resin"):
 			_try_resin()
+		if Input.is_action_just_pressed("parry"):
+			_try_parry()
 		if Input.is_action_just_pressed("overdrive"):
 			GameState.toggle_overdrive()
 		if Input.is_action_just_pressed("interact") and interactable:
@@ -336,6 +354,10 @@ func _tick(delta: float) -> void:
 	attack_t -= delta
 	resin_cd -= delta
 	_resin_pose -= delta
+	trench_t -= delta
+	parry_t -= delta
+	_parry_cd -= delta
+	glove_cd -= delta
 	_lash_t -= delta
 	_stroke_cd -= delta
 	invuln_t -= delta
@@ -372,6 +394,8 @@ func _try_dash(dir: float) -> void:
 	_release(false)
 	dashing = true
 	dash_t = DASH_TIME
+	parry_t = 0.0
+	_trench_queued = false
 	set_collision_mask_value(4, false)
 	_squash = Vector2(1.3, 0.75)
 	Sfx.play("dash")
@@ -383,6 +407,11 @@ func _end_dash() -> void:
 	set_collision_mask_value(4, true)
 	dash_cd = DASH_COOLDOWN
 	velocity.x = facing * RUN_SPEED
+	if GameState.has_ability("trench"):
+		trench_t = TRENCH_TIME
+		if _trench_queued:
+			_trench_queued = false
+			_try_attack()
 
 
 func _inside_barrier() -> bool:
@@ -577,8 +606,14 @@ func _release(jump: bool) -> void:
 
 
 func _try_attack() -> void:
-	if attack_cd > 0.0 or dashing:
+	if dashing:
+		_trench_queued = GameState.has_ability("trench")
 		return
+	if attack_cd > 0.0 and trench_t <= 0.0:
+		return
+	counter = trench_t > 0.0
+	trench_t = 0.0
+	parry_t = 0.0
 	attack_t = ATTACK_TIME
 	attack_cd = ATTACK_COOLDOWN
 	_guard_t = GUARD_TIME
@@ -589,6 +624,10 @@ func _try_attack() -> void:
 	if attack_down:
 		hitbox_shape.position = Vector2(0, 6)
 		rs.size = Vector2(20, 20)
+	elif counter:
+		hitbox_shape.position = Vector2(facing * (HEAVY_REACH.x * 0.5 + 4.0), -12)
+		rs.size = HEAVY_REACH
+		GameState.shake(0.25)
 	else:
 		hitbox_shape.position = Vector2(facing * 14, -12)
 		rs.size = Vector2(24, 18)
@@ -617,6 +656,7 @@ func _heavy_strike() -> void:
 	_guard_t = GUARD_TIME
 	attack_down = false
 	heavy = true
+	counter = false
 	_hit_ids.clear()
 	var rs := hitbox_shape.shape as RectangleShape2D
 	hitbox_shape.position = Vector2(facing * (HEAVY_REACH.x * 0.5 + 4.0), -12)
@@ -628,6 +668,31 @@ func _heavy_strike() -> void:
 	for w in get_tree().get_nodes_in_group("cracked"):
 		if w.rect().intersects(reach):  # CrackedWall, Cantore.Cable
 			w.open()
+
+
+func _try_parry() -> void:
+	if not GameState.has_ability("tuner") or _parry_cd > 0.0 or dashing or anchor:
+		return
+	parry_t = PARRY_TIME
+	_parry_cd = PARRY_COOLDOWN
+	attack_t = 0.0
+	_guard_t = GUARD_TIME
+	Sfx.play("wire")
+
+
+## Asked by a cone of light as it catches him: true if the parry is up and he faces
+## `from`, and the light goes back to its source, which answers for what that does.
+func parries(from: Vector2) -> bool:
+	if dead or parry_t <= 0.0 or signf(from.x - global_position.x) != facing:
+		return false
+	parry_t = 0.0
+	invuln_t = maxf(invuln_t, 0.3)
+	Sfx.play("clank")
+	Sfx.play("power_on")
+	GameState.hitstop(0.09)
+	GameState.shake(0.5)
+	Fx.burst(get_parent(), global_position + Vector2(FIST.x * facing, FIST.y), Palette.GOLD_HOT, 20, 130.0)
+	return true
 
 
 func _try_resin() -> void:
@@ -656,7 +721,7 @@ func _attack_update() -> void:
 		if not b.has_method("hit") or _hit_ids.has(b.get_instance_id()):
 			continue
 		_hit_ids[b.get_instance_id()] = true
-		var dmg := HEAVY_DAMAGE if heavy else 1
+		var dmg := HEAVY_DAMAGE if heavy else (TRENCH_DAMAGE if counter else 1)
 		b.hit(dmg * 2 if GameState.overdrive else dmg, global_position)
 		GameState.add_overclock(6.0)
 		GameState.hitstop(0.09 if heavy else 0.045)
@@ -684,6 +749,17 @@ func _lagged(dir: float, delta: float) -> float:
 		return dir
 	lag_t -= delta
 	return _dir_past[0]
+
+
+## Acid and black resin: like hurt, but the Guanto d'acido takes the burn if it is charged.
+func corrode(amount: int, from: Vector2) -> bool:
+	if not GameState.has_ability("glove") or glove_cd > 0.0 or dead or invuln_t > 0.0 or dashing:
+		return hurt(amount, from)
+	glove_cd = GLOVE_RECHARGE
+	invuln_t = INVULN
+	Sfx.play("sizzle")
+	Fx.burst(get_parent(), global_position + Vector2(FIST.x * facing, FIST.y), Palette.GOLD_HOT, 12, 70.0)
+	return false
 
 
 ## True if the blow landed (not dead, dashing or still flashing from the last one).
@@ -728,6 +804,7 @@ func hazard_hit() -> void:
 		_die()
 		return
 	if dashing:
+		_trench_queued = false
 		_end_dash()
 	global_position = last_safe
 	velocity = Vector2.ZERO
@@ -834,7 +911,9 @@ func _draw_visual() -> void:
 	if attack_t > 0.0:
 		var k := 1.0 - attack_t / ATTACK_TIME
 		# Impact at the fist (measured on the punch and down-strike frames).
-		_draw_impact(v, Vector2(0, 3) if attack_down else Vector2(30 if heavy else 20, -28), k, crack)
+		_draw_impact(v, Vector2(0, 3) if attack_down else Vector2(30 if heavy or counter else 20, -28), k, crack)
+	elif parry_t > 0.0:
+		_draw_impact(v, FIST, 0.5, crack)  # the raised fist, lit while the parry holds
 	elif charge_t > 0.12:
 		_draw_charge(v, crack)
 
@@ -1007,7 +1086,7 @@ func _player_frame() -> int:
 		return Sprites.PlayerFrame.DASH
 	if attack_t > 0.0:
 		return Sprites.PlayerFrame.ATTACK_DOWN if attack_down else Sprites.PlayerFrame.ATTACK
-	if _resin_pose > 0.0:
+	if _resin_pose > 0.0 or parry_t > 0.0:
 		return Sprites.PlayerFrame.ATTACK
 	if not is_on_floor():
 		return Sprites.PlayerFrame.JUMP if velocity.y < 0.0 else Sprites.PlayerFrame.FALL

@@ -724,6 +724,22 @@ a single fat drop of glowing amber resin, a pale highlight top-left, darker brow
 drip under it. Compact and readable at 16 pixels. No text, no frame, no slot, no shadow.
 ```
 
+### Icone HUD di Guanto, Sintonizzatore e Innesco (generate, nel gioco)
+
+Chat nuova, allegato `ui_icons_b.png`. `ui_icons_c.png` → `ui_glove`, `ui_tuner`, `ui_trench`.
+
+```text
+Generate an image. The attached picture holds two HUD icons of my own pixel art game. Paint 3 NEW
+icons in exactly that style, pixel size and gold palette, side by side with wide empty gaps, all the
+same height, on a plain flat #FF00FF magenta background. 1) GUANTO D'ACIDO: a heavy dark rubber
+gauntlet standing upright, palm open, its cracks repaired with bright gold (#f2b84b) seams, one gold
+ring at the cuff. 2) SINTONIZZATORE DI SOGLIA: a gold tuning fork standing upright inside a small
+curved gold mirror arc, a tiny pale spark between its prongs. 3) INNESCO DI TRINCEA: a clenched fist
+seen from the side punching to the right, dark steel knuckle plate, gold seams, two short gold speed
+lines behind it. Bold simple silhouettes, compact and readable at 16 pixels. No text, no numbers, no
+frame, no slot, no shadow.
+```
+
 ### Acido dei Lavandai: sputo, pozza, getto, onda (generato, nel gioco)
 
 Chat nuova, allegato `fx_water.png`. `fx_acid.png` → `acid_glob`, `acid_puddle`, `acid_beam`

@@ -9,7 +9,8 @@ extends Boss
 ## Its own moves: the punch (fist drawn back, then a lunge), the dash across the
 ## room, and while its shoulder turrets work, two bolts at Elia. At half health
 ## Brando's blast from below shuts the turrets off for good, and it turns quicker.
-## Beaten, it kneels, cracking, and shatters; last_model_end plays, it is gone for good.
+## Beaten, it kneels, cracking, and shatters; last_model_end plays, leaving the Saldatura completa
+## (GameState.BEAT_GRAFTS), it is gone for good.
 
 enum State { STALK, WIND, PUNCH, COUNTER, DASH_TELL, DASH, AIM, RECOVER }
 

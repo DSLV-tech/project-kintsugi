@@ -24,6 +24,7 @@ $G --headless --path . res://tests/grapple_test.tscn # Filo d'oro nelle stanze d
 $G --headless --path . res://tests/flood_test.tscn   # acqua della Piena, valvole, galleggiante
 $G --headless --path . res://tests/serbatoi_test.tscn # i Serbatoi dall'Archivio alla Cisterna, salto per salto
 $G --headless --path . res://tests/ala_test.tscn       # Ala di Rianimazione: dal Quadro al «No.», Coro neurale, memorie 12 e 13
+$G --headless --path . res://tests/innesti_test.tscn   # Guanto, Sintonizzatore, Innesco, Saldatura completa, e il salvataggio
 $G --headless --path . res://tests/atti_test.tscn      # Atti IV e V: dall'Ala alla Sala Operatoria, memorie 14-16
 $G --headless --path . res://tests/bosses_test.tscn    # boss degli Atti IV e V: Archivista (cono, timbro, nodi, sbarre), ultimo modello (copia, guardia, spalle), Valli (spazzata, resina, crepa)
 $G --path . res://tests/bosses_capture.tscn           # i tre boss posa per posa (user://bosses); la finestra deve essere visibile
@@ -212,14 +213,14 @@ Centralino, le cinque stanze (vedi atto-ii.md, «Centralino: cinque stanze»):
 - Area `"Centralino"`: Dorsale dei Cavi, Sala di Smistamento, Studio di Valli, Il Centralino, Sala delle Linee, Quadro Generale. Fondali Gemini per tutte e sei (`bg_dorsale`, `bg_smistamento`, `bg_studio_valli`, `bg_centralino`, `bg_linee`, `bg_quadro`; prompt in art-prompts.md), con lampade, spie e allarmi in `fx`. Suono provvisorio (quello dell'Ala).
 - La riga «Fine della vertical slice» è passata da `gorilla_end` alla memoria 11. Memorie rinumerate: Centralino 10–11, Ala 12–13.
 - `tests/gorilla_test` ora si aspetta due saracinesche durante lo scontro (porta 1 e cancello).
-- Non fatto: il boss del Centralino, i fondali, il suono, la riga dell'osteotomo nell'aiuto (F1).
+- Non fatto: il boss del Centralino, i fondali, il suono.
 
 Centralino, primo pezzo: l'osteotomo (provato in `prova_osteotomo`, nel gioco nello Studio di Valli):
 - **Colpo caricato.** Con l'osteotomo, tenendo J: il pugno normale parte subito; dopo 0,45 s una lama di luce cresce dal pugno e suona `chisel_ready`; lasciando, colpo forte: 3 di danno (6 in Overdrive), portata 44 px, più hitstop e scossa. Lasciato prima, niente in più. Si annulla con lo scatto o il filo.
 - **Muri incrinati (`X` nel layout, `CrackedWall`).** Un rettangolo di celle `X` è un blocco di cemento con crepe d'oro dall'alto in basso; solido, si apre solo al colpo caricato (`wall_break`) e resta aperto per sempre (chiave `cracked:<stanza>:<x>,<y>` in `memories_read`, come il gorilla battuto).
 - Altare `"chisel"`, testo `chisel_unlock` (nel gioco e in script.md). Due suoni nuovi da ElevenLabs, misurati e non ascoltati.
 - Valori da far provare all'autore: tempo di carica, danno, portata. I nemici che camminano non vedono ancora i muri `X` come muri.
-- Non fatto: la riga dell'osteotomo nell'aiuto (F1), che manca anche per la pistola a resina.
+- Aiuto (F1): ci sono le righe dell'osteotomo e della pistola a resina.
 
 Porta del Recinto chiusa durante lo scontro:
 - Quando il gorilla vede Elia (`gorilla_intro`) una saracinesca d'acciaio scende davanti alla porta, un tile dentro la stanza, con una spia rossa; quando è battuto si rialza. Se Elia muore, la stanza si ricarica e la saracinesca non c'è finché il gorilla non lo rivede.
@@ -497,7 +498,7 @@ Immagini di riferimento: `docs/stanze_nuove.png`, `docs/officina.png`, `docs/for
   - **getto:** cannoni alzati, mira all'altezza di Elia (0,9 s), poi un getto d'acido dritto per 1,3 s che si ferma sul primo pilastro; dopo si inginocchia surriscaldato e sfiata vapore per 2,2 s, unica finestra per colpirlo. Tutto dipinto con Gemini (foglio `fx_acid_jet`): mentre mira, acido che cola dalle bocche (`acid_jet_dribble`); poi il getto parte dalle bocche dipinte della posa (`MOUTH_UP`) e scende o sale in linea retta fino a dove stava Elia, due segmenti che si alternano e scorrono (`acid_jet_a`/`_b`), la vampata alle bocche (`acid_jet_muzzle`) e lo schizzo sul muro (`acid_jet_splash`); una scossa alla partenza;
   - **pestone:** stivale alzato (0,7 s), poi onde d'acido a terra nei due versi: si saltano, o si rompono sui pilastri.
   - A metà vita (14 punti) tutto è più rapido. Sconfitto crolla, `lavandaio_end`, 24 frammenti; non torna.
-- **Non fatto.** Il Guanto d'acido / Neutralizzatore che dovrebbe dare.
+- **Lascia il Guanto d'acido:** vedi «Innesti degli Atti II e IV».
 
 ## Secondi fogli dei boss e nuovi effetti del gorilla
 
@@ -550,8 +551,27 @@ Dall'Ala di Rianimazione (porta 2, aperta quando si prende il Coro neurale) otto
 - **Ultimo modello dell'Aurea** (`M`, `collaudo`, 18 punti). Copia Elia senza ritardo: salta quando salta lui; un colpo di fronte trova la guardia e il contropugno arriva subito. Si gira in ritardo (0,45 s): passandogli attraverso con lo scatto gli si arriva alle spalle, e da dietro i colpi entrano; entrano anche durante i suoi preavvisi e dopo pugno e scatto. Mosse sue: pugno (pugno indietro, poi affondo), scatto attraverso la sala, due proiettili (`Bolt`) dalle torrette. A metà vita il **botto di Brando** spegne le torrette per sempre (scossa, avviso «Il botto di Brando: torrette fuori uso»). Battute `last_model_intro` (più una riga di FIRMWARE su come colpirlo) e `last_model_end` da script.md.
 - **Valli, Soggetto Zero** (`I`, `sala_operatoria`, 26 punti). Nel Reparto Bianco niente oro sull'HUD, quindi ogni preavviso ha un suono suo (`creak`, `pressure`, `growl`). Spazzata dei bisturi davanti a lei fino a 62 px (alle spalle manca: durante il preavviso non si gira); resina nera, tre gocce ad arco (`Valli.ResinGlob`), cinque nella seconda fase; affondo a braccia avanti, poi resta ferma 0,9 s. A metà vita la lacca si spacca (`boss_phase2`): barcolla, poi tutto è più rapido e dopo ogni affondo segue una spazzata. Battute `boss_intro`, `boss_phase2`, `boss_defeat` da script.md; finito il dialogo della sconfitta resta in ginocchio per la scelta finale.
 - **Valori da far provare all'autore:** punti vita, tempi di preavviso, portata di cono e spazzata, quanto è severo il contropugno dell'ultimo modello.
-- **Non fatti:** suoni propri dei tre boss, il Sintonizzatore di soglia (parata dei coni) e l'Innesco di trincea.
+- **Non fatti:** suoni propri dei tre boss.
 - **Test:** `tests/bosses_test.tscn` (senza finestra, anche Eco-0) e `tests/bosses_capture.tscn` (con finestra, `user://bosses`). `atti_test` controlla che i tre boss siano nelle loro stanze.
+
+## Innesti degli Atti II e IV
+
+| Innesto | id | Dove | Cosa fa |
+|---|---|---|---|
+| Guanto d'acido | `glove` | lo lascia il Lavandaio Capo (`lavandaio_end`) | assorbe una bruciatura, poi si ricarica in 6 s (`GLOVE_RECHARGE`) |
+| Sintonizzatore di soglia | `tuner` | altare nei Settori di Servizio | [O] (levetta destra premuta): parata di 0,35 s che rimanda i coni di luce |
+| Innesco di trincea | `trench` | altare nell'Avamposto di Brando | attacco durante lo scatto o entro 0,3 s: danno 2 e portata dell'osteotomo |
+| Saldatura completa | `full_weld` | la lascia l'ultimo modello (`last_model_end`) | Integrità massima da 5 a 6, e la riempie |
+
+- **Innesti dei boss** (`GameState.BEAT_GRAFTS`): li dà la battuta di fine. Un salvataggio vecchio con il boss già battuto li riceve al caricamento.
+- **Scelte fatte dove i documenti lasciavano aperto:**
+  - La Saldatura completa si ferma a 6: con un massimo più alto l'Integrità passerebbe per il numero vietato. L'Integrità massima non si salva, si ricava dall'innesto.
+  - Il Guanto vale per tutto ciò che corrode (`Player.corrode`): acido dei Lavandai e del Capo, ma anche la resina nera di Valli e le gocce di Eco-0, altrimenti dopo la Galleria non servirebbe più.
+  - I due altari stanno prima dell'Archivista, così la parata serve subito. Nessuna porta li richiede: tutto resta battibile senza.
+- **Parata.** Chi proietta un cono chiede `player.parries(da_dove)` quando prende Elia: se è vero non ferisce, e decide lui l'effetto. L'Archivista perde 2 punti, non timbra e resta accecato 1,8 s (`DAZZLED`). Elia deve guardare verso la luce. Altri attacchi non si parano.
+- **HUD.** Guanto, Sintonizzatore e Innesco hanno uno slot dopo la pistola, che compare solo quando si possiedono; il Guanto è scuro mentre si ricarica. La Saldatura completa si vede dalla barra più lunga. Icone Gemini `ui_glove`, `ui_tuner`, `ui_trench`.
+- **Da far provare all'autore:** finestra della parata, ricarica del Guanto, danno dell'Innesco. La posa della parata è quella del pugno (nessuna posa propria), i suoni sono quelli esistenti.
+- **Test:** `tests/innesti_test.tscn`; con finestra e `-- --capture` salva le immagini in `user://innesti`.
 
 ## Scelta finale e finali
 

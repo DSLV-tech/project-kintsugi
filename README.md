@@ -24,6 +24,10 @@ $GODOT --path .
 | Attacca (in aria, giù + attacco: pogo) | J / X | X |
 | Scatto dorato (dopo l'innesto) | K / Shift | B |
 | Neural Overdrive | L / Q | RB |
+| Filo d'oro | U | RT |
+| Pistola a resina | I | LT |
+| Osteotomo (tieni e lascia) | J | X |
+| Parata dei coni di luce | O | levetta destra |
 | Interagisci | E | Y |
 | Ripara (tieni premuto, 10 frammenti) | R | LB |
 | Aiuto | F1 / Tab | Back |

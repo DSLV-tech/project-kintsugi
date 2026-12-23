@@ -10,7 +10,7 @@ extends Enemy
 ## - the stomp: a boot up (tell), then acid waves run along the floor both ways;
 ##   jump them, or a pillar stops them too.
 ## At half health everything is quicker. Beaten, it collapses and stays down;
-## lavandaio_end plays and it is gone for good.
+## lavandaio_end plays, leaving the Guanto d'acido (GameState.BEAT_GRAFTS), and it is gone for good.
 ## Origin at the centre of the body: feet at +HALF_H.
 
 enum State { WALK, AIM, SPRAY, VENT, RAISE, STOMP, BEATEN }
@@ -156,7 +156,7 @@ func _spray() -> void:
 	# Elia's body: about 36 px above his feet.
 	if px > NOZZLE - 6.0 and px < _beam_end + 4.0 \
 			and beam > player.global_position.y - 36.0 - BEAM_HALF and beam < player.global_position.y + BEAM_HALF:
-		player.hurt(1, global_position)
+		player.corrode(1, global_position)
 
 
 func _mouth_y() -> float:
@@ -364,7 +364,7 @@ class AcidWave extends Node2D:
 		var player := get_tree().get_first_node_in_group("player") as Player
 		if player and absf(player.global_position.x - global_position.x) < 8.0 \
 				and player.global_position.y > global_position.y - HEIGHT:
-			player.hurt(1, global_position - Vector2(dir * 10.0, 0))
+			player.corrode(1, global_position - Vector2(dir * 10.0, 0))
 		queue_redraw()
 
 	## A low crest of acid with drops hopping over its front, on the texel grid.

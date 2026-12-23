@@ -116,7 +116,7 @@ non bastano per un livello intero.
 **Lavandaio Capo / Colosso della Piena** (boss nuovo, opzionale; vedi narrativa.md, «Boss e
 scontri»): in una diramazione dei Serbatoi, prima o dopo l'Androide Modello 1. Getti d'acido e
 correnti; si vince col posizionamento dietro pilastri e paratie. Con lui arriva il **Guanto
-d'acido / Neutralizzatore**, che riduce la corrosione. *Fatto lo scontro* (vedi CONTINUARE.md, «Lavandaio Capo»), nella Vasca di Bonifica sopra la Galleria; il Guanto d'acido non ancora.
+d'acido / Neutralizzatore**, che riduce la corrosione. *Fatto lo scontro* (vedi CONTINUARE.md, «Lavandaio Capo»), nella Vasca di Bonifica sopra la Galleria, e il Guanto d'acido (CONTINUARE.md, «Innesti degli Atti II e IV»).
 
 ## Serra dei Tessuti: cinque stanze
 
