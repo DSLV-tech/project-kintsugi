@@ -300,6 +300,7 @@ func _run() -> void:
 	await _tap("pause")
 	_check(pm.page == "main" and get_tree().paused, "Esc / P opens the pause menu and pauses")
 	await _tap("ui_down")
+	await _tap("ui_down")
 	await _tap("ui_accept")
 	_check(pm.page == "memories", "Memorie page opens (page %s)" % pm.page)
 	_check(pm._detail.text.contains("terzo gradino"), "first found memory shows its ECO line")

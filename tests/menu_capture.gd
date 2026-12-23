@@ -52,6 +52,9 @@ func _ready() -> void:
 	pm.open()
 	await get_tree().create_timer(0.3).timeout
 	_shot("pause_main")
+	pm._on_chosen("map", 0)
+	await get_tree().create_timer(0.3).timeout
+	_shot("pause_map")
 	pm._on_chosen("memories", 0)
 	pm._select_memory(1)
 	await get_tree().create_timer(0.3).timeout
@@ -59,11 +62,11 @@ func _ready() -> void:
 	pm._select_memory(2)
 	await get_tree().create_timer(0.3).timeout
 	_shot("pause_memory_missing")
-	pm._show_main(2)
+	pm._show_main("help")
 	pm._on_chosen("help", 0)
 	await get_tree().create_timer(0.3).timeout
 	_shot("pause_help")
-	pm._show_main(3)
+	pm._show_main("options")
 	pm._on_chosen("options", 0)
 	await get_tree().create_timer(0.3).timeout
 	_shot("pause_options")

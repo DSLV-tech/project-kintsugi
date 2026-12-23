@@ -38,6 +38,7 @@ func _ready() -> void:
 
 
 func _process(_delta: float) -> void:
+	queue_redraw()  # the key at the foot follows the device in use
 	if MenuList._just(["ui_accept", "ui_cancel", "jump", "interact", "attack", "pause"]):
 		_leave()
 
@@ -64,7 +65,7 @@ func _draw() -> void:
 		_text(Vector2(COLUMN - _width(line[0]), y), line[0], Palette.TEXT_DIM)
 		_text(Vector2(COLUMN + 16, y), line[1], Palette.TEXT)
 		y += STEP
-	var foot := "[E] Torna al titolo"
+	var foot := "[%s] Torna al titolo" % Keys.cap("interact")
 	_text(Vector2(roundf((VIEW.x - _width(foot)) * 0.5), 336), foot, Palette.TEXT_DIM)
 
 

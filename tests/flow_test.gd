@@ -90,7 +90,7 @@ func _run() -> void:
 	print("== Pause, Torna al titolo")
 	await _tap("pause")
 	_check(main.pause_menu.page == "main", "pause menu open")
-	for i in 4:
+	for i in 5:
 		await _tap("ui_down")
 	_check(main.pause_menu._menu.items[main.pause_menu._menu.selected]["id"] == "title", "Torna al titolo highlighted")
 	await _tap("ui_accept")
