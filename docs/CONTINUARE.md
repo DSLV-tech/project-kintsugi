@@ -139,6 +139,11 @@ zip -qrj build/project-kintsugi-web.zip build/web
   - `terrain.png` per i bordi, con il periodo dei mattoni misurato;
   - un'ombra di profondità a gradiente, in base alla distanza dall'aria più vicina in ogni direzione;
   - le passerelle (`catwalk_strip`), ripetute campata per campata. Ogni ala ha la sua (`CATWALKS` in `room.gd`: texture, righe e campata misurate); le ali senza voce usano `catwalk_strip`. Per una nuova: rifare `catwalk_strip` con Gemini cambiando solo il materiale, piastre alte 40 px (l'altezza in `process_gemini.py` include quello che pende sotto), poi misurare righe e campata dove la giuntura combacia meglio.
+- **Muri di ogni ala.** `WINGS` in `room.gd` dà a ogni ala una sigla; `tools/wings/<sigla>.py` ne disegna la grafica via codice (`uv run tools/wings/<sigla>.py`, poi `--import`):
+  - `terrain_<sigla>`: più versioni del muro impilate, con le stesse misure di `terrain.png`; il gioco ne sceglie una ogni 62×16 px, sempre la stessa per stanza. `save_terrain` rifiuta una versione che lascerebbe vedere la giuntura;
+  - `face_`, `hang_`, `tuft_`: dettagli dentro i blocchi, appesi ai soffitti, posati a terra. Senza un file si torna al muro comune.
+- **Animazioni dei fondali** (in `"fx"`): `anim` (striscia dipinta, `scripts/plate_anim.gd`), `leds` (`scripts/plate_leds.gd`), `steam`, `caustics`. Nelle arene dei boss poche e rare.
+- **Vedere tutte le stanze:** `ROOMS=lab,ducts OUT=cartella $G --audio-driver Dummy --path . res://tests/wing_capture.tscn`.
 - **Fondali.** `scripts/backdrop.gd` disegna `bg_<stanza>.png` con parallasse 0,6. I fondali devono mostrare **solo il muro di fondo**: niente pavimenti, sporgenze o prospettiva, perché con il parallasse non si allineerebbero ai blocchi. Oggetti e acqua sono oggetti di livello, non pittura. I vecchi fondali "diorama" sono in `raw/bg_*_scene.png`.
 - **Effetti di stanza.** Sono nella chiave `"fx"` di ogni stanza in `rooms_data.gd`, con coordinate UV del fondale: `lamp`, `alarm`, `fire`, `screen`, `sparks`, `dust`, `fog`, `bubbles`, `arc`, `flames`.
 - **Acqua.**
@@ -552,7 +557,7 @@ Dall'Ala di Rianimazione (porta 2, aperta quando si prende il Coro neurale) otto
 | La Soglia | `soglia` | Reparto Bianco; il filtro sensoriale (vedi «La Soglia»), nessun nemico, frammento |
 | Sala Operatoria Centrale | `sala_operatoria` | Reparto Bianco; Valli (`I`), poi la scelta finale e i finali; memoria 16 |
 
-- **Fondali Gemini** per tutte e otto (`bg_settori` … `bg_sala_operatoria`, prompt in art-prompts.md), con luci e nebbia. Le piastrelle dei blocchi restano quelle in cemento di sempre, anche nel Reparto Bianco.
+- **Fondali Gemini** per tutte e otto (`bg_settori` … `bg_sala_operatoria`, prompt in art-prompts.md), con luci e nebbia.
 - I dialoghi `MORETTI` e `BRANDO` usano il nome com'è (nessun colore proprio nell'HUD).
 - Non fatti: l'Ascensore come pozzo verticale. I boss sono nella sezione qui sotto.
 - Test: `tests/atti_test.tscn`.
