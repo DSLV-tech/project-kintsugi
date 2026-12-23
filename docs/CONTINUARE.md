@@ -504,7 +504,8 @@ Immagini di riferimento: `docs/stanze_nuove.png`, `docs/officina.png`, `docs/for
 - **Grafica.** Quattro fogli Gemini: `android` (c'era già), `android_b`, `android_c` e la corsa `android_run` (quattro passi), 41 px come Elia. I passi di `android` e `android_c` non si usano: quasi uguali fra loro.
 - **Test:** `tests/bosses_test.tscn` e `tests/bosses_capture.tscn`; `BOSSES_ONLY=_modello_uno` prova o cattura solo lui. `serbatoi_test` ci passa in mezzo.
 - **Da far provare all'autore:** 12 punti vita, i tempi di preavviso, i 6 s del Filo.
-- **Non fatto:** la `[CARD]` dell'ufficio di Moretti dopo la sconfitta (per ora è un dialogo) e suoni propri.
+- **Suoni propri** (23 dicembre, connettore ElevenLabs): `uno_on`, `uno_blade` (lama che scatta: affondo, secondo affondo e colpo da vicino), `uno_lunge`, `uno_coil`, `uno_stick`, `uno_slash`, `uno_down`. Misurati, non ascoltati.
+- **L'ufficio di Moretti** dopo la sconfitta: una riga di dialogo può avere un terzo elemento, l'immagine a tutto schermo che resta fino alla fine del dialogo (`Hud.card`). Il monitor di Elia si spegne a scatti (`CARD_FLICKER`) passando da `owner_office` a `owner_office_off`: il secondo è lo stesso dipinto con solo lo schermo preso dal ritocco di Gemini (`raw/owner_office_off.png`). La scena `owner_watch`, che userebbe la stessa immagine, non è nel gioco.
 
 ## Lavandaio Capo (boss opzionale dell'Atto II, Vasca di Bonifica)
 

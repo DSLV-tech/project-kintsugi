@@ -228,7 +228,7 @@ FIRMWARE: In guardia respinge i colpi. Calcola dove si trova l'ospite e non corr
 ```
 
 È il boss della Camera di Calata, tra Sala Pompe e Galleria. Dopo la sconfitta (`first_android_end`),
-nel gioco come dialogo; la `[CARD]` con l'ufficio e il monitor spento a scatti non è dipinta.
+`[CARD]` — l'ufficio di Moretti, dalla riga di SISTEMA in poi: il monitor con Elia si spegne a scatti.
 
 ```
 FIRMWARE: Unità inattiva. La trasmissione si chiude adesso.

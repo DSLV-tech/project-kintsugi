@@ -567,7 +567,14 @@ func _calata() -> void:
 	m.hit(99, p.global_position)
 	await _until(func() -> bool: return get_tree().paused, 60)
 	_check(GameState.memories_read.has("first_android_end"), "beaten, first_android_end plays")
+	_check(not main.hud.card.visible, "its first line has no picture")
+	main.hud._line_i = 1
+	main.hud._show_line()
+	_check(main.hud.card.visible and main.hud.card.texture == Art.tex("owner_office"), "then Moretti's office")
+	await get_tree().create_timer(2.2).timeout
+	_check(main.hud.card.texture == Art.tex("owner_office_off"), "where Elia's monitor goes dead")
 	await _close_dialogue()
+	_check(not main.hud.card.visible, "the picture goes with the lines")
 	GameState.integrity = GameState.max_integrity  # its blade may have landed
 	GameState.integrity_changed.emit()
 	await _steps(60)

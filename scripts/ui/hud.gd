@@ -18,6 +18,8 @@ const MAP_CELL := Vector2(18, 10)
 ## The Reparto Bianco's bleach over the whole HUD (GameState.gold_suppressed).
 const CLINICAL_SHADER := preload("res://shaders/hud_clinical.gdshader")
 const VOICE_STEP := 6  ## characters typed per syllable of FIRMWARE
+## When a line's picture goes off, back on, off again, s: its last state stays.
+const CARD_FLICKER := [0.9, 1.0, 1.35, 1.45, 1.8]
 const GOLD_FADE := 0.6  ## s for the gold to leave the HUD or come back
 const HELP_TEXT := "A/D o frecce · muovi        Spazio · salta (giù+Spazio scende dalle passerelle)\nJ / X · attacca (in aria, giù+J: pogo)        K / Shift · scatto dorato (dopo l'innesto)\nL / Q · Neural Overdrive        E · interagisci        tieni R · ripara (10 frammenti)\nU · filo d'oro (dopo l'innesto)        I · pistola a resina (consuma overclock)\ntieni J e lascia · osteotomo, colpo forte che apre i muri crepati\nO · parata dei coni di luce (Sintonizzatore)        J nello scatto o subito dopo · contrattacco (Innesco)\nEsc / P · pausa        F1 / Tab · chiudi aiuto"
 
@@ -29,6 +31,7 @@ var tip_label: Label
 var toast_label: Label
 var help_label: Label
 var dialog_box: Panel
+var card: TextureRect  ## a line's full-screen picture, under the dialogue box
 var speaker_label: Label
 var text_label: Label
 
@@ -38,6 +41,8 @@ var _line_i := 0
 var _dialog_open := false
 var _open_frame := 0
 var _chars := 0.0
+var _card := ""  ## its art: <name>, and <name>_off as its screen dies
+var _card_t := 0.0
 var _oc_shown := 0.0
 var _boss_shown := 1.0  ## the boss bar's fill, eased towards its health
 var _boss_hit := 0.0  ## flash after a blow lands, s
@@ -67,6 +72,13 @@ func _ready() -> void:
 	for l in [name_label, tip_label, toast_label]:
 		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		l.modulate.a = 0.0
+
+	card = TextureRect.new()
+	card.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	card.size = Vector2(640, 360)
+	card.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	card.visible = false
+	add_child(card)
 
 	dialog_box = Panel.new()
 	var box := StyleBoxFlat.new()
@@ -159,6 +171,8 @@ func _process(delta: float) -> void:
 		get_tree().paused = help_label.visible
 	if _dialog_open:
 		_update_dialogue(delta)
+		if card.visible:
+			_flicker_card(delta)
 	root.queue_redraw()
 
 
@@ -224,6 +238,22 @@ func _show_line() -> void:
 	text_label.text = String(line[1])
 	text_label.visible_characters = 0
 	_chars = 0.0
+	if line.size() > 2:  # its picture stays up to the dialogue's end
+		_card = String(line[2])
+		_card_t = 0.0
+		card.texture = Art.tex(_card)
+		card.visible = card.texture != null
+
+
+func _flicker_card(delta: float) -> void:
+	var off := func() -> bool: return CARD_FLICKER.filter(func(at: float) -> bool: return at <= _card_t).size() % 2 == 1
+	var was: bool = off.call()
+	_card_t += delta
+	var now: bool = off.call()
+	if now != was:
+		card.texture = Art.tex(_card + "_off" if now else _card)
+		if now:
+			Sfx.play("zap")
 
 
 func _update_dialogue(delta: float) -> void:
@@ -267,6 +297,7 @@ func _voice() -> String:
 func _close_dialogue() -> void:
 	_dialog_open = false
 	dialog_box.visible = false
+	card.visible = false
 	get_tree().paused = false
 	GameState.lock_input(0.15)
 	dialogue_closed.emit()

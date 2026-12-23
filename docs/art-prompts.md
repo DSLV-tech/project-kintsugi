@@ -153,6 +153,17 @@ haired man in a charcoal suit, stands with his back to us in front of the monito
 his pocket. Cold blue light, deep shadows. No text, no labels.
 ```
 
+Lo stesso ufficio con il monitor di Elia spento (`owner_office_off`): chat nuova, allegato `owner_office.png`. Del risultato si usa solo lo schermo, incollato sull'originale.
+
+```text
+Edit this image and generate the result, same size and framing, 16:9. Change ONLY one thing: the
+monitor in the middle row that shows the man with the glowing golden cracks standing by a terminal
+has just been switched off. Its screen is now dark, almost black glass with a faint grey-blue
+reflection and one tiny fading white dot in the centre, like an old CRT that has just lost its
+signal. Its plastic case stays exactly the same. Everything else stays identical: the other
+monitors, the man in the suit, the desk, the window, the rain, the city. Same crisp pixel art. No text.
+```
+
 ### Immagini dei finali (`ending_gold`, `ending_white`, `ending_crack`)
 
 **Oro**: chat nuova, allegato `intro.png`.

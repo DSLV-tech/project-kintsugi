@@ -864,5 +864,17 @@
    87
   ],
   "frames": 4
+ },
+ "owner_office": {
+  "size": [
+   1280,
+   720
+  ]
+ },
+ "owner_office_off": {
+  "size": [
+   1280,
+   720
+  ]
  }
 }

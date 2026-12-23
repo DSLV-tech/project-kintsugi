@@ -1755,7 +1755,7 @@ const DIALOGUES := {
 	],
 	"first_android_end": [
 		["FIRMWARE", "Unità inattiva. La trasmissione si chiude adesso."],
-		["SISTEMA", "Un ufficio, in alto. Un monitor si spegne a scatti."],
+		["SISTEMA", "Un ufficio, in alto. Un monitor si spegne a scatti.", "owner_office"],
 		["MORETTI", "Due minuti e quaranta. La 13 ci metteva meno."],
 		["MORETTI", "Mandate il modello successivo."],
 	],

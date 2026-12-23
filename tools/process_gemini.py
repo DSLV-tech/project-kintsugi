@@ -260,6 +260,9 @@ MANIFEST = {
     "intro": ("intro.png", "background", {}),
     # The endings' cards (Ending), full screen like the intro. Warm walls and wood
     # everywhere: in a limited palette the gold seams turn brown, so they keep all colours.
+    # Moretti's office, after the Modello 1: the "_off" one has Elia's monitor dead.
+    "owner_office": ("owner_office.png", "background", {"all_colors": True}),
+    "owner_office_off": ("owner_office_off.png", "background", {"all_colors": True}),
     "ending_gold": ("ending_gold.png", "background", {"all_colors": True}),
     "ending_white": ("ending_white.png", "background", {"all_colors": True}),
     "ending_crack": ("ending_crack.png", "background", {"all_colors": True}),
