@@ -7,7 +7,7 @@ signal done
 
 const VIEW := Vector2(640, 360)
 ## The author's name as it should read on screen. Empty: the line is not shown.
-const AUTHOR := ""
+const AUTHOR := "DSLV-tech"
 ## What the repository states. No version or web addresses: they hold a 7.
 const LINES := [
 	["Un gioco di", AUTHOR],

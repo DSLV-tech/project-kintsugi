@@ -647,7 +647,7 @@ Richiesta dell'autore: mettere Chiodo nel gioco (narrativa.md, script.md `dog_me
   - La scossa si spegne in `GameState.shake`; hitstop e glitch dello schermo restano.
   - Si salvano a ogni modifica in `user://options.cfg`, separato dal salvataggio: Riattiva non li tocca. I test usano un altro file (`GameState.options_path`).
 - **Crediti** (`scripts/ui/credits.gd`): una pagina, dal titolo e dopo il nome del finale; si chiude con qualunque tasto dei menu o un clic. Ci sono solo i nomi scritti nel repo.
-  - **Da completare dall'autore:** il nome in `Credits.AUTHOR` (vuoto = la riga «Un gioco di» non compare) ed eventuali altre persone in `Credits.LINES`.
+  - «Un gioco di DSLV-tech» (nome scelto dall'autore, `Credits.AUTHOR`). Eventuali altre persone vanno in `Credits.LINES`.
   - La licenza MIT di Godot chiede di allegare il suo testo: nella pagina c'è solo il rimando, perché l'avviso di copyright contiene un 7. Va messo un file di testo accanto alla build (`Engine.get_license_text()`). Non fatto.
 - **Gamepad.** Tre difetti trovati con eventi simulati e corretti:
   - B non tornava indietro in nessun menu: in Godot 4.7 `ui_cancel` ha solo Esc. Ora B è aggiunto in `GameState._setup_input`;
