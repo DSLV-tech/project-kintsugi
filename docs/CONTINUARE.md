@@ -216,7 +216,7 @@ Centralino, le cinque stanze (vedi atto-ii.md, «Centralino: cinque stanze»):
 
 Centralino, primo pezzo: l'osteotomo (provato in `prova_osteotomo`, nel gioco nello Studio di Valli):
 - **Colpo caricato.** Con l'osteotomo, tenendo J: il pugno normale parte subito; dopo 0,45 s una lama di luce cresce dal pugno e suona `chisel_ready`; lasciando, colpo forte: 3 di danno (6 in Overdrive), portata 44 px, più hitstop e scossa. Lasciato prima, niente in più. Si annulla con lo scatto o il filo.
-- **Muri incrinati (`X` nel layout, `CrackedWall`).** Un rettangolo di celle `X` è un blocco di cemento con crepe d'oro dall'alto in basso; solido, si apre solo al colpo caricato (`wall_break`) e resta aperto per sempre (chiave `cracked:<stanza>:<x>,<y>` in `memories_read`, come il gorilla battuto).
+- **Muri incrinati (`X` nel layout, `CrackedWall`).** Un rettangolo di celle `X`, largo due e alto al massimo quattro, è un muro di mattoni dipinto (`cracked_wall.png`) con crepe d'oro dall'alto in basso; solido, si apre solo al colpo caricato (`wall_break`) e resta aperto per sempre (chiave `cracked:<stanza>:<x>,<y>` in `memories_read`, come il gorilla battuto).
 - Altare `"chisel"`, testo `chisel_unlock` (nel gioco e in script.md). Due suoni nuovi da ElevenLabs, misurati e non ascoltati.
 - Valori da far provare all'autore: tempo di carica, danno, portata. I nemici che camminano non vedono ancora i muri `X` come muri.
 - Non fatto: la riga dell'osteotomo nell'aiuto (F1), che manca anche per la pistola a resina.

@@ -151,6 +151,8 @@ MANIFEST = {
     "catwalk_settori": ("catwalk_settori.png", "single", {"height": 20 * ART_SCALE}),
     "catwalk_bianco": ("catwalk_bianco.png", "single", {"height": 20 * ART_SCALE}),
     "terrain": ("terrain.png", "single", {"height": 64 * ART_SCALE}),
+    # The wall the osteotomo breaks: two tiles wide, four tall; a lower one shows its top rows.
+    "cracked_wall": ("cracked_wall.png", "single", {"width": 32 * ART_SCALE, "gold": True}),
     "pipe_elbow": ("pipe_elbow.png", "single", {"height": 44 * ART_SCALE}),
     "barrier_ends": ("barrier_ends.png", "items", {"names": ["barrier_floor", "barrier_ceiling"],
                                                    "heights": {"barrier_floor": 20, "barrier_ceiling": 19}}),
@@ -640,7 +642,10 @@ def make_single(name: str, src: Image.Image, opts: dict) -> dict:
     part = split_figures(rgba, 1)[0]
     # "width" instead of "height" for props whose width is fixed by the level grid.
     k = opts["width"] / part.shape[1] if "width" in opts else opts["height"] / part.shape[0]
-    img = shared_palette([scale_to(part, k)])[0]
+    raw = [scale_to(part, k)]
+    img = shared_palette(raw)[0]
+    if opts.get("gold"):
+        img = force_gold(raw, [img])[0]
     img = img.crop(img.getbbox())
     img.save(OUT / f"{name}.png")
     return [img.width, img.height]

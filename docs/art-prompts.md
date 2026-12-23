@@ -751,6 +751,25 @@ with the ridge in the middle. Closed dark outline (#141717) one pixel thick all 
 rivets, a small rust patch on each half.
 ```
 
+### Muro crepato dell'osteotomo (generato, nel gioco)
+
+`cracked_wall.png`: chat nuova, allegato `terrain.png`. Largo due tile e alto quattro; i muri più
+bassi ne mostrano la parte alta. L'oro è tenuto sulla rampa del gioco (`"gold": True`).
+
+```text
+Generate an image. The attached picture is the terrain sprite of my 2D pixel-art side-scroller. In
+exactly the same pixel art style, same chunky pixels, same dark grey-green stone, same light from
+top-left, paint ONE narrow vertical piece of wall that plugs a passage: a plain upright rectangle
+exactly twice as tall as wide, filling the picture's full height, on a flat solid #FF00FF magenta
+background. Big bricks, only 2 bricks across and 10 rows of bricks from top to bottom, with a thin
+rough stone edge on the left and right sides, and NO lip, NO cap, NO base: the bricks are cut flat at
+the top and at the bottom. The wall is broken and badly cracked, and was repaired with kintsugi: two
+thick branching cracks run all the way from the top edge to the bottom edge, filled with bright
+glowing gold (#f2b84b, highlights #ffe2a1), at least two chunky pixels wide, crossing bricks and
+mortar, with a few short gold side branches and small chipped stone along them. It must look weak and
+ready to break. No glow halo, no plants, no text, no shadow, no floor.
+```
+
 ### Pistola a resina: goccia, gradino, schizzo (generato, nel gioco)
 
 Chat nuova, allegato `fragments.png` come riferimento di stile. `resin.png`, tre oggetti in fila
