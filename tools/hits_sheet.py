@@ -14,7 +14,7 @@ NAMES = {
     "Hound": "Cane da traccia", "WardCat(feral)": "Gatto dal firmware rotto",
     "Washer": "Lavandaio", "Custode": "Custode", "Gorilla": "Gorilla Kintsugi",
     "Cantore": "Centralino / Cantore", "LavandaioCapo": "Capo dei Lavandai",
-    "Archivista": "Archivista del Consenso", "UltimoModello": "Ultimo modello",
+    "Archivista": "Archivista del Consenso", "UltimoModello": "Ultimo modello", "Moretti": "Ettore Moretti",
     "ModelloUno": "Androide Modello 1",
     "Valli": "Valli, Soggetto Zero", "EcoZero": "Eco-0",
 }

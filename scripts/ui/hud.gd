@@ -13,6 +13,9 @@ const SPEAKERS := {
 	"VALLI": ["DOTT.SSA VALLI", Palette.TEXT],
 	"NORA": ["NORA", Palette.ECO],
 	"ELIA": ["ELIA", Palette.GOLD_HOT],
+	"MORETTI": ["MORETTI", Palette.HOSTILE],
+	"BRANDO": ["BRANDO", Color("a9b18a")],  # his harness's olive drab
+	"SICUREZZA": ["SICUREZZA", Palette.TEXT_DIM],
 }
 const MAP_CELL := Vector2(18, 10)
 ## The Reparto Bianco's bleach over the whole HUD (GameState.gold_suppressed).
@@ -43,6 +46,7 @@ var _open_frame := 0
 var _chars := 0.0
 var _card := ""  ## its art: <name>, and <name>_off as its screen dies
 var _card_t := 0.0
+var _card_steady := false  ## this one stays lit
 var _oc_shown := 0.0
 var _boss_shown := 1.0  ## the boss bar's fill, eased towards its health
 var _boss_hit := 0.0  ## flash after a blow lands, s
@@ -171,7 +175,7 @@ func _process(delta: float) -> void:
 		get_tree().paused = help_label.visible
 	if _dialog_open:
 		_update_dialogue(delta)
-		if card.visible:
+		if card.visible and not _card_steady:
 			_flicker_card(delta)
 	root.queue_redraw()
 
@@ -241,6 +245,7 @@ func _show_line() -> void:
 	if line.size() > 2:  # its picture stays up to the dialogue's end
 		_card = String(line[2])
 		_card_t = 0.0
+		_card_steady = line.size() > 3
 		card.texture = Art.tex(_card)
 		card.visible = card.texture != null
 

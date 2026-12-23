@@ -23,7 +23,7 @@ func _feet(e: Node2D) -> Vector2:
 
 
 func _standing(e: Node) -> bool:
-	if e is Cradle or e is Terminal or e is Altar or e is Valve:
+	if e is Brando or e is Cradle or e is Terminal or e is Altar or e is Valve:
 		return true
 	return e is Enemy and e.get_script().get_script_constant_map().has("HALF_H") \
 		and not (e is Custode or e is Cantore)
@@ -34,7 +34,7 @@ func _ready() -> void:
 	GameState.save_path = "user://floor_capture_save.json"
 	for id in RoomsData.DIALOGUES:
 		GameState.memories_read[id] = true  # no dialogue over the feet
-	for id in ["custode_end", "gorilla_end", "cantore_end", "lavandaio_end", "first_android_end", "archivista_end", "last_model_end", "boss_defeat", "eco_zero_end"]:
+	for id in ["custode_end", "gorilla_end", "cantore_end", "lavandaio_end", "first_android_end", "archivista_end", "last_model_end", "boss_defeat", "eco_zero_end", "moretti_end", Brando.SCENE]:
 		GameState.memories_read.erase(id)  # but the bosses still spawn
 	main = load("res://scenes/main.tscn").instantiate()
 	main.show_title = false

@@ -1,6 +1,6 @@
 class_name Ending
 extends CanvasLayer
-## The end of the game, started by Valli's last offer (docs/script.md, «Scelta
+## The end of the game, started by Valli's last offer on Moretti's intercom (docs/script.md, «Scelta
 ## finale» and «Finali»): final_choice, the two answers, the ending's lines, its
 ## painted card with any lines spoken over it, the ending's name until a key, then
 ## the credits until another. Main then goes back to the title; the save stays just before the choice.
@@ -37,10 +37,13 @@ func _ready() -> void:
 
 func _run() -> void:
 	await _say("final_choice")
-	id = pick(await _choose())
+	var keep := await _choose()
+	id = pick(keep)
 	Sfx.set_ending("music_" + id)
-	if id != "ending_white":
-		GameState.gold_suppressed = false  # his gold comes back
+	if id == "ending_white":
+		GameState.gold_suppressed = true  # the gold leaves him
+		if keep:  # he chose the cracks, but too little of him is left to hold them
+			await _say("ending_faded")
 	if id == "ending_crack":
 		GameState.integrity = 0
 		GameState.integrity_changed.emit()
@@ -87,7 +90,6 @@ func _choose() -> bool:
 	menu.align = HORIZONTAL_ALIGNMENT_CENTER
 	menu.position = Vector2(320, 172)
 	menu.active = false
-	menu.material = hud._clinical  # no gold in the Reparto Bianco
 	add_child(menu)
 	menu.set_items([{"id": "white", "label": "Ripristino"}, {"id": "keep", "label": "Tenere le crepe"}])
 	await _wait(MASH)

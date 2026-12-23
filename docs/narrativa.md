@@ -25,8 +25,10 @@ essere fatto anche delle sue crepe.
   in testa: FIRMWARE, che vuole preservare il corpo, ed ECO, quello che resta di lui.
 - **Per questo** scopre che il consenso alla donazione è falso, che la dottoressa Valli è
   ancora dentro, e che il "ripristino" che lei promette cancellerebbe ECO per sempre.
-- **Finché** nella Sala Operatoria Centrale affronta Soggetto Zero, il corpo perfetto e senza
-  crepe visibili di Valli, e sceglie cosa tenere di sé.
+- **Per questo** affronta Valli, che le crepe le copre, e da lei sa chi ha firmato e chi ha voluto
+  la Piena: Ettore Moretti.
+- **Finché** nell'ufficio in cima affronta Moretti, che le crepe le butta via e si sostituisce una
+  versione dopo l'altra, e sceglie cosa tenere di sé.
 - **Da allora** Elia esce in superficie con un nome, due voci e le cicatrici in vista.
 
 ## Temi
@@ -35,7 +37,13 @@ essere fatto anche delle sue crepe.
   fatta di schegge; ripararsi costa frammenti d'oro; più il corpo si è rotto, più il segnale
   corre veloce (Overdrive, scatto, barriere attraversate perché il corpo conduce).
 - **Ripristino contro riparazione.** Valli vuole cancellare le crepe (lacca bianca, corpo
-  liscio, nessun passato). Elia impara a mostrarle (oro). È il conflitto centrale e il boss.
+  liscio, nessun passato). Elia impara a mostrarle (oro). È il conflitto centrale.
+- **Tre modi sbagliati di trattare una frattura.** Valli la *copre*, Moretti *sostituisce* il pezzo,
+  Brando *fa saltare* tutto. Elia la tiene, e la fa vedere. I tre personaggi maggiori sono queste tre
+  risposte, e ognuno incontra Elia nel momento in cui la sua smette di funzionare.
+- **Rispondere.** Nora chiama per nove anni e nessuno risponde. Brando batte sul vetro undici notti e
+  nessuno risponde. Il ritmo «tre colpi, una pausa» torna sui muri, alla Soglia, nell'ultimo boss: Elia
+  lo impara, e alla fine è lui a batterlo.
 - **Il consenso.** Chi decide cosa si fa di un corpo? L'Istituto ha falsificato firme; FIRMWARE
   "chiede il permesso" solo a fine gioco.
 - **Lutto e colpa.** Elia è morto tornando indietro per un oggetto. Il gioco gli chiede di
@@ -50,12 +58,18 @@ essere fatto anche delle sue crepe.
 - **Il Progetto Kintsugi:** rianimare corpi "donati", saldare le fratture con resina
   conduttiva, installare un firmware di controllo. Nato per dare una seconda vita, venduto come
   manodopera che non muore: i *Riparati*.
-- **Il crollo:** nove anni prima, durante la Piena. Non un guasto: un sabotaggio. Brando, il
-  Soggetto 13 (sigla C4), un ex mercenario rimesso in vita nella vasca accanto a quella di Elia,
-  ha ripreso coscienza prima del tempo e ha fatto saltare i laboratori (vedi *Brando*). Nel
-  crollo Valli si è innestata da sola per salvarsi. Dopo il crollo se ne sono perse le tracce. I Riparati
-  rifiutati (*Rigetti*) e i sistemi di sicurezza (*Custodi*) sono rimasti attivi. Lo staff è
-  fuggito. Valli no.
+- **La Piena e il crollo** (nove anni prima; la Piena durò undici notti):
+  1. *Due giorni prima*: Moretti firma i consensi di tutti, Elia compreso. Gli serve un quartiere vuoto
+     e una corsia piena.
+  2. *Prima notte*: Brando, pagato da Moretti, fa saltare la chiusa del quartiere basso. Tre botti, poi
+     l'acqua. Gli avevano detto che era vuoto. Elia è già in salvo sulle scale e torna giù per la tazza:
+     annega. Muore lì anche Brando.
+  3. *Undici notti*: i due sono nelle vasche 12 e 13. Brando si sveglia prima del tempo e batte sul
+     vetro: tre colpi, una pausa. Elia sente, ma non ha ancora le mani per rispondere.
+  4. *Undicesima notte*: Brando, a cui Valli ha detto il suo nome, mina i piloni e scappa, credendo
+     morta la vasca 12. È il crollo. Quella notte Valli si innesta da sola per salvarsi. Lo staff
+     fugge; restano i *Rigetti* e i *Custodi*.
+  5. *Nove anni dopo*: Valli trova il coraggio di riattivare Elia. Il gioco comincia.
 - **L'Aurea esiste ancora.** L'Istituto è in rovina, l'azienda no. Il suo proprietario credeva
   che tra le rovine fossero rimasti solo vecchi droidi e terminali guasti.
 - **Il logo dell'Aurea** è un esagono bianco pieno, attraversato da quattro tagli sottili (in alto, in basso e due obliqui ai lati), con un anello esagonale e il centro vuoto, come sul monitor dei Settori di Servizio (`bg_settori`, scelto dall'autore). Si ripete negli ambienti dell'Aurea (Atti IV e V), sugli schermi e nel Reparto Bianco.
@@ -105,54 +119,76 @@ essere fatto anche delle sue crepe.
   la memoria sia il rigetto e che il dolore sia un errore da correggere.
 - **Vuole:** completare Soggetto 12, il primo Riparato stabile *con* ECO, per poi cancellarla e
   avere la prova che si può "ripristinare" un essere umano.
+- **Con Moretti:** fu il suo primo paziente. Gli saldò il cuore con l'oro, e lui si vergognò della
+  crepa. Ha visto le firme false e ha operato lo stesso: è la sua colpa, e la dice solo da sconfitta
+  (`valli_truth`), aprendo a Elia la porta verso di lui.
+- **Con Elia:** è lei che l'ha svegliato. **Con Brando:** gli ha detto lei il suo nome.
+- **Arco:** offre il ripristino due volte. Nella Sala Operatoria lo impone; all'interfono, dopo Moretti,
+  per la prima volta lo chiede. Nel finale Oro richiama le famiglie, cominciando dal primo messaggio.
 - **Voce:** calda, materna, convincente. Non urla mai. Le sue registrazioni sono la cosa più
   gentile del gioco, ed è questo che le rende inquietanti.
 
 ### Brando — il sabotatore (Soggetto 13, sigla interna C4)
 
-- **Chi è:** ex mercenario, sopravvissuto ai test dell'Aurea, nella vasca accanto a quella di
-  Elia, con la stessa tecnologia. Ha ripreso coscienza prima del tempo e nove anni fa ha
-  sabotato i laboratori: il crollo che ha costretto Valli a innestarsi da sola. Poi è sparito.
-- **Ruolo:** il fratello maggiore spezzato di Elia. Stessa vasca, stesso firmware, scelta
-  opposta: lui ha distrutto per fermare il progetto, Elia cerca di uscirne senza rompere altro.
-- **Prima dell'incontro (Atti I e II) non si vede**, lascia solo tracce:
+- **Chi è:** ex mercenario, sulla quarantina. Morto nella Piena che aveva aperto lui, rimesso in piedi
+  nella vasca accanto a quella di Elia. Corpo ancora nudo di pelle, una testa più alto, imbracatura
+  verde oliva (`brando.png`).
+- **Vuole:** finire il lavoro, cioè far saltare quello che resta dell'Aurea e restarci sotto.
+- **Ha bisogno di:** dire a Elia della chiusa, ed essere ancora qualcuno dopo averlo detto.
+- **Difetto:** distrugge quello che non sa guardare in faccia. **Ferita:** «mi avevano detto che il
+  quartiere era vuoto».
+- **Ruolo:** il fratello maggiore spezzato di Elia, e senza saperlo il suo assassino. Stessa vasca,
+  stesso firmware, scelta opposta.
+- **Prima dell'incontro (Atti I-III) non si vede**, lascia solo tracce:
+  - il segno: tre graffi, uno spazio, tre graffi, inciso sui muri (`c4_mark` nei Condotti, poi
+    Galleria, Varco, Montacarichi). È il modo in cui batteva sul vetro;
   - nei terminali dell'Aurea è solo «C4» o «Soggetto 13», nei rapporti sul sabotaggio
     (`incident_report`);
   - nelle stanze: porte forzate, sicurezze aggirate con metodi grezzi da mercenario, vecchi segni
     di detonazione vicino ai condotti.
 - **L'arco nell'Atto IV** (un atto tutto per lui: da cameo a comprimario):
   1. **Il rifugio** (`brando_note`): prima dell'Ascensore, Elia trova il suo avamposto
-     improvvisato (munizioni, cariche disinnescate, un terminale dell'Aurea sventrato) e una
-     nota scritta a mano su Soggetto 12. Nove anni nell'ombra, a mangiare ruggine e sabotare le
-     linee di Moretti.
-  2. **Il duello interrotto** (`brando_meet`, dopo l'Archivista del Consenso): cala dalla botola
-     della cabina e punta l'arma su Elia, credendolo un manichino di Moretti. Chiodo si mette tra
-     i due senza abbaiare; Brando vede le crepe d'oro e il cane «con la stessa colla addosso», e
-     si ferma. «Nei fascicoli ero C4. Fuori da qui, Brando.»
+     improvvisato e una nota scritta a mano: la vasca 12 l'aveva data per morta e l'ha lasciata sotto
+     il crollo. «Se è lui, non so come guardarlo in faccia.»
+  2. **Il duello interrotto** (`brando_meet`, dopo l'Archivista del Consenso): in scena, in piedi
+     davanti a Elia, che scambia per un manichino di Moretti. Chiodo si mette tra i due senza
+     abbaiare. «Da che vasca vieni?» «Dodici.» «...Undici notti ho battuto su quel vetro.»
   3. **La voce di Valli**: nella stessa salita Valli si inserisce nell'interfono di Moretti («Non
      chiudere la cabina, Ettore»). Brando: «La santa del kintsugi. Credevo fosse cenere.»
   4. **L'uscita di scena**: quando la cabina si ferma, gli lancia il badge del Reparto Bianco e
-     resta a tenere impegnati gli androidi. Lì dentro non entra: se vedesse Valli con quella lacca,
-     farebbe saltare anche l'ascensore. Contro l'ultimo modello dell'Aurea il suo aiuto è «il
-     botto»: le torrette si spengono. «Non voltarti. Le crepe ti brillano troppo.»
-- **Non muore e non è un boss da battere.** Capisce che Elia ha tenuto qualcosa che lui ha perso.
+     resta a tenere impegnati gli androidi. Lì dentro non entra: il suo nome gliel'ha detto Valli, e
+     non sa se ringraziarla o spararle. Contro l'ultimo modello dell'Aurea il suo aiuto è «il botto».
+- **L'arco nell'Atto V:**
+  1. **La radio** (`brando_radio`, Montacarichi): ha minato l'ufficio di Moretti e vuole tenere premuto
+     lui, restando dentro. Prova a confessare, il segnale cade.
+  2. **La confessione** (`moretti_form3`): Moretti lo tradisce («chiedi al tuo amico chi ha aperto la
+     chiusa»), Brando arriva e lo dice. Elia non lo assolve a parole: batte sul pavimento tre colpi e
+     una pausa. «...Eri sveglio.» La sua carica apre la guardia di Moretti.
+  3. **Il detonatore** (`moretti_end`): «Giù ci sono tornato io. Vieni via.» Brando stacca il filo.
+  4. **I finali:** in Oro va alla bottega con Elia; in Bianco batte tre colpi e nessuno risponde; in
+     Crepa è lui a portare i pezzi a Nora.
+- **Non è un boss da battere, e non si sacrifica.** Il suo arco è restare vivo dopo aver detto la verità.
 - **Voce:** secca, stanca, da soldato. Frasi tipo:
   - «Nove anni fa ho fatto saltare la spina e non è bastato. Hanno solo imparato a saldarla meglio.»
   - «Quello che hai addosso non è oro, ragazzo. È un guinzaglio che brilla.»
   - (guardando Chiodo) «Se il cane non ti morde, allora qualcosa di tuo è rimasto.»
 
-### Ettore Moretti — il proprietario dell'Aurea
+### Ettore Moretti — il proprietario dell'Aurea (boss finale)
 
-- Guarda Elia dai monitor del suo ufficio, avvisato dalla sicurezza. È sorpreso: pensava che
-  laggiù non ci fosse più niente di vivo.
-- Elia viene dalla stessa sezione di Brando, con la stessa tecnologia. Per curiosità, il
-  capo dell'Aurea gli manda contro androidi sempre più sofisticati, per misurare cosa sa fare
-  davvero.
-- Sta sopra Valli: è a capo del consiglio che l'ha tradita. Crede che tra le rovine non sia
-  rimasto nessuno, quindi non sa che lei è ancora dentro: lo scopre nell'Atto IV, durante la
-  salita di Elia nell'Ascensore, quando la voce di lei entra nel suo interfono (`brando_meet`).
-- **Voce:** distaccata, educata, precisa. Misura Elia in tempi e modelli, come un prodotto. È il
-  contrario di Valli: lei è calda e vuole curarlo, lui è freddo e vuole solo sapere quanto vale.
+- Guarda Elia dai monitor del suo ufficio (`flood_enter`). È sorpreso: pensava che laggiù non ci fosse
+  più niente di vivo. Gli manda contro androidi sempre più sofisticati, prima per curiosità, poi perché
+  ha visto che *tiene*: «Quello lo voglio io.»
+- **Segreto:** non è più un uomo. Primo paziente di Valli, si vergognò della crepa d'oro sul cuore e da
+  allora ogni pezzo che si rompe lo sostituisce. Ogni versione dura meno della precedente.
+- **Vuole:** ECO, la cosa che fa reggere un corpo pieno di crepe. **Ha bisogno di:** tenersi qualcosa.
+  **Difetto:** quello che si rompe lo butta, persone comprese.
+- **Colpa:** ha falsificato i consensi e fatto aprire la chiusa. La Piena del quartiere basso è sua.
+- **Fine:** non ricorda più il suo nome. Glielo dice Valli. Nel petto resta la saldatura d'oro, l'unico
+  pezzo mai sostituito, intatto.
+- Sta sopra Valli: è a capo del consiglio che l'ha tradita. La crede morta fino all'Ascensore
+  (`brando_meet`), quando la voce di lei entra nel suo interfono.
+- **Voce:** distaccata, educata, precisa. Misura le persone in modelli e versioni. È il contrario di
+  Valli: lei è calda e vuole curare, lui è freddo e vuole possedere.
 
 ### Chiodo (il cane compagno)
 
@@ -175,7 +211,8 @@ essere fatto anche delle sue crepe.
 
 - Mai vista fino al finale. Presente in messaggi vocali lasciati per anni al centralino
   dell'Istituto, che FIRMWARE archivia come "spam".
-- È lei che ha urlato il nome dalle scale. È lei che non ha mai firmato nulla.
+- È lei che ha urlato il nome dalle scale. È lei che non ha mai firmato nulla. È lei che ha sentito i
+  tre botti prima dell'acqua, e l'ha detto a un centralino che non ascoltava.
 
 ### Nemici (lore)
 
@@ -192,7 +229,7 @@ essere fatto anche delle sue crepe.
 - **Androidi dell'Aurea:** mandati dal proprietario per mettere alla prova Elia, sempre più
   sofisticati. Sono gli unici nemici nuovi, costruiti dopo il crollo.
 - **Più avanti:** *Lavandai* (pulitori che sciolgono i corpi nell'acido), *Coro* (Riparati
-  collegati in rete che ripetono frasi di pazienti), *Soggetto Zero* (boss finale).
+  collegati in rete che ripetono frasi di pazienti), *Soggetto Zero* e *Moretti* (gli ultimi due boss).
 
 ## Fascicoli dell'Aurea
 
@@ -233,6 +270,9 @@ soggetto ha sabotato le linee di contenimento dei laboratori inferiori causando 
 strutturale e la perdita del settore. Nei fascicoli di sicurezza viene identificato
 esclusivamente con la sigla C4.
 
+> Il fascicolo di Brando tace la chiusa (`incident_report`: «Incarico: omissis»): è la bugia più grande
+> dell'archivio.
+
 **6. Dott.ssa Irene Valli — Soggetto Zero.** DOC-AUR // ARCH-VALLI — Stato: deceduta durante il
 crollo (archivio chiuso). Chirurga capo e mente teorica del Project Kintsugi. Sollevata
 dall'incarico dal consiglio d'amministrazione prima dell'incidente. File corrotto (recuperato nel
@@ -256,11 +296,11 @@ leggibile: «...lasciala lì, sta salendo l'acqua. Torna sulle scale, ti prego.�
 
 Cinque atti. L'Atto II è quello già costruito (Serbatoi, Serra, gorilla); la seconda metà è
 divisa in tre per dare spazio al punto di non ritorno (III), allo scontro tra Brando e l'Aurea
-(IV) e al Reparto Bianco (V). Il piano di dettaglio di Serbatoi, Serra e Centralino è in
+(IV), al Reparto Bianco e alla Direzione (V). Il piano di dettaglio di Serbatoi, Serra e Centralino è in
 [atto-ii.md](atto-ii.md).
 
 **Progressione:** dalla riscoperta della memoria (I–II) alla rottura del controllo (III), la
-contro-offensiva con Brando (IV) e la scelta finale nel Reparto Bianco (V).
+contro-offensiva con Brando (IV), la verità di Valli e la scelta finale nell'ufficio di Moretti (V).
 
 | Atto | Zone | Innesti e attrezzi | Boss e scontri | Svolta |
 |---|---|---|---|---|
@@ -268,7 +308,7 @@ contro-offensiva con Brando (IV) e la scelta finale nel Reparto Bianco (V).
 | II — Le crepe | Serbatoi della Piena, Serra dei Tessuti | **Guanto d'acido / Neutralizzatore** (riduce la corrosione), **Filo d'oro**, **Pistola a resina** | Lavandaio Capo (nuovo, opzionale), Androide Modello 1 (base), gorilla Kintsugi (base, salvato) | ECO ricorda l'annegamento; nello Sfioratore Chiodo comincia a seguire Elia; i cani da traccia dell'Aurea in caccia. |
 | III — Punto di non ritorno | Centralino, Ala di Rianimazione | **Osteotomo** (frantuma corazze, recide cavi e nodi di latenza), **Coro neurale** (Overdrive come risonanza condivisa, nell'Ala subito dopo il «No.») | Il Centralino (fase 1, taglio dei cavi) e il Cantore del Coro (fase 2 acustica, nuovo principale) | Il consenso è falso; Valli al telefono; nell'Ala Elia dice «No.»; FIRMWARE impara a chiedere il permesso. |
 | IV — Ceneri e acciaio | Settori di servizio, Ascensore di servizio | **Sintonizzatore di soglia** (parata: riflette i coni di luce), **Innesco di trincea** (contrattacco dopo lo scatto), **Saldatura completa** (tetto massimo di slot d'oro, sull'ultimo modello dell'Aurea, prima del Reparto Bianco) | L'Archivista del Consenso (nuovo principale), Brando (duello interrotto), l'ultimo modello dell'Aurea (base, copia le mosse) | L'avamposto di Brando; tregua; Moretti scopre Valli («...Irene.»). |
-| V — Lacca e resina | Reparto Bianco, Sala Operatoria Centrale | Nessuno: esito finale, il Sigillo di Kintsugi | La Soglia del Reparto Bianco (filtro sensoriale), Dott.ssa Irene Valli (boss finale), Eco-0 (segreto, nel Deposito degli Scarti dietro l'Officina) | L'oro sparisce dall'HUD: si gioca a ritmo, audio e Chiodo; completare Elia o salvare ECO; epilogo nella bottega di Nora. |
+| V — Lacca e resina | Reparto Bianco, Sala Operatoria Centrale, Direzione (Montacarichi, Ufficio di Moretti) | Nessuno: esito finale, il Sigillo di Kintsugi | La Soglia del Reparto Bianco (filtro sensoriale), Dott.ssa Irene Valli, **Ettore Moretti** (boss finale, tre corpi), Eco-0 (segreto, nel Deposito degli Scarti dietro l'Officina) | L'oro sparisce dall'HUD: si gioca a ritmo, audio e Chiodo; Valli dice chi ha firmato; l'oro torna e si sale da Moretti; completare Elia o salvare ECO; epilogo nella bottega di Nora. |
 
 **Coro neurale e Saldatura completa.** Il Coro neurale arriva alla fine dell'Atto III, nell'Ala
 di Rianimazione subito dopo il «No.»: è il ponte che trasforma l'Overdrive da guinzaglio di
@@ -307,6 +347,11 @@ specchio di Elia: un modo sbagliato di essere riparati.
   Nel gioco: tre fasci che a occhio sembrano sempre accesi, sul ritmo «tre colpi, una pausa» (lo
   stesso di chi batteva sul vetro accanto a Elia); Chiodo ringhia mentre bruciano, abbaia e passa
   quando riposano. Nessun nemico nella stanza.
+- **Ettore Moretti** (Atto V, boss finale). Nel suo ufficio, davanti alla città che ha allagato. Tre
+  corpi, uno dopo l'altro: l'uomo in completo, il modello da combattimento sotto la pelle, tutte le
+  versioni scartate insieme. Battuto un corpo, ne indossa un altro: è il suo modo di non ripararsi. Il
+  terzo colpisce tre volte e poi si ferma: nella pausa si apre l'unica crepa che ha, la saldatura d'oro
+  di Valli, ed è lì che si vince. Tema: la sostituzione, l'opposto del kintsugi.
 - **Eco-0, il doppio di resina** (segreto). Nel Deposito degli Scarti, dietro una porta
   dell'Officina che si apre solo con tutte le 16 memorie di ECO (l'ultima è nella Sala
   Operatoria). La sagoma di Elia fatta di resina di scarto e frammenti di porcellana: non ha mosse
@@ -362,8 +407,12 @@ specchio di Elia: un modo sbagliato di essere riparati.
    FIRMWARE viene forzato in modalità "ripristino".
 11. **Sala Operatoria** — Soggetto Zero. Durante lo scontro la lacca di Valli si spacca e sotto
    c'è resina nera: non oro.
-12. **Scelta** — Valli offre il ripristino: completare Elia o salvare ECO. Il finale dipende da
-   quante memorie di ECO il giocatore ha recuperato.
+   Sconfitta, dice di chi è la firma e apre la via verso l'alto (`valli_truth`).
+12. **Montacarichi della Direzione** — L'oro torna sull'HUD. Brando alla radio (`brando_radio`).
+13. **Ufficio di Moretti** — Tre corpi, la confessione di Brando, i tre colpi di Elia
+   (`moretti_intro`, `moretti_form2`, `moretti_form3`, `moretti_end`).
+14. **Scelta** — Dall'interfono Valli chiede, stavolta: ripristino, o tenere le crepe. Il finale dipende
+   da quante memorie di ECO il giocatore ha recuperato.
 
 ### Finali
 
@@ -372,9 +421,10 @@ specchio di Elia: un modo sbagliato di essere riparati.
   terzo gradino delle scale.
 - **Bianco (ripristino, oppure < 12 memorie):** Elia torna intero. Esce perfetto, silenzioso, obbediente.
   Supera Nora sulle scale senza riconoscerla. FIRMWARE: "Obiettivo primario completato.
-  Obiettivo secondario: non definito."
+  Obiettivo secondario: non definito." Se il giocatore aveva scelto di tenere le crepe, `ending_faded`
+  dice perché non bastava: troppi pezzi persi, le saldature non tengono.
 - **Crepa (segreto, tenere le crepe senza essersi mai riparato con l'oro):** Elia si rompe del tutto e i
-  frammenti vengono raccolti da Nora, che li salda nella bottega. Ultimo frame: una tazza con
+  frammenti, raccolti e portati da Brando, li salda Nora nella bottega. Ultimo frame: una tazza con
   una crepa d'oro a forma di X.
 
 ## Regole di scrittura

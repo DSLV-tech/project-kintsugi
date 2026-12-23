@@ -1,6 +1,6 @@
 class_name Valli
 extends Boss
-## Dott.ssa Irene Valli, Soggetto Zero ('I'), final boss in the Sala Operatoria
+## Dott.ssa Irene Valli, Soggetto Zero ('I'), boss in the Sala Operatoria
 ## Centrale (Act V, Reparto Bianco: no gold on the HUD, so every tell has its own
 ## sound). She walks calmly after Elia and answers where he stands:
 ## - close, the sweep: the surgical arms unfold (tell), then she steps in and the
@@ -15,7 +15,7 @@ extends Boss
 ## everything is quicker, more globs, and they leave puddles that hurt for a while;
 ## a lunge is followed by a sweep, or by resin if he got away, and only then she is open.
 ## Beaten, she kneels and boss_defeat plays. She stays there, also when the room
-## reloads (`kneeling`), and going to her gives her last offer: the Ending.
+## reloads (`kneeling`); heard out (valli_truth), she opens the lift to the Direzione.
 
 enum State { WALK, UNFOLD, SWEEP, AIM, SPRAY, COIL, LUNGE, RECOVER, CRACK, SLIP }
 
@@ -332,13 +332,14 @@ func _draw_blades(k: float) -> void:
 			Art.texel(self, at + Vector2i(0, 1), Color(RESIN, a * 0.9))
 
 
-## Kneeling, she can be heard out: her last offer.
+## Kneeling, she can be heard out: who signed, and the way up to him.
 class Offer extends Interactable:
 	func _setup() -> void:
 		prompt_text = "Ascolta Valli"
 
 	func interact(_player: Player) -> void:
-		GameState.final_choice_reached.emit()
+		GameState.request_dialogue("valli_truth")
+		(get_parent().get_parent() as Room).seal_doors(false)  # the way up opens
 
 
 ## A glob of black resin in flight: it hurts Elia on contact and bursts where it lands,

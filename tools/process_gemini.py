@@ -126,6 +126,18 @@ MANIFEST = {
     "valli_boss": ("valli_boss.png", "strip", {"frames": 6, "height": 46 * ART_SCALE, "ref_frame": 0}),
     # B: standing, walking, crouched coiled (lunge tell), nozzle aimed (spray tell), staggered, kneeling.
     "valli_boss_b": ("valli_boss_b.png", "strip", {"frames": 6, "height": 46 * ART_SCALE, "ref_frame": 0}),
+    # The last boss, Ettore Moretti, in his office: three bodies, one sheet each, painted with
+    # ElevenLabs (raw/kintsugi_eleven_moretti_*.png) and laid out here in one row, facing left.
+    # The man, a little taller than Elia: standing, walking, blade drawn back, thrust, pointing, torn.
+    "moretti_uomo": ("moretti_uomo.png", "strip", {"frames": 6, "height": 45 * ART_SCALE, "ref_frame": 0}),
+    # The model: stance, run, crouched, in the air, dash, staggered (gold in the chest), second run.
+    "moretti_modello": ("moretti_modello.png", "strip", {"frames": 7, "height": 44 * ART_SCALE, "ref_frame": 0, "gold": True}),
+    # Every version at once, about 2x Elia: standing, fists raised, fists down, sweeping arm,
+    # on one knee with the gold bare, a heap.
+    "moretti_versioni": ("moretti_versioni.png", "strip", {"frames": 6, "height": 84 * ART_SCALE, "ref_frame": 0, "gold": True}),
+    # Brando (Soggetto 13), a head taller than Elia, painted facing right: standing, walking,
+    # crouched over a charge, looking back.
+    "brando": ("saboteur.png", "strip", {"frames": 4, "height": 50 * ART_SCALE, "ref_frame": 0}),
     # Secret boss Eco-0, Elia's resin double: his height, scaled by its swaying idle.
     # A: idle, run, jump, punch, dash dripping, hit. B: idle, second run, falling, punch drawn back,
     # melting to its knees, a puddle with shards.
@@ -250,6 +262,7 @@ MANIFEST = {
     "bg_atrio_bianco": ("bg_atrio_bianco.png", "background", {}),
     "bg_soglia": ("bg_soglia.png", "background", {}),
     "bg_sala_operatoria": ("bg_sala_operatoria.png", "background", {}),
+    "bg_direzione": ("bg_direzione.png", "background", {}),
     "bg_dorsale": ("bg_dorsale.png", "background", {}),
     "bg_smistamento": ("bg_smistamento.png", "background", {}),
     "bg_studio_valli": ("bg_studio_valli.png", "background", {}),

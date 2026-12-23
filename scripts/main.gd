@@ -125,7 +125,7 @@ func _quit_to_title() -> void:
 	get_tree().reload_current_scene()
 
 
-## The end of the game. Saved first: Continua leads back to Valli, still kneeling,
+## The end of the game. Saved first: Continua leads back to the lift, with Moretti beaten,
 ## for another answer.
 func _on_final_choice() -> void:
 	if _busy or player.dead:

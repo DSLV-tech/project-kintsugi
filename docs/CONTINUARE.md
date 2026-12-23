@@ -27,8 +27,8 @@ $G --headless --path . res://tests/serbatoi_test.tscn # i Serbatoi dall'Archivio
 $G --headless --path . res://tests/ala_test.tscn       # Ala di Rianimazione: dal Quadro al «No.», Coro neurale, memorie 12 e 13
 $G --headless --path . res://tests/innesti_test.tscn   # Guanto, Sintonizzatore, Innesco, Saldatura completa, e il salvataggio
 $G --headless --path . res://tests/atti_test.tscn      # Atti IV e V: dall'Ala alla Sala Operatoria, memorie 14-16
-$G --headless --path . res://tests/bosses_test.tscn    # boss degli Atti IV e V: Archivista (cono, timbro, nodi, sbarre), ultimo modello (copia, guardia, spalle), Valli (spazzata, resina, crepa)
-$G --path . res://tests/bosses_capture.tscn           # i tre boss posa per posa (user://bosses); la finestra deve essere visibile
+$G --headless --path . res://tests/bosses_test.tscn    # boss degli Atti IV e V: Archivista (cono, timbro, nodi, sbarre), ultimo modello (copia, guardia, spalle), Valli (spazzata, resina, crepa), Moretti (i tre corpi)
+$G --path . res://tests/bosses_capture.tscn           # i boss posa per posa (user://bosses; BOSSES_ONLY=_moretti solo Moretti); la finestra deve essere visibile
 $G --headless --path . res://tests/placement_check.tscn   # ogni nemico di ogni stanza: piedi sul pavimento, fuori dai muri, lontano dagli ingressi
 $G --path . res://tests/placement_check.tscn          # lo stesso, più un ritaglio per nemico (user://placement); poi uv run tools/placement_sheet.py <dir> <out.png>
 $G --path . res://tests/hits_capture.tscn             # ogni nemico e boss che colpisce Elia, impatto e contraccolpo (user://hits); HITS_ONLY=2,5 rifà solo quelle scene;
@@ -505,7 +505,7 @@ Immagini di riferimento: `docs/stanze_nuove.png`, `docs/officina.png`, `docs/for
 - **Test:** `tests/bosses_test.tscn` e `tests/bosses_capture.tscn`; `BOSSES_ONLY=_modello_uno` prova o cattura solo lui. `serbatoi_test` ci passa in mezzo.
 - **Da far provare all'autore:** 12 punti vita, i tempi di preavviso, i 6 s del Filo.
 - **Suoni propri** (23 dicembre, connettore ElevenLabs): `uno_on`, `uno_blade` (lama che scatta: affondo, secondo affondo e colpo da vicino), `uno_lunge`, `uno_coil`, `uno_stick`, `uno_slash`, `uno_down`. Misurati, non ascoltati.
-- **L'ufficio di Moretti** dopo la sconfitta: una riga di dialogo può avere un terzo elemento, l'immagine a tutto schermo che resta fino alla fine del dialogo (`Hud.card`). Il monitor di Elia si spegne a scatti (`CARD_FLICKER`) passando da `owner_office` a `owner_office_off`: il secondo è lo stesso dipinto con solo lo schermo preso dal ritocco di Gemini (`raw/owner_office_off.png`). La scena `owner_watch`, che userebbe la stessa immagine, non è nel gioco.
+- **L'ufficio di Moretti** dopo la sconfitta: una riga di dialogo può avere un terzo elemento (e un quarto, `"steady"`: immagine ferma, senza sfarfallio), l'immagine a tutto schermo che resta fino alla fine del dialogo (`Hud.card`). Il monitor di Elia si spegne a scatti (`CARD_FLICKER`) passando da `owner_office` a `owner_office_off`: il secondo è lo stesso dipinto con solo lo schermo preso dal ritocco di Gemini (`raw/owner_office_off.png`). La scena `owner_watch`, che userebbe la stessa immagine, non è nel gioco.
 
 ## Lavandaio Capo (boss opzionale dell'Atto II, Vasca di Bonifica)
 
@@ -549,14 +549,16 @@ Dall'Ala di Rianimazione (porta 2, aperta quando si prende il Coro neurale) otto
 | Sala di Collaudo | `collaudo` | arena dell'ultimo modello dell'Aurea (`M`), due cani e un Rigetto corazzato, frammento |
 | Atrio del Reparto Bianco | `atrio_bianco` | `white_ward`: l'oro sparisce dall'HUD, FIRMWARE rifiuta il comando; culla, memoria 15; un cane e un Custode |
 | La Soglia | `soglia` | Reparto Bianco; il filtro sensoriale (vedi «La Soglia»), nessun nemico, frammento |
-| Sala Operatoria Centrale | `sala_operatoria` | Reparto Bianco; Valli (`I`), poi la scelta finale e i finali; memoria 16 |
+| Sala Operatoria Centrale | `sala_operatoria` | Reparto Bianco; Valli (`I`); in ginocchio dice chi ha firmato (`valli_truth`) e apre la porta 2; memoria 16 |
+| Montacarichi della Direzione | `montacarichi` | area «Direzione», fuori dal Reparto Bianco: l'oro torna sull'HUD; `brando_radio`, ultima culla |
+| Ufficio di Moretti | `direzione` | Moretti (`W`), poi l'interfono (`T`): scelta finale e finali |
 
 - **Fondali Gemini** per tutte e otto (`bg_settori` … `bg_sala_operatoria`, prompt in art-prompts.md), con luci e nebbia. Le piastrelle dei blocchi restano quelle in cemento di sempre, anche nel Reparto Bianco.
-- I dialoghi `MORETTI` e `BRANDO` usano il nome com'è (nessun colore proprio nell'HUD).
+- `MORETTI`, `BRANDO` e `SICUREZZA` hanno nome e colore propri in `Hud.SPEAKERS`.
 - Non fatti: l'Ascensore come pozzo verticale. I boss sono nella sezione qui sotto.
 - Test: `tests/atti_test.tscn`.
 
-## Boss degli Atti IV e V (Archivista, ultimo modello, Valli)
+## Boss degli Atti IV e V (Archivista, ultimo modello, Valli, Moretti)
 
 - **Base comune** `Boss` (`scripts/entities/boss.gd`): sta a terra con la gravità; quando Elia arriva a 200 px partono le battute (`intro_beat`) e scendono le serrande; a metà vita `_angry` (tutto più rapido, `_on_angry`); sconfitto cade, `end_beat`, porte riaperte, e la stanza non lo rimette più (`room.gd` controlla la battuta di fine). `HP` e `TITLE` sono variabili con i nomi delle costanti degli altri boss, perché la barra dell'HUD li legge così. Ogni boss scrive `_fight`, `_takes_blow` e `_draw`.
 - **Grafica.** I sei fogli Gemini già generati, ora elaborati (`archivista`, `archivista_b` a 62 px; `ultimo_modello`, `ultimo_modello_b` a 41 px come Elia; `valli_boss`, `valli_boss_b` a 46 px). Le luci dei boss stanno sulla testa (lente, visore): al centro del corpo arrossavano il bacino.
@@ -567,8 +569,15 @@ Dall'Ala di Rianimazione (porta 2, aperta quando si prende il Coro neurale) otto
   - **distanza:** cono e sbarre partono davanti a lui: se Elia gli è addosso (44 px) prima si allontana (`RETREAT`), o col muro alle spalle usa il timbro. Si allontana anche dopo cinque colpi di fila (`Boss.poise`). Se Elia sta su una passerella usa sempre il cono, anche verso l'alto.
   - Battute nuove `archivista_intro`, `archivista_end` (anche in script.md). Moretti in `brando_meet` dice già che l'Archivista è offline.
 - **Ultimo modello dell'Aurea** (`M`, `collaudo`, 18 punti). Copia Elia senza ritardo: salta quando salta lui; un colpo di fronte trova la guardia e il contropugno arriva subito. Si gira in ritardo (0,45 s): passandogli attraverso con lo scatto gli si arriva alle spalle, e da dietro i colpi entrano; entrano anche durante i suoi preavvisi e dopo pugno e scatto. Mosse sue: pugno (pugno indietro, poi affondo), scatto attraverso la sala, due proiettili (`Bolt`) dalle torrette. Se Elia sta su una passerella, i proiettili o un salto col pugno (`LEAP`), da cui ricade aperto. A metà vita il **botto di Brando** spegne le torrette per sempre (scossa, avviso «Il botto di Brando: torrette fuori uso»). Battute `last_model_intro` (più una riga di FIRMWARE su come colpirlo) e `last_model_end` da script.md.
-- **Valli, Soggetto Zero** (`I`, `sala_operatoria`, 26 punti). Nel Reparto Bianco niente oro sull'HUD, quindi ogni preavviso ha un suono suo (`valli_unfold`, `valli_aim`, `valli_coil`). Sceglie la mossa da dove sta Elia (`_choose`): vicino (74 px) la spazzata, con un passo avanti e l'arco delle lame disegnato dove feriscono (alle spalle manca: durante il preavviso non si gira), e ogni terza mossa un affondo; lontano, a turno, resina e affondo (gli ultimi 0,15 s della carica non si gira più, poi resta ferma 0,9 s); su una passerella sempre la resina, che arriva a qualunque altezza. Resina nera: tre gocce ad arco (`Valli.ResinGlob`), cinque nella seconda fase, dove lasciano pozze che feriscono per 2,5 s (`EcoZero.Drop` in nero). Cinque colpi di fila fuori dalle sue aperture (`Boss.poise`) e scivola indietro (`SLIP`), poi risponde subito; con il muro alle spalle passa attraverso Elia con l'affondo. A metà vita la lacca si spacca (`boss_phase2`): barcolla, poi tutto è più rapido e all'affondo segue una spazzata, o la resina se Elia si è allontanato, e solo dopo resta aperta. Battute `boss_intro`, `boss_phase2`, `boss_defeat` da script.md; finito il dialogo della sconfitta resta in ginocchio per la scelta finale.
-- **Valori da far provare all'autore:** punti vita, tempi di preavviso, portata di cono e spazzata, `Boss.poise`, quanto è severo il contropugno dell'ultimo modello.
+- **Valli, Soggetto Zero** (`I`, `sala_operatoria`, 26 punti). Nel Reparto Bianco niente oro sull'HUD, quindi ogni preavviso ha un suono suo (`valli_unfold`, `valli_aim`, `valli_coil`). Sceglie la mossa da dove sta Elia (`_choose`): vicino (74 px) la spazzata, con un passo avanti e l'arco delle lame disegnato dove feriscono (alle spalle manca: durante il preavviso non si gira), e ogni terza mossa un affondo; lontano, a turno, resina e affondo (gli ultimi 0,15 s della carica non si gira più, poi resta ferma 0,9 s); su una passerella sempre la resina, che arriva a qualunque altezza. Resina nera: tre gocce ad arco (`Valli.ResinGlob`), cinque nella seconda fase, dove lasciano pozze che feriscono per 2,5 s (`EcoZero.Drop` in nero). Cinque colpi di fila fuori dalle sue aperture (`Boss.poise`) e scivola indietro (`SLIP`), poi risponde subito; con il muro alle spalle passa attraverso Elia con l'affondo. A metà vita la lacca si spacca (`boss_phase2`): barcolla, poi tutto è più rapido e all'affondo segue una spazzata, o la resina se Elia si è allontanato, e solo dopo resta aperta. Battute `boss_intro`, `boss_phase2`, `boss_defeat` da script.md; finito il dialogo della sconfitta resta in ginocchio per `valli_truth`.
+- **Ettore Moretti, boss finale** (`W`, `direzione`, `scripts/entities/moretti.gd`). Tre corpi (`Moretti.Form`, numeri in `BODIES`), una barra ciascuno: `_die` dei primi due non lo batte, lo manda in `MORPH` (1,5 s, intoccabile) e `_wear` gli mette il corpo dopo.
+  - **Uomo** (10 punti): lama tirata indietro, poi affondo dritto, aperto dopo; ogni terza mossa, o se Elia è su una passerella, indica e gli schermi scaricano tre volte dove sta Elia (`Cantore.Column`).
+  - **Modello** (12): scatto attraverso la sala (due quando è arrabbiato), oppure salto con onda sul pavimento (`Gorilla.Shockwave`) e lame piantate 1,2 s, aperto.
+  - **Tutte le versioni** (14): i colpi rimbalzano. Pugni, pugni, braccio lungo raso terra (si salta), poi la pausa di 2,2 s: il petto si apre sulla saldatura d'oro e lì si colpisce. A metà vita la carica di Brando apre una pausa di 3,2 s.
+  - Battuto resta a terra anche quando la stanza si ricarica (`fallen`); l'interfono (`Moretti.Interphone`) si accende con `moretti_end`.
+  - Suoni e musica: tutti già esistenti, nessuno nuovo. La Direzione usa ambiente e musica dei Settori.
+- **Brando in scena** (`b`, `scripts/entities/brando.gd`): nell'Ascensore finché `brando_meet` non è finita, poi se ne va; nell'ufficio lo mette Moretti al terzo corpo. Non è un nemico e non prende colpi.
+- **Valori da far provare all'autore:** punti vita, tempi di preavviso, portata di cono e spazzata, `Boss.poise`, i tre corpi di Moretti (`BODIES`, `PAUSE`, durata totale dello scontro), quanto è severo il contropugno dell'ultimo modello.
 - **Test:** `tests/bosses_test.tscn` (senza finestra, anche Eco-0) e `tests/bosses_capture.tscn` (con finestra, `user://bosses`). `atti_test` controlla che i tre boss siano nelle loro stanze.
 
 ## Innesti degli Atti II e IV
@@ -592,11 +601,13 @@ Dall'Ala di Rianimazione (porta 2, aperta quando si prende il Coro neurale) otto
 
 ## Scelta finale e finali
 
-- **Valli resta in ginocchio** dopo `boss_defeat`, anche quando la stanza si ricarica (`Valli.kneeling`): vicino a lei `[E] Ascolta Valli`. Così si può ancora prendere la memoria 16 o tornare da Eco-0 prima di scegliere.
+- **Valli resta in ginocchio** dopo `boss_defeat`, anche quando la stanza si ricarica (`Valli.kneeling`): vicino a lei `[E] Ascolta Valli` apre la porta 2 (`"gate"` con `"gate_holds"`: resta chiusa quando il boss battuto riapre le altre).
+- **La scelta** parte dall'interfono nell'ufficio di Moretti, dopo `moretti_end`. Prima si può ancora tornare indietro per le memorie o Eco-0.
+- **Tenere le crepe con meno di 12 memorie** porta a Bianco, ma prima `ending_faded` dice perché.
 - **`Ending`** (`scripts/ui/ending.gd`, avviato da `main.gd`): `final_choice`, le due risposte (sorde per 0,6 s, per non rispondere saltando le battute), battute del finale, immagine a tutto schermo, nome del finale, poi il titolo.
 - **Quale finale** (`Ending.pick`): `Ripristino` → Bianco. `Tenere le crepe` → Crepa se Elia non si è mai riparato, altrimenti Oro con almeno 12 memorie, altrimenti Bianco. Il numero di memorie non si mostra mai.
 - **Condizione della Crepa:** «mai usare la saldatura d'oro» vuol dire mai riparare l'Integrità con [R] (`first_repair` non letto). L'innesto omonimo, lo scatto, è obbligatorio, quindi non poteva essere la condizione.
-- **Salvataggio:** si salva prima della scelta. Continua riporta alla culla dell'Atrio con Valli in ginocchio, e gli altri finali restano raggiungibili.
+- **Salvataggio:** si salva prima della scelta. Continua riporta all'ultima culla (il Montacarichi) con Moretti già battuto, e gli altri finali restano raggiungibili.
 - **Immagini Gemini** `ending_gold`, `ending_white`, `ending_crack` (prompt in art-prompts.md); con tutti i colori (`all_colors`), perché con la tavolozza da 64 l'oro diventa marrone.
 - **Test:** `tests/endings_test.tscn`; con finestra e `-- --capture` salva le immagini in `user://endings`.
 
@@ -674,7 +685,7 @@ Richiesta dell'autore: mettere Chiodo nel gioco (narrativa.md, script.md `dog_me
   - **Corsia:** si sdraia accanto al primo letto. Solo lì: nell'Ala di Rianimazione non ci sono letti.
   - **Settori:** tre abbai sotto il primo oblò blindato. Più avanti una lastra d'acciaio lucidata (`floor_polish`, chiave `"polish"`): non ci mette le zampe, aspetta sul bordo ritraendosi e la salta quando Elia è oltre. Se ci finisce sopra guaisce (posa del primo foglio) e scappa.
   - **Avamposto:** annusa la carica di Brando col nastro.
-  - **Ascensore:** durante `brando_meet` si mette davanti a Elia, senza abbaiare, poi resta seduto a guardare di là. Brando non ha uno sprite in scena, e il riquadro dei dialoghi copre i piedi dei personaggi: il movimento si vede solo a battute finite.
+  - **Ascensore:** durante `brando_meet` si mette davanti a Elia, senza abbaiare, poi resta seduto a guardare di là. Il riquadro dei dialoghi copre i piedi dei personaggi: il movimento si vede solo a battute finite.
 - **Valori da far provare all'autore:** quanto spesso morde (`BITE_COOL`, `BITE_CHANCE`), la distanza a cui sta, la velocità.
 - **Test:** `tests/chiodo_test.tscn` (anche il giro di tutte le stanze da tutte le porte: asciutto, a terra, vicino), `tests/chiodo_capture.tscn`. `beasts_test` toglie Chiodo dallo Sfioratore; `serbatoi_test` fa l'incontro sulla strada per la valvola.
 

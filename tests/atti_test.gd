@@ -253,6 +253,19 @@ func _run() -> void:
 	await _memory(_climb_b, 16)
 	_check(GameState.memories.size() == 3, "memories 14-16 found on the way (%d)" % GameState.memories.size())
 
+	print("== The way up to the Direzione")
+	_check(_nodes(Shutter).size() == 1, "shut until Valli has been heard out")
+	GameState.memories_read["boss_defeat"] = true
+	GameState.memories_read["valli_truth"] = true
+	main._load_room("sala_operatoria", "P", false)
+	await _steps(10)
+	_check(_nodes(Shutter).is_empty(), "then it is open")
+	foes = await _enter("move_left", "montacarichi")
+	await _beat("brando_radio")
+	_check(foes.is_empty() and _nodes(Cradle).size() == 1 and not GameState.gold_suppressed, "a cradle, no foes, the gold back on the HUD")
+	foes = await _enter("move_left", "direzione")
+	_check(foes.get("Moretti", 0) == 1, "Moretti waits in his office (%s)" % foes)
+
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(SAVE))
 	print("\nRESULT: %s (%d failures)" % ["PASS" if fails == 0 else "FAIL", fails])
 	get_tree().quit(1 if fails else 0)

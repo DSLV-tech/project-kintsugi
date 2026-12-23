@@ -308,10 +308,13 @@ func _physics_process(_delta: float) -> void:
 ## The shutter stands one tile inside the room, so Elia never reaches the door.
 func seal_doors(sealed: bool) -> void:
 	if not sealed:
-		for digit in _shutters:
+		var gate: Array = info.get("gate", [])
+		for digit: String in _shutters.keys():
+			if info.get("gate_holds", false) and digit == String(gate[0]) and not _gate_open(gate):
+				continue
 			if is_instance_valid(_shutters[digit]):
 				_shutters[digit].open()
-		_shutters.clear()
+			_shutters.erase(digit)
 		return
 	for digit in door_rects:
 		if not _shutters.has(digit):
@@ -388,9 +391,12 @@ func _spawn_entities() -> void:
 					spawns["K"] = _feet(x, y) + Vector2(14, 0)
 					_place(Cradle.new(), _feet(x, y))
 				"T":
-					var t := Terminal.new()
-					t.terminal_id = String(info.get("terminal", ""))
-					_place(t, _feet(x, y))
+					if info.get("terminal") == "final_choice":
+						_place(Moretti.Interphone.new(), _feet(x, y))
+					else:
+						var t := Terminal.new()
+						t.terminal_id = String(info.get("terminal", ""))
+						_place(t, _feet(x, y))
 				"A":
 					var a := Altar.new()
 					a.ability = String(info.get("graft", "dash"))
@@ -447,6 +453,13 @@ func _spawn_entities() -> void:
 					var valli := Valli.new()
 					valli.kneeling = GameState.memories_read.has("boss_defeat")  # until the final choice
 					_place_enemy(valli, _feet(x, y) - Vector2(0, Valli.HALF_H))
+				"W":
+					var moretti := Moretti.new()
+					moretti.fallen = GameState.memories_read.has("moretti_end")  # until the final choice
+					_place_enemy(moretti, _feet(x, y) - Vector2(0, Moretti.HALF_H))
+				"b":
+					if not GameState.memories_read.has(Brando.SCENE):  # then he has gone
+						_place(Brando.new(), _feet(x, y))
 				"E":
 					if not GameState.memories_read.has("eco_zero_end"):  # beaten, it is gone for good
 						_place_enemy(EcoZero.new(), _feet(x, y) - Vector2(0, EcoZero.HALF_H))
@@ -802,6 +815,7 @@ const CATWALKS := {
 	"Ala di Rianimazione": ["catwalk_rianimazione", Vector2i(2, 40), Vector2i(46, 33)],
 	"Settori di Servizio": ["catwalk_settori", Vector2i(2, 40), Vector2i(71, 66)],
 	"Reparto Bianco": ["catwalk_bianco", Vector2i(2, 40), Vector2i(158, 33)],
+	"Direzione": ["catwalk_settori", Vector2i(2, 40), Vector2i(71, 66)],
 }
 
 

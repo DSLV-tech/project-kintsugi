@@ -1,8 +1,8 @@
 extends Node
-## The final choice and the endings, from Valli already beaten (sala_operatoria):
-## she kneels there with no boss bar; [E] plays final_choice, then the two answers;
+## The final choice and the endings, from Moretti already beaten (direzione):
+## the heap lies there with no boss bar; [E] at the intercom plays final_choice, then the two answers;
 ## each answer leads to the right ending (memories, gold welds), its lines, its card
-## and its name, then the credits; the save made before the choice brings her back kneeling.
+## and its name, then the credits; the save made before the choice leads back to the lift.
 ## With "--capture" (after --) and a window it saves frames to user://endings.
 ## Run: godot --headless --audio-driver Dummy --path . res://tests/endings_test.tscn
 
@@ -60,13 +60,14 @@ func _read() -> Array:
 	return lines
 
 
-## One ending from Valli's side to its name. `down` presses reach the answer.
+## One ending from the intercom to its name. `down` presses reach the answer.
 func _play(label: String, memories: int, repaired: bool, down: int, want: String) -> void:
 	print("== " + label)
 	GameState.reset_run()
 	GameState.autosave = true
-	GameState.checkpoint_room = "atrio_bianco"
-	for beat in ["intro", "white_ward", "boss_intro", "boss_phase2", "boss_defeat", "dog_meet"]:
+	GameState.checkpoint_room = "montacarichi"
+	for beat in ["intro", "white_ward", "boss_intro", "boss_phase2", "boss_defeat", "valli_truth", "brando_radio",
+			"moretti_intro", "moretti_form2", "moretti_form3", "moretti_end", "dog_meet"]:
 		GameState.memories_read[beat] = true
 	if repaired:
 		GameState.memories_read["first_repair"] = true
@@ -74,20 +75,23 @@ func _play(label: String, memories: int, repaired: bool, down: int, want: String
 		GameState.memories[n + 1] = true
 	main = load("res://scenes/main.tscn").instantiate()
 	main.show_title = false
-	main.start_room = "sala_operatoria"
+	main.start_room = "direzione"
 	add_child(main)
 	await _until(func() -> bool: return main._started, 5.0)
 	p = main.player
-	var valli: Valli
+	var moretti: Moretti
+	var phone: Moretti.Interphone
 	for n in main.room.get_children():
-		if n is Valli:
-			valli = n
-	_check(valli != null and not valli.boss_active(), "Valli is there, beaten")
-	p.global_position = Vector2(valli.global_position.x + 12.0, 21 * 16.0)
+		if n is Moretti:
+			moretti = n
+		elif n is Moretti.Interphone:
+			phone = n
+	_check(moretti != null and not moretti.boss_active(), "Moretti is there, beaten")
+	p.global_position = Vector2(phone.global_position.x + 8.0, 21 * 16.0)
 	p.velocity = Vector2.ZERO
-	var near: bool = await _until(func() -> bool: return p.interactable is Valli.Offer, 3.0)
-	_check(near, "beside her Elia can hear her out")
-	await _shot(want + "_0_valli")
+	var near: bool = await _until(func() -> bool: return p.interactable == phone, 3.0)
+	_check(near, "Elia can answer the intercom")
+	await _shot(want + "_0_intercom")
 	await _tap("interact")
 	var asked := await _read()
 	_check(asked == RoomsData.DIALOGUES["final_choice"], "final_choice plays")
@@ -105,9 +109,12 @@ func _play(label: String, memories: int, repaired: bool, down: int, want: String
 	await _tap("interact")
 	await _until(func() -> bool: return main.hud._dialog_open, 3.0)
 	_check(ending.id == want, "%d memories, repaired %s, answer %d: %s (got %s)" % [memories, repaired, down, want, ending.id])
-	_check(GameState.gold_suppressed == (want == "ending_white"), "the gold is %s" % ("still gone" if want == "ending_white" else "back"))
+	_check(GameState.gold_suppressed == (want == "ending_white"), "the gold is %s" % ("gone" if want == "ending_white" else "back"))
 	await get_tree().create_timer(1.2).timeout
 	await _shot(want + "_2_lines")
+	if want == "ending_white" and down == 1:
+		_check(await _read() == RoomsData.DIALOGUES["ending_faded"], "too little of him to hold the cracks: it is said")
+		await _until(func() -> bool: return main.hud._dialog_open, 8.0)
 	var said := await _read()
 	_check(said == RoomsData.DIALOGUES[want], "its lines play")
 	if RoomsData.DIALOGUES.has(want + "_card"):
@@ -131,8 +138,8 @@ func _play(label: String, memories: int, repaired: bool, down: int, want: String
 	await _tap("interact")
 	_check(over[0], "a key ends the game")
 	GameState.reset_run()
-	_check(GameState.load_game() and GameState.memories_read.has("boss_defeat")
-		and not GameState.memories_read.has("final_choice") and GameState.checkpoint_room == "atrio_bianco",
+	_check(GameState.load_game() and GameState.memories_read.has("moretti_end")
+		and not GameState.memories_read.has("final_choice") and GameState.checkpoint_room == "montacarichi",
 		"Continua leads back before the choice")
 	main.queue_free()
 	get_tree().paused = false

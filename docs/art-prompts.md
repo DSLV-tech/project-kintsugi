@@ -1385,3 +1385,75 @@ very dark and low contrast, no foreground objects.
 Same room as the attached image. Output only the MID layer: pipes, tanks, machines and pillars
 on a plain flat #ff00ff magenta background so it can be cut out.
 ```
+
+
+## Moretti, boss finale, e il suo ufficio
+
+Quattro immagini fatte il 23 dicembre 2026 dal connettore ElevenLabs (modello `gemini-3-pro-image`), in
+via eccezionale: **le prossime si fanno con Gemini**, come tutte le altre. Originali in
+`assets/source/gemini/raw/kintsugi_eleven_*.png`; le pose sono state rimesse in una riga sola, rivolte a
+sinistra, in `moretti_uomo.png`, `moretti_modello.png`, `moretti_versioni.png`. Brando usa il foglio
+`saboteur.png` già presente. Il segno di C4 (`mark_c4.png`) è disegnato in codice.
+
+```text
+Pixel art character sprite sheet for a dark 2D side-scrolling metroidvania, crisp hard pixels, no
+anti-aliasing, limited palette, light from top-left, thin dark outline. Exactly 6 poses in ONE
+single row, evenly spaced with wide empty gaps between them (no pose touches or overlaps another),
+same scale, feet on the same baseline, side view, ALL FACING LEFT. Plain flat solid #FF00FF magenta
+background, no ground, no shadow, no text, no frames. Character: ETTORE MORETTI, owner of a medical
+robotics company, a tall thin man in his sixties, silver hair combed back, clean-shaven, thin pale
+face, impeccable charcoal suit, dark tie, black shoes. He is secretly a machine. Poses left to
+right: 1: standing upright, both hands behind his back, calm. 2: walking calmly, one hand in his
+pocket. 3: right forearm raised and drawn back, sleeve split open, a long thin steel blade like a
+fountain-pen nib unfolding from the wrist. 4: thrusting that long blade straight forward to the left
+in a deep fencing lunge. 5: standing, one arm extended pointing to the left, two fingers, giving an
+order. 6: staggering back, the skin of half his face and chest torn away showing smooth white
+android shell and steel underneath, suit ripped. No gold anywhere.
+```
+
+```text
+Pixel art character sprite sheet for a dark 2D side-scrolling metroidvania, crisp hard pixels, no
+anti-aliasing, limited palette, light from top-left, thin dark outline. Exactly 6 poses in ONE
+single row, evenly spaced with wide empty gaps between them (no pose touches or overlaps another),
+same scale, feet on the same baseline, side view, ALL FACING LEFT. Plain flat solid #FF00FF magenta
+background, no ground, no shadow, no text, no frames. Character: a sleek athletic combat ANDROID
+that a moment ago looked like an old executive: smooth porcelain-white armour shell over black
+joints, tatters of a charcoal suit jacket and a dark tie still hanging from the shoulders and waist,
+silver combed-back hair, half of the face is still an old man's pale skin and the other half is a
+blank white faceplate with one thin red-orange glowing eye slit; both forearms end in long thin
+steel blades. Poses left to right: 1: fighting stance, blades low. 2: running fast to the left. 3:
+crouched very low, coiled, about to spring. 4: in mid-air, knees up, both blades pointing down. 5:
+horizontal dash to the left, blades stretched forward. 6: staggering, the white shell cracking open,
+pieces falling off, on the chest a single thin glowing GOLD seam shows through. Gold nowhere else.
+```
+
+```text
+Pixel art boss sprite sheet for a dark 2D side-scrolling metroidvania, crisp hard pixels, no anti-
+aliasing, limited palette, light from top-left, thin dark outline. Exactly 6 poses in ONE single
+row, evenly spaced with wide empty gaps between them (no pose touches or overlaps another), same
+scale, feet on the same baseline, side view, ALL FACING LEFT. Plain flat solid #FF00FF magenta
+background, no ground, no shadow, no text, no frames. Character: a hulking hunched COLOSSUS
+assembled from many discarded copies of the same man: porcelain-white android torsos and limbs,
+black cables, charcoal suit rags and broken CRT monitors fused together; four long mismatched arms,
+thick legs; on its shoulders and chest several identical blank pale faces of an old silver-haired
+man, like masks, eyes closed; one main head bent forward with red-orange glowing eyes. In the middle
+of its chest a closed steel plate. Poses left to right: 1: standing hunched, arms hanging. 2: two
+huge arms raised high above its head, about to smash. 3: both fists smashed down on the floor in
+front of it, body bent low. 4: one long arm sweeping low and flat to the left just above the floor.
+5: exhausted, slumped on one knee, arms limp, the chest plate split wide open revealing one bright
+glowing GOLD kintsugi seam. 6: collapsed on the floor in a broken heap of torsos, masks and cables,
+eyes dark, the thin gold seam still faintly lit. Gold only on that chest seam.
+```
+
+```text
+Pixel art background plate, 16:9, for a dark 2D side-scrolling metroidvania, crisp hard pixels, no
+anti-aliasing, limited palette. ONLY THE BACK WALL of an executive office at the top of a tower,
+seen perfectly flat and frontal (orthographic, no perspective, no floor, no ceiling, no furniture in
+front, no people, no text). The wall fills the whole image edge to edge: dark charcoal steel and
+dark wood panels. In the centre a very wide floor-to-ceiling window with thin black mullions and
+rain on the glass, showing a flooded coastal city far below just before dawn, low clouds, a faint
+pale line of light on the horizon over the sea. On the left and on the right of the window, built
+into the wall, tall racks of old CRT monitors, most of them dark, a few with grey static or dim
+grey-green views of empty hospital corridors. Cold blue-grey light, deep shadows, darker towards the
+bottom and the middle band so that game characters read on top. No gold, no warm lamps.
+```

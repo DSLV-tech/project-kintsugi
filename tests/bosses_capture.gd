@@ -3,7 +3,8 @@ extends Node
 ## stamp, bars, a lit node, beaten), the ultimo modello (stance, punch wind-up, dash,
 ## turrets, beaten), Valli (unfolding, sweep, resin, coiled, lunge, cracked, kneeling) and
 ## Eco-0 (melting, walking Elia's path, the arm drawn back, the blow, the dash and its drops, a puddle).
-## BOSSES_ONLY=_modello_uno: only the Androide Modello 1 (o0-o12), every pose.
+## BOSSES_ONLY=_modello_uno: only the Androide Modello 1 (o0-o12), every pose;
+## =_moretti: only Moretti (t0-t16), every pose of his three bodies.
 ## Output: user://bosses (path printed at the end). The window must be visible.
 
 const DIR := "user://bosses"
@@ -55,7 +56,7 @@ func _ready() -> void:
 		GameState.unlock(a)
 	for id in RoomsData.DIALOGUES:
 		GameState.memories_read[id] = true  # no dialogue over the fights
-	for id in ["first_android_end", "archivista_end", "last_model_end", "boss_defeat", "eco_zero_end", "eco_zero_intro"]:
+	for id in ["first_android_end", "archivista_end", "last_model_end", "boss_defeat", "eco_zero_end", "eco_zero_intro", "moretti_end"]:
 		GameState.memories_read.erase(id)
 	main = load("res://scenes/main.tscn").instantiate()
 	main.show_title = false
@@ -67,7 +68,9 @@ func _ready() -> void:
 
 	if OS.get_environment("BOSSES_ONLY") in ["", "_modello_uno"]:
 		await _modello_uno()
-	if OS.get_environment("BOSSES_ONLY") == "_modello_uno":
+	if OS.get_environment("BOSSES_ONLY") in ["", "_moretti"]:
+		await _moretti()
+	if OS.get_environment("BOSSES_ONLY") != "":
 		print("CAPTURES ", ProjectSettings.globalize_path(DIR))
 		get_tree().quit()
 		return
@@ -268,3 +271,49 @@ func _modello_uno() -> void:
 	_shot("o13_kneeling")
 	await _wait(80)
 	_shot("o14_collapsed")
+
+
+func _moretti() -> void:
+	const S := Moretti.State
+	var m := await _boss("direzione", Moretti) as Moretti
+	var n := [0]
+	# Sets a move going with Elia `gap` px ahead, and shoots each state it passes through.
+	var move := func(first: Moretti.State, time: float, gap: float, states: Array) -> void:
+		m.position.x = 14.0 * 16.0
+		p.global_position = Vector2(m.global_position.x + gap, FLOOR)
+		p.velocity = Vector2.ZERO
+		m._next_shot = 0.5
+		m._hit_done = false
+		await _wait(20)
+		m._go(first, time)
+		for s: Moretti.State in states:
+			await _until(func() -> bool: return m.state == s, 200)
+			await _wait(8 if s != S.POINT else 62)
+			_shot("t%d_%s_%s" % [n[0], Moretti.Form.keys()[m.form].to_lower(), S.keys()[s].to_lower()])
+			n[0] += 1
+		await _until(func() -> bool: return m.state == S.WALK, 300)
+		m._cool = 99.0
+	_shot("t_stand")
+	await move.call(S.BLADE, 0.55, 60.0, [S.BLADE, S.THRUST])
+	await move.call(S.POINT, 1.5, 110.0, [S.POINT])
+	m.hit(99, p.global_position)
+	await _wait(12)
+	_shot("t3_morph")
+	await _until(func() -> bool: return m.form == Moretti.Form.MODELLO, 200)
+	m._cool = 99.0
+	await _wait(30)
+	_shot("t4_model")
+	n[0] = 5
+	await move.call(S.DASH_TELL, 0.45, 120.0, [S.DASH_TELL, S.DASH])
+	await move.call(S.COIL, 0.5, 120.0, [S.COIL, S.LEAP, S.STUCK])
+	m.hit(99, p.global_position)
+	await _until(func() -> bool: return m.form == Moretti.Form.VERSIONI, 200)
+	m._cool = 99.0
+	await _wait(30)
+	_shot("t10_versions")
+	n[0] = 11
+	await move.call(S.RAISE, 0.6, 50.0, [S.RAISE, S.SLAM, S.SWEEP, S.OPEN])
+	m._go(S.OPEN, 9.0)
+	m.hit(99, p.global_position)
+	await _wait(100)
+	_shot("t15_heap")

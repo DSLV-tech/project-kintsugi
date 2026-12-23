@@ -12,7 +12,10 @@ extends Node
 ##   half health the turrets go dark;
 ## - Valli (sala_operatoria): boss_intro; the sweep hurts in front, not behind her; the
 ##   resin globs fly; at half health the lacquer cracks (boss_phase2); beaten,
-##   boss_defeat, then she kneels and can be heard out (the endings: endings_test);
+##   boss_defeat, then she kneels; heard out (valli_truth) she opens the way up;
+## - Moretti (direzione): three bodies, a bar each: the man's thrust and monitors; the
+##   model's dash and leap; every version, armoured but for the pause after three blows;
+##   moretti_end, the heap stays and the intercom rings (the endings: endings_test);
 ## - Eco-0 (scarti): the Officina's door stays shut until all the memories are found;
 ##   the echo melts, then walks Elia's own path a second late; his blow comes back and
 ##   hurts him where he stood; his dash comes back with resin drops on the floor.
@@ -163,7 +166,7 @@ func _run() -> void:
 	p = main.player
 	await get_tree().create_timer(1.0).timeout
 	var only := OS.get_environment("BOSSES_ONLY")
-	for fight: Callable in [_modello_uno, _archivista, _ultimo_modello, _valli, _eco_zero, _rules]:
+	for fight: Callable in [_modello_uno, _archivista, _ultimo_modello, _valli, _moretti, _eco_zero, _rules]:
 		if only == "" or fight.get_method() in only.split(","):
 			await fight.call()
 	_finish()
@@ -477,11 +480,151 @@ func _valli() -> void:
 	var kneels: bool = await _until(func() -> bool: return v._offer != null, 200)
 	_check(kneels, "then she kneels and can be heard out")
 	await _steps(30)
-	_check(_of(Shutter).all(func(s: Shutter) -> bool: return not s.shut), "the door opens again")
+	var shut := func() -> Array: return _of(Shutter).filter(func(s: Shutter) -> bool: return s.shut)
+	_check(shut.call().size() == 1 and shut.call()[0].position.x < 100.0, "the way back opens, the way on stays shut")
 	main._load_room("sala_operatoria", "P", false)
 	await _steps(10)
+	_check(shut.call().size() == 1, "and shut it stays when the room reloads")
 	_check(_of(Valli).size() == 1 and not _of(Valli)[0].boss_active() and _of(Valli)[0]._offer != null,
 		"when the room reloads she still kneels, beaten")
+	v = _of(Valli)[0]
+	await _stand(v.global_position.x + 12.0)
+	await _steps(5)
+	await _tap("interact")
+	_check(GameState.memories_read.has("valli_truth"), "heard out, she tells who signed")
+	await _close_dialogue()
+	await _steps(60)
+	_check(shut.call().is_empty(), "and the way up opens")
+
+
+func _moretti() -> void:
+	print("== Ettore Moretti")
+	var m := await _arena("direzione", Moretti) as Moretti
+	if m == null:
+		return
+	const S := Moretti.State
+	const F := Moretti.Form
+	var phone: Moretti.Interphone = _of(Moretti.Interphone)[0]
+	_check(not phone.can_interact(), "the intercom is silent while he stands")
+	await _meet(m, "moretti_intro")
+	var ready := func() -> void:
+		await _until(func() -> bool: return m.state == S.WALK, 500)
+		m._cool = 99.0
+		m.position.x = 12.0 * TILE
+	# The next move from WALK with Elia at `at`: what he chooses.
+	var next := func(at: Vector2, turn: int) -> Moretti.State:
+		await ready.call()
+		p.global_position = at
+		p.velocity = Vector2.ZERO
+		await _steps(4)
+		_heal()
+		m._turn = turn
+		m._cool = 0.0
+		await _until(func() -> bool: return m.state != S.WALK, 30)
+		return m.state
+
+	print("== The man")
+	var got: Moretti.State = await next.call(Vector2(16.0 * TILE, FLOOR), 0)
+	_check(got == S.BLADE, "the blade is drawn back first (%s)" % S.keys()[got])
+	var hp := GameState.integrity
+	await _until(func() -> bool: return m.state == S.OPEN, 120)
+	_check(GameState.integrity < hp, "who stays takes the thrust")
+	got = await next.call(Vector2(16.0 * TILE, FLOOR), 0)
+	await _until(func() -> bool: return m.state == S.THRUST, 60)
+	await _stand(m.global_position.x - 40.0)
+	_heal()
+	hp = GameState.integrity
+	await _until(func() -> bool: return m.state == S.OPEN, 60)
+	_check(GameState.integrity == hp, "behind him it misses")
+	got = await next.call(Vector2(20.0 * TILE, FLOOR - 96.0), 0)
+	_check(got == S.POINT, "on a catwalk: the monitors (%s)" % S.keys()[got])
+	hp = GameState.integrity
+	await _until(func() -> bool: return GameState.integrity < hp, 150)
+	_check(GameState.integrity < hp, "and they reach him up there")
+	await ready.call()
+	p.invuln_t = 999.0
+	await _stand(m.global_position.x + 24.0)
+	for i in Moretti.POISE:
+		m.hit(1, p.global_position)
+	await _steps(2)
+	_check(m.state == S.SLIP, "after %d blows in a row he breaks away" % Moretti.POISE)
+	m.hit(99, p.global_position)
+	await _until(func() -> bool: return get_tree().paused, 60)
+	_check(GameState.memories_read.has("moretti_form2") and not m._dead, "beaten, he casts the body off")
+	await _close_dialogue()
+	m.hit(5, p.global_position)
+	_check(m.hp == 1, "between two bodies no blow lands")
+	await _until(func() -> bool: return m.form == F.MODELLO, 150)
+	await _steps(20)
+	_check(m.hp == m.HP and m.is_on_floor(), "the next one is whole, on its feet (%d)" % m.hp)
+	_check(m.boss_active() and m.TITLE != Moretti.BODIES[0]["title"], "with its own bar")
+
+	print("== The model")
+	got = await next.call(Vector2(20.0 * TILE, FLOOR), 0)
+	_check(got == S.DASH_TELL, "it crouches for the dash (%s)" % S.keys()[got])
+	hp = GameState.integrity
+	await _until(func() -> bool: return m.state == S.OPEN, 120)
+	_check(GameState.integrity < hp, "who stays in its way is cut")
+	got = await next.call(Vector2(18.0 * TILE, FLOOR), 1)
+	_check(got == S.COIL, "then the leap (%s)" % S.keys()[got])
+	var waved: bool = await _until(func() -> bool: return m.state == S.STUCK, 200)
+	_check(waved and _of(Gorilla.Shockwave).size() >= 1, "it lands with a wave and its blades stay stuck")
+	p.invuln_t = 999.0
+	m.hit(99, p.global_position)
+	await _until(func() -> bool: return get_tree().paused, 60)
+	_check(GameState.memories_read.has("moretti_form3") and _of(Brando).size() == 1, "beaten, Brando is at the door")
+	await _close_dialogue()
+	await _until(func() -> bool: return m.form == F.VERSIONI, 150)
+	await _steps(20)
+
+	print("== Every version")
+	_check(m.is_on_floor() and m.hp == m.HP, "it stands on the floor, whole (%d)" % m.hp)
+	hp = m.hp
+	m.hit(1, p.global_position)
+	_check(m.hp == hp, "outside the pause a blow glances off")
+	got = await next.call(Vector2(15.0 * TILE, FLOOR), 0)
+	hp = GameState.integrity
+	await _until(func() -> bool: return m.state == S.SLAM, 120)
+	await _steps(4)
+	_check(GameState.integrity < hp, "its fists hurt who stays under them")
+	for up: float in [30.0, 0.0]:
+		await ready.call()
+		m._count = Moretti.BLOWS  # nothing follows the arm but the pause
+		m._tell(S.REACH, 0.05, "")
+		p.global_position = Vector2(m.global_position.x + 50.0, FLOOR - up)
+		p.velocity = Vector2.ZERO
+		await _until(func() -> bool: return m.state == S.SWEEP, 30)
+		_heal()
+		hp = GameState.integrity
+		for i in 24:
+			p.global_position.y = minf(p.global_position.y, FLOOR - up) if up > 0.0 else p.global_position.y
+			p.velocity = Vector2.ZERO
+			await _steps(1)
+		_check((GameState.integrity == hp) == (up > 0.0), "the long arm %s" % ("passes under a jump" if up > 0.0 else "sweeps him off the floor"))
+		p.invuln_t = 999.0
+		m._count = 0
+		m._go(S.WALK, 0.0)
+	m._cool = 0.0
+	p.invuln_t = 999.0
+	await _until(func() -> bool: return m.state == S.OPEN, 500)
+	_check(m._count == Moretti.BLOWS, "three blows, then the pause")
+	hp = m.hp
+	m.hit(1, p.global_position)
+	_check(m.hp == hp - 1, "there the gold is bare and a blow lands")
+	m._state_t = 9.0
+	m.hit(m.hp - m.HP / 2, p.global_position)
+	_check(m.state == S.OPEN and absf(m._state_t - Moretti.PAUSE_BLAST) < 0.1, "at half health Brando's charge holds it open longer")
+	m.hit(99, p.global_position)
+	await _until(func() -> bool: return get_tree().paused, 120)
+	_check(GameState.memories_read.has("moretti_end") and m._dead, "beaten, moretti_end plays")
+	await _close_dialogue()
+	await _steps(60)
+	_check(_of(Shutter).all(func(s: Shutter) -> bool: return not s.shut), "the doors open again")
+	_check(phone.can_interact(), "and the intercom rings")
+	main._load_room("direzione", "P", false)
+	await _steps(10)
+	_check(_of(Moretti).size() == 1 and not _of(Moretti)[0].boss_active() and _of(Moretti)[0].is_on_floor(),
+		"when the room reloads the heap is still there")
 
 
 func _eco_zero() -> void:

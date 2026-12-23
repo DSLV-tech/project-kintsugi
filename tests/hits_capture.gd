@@ -26,6 +26,7 @@ var SCENES := [
 	["sala_moduli", "Archivista", [110.0, 30.0, -60.0], 3, 40.0, ""],
 	["collaudo", "UltimoModello", [200.0, 30.0, -200.0, -30.0], 4, 60.0, "swing"],
 	["sala_operatoria", "Valli", [90.0, 40.0, 40.0, -50.0], 3, 60.0, ""],
+	["direzione", "Moretti", [90.0, 30.0, -60.0], 3, 40.0, ""],
 	["scarti", "EcoZero", [60.0, -40.0], 3, 50.0, "echo"],
 ]
 var main: Node
@@ -234,7 +235,7 @@ func _ready() -> void:
 	GameState.save_path = "user://hits_capture_save.json"
 	for id in RoomsData.DIALOGUES:
 		GameState.memories_read[id] = true  # no dialogue in the way
-	for id in ["custode_end", "gorilla_end", "cantore_end", "lavandaio_end", "archivista_end", "last_model_end", "boss_defeat", "eco_zero_end"]:
+	for id in ["custode_end", "gorilla_end", "cantore_end", "lavandaio_end", "archivista_end", "last_model_end", "boss_defeat", "eco_zero_end", "moretti_end"]:
 		GameState.memories_read.erase(id)  # the bosses still spawn
 	for a in ["dash", "wire", "chisel", "resin"]:
 		GameState.unlock(a)

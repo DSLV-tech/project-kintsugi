@@ -14,11 +14,12 @@ const MUSIC_DB := -10.0
 ## A wing's room tone; the others have "amb_ala".
 const AMBIENTS := {"Serbatoi della Piena": "amb_serbatoi", "Serra dei Tessuti": "amb_serra",
 		"Centralino": "amb_centralino", "Ala di Rianimazione": "amb_rianimazione",
-		"Settori di Servizio": "amb_settori", "Reparto Bianco": "amb_bianco"}
+		"Settori di Servizio": "amb_settori", "Reparto Bianco": "amb_bianco", "Direzione": "amb_settori"}
 ## A wing's music; the others (and the title) have "music_ala".
 const MUSIC := {"Serbatoi della Piena": "music_serbatoi", "Serra dei Tessuti": "music_serra",
 		"Centralino": "music_centralino", "Ala di Rianimazione": "music_rianimazione",
-		"Settori di Servizio": "music_settori", "Reparto Bianco": "music_bianco"}
+		"Settori di Servizio": "music_settori", "Reparto Bianco": "music_bianco",
+		"Direzione": "music_settori"}
 ## Sounds that only exist as files: no synthesized stand-in.
 const FILE_ONLY := ["wreck", "drip", "creak", "emerge", "swing", "monitor", "flatline", "power_on",
 		"hiss", "mew", "growl", "bark", "roar", "pound", "chisel_ready", "wall_break",

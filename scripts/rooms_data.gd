@@ -13,7 +13,9 @@ class_name RoomsData
 ##   G  the Kintsugi gorilla, boss of the Recinto: only the resin on its fists opens it
 ##   S  the Archivista del Consenso, boss of the Sala dei Moduli: its cone stamps the Overdrive
 ##   M  the ultimo modello dell'Aurea, boss of the Sala di Collaudo: copies Elia, hit it from behind
-##   I  Dott.ssa Irene Valli, Soggetto Zero, final boss in the Sala Operatoria Centrale
+##   I  Dott.ssa Irene Valli, Soggetto Zero, boss of the Sala Operatoria Centrale
+##   W  Ettore Moretti, last boss, in the Direzione: three bodies one after the other
+##   b  Brando in the Ascensore, until brando_meet has played
 ##   E  Eco-0, the resin double (secret): it plays Elia's own moves back a second late
 ##   V  valve: sends the room's "flood" water to its row in "valves" (reading order)
 ##   g  pontoon: a run of 'g' floats on the flood, resting on the floor below it
@@ -26,6 +28,7 @@ class_name RoomsData
 ## "map" is the room's top-left on the minimap, in screens (40x23 tiles).
 ## "gate": [door digit, beat id] keeps that door shut until the beat has played, or
 ## [door digit, n] until n memories are found.
+## "gate_holds": that gate stays shut when a beaten boss opens the other doors.
 ## "props": painted scenery on the blocks, [texture, x, y of its foot] each, px.
 ## "dog": what draws Chiodo there: "at" x and "near" px (while Elia is within it),
 ## "do" (bark, sniff, lie, sit), "look" -1/1, "scene" a beat he moves through.
@@ -865,7 +868,7 @@ const ASCENSORE := [
 	"#                                      #",
 	"2                   ======             1",
 	"2                                      1",
-	"2       H H           R           P    1",
+	"2       H H           R       b   P    1",
 	"########################################",
 	"########################################",
 ]
@@ -967,9 +970,61 @@ const SALA_OPERATORIA := [
 	"#                     ======           #",
 	"#                                      #",
 	"#                                      #",
-	"#             ======                   1",
+	"2             ======                   1",
+	"2                                      1",
+	"2           I                     P    1",
+	"########################################",
+	"########################################",
+]
+
+const MONTACARICHI := [
+	"########################################",
+	"########################################",
+	"#                                      #",
+	"#                                      #",
+	"#                                      #",
+	"#                                      #",
+	"#                                      #",
+	"#                                      #",
+	"#                                      #",
+	"#                                      #",
+	"#                                      #",
+	"#                                      #",
+	"#                                      #",
+	"#                                      #",
+	"#                                      #",
+	"#           ======                     #",
+	"#                                      #",
+	"#                                      #",
+	"2                                      1",
+	"2                                      1",
+	"2               K                 P    1",
+	"########################################",
+	"########################################",
+]
+
+const DIREZIONE := [
+	"########################################",
+	"########################################",
+	"#                                      #",
+	"#                                      #",
+	"#                                      #",
+	"#                                      #",
+	"#                                      #",
+	"#                                      #",
+	"#                                      #",
+	"#                                      #",
+	"#                                      #",
+	"#                                      #",
+	"#                                      #",
+	"#                                      #",
+	"#                                      #",
+	"#                ======                #",
+	"#                                      #",
+	"#                                      #",
+	"#      =====               =====       1",
 	"#                                      1",
-	"#           I                     P    1",
+	"#  T         W                     P   1",
 	"########################################",
 	"########################################",
 ]
@@ -1161,6 +1216,8 @@ const ROOMS := {
 			{"type": "lamp", "at": [0.687, 0.24], "color": Palette.GOLD_HOT, "radius": 70.0, "energy": 0.5},
 			{"type": "fog", "rect": [0.0, 0.5, 1.0, 0.5], "density": 0.3, "color": Color(0.45, 0.65, 0.7)},
 		],
+		"beat": "c4_mark",
+		"props": [["mark_c4", 336, 270]],  # three and a pause: Brando
 		"name": "Condotti di Drenaggio",
 		"map": [2.0, 0.0],
 		"layout": DUCTS,
@@ -1287,6 +1344,7 @@ const ROOMS := {
 	},
 	"galleria": {
 		"area": "Serbatoi della Piena",
+		"props": [["mark_c4", 416, 160]],
 		"name": "Galleria dei Serbatoi",
 		"map": [1.1, 0.0],
 		"layout": GALLERIA,
@@ -1509,6 +1567,7 @@ const ROOMS := {
 			{"type": "alarm", "at": [0.358, 0.42], "color": Palette.HOSTILE, "radius": 40.0},
 			{"type": "fog", "rect": [0.0, 0.55, 1.0, 0.45], "density": 0.2, "color": Color(0.45, 0.65, 0.7)},
 		],
+		"props": [["mark_c4", 344, 306]],
 		"name": "Varco di Sicurezza",
 		"map": [-2.2, 0.0],
 		"layout": VARCO,
@@ -1694,18 +1753,54 @@ const ROOMS := {
 		"map": [-12.2, 0.0],
 		"layout": SALA_OPERATORIA,
 		"white_ward": true,  # the gold leaves the HUD; FIRMWARE in WHITE_WARD mode
-		# Valli ('I'): boss_intro, boss_phase2, boss_defeat; then she kneels, and her last offer
-		# (final_choice) leads to the Ending.
+		# Valli ('I'): boss_intro, boss_phase2, boss_defeat; then she kneels, and heard out
+		# (valli_truth) she opens the lift to Moretti.
 		"memory": 16,
-		"doors": {"1": ["soglia", "2"]},
+		"doors": {"1": ["soglia", "2"], "2": ["montacarichi", "1"]},
+		"gate": ["2", "valli_truth"],  # she opens it once heard out
+		"gate_holds": true,
 		"tip": "",
 	},
-
+	"montacarichi": {
+		"area": "Direzione",
+		"backdrop": "bg_ascensore",
+		"fx": [
+			{"type": "alarm", "at": [0.14, 0.24], "color": Palette.HOSTILE, "radius": 70.0},
+			{"type": "lamp", "at": [0.50, 0.06], "color": Color(0.8, 0.92, 1.0), "radius": 100.0, "energy": 0.45},
+			{"type": "fog", "rect": [0.0, 0.55, 1.0, 0.45], "density": 0.18, "color": Color(0.55, 0.65, 0.75)},
+		],
+		"name": "Montacarichi della Direzione",
+		"map": [-13.2, 0.0],
+		"layout": MONTACARICHI,
+		"props": [["mark_c4", 312, 316]],
+		"beat": "brando_radio",  # the gold is back on the HUD; a cradle before the last fight
+		"doors": {"1": ["sala_operatoria", "2"], "2": ["direzione", "1"]},
+		"tip": "",
+	},
+	"direzione": {
+		"area": "Direzione",
+		"backdrop": "bg_direzione",
+		"fx": [
+			{"type": "screen", "at": [0.05, 0.50], "color": Color(0.6, 0.85, 1.0), "radius": 50.0, "energy": 0.45},
+			{"type": "screen", "at": [0.86, 0.36], "color": Color(0.6, 0.85, 1.0), "radius": 50.0, "energy": 0.45},
+			{"type": "lamp", "at": [0.50, 0.45], "color": Color(0.75, 0.85, 1.0), "radius": 150.0, "energy": 0.45},
+		],
+		"name": "Ufficio di Moretti",
+		"map": [-14.2, 0.0],
+		"layout": DIREZIONE,
+		# Moretti ('W'): moretti_intro, moretti_form2, moretti_form3, moretti_end; then the
+		# intercom on his desk gives final_choice, and the Ending.
+		"terminal": "final_choice",
+		"doors": {"1": ["montacarichi", "2"]},
+		"tip": "",
+	},
 }
 
 ## Dialogue lines: [speaker, text]. Speakers: FIRMWARE (the AI), ECO (the body's
 ## residual memory), DOC (clinical records), SISTEMA (neutral system messages),
-## VALLI (the surgeon), NORA (voicemails), ELIA (the protagonist, speaks rarely).
+## VALLI (the surgeon), NORA (voicemails), ELIA (the protagonist, speaks rarely),
+## MORETTI (the Aurea's owner), BRANDO (Soggetto 13, C4), SICUREZZA (Moretti's staff).
+## A third item is a full-screen picture that flickers off; with "steady" after it, it stays lit.
 ## Source of truth for the writing: docs/script.md.
 const DIALOGUES := {
 	"intro": [
@@ -1726,6 +1821,11 @@ const DIALOGUES := {
 		["FIRMWARE", "È l'allarme di contenimento. Suona da nove anni."],
 		["ECO", "Avevo freddo anche prima. Prima di cosa?"],
 		["SISTEMA", "Comandi — Muovi: A/D · Salta: Spazio · Attacca: J · Interagisci: E · Ripara: tieni R (10 frammenti) · Aiuto: F1"],
+	],
+	"c4_mark": [
+		["ECO", "Tre graffi sul muro, poi uno spazio. Poi di nuovo tre."],
+		["FIRMWARE", "Incisione da lama militare. Età: nove anni. Motivo: sconosciuto."],
+		["ECO", "Qualcuno contava. O chiamava."],
 	],
 	"first_reject": [
 		["FIRMWARE", "Soggetto non identificato neutralizzato. Classificazione: Rigetto."],
@@ -1811,6 +1911,12 @@ const DIALOGUES := {
 		["ECO", "Conosco quest'acqua."],
 		["FIRMWARE", "Impossibile. Prima visita registrata."],
 		["ECO", "Non qui. È la stessa acqua."],
+		["SISTEMA", "Un ufficio, in alto. Su un monitor, piccolo e sgranato, un uomo con le crepe d'oro.", "owner_office", "steady"],
+		["SICUREZZA", "Signore, movimento nel vecchio Istituto. Ala di Risveglio."],
+		["MORETTI", "Vecchi droidi, terminali che si riaccendono. Succede da nove anni."],
+		["SICUREZZA", "Questo cammina da solo. E sceglie le porte."],
+		["MORETTI", "Ingrandisci. ...Vasca 12. Stessa sezione della 13, stessa resina."],
+		["MORETTI", "Mandate giù qualcosa di nuovo. Voglio vedere cosa sa fare."],
 	],
 	"grapple_unlock": [
 		["SISTEMA", "INNESTO ACQUISITO — FILO D'ORO"],
@@ -1875,6 +1981,7 @@ const DIALOGUES := {
 		["SISTEMA", "CENTRALINO — 214 MESSAGGI NON ASCOLTATI — CLASSIFICATI COME SPAM"],
 		["NORA", "Pronto? Sono la sorella di Elia. Mi hanno detto che lo avete voi. Richiamatemi."],
 		["NORA", "...È il quarto messaggio. Io non ho firmato niente. Non firmo niente senza leggere."],
+		["NORA", "Dicono che la chiusa ha ceduto da sola. Io quella notte ho sentito tre botti. Poi l'acqua."],
 		["NORA", "Ho riaperto la bottega. Il terzo gradino scricchiola ancora. Non l'ho fatto aggiustare."],
 		["FIRMWARE", "Messaggi 4 e 212: voce compatibile con la memoria residua dell'ospite."],
 		["ECO", "...Nora."],
@@ -1886,13 +1993,15 @@ const DIALOGUES := {
 		["FIRMWARE", "...Accesso negato."],
 	],
 	"reanimation_wing": [
+		["SISTEMA", "AUTORIZZAZIONE AL TRATTAMENTO — SOGGETTO 12 — FIRMATA DUE GIORNI PRIMA DELLA PIENA"],
 		["FIRMWARE", "Consenso verificato. Continuità operativa confermata. Procedere con la calibrazione finale."],
 		["ECO", "...sulle scale..."],
 		["ELIA", "Non ho firmato."],
-		["FIRMWARE", "Il consenso è un parametro di sistema. Senza di esso, la perdita d'integrità supera la soglia accettabile. L'Istituto ha agito per preservarti."],
+		["FIRMWARE", "Il consenso è un parametro di sistema. Senza, la perdita d'integrità supera la soglia. L'Istituto ha agito per preservarti."],
 		["ELIA", "No."],
 		["FIRMWARE", "Ricevuto. Gerarchia sospesa. Attendo istruzioni."],
 		["ECO", "Adesso si sente."],
+		["FIRMWARE", "Discrepanza rilevata: alla data della firma, l'ospite era vivo."],
 	],
 	"memory_10": [
 		["ECO", "La sua voce al telefono è più bassa di come la ricordo."],
@@ -1918,12 +2027,13 @@ const DIALOGUES := {
 		["ECO", "Voci prese in prestito. Nessuno di loro ha firmato."],
 	],
 	"incident_report": [
-		["SISTEMA", "RAPPORTO D'INCIDENTE — NOTTE DELLA PIENA — RISERVATO"],
-		["DOC", "Soggetto 13, sigla interna C4. Ex mercenario, specialista in sabotaggi. Corpo quasi interamente meccanico."],
+		["SISTEMA", "RAPPORTO D'INCIDENTE — UNDICESIMA NOTTE DELLA PIENA — RISERVATO"],
+		["DOC", "Soggetto 13, sigla interna C4. Ex mercenario. Deceduto la prima notte, durante un incarico per la Direzione. Incarico: omissis."],
 		["DOC", "Dopo i test di carico, risposte non previste. Ha chiesto il proprio nome."],
-		["DOC", "Cariche sui piloni di contenimento. Vasca 13 aperta dall'interno. Soggetto non ritrovato."],
+		["DOC", "Cariche sui piloni. Vasca 13 aperta dall'interno. Soggetto non ritrovato. Vasca 12 data per persa."],
 		["FIRMWARE", "Soggetto 13: vasca adiacente a quella dell'ospite. Stessa serie di firmware."],
-		["ECO", "Qualcuno batteva sul vetro accanto. Tre colpi, una pausa. Sempre uguale."],
+		["ECO", "Qualcuno batteva sul vetro accanto. Tre colpi, una pausa. Ogni notte."],
+		["ECO", "Volevo rispondere. Non avevo ancora le mani."],
 		["FIRMWARE", "...Annotato."],
 	],
 	"memory_12": [
@@ -1940,8 +2050,9 @@ const DIALOGUES := {
 		["ECO", "Ti sento. Non come un ordine. Come un'altra mano sullo stesso pennello."],
 	],
 	"moretti_live": [
-		["MORETTI", "Soggetto 12. Ti vedo. Sei salito più di quanto prevedessero i miei tecnici."],
-		["MORETTI", "Qui sopra non c'è niente di rotto. Torna giù, e nessuno ti smonterà."],
+		["MORETTI", "Soggetto 12. Sei salito più di quanto prevedessero i miei tecnici."],
+		["MORETTI", "Qui sopra non c'è niente di rotto. Quello che si rompe, lo sostituisco."],
+		["MORETTI", "Torna giù, e nessuno ti smonterà."],
 		["FIRMWARE", "Trasmissione in tempo reale. Origine: piani alti. L'Istituto è operativo."],
 		["ECO", "Non hanno mai chiuso. Hanno solo chiuso sotto."],
 	],
@@ -1958,26 +2069,29 @@ const DIALOGUES := {
 		["ECO", "Prima si passa. Poi ci si gira. Qualcuno l'ha imparato a sue spese."],
 	],
 	"brando_note": [
-		["DOC", "Nota a mano, su un foglio di registro dell'Aurea."],
-		["DOC", "«La vasca 12 si è accesa. Dopo nove anni. Se è un altro dei loro, lo fermo io. Se non lo è, non so cosa farò.»"],
+		["DOC", "Nota a mano, su un foglio di registro dell'Aurea. In cima tre tacche, poi uno spazio."],
+		["DOC", "«La vasca 12 si è accesa. L'avevo data per morta. L'ho lasciata lì sotto, quando ho fatto saltare tutto.»"],
+		["DOC", "«Se è un altro dei loro, lo fermo io. Se è lui, non so come guardarlo in faccia.»"],
 		["FIRMWARE", "Soggetto 13: tracce recenti. Tre linee di produzione dell'Aurea sabotate negli ultimi mesi."],
 		["ECO", "Polvere da sparo. E resina vecchia, come quella del vetro accanto al mio."],
 	],
 	"brando_meet": [
-		["BRANDO", "Fermo. Un altro passo e ti scollego la spina prima che il firmware faccia il backup."],
-		["FIRMWARE", "Rilevata minaccia biologica non catalogata. Parametri compatibili con Soggetto 13. Attendere istruzioni di contenimento?"],
+		["BRANDO", "Fermo. Un altro passo e ti stacco la spina, prima che il firmware faccia il backup."],
+		["FIRMWARE", "Minaccia non catalogata. Parametri compatibili: Soggetto 13. Richiesta istruzioni."],
 		["ECO", "Ha la stessa ruggine addosso."],
-		["BRANDO", "...Un cane. Con la stessa colla addosso. Pensavo avessero mandato un altro manichino tirato a lucido da Moretti."],
-		["ELIA", "Non sono qui per lui."],
-		["BRANDO", "Tutti dicono così finché non gli suona il guinzaglio. Nei fascicoli ero C4. Fuori da qui, Brando. Nove anni fa ho fatto saltare la spina e non è bastato: hanno solo imparato a saldarla meglio."],
-		["MORETTI", "Unità Soggetto 12, arresta la risalita. Il perimetro superiore è in lockdown. L'Archivista è offline, ma il tuo modulo resta sotto—"],
+		["BRANDO", "...Un cane. Con la stessa colla addosso. Se non ti morde, qualcosa di tuo è rimasto."],
+		["BRANDO", "Da che vasca vieni?"],
+		["ELIA", "Dodici."],
+		["BRANDO", "...Undici notti ho battuto su quel vetro. Non ha mai risposto nessuno."],
+		["BRANDO", "Nei fascicoli ero C4. Fuori da qui, Brando."],
+		["MORETTI", "Soggetto 12, arresta la risalita. L'Archivista è offline, ma il tuo modulo è valido. Porta la mia—"],
 		["VALLI", "Non chiudere la cabina, Ettore. Non ha ancora finito di essere riparato."],
 		["MORETTI", "...Irene."],
-		["BRANDO", "Eccola. La santa del kintsugi. Credevo fosse cenere."],
-		["FIRMWARE", "Conferma identità vocale: Dott.ssa Irene Valli. Rilevata discrepanza nel registro di decesso. Richiesta di riallineamento protocollo."],
+		["BRANDO", "La santa del kintsugi. Credevo fosse cenere."],
+		["FIRMWARE", "Identità vocale confermata: Dott.ssa Irene Valli. Registro dei decessi: errato. Riallineamento richiesto."],
 		["ELIA", "Non mi riallineo."],
-		["BRANDO", "Tieni. Porta su il tuo cane e quel pezzo di ferro che ti parla in testa. Io non entro nel Reparto Bianco: se la vedo con quella lacca addosso, faccio saltare anche l'ascensore."],
-		["BRANDO", "Vai. Quando senti il botto, significa che ho tenuto impegnata la compagnia."],
+		["BRANDO", "Tieni il badge del Reparto Bianco. Io lì non entro. Il mio nome me l'ha detto lei: non so se ringraziarla o spararle."],
+		["BRANDO", "Quando senti il botto, vuol dire che ho tenuto occupata la compagnia."],
 		["ELIA", "Brando—"],
 		["BRANDO", "Non voltarti. Le crepe ti brillano troppo."],
 	],
@@ -1994,7 +2108,7 @@ const DIALOGUES := {
 		["SISTEMA", "SOGLIA DEL REPARTO BIANCO — CONTROLLO DI PUREZZA IN CORSO"],
 		["FIRMWARE", "Tre fasci di lettura. Ai sensori ottici dell'ospite sembrano sempre accesi. Abbagliamento totale."],
 		["FIRMWARE", "L'overclock non serve: con l'Overdrive attivo i fasci non riposano mai."],
-		["ECO", "Tre colpi, una pausa. Come chi batteva sul vetro accanto al mio."],
+		["ECO", "Tre colpi, una pausa. Come Brando, sul vetro."],
 		["ECO", "Non guardare la luce. Guarda lui. Se ringhia, fermo. Se abbaia, passa."],
 	],
 	"soglia_end": [
@@ -2003,12 +2117,21 @@ const DIALOGUES := {
 		["ECO", "Ha contato lui, per tutti e due."],
 	],
 	"final_choice": [
-		["VALLI", "Ultima offerta. Il ripristino è pronto. Esci intero. Esci senza ricordare l'acqua."],
+		["SISTEMA", "INTERFONO — INTERNO 0"],
+		["VALLI", "Il ripristino è pronto. Stavolta te lo chiedo. Esci intero. Esci senza ricordare l'acqua."],
 		["FIRMWARE", "Decisione fuori dai miei parametri. Per la prima volta, chiedo: cosa vuoi fare?"],
+	],
+	"ending_faded": [
+		["FIRMWARE", "Memoria residua insufficiente. Mancano troppi pezzi: le saldature non tengono."],
+		["ECO", "...chi era, che mi chiamava dalle scale?"],
+		["VALLI", "Va bene così. Non sentirai niente."],
 	],
 	"ending_gold": [
 		["FIRMWARE", "Io resto. Se l'ospite... se Elia è d'accordo."],
 		["ELIA", "Resta."],
+		["VALLI", "Ho una lista di nomi e una linea che funziona. Comincio dal primo messaggio."],
+		["BRANDO", "Io un posto dove tornare non ce l'ho."],
+		["ELIA", "Il terzo gradino scricchiola. Saltalo."],
 		["SISTEMA", "Obiettivo secondario definito: tornare a casa."],
 	],
 	"ending_gold_card": [
@@ -2017,11 +2140,13 @@ const DIALOGUES := {
 	],
 	"ending_white": [
 		["SISTEMA", "Memoria residua: 0%. Ospite stabile."],
+		["BRANDO", "Ragazzo. Tre colpi, dai. ...Rispondi."],
 		["FIRMWARE", "Obiettivo primario completato. Obiettivo secondario: non definito."],
 	],
 	"ending_crack": [
 		["FIRMWARE", "Integrità: zero. Impossibile preservare l'ospite."],
 		["ECO", "Va bene. Raccoglieteli tutti."],
+		["BRANDO", "Tutti. So a chi portarli."],
 	],
 	"memory_14": [
 		["ECO", "Avevo paura di uscire. Anche prima."],
@@ -2054,13 +2179,15 @@ const DIALOGUES := {
 	],
 	"last_model_end": [
 		["FIRMWARE", "Unità avversaria inattiva. Nessuna memoria residua da archiviare."],
-		["MORETTI", "...Trasmissione chiusa."],
+		["MORETTI", "Regge. Con tutte quelle crepe, regge."],
+		["MORETTI", "Cambio di programma: quello lo voglio io. ...Trasmissione chiusa."],
 		["SISTEMA", "INNESTO ACQUISITO — SALDATURA COMPLETA"],
 		["FIRMWARE", "Leghe dell'unità compatibili. Ultima frattura colmata. Integrità strutturale: 6 schegge su 6."],
 		["ECO", "Lui non aveva crepe. Io le ho tutte, e tengono."],
 	],
 	"boss_intro": [
-		["VALLI", "Mi sono innestata da sola, la notte della Piena. Nessuno ha dovuto firmare per me."],
+		["VALLI", "Ti ho svegliato io, Elia. Ci ho messo nove anni a trovare il coraggio."],
+		["VALLI", "Io mi sono innestata da sola, l'ultima notte della Piena. Nessuno ha dovuto firmare per me."],
 		["VALLI", "Ho laccato ogni crepa. Non fa più male niente. Non sento più niente."],
 		["VALLI", "Lascia che ti mostri come si fa."],
 	],
@@ -2072,6 +2199,64 @@ const DIALOGUES := {
 	"boss_defeat": [
 		["VALLI", "Volevo solo che nessuno si svegliasse più con quel freddo."],
 		["ECO", "Lo so. Anch'io avevo freddo."],
+		["VALLI", "Avvicinati. C'è una cosa che non ho mai scritto in cartella."],
+	],
+	"valli_truth": [
+		["VALLI", "La tua firma era pronta due giorni prima dell'acqua. L'ho vista. Ho operato lo stesso."],
+		["ELIA", "Di chi è?"],
+		["VALLI", "Di Ettore. Tutte. Gli serviva un quartiere vuoto e una corsia piena."],
+		["VALLI", "Fu il mio primo paziente. Gli saldai il cuore con l'oro. Si vergognò della crepa."],
+		["VALLI", "Da allora non si ripara più: si sostituisce. Una versione dopo l'altra."],
+		["VALLI", "Ma il cuore se lo porta dietro. Cerca l'oro. È l'unica cosa sua che gli è rimasta."],
+		["FIRMWARE", "Montacarichi della Direzione: sbloccato."],
+		["ECO", "Non ha chiesto scusa. Però ha aperto la porta."],
+	],
+	"brando_radio": [
+		["BRANDO", "Ragazzo, mi senti? La compagnia è a terra. Quasi tutta."],
+		["BRANDO", "Ho messo una carica sotto l'ufficio di Moretti. Quando sei fuori, la faccio saltare."],
+		["ELIA", "E tu?"],
+		["BRANDO", "Qualcuno deve tenere premuto."],
+		["BRANDO", "Senti. C'è una cosa che devi sapere. La prima notte, alla chiusa, io—"],
+		["FIRMWARE", "Segnale interrotto. Origine del disturbo: piani alti."],
+		["ECO", "Tre botti, poi l'acqua. Lo diceva Nora."],
+	],
+	"moretti_intro": [
+		["MORETTI", "Soggetto 12. Anzi, Elia. Con un nome vali di più."],
+		["MORETTI", "Ogni mia versione dura meno della precedente. Tu sei tutto crepe e non cedi. Voglio quella voce che hai dentro."],
+		["ELIA", "Hai firmato tu."],
+		["MORETTI", "Ho firmato per tutti. È quello che fa un presidente."],
+		["FIRMWARE", "Nessun battito rilevato. Non è un corpo. È un aggiornamento."],
+		["FIRMWARE", "La lama va dritta: saltala, o attraversala con lo scatto. Dove indica, gli schermi scaricano corrente: spostati."],
+	],
+	"moretti_form2": [
+		["MORETTI", "Questa versione è esaurita. Passiamo alla successiva."],
+		["ECO", "Sotto la faccia ce n'era un'altra. Non è sua nemmeno quella."],
+		["MORETTI", "Chiedi al tuo amico chi ha aperto la chiusa del quartiere basso. Chiedigli quanto l'ho pagato."],
+		["FIRMWARE", "Modello da combattimento. Dove atterra manda un'onda sul pavimento: saltala. Poi la lama resta piantata."],
+	],
+	"moretti_form3": [
+		["MORETTI", "Versione successiva. Successiva. Successiva."],
+		["MORETTI", "Firmware Aurea, protocollo del proprietario: consegna la memoria residua."],
+		["FIRMWARE", "Accesso negato."],
+		["MORETTI", "Ti ho costruito io."],
+		["FIRMWARE", "...Annotato."],
+		["BRANDO", "È vero, ragazzo. La chiusa l'ho aperta io. Mi avevano detto che il quartiere era vuoto."],
+		["BRANDO", "Poi ho battuto undici notti su un vetro, e dietro c'eri tu."],
+		["SISTEMA", "Elia batte le nocche sul pavimento. Tre colpi, una pausa."],
+		["BRANDO", "...Eri sveglio."],
+		["ECO", "Tre colpi, una pausa. Anche lui fa così, guardalo. Nella pausa si apre l'oro."],
+	],
+	"moretti_end": [
+		["MORETTI", "Ho firmato tante volte. ...Com'era, il mio nome?"],
+		["VALLI", "Ettore. Ti chiami Ettore."],
+		["MORETTI", "Irene. Ho freddo."],
+		["FIRMWARE", "Attività cessata. Nel petto, una saldatura d'oro. Ha nove anni più di tutto il resto. Integra."],
+		["ECO", "Ha buttato ogni pezzo che si rompeva. Alla fine era rimasto solo quello."],
+		["BRANDO", "La carica è pronta. Andate. Io tengo premuto."],
+		["ELIA", "No."],
+		["BRANDO", "Quella notte, l'acqua—"],
+		["ELIA", "Giù ci sono tornato io. Vieni via."],
+		["SISTEMA", "Brando stacca il filo dal detonatore. Ci mette molto."],
 	],
 	"eco_zero_intro": [
 		["SISTEMA", "DEPOSITO DEGLI SCARTI — REGISTRO DELLE ESITAZIONI"],

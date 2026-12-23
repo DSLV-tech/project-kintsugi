@@ -876,5 +876,39 @@
    1280,
    720
   ]
+ },
+ "moretti_uomo": {
+  "cell": [
+   128,
+   94
+  ],
+  "frames": 6
+ },
+ "moretti_modello": {
+  "cell": [
+   152,
+   92
+  ],
+  "frames": 7
+ },
+ "moretti_versioni": {
+  "cell": [
+   264,
+   194
+  ],
+  "frames": 6
+ },
+ "brando": {
+  "cell": [
+   72,
+   101
+  ],
+  "frames": 4
+ },
+ "bg_direzione": {
+  "size": [
+   1280,
+   720
+  ]
  }
 }

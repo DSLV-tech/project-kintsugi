@@ -132,6 +132,8 @@ func _run() -> void:
 	Input.action_release("move_right")
 	await _frames(40)
 	_check(gs.current_room == "ducts", "door lab -> ducts")
+	_check(gs.memories_read.has("c4_mark"), "the first of Brando's marks plays its lines")
+	await _close_dialogue()
 
 	print("== Ducts pit jump")
 	await _place(9, 19)

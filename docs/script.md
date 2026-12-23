@@ -8,7 +8,7 @@ Testi del gioco, in ordine di apparizione. Personaggi e regole di scrittura in
 - `SPEAKER: testo` è una riga del box di dialogo. Speaker: `FIRMWARE`, `ECO`, `DOC` (cartelle
   e note a mano), `SISTEMA` (scritte neutre), `VALLI` (registrazioni e voce), `NORA` (messaggi
   vocali), `ELIA` (muto negli Atti I e II; dall'Ala di Rianimazione poche battute brevi, solo nei momenti che contano), `MORETTI` (Ettore Moretti, il capo dell'Aurea, nelle
-  scene dal suo ufficio e, nell'Atto IV, in diretta sugli schermi), `SICUREZZA` (i suoi addetti).
+  scene dal suo ufficio e, nell'Atto IV, in diretta sugli schermi, poi di persona), `BRANDO`, `SICUREZZA` (i suoi addetti).
 - `[CARD]` è una schermata illustrata a tutto schermo (vedi le immagini di copertina e intro).
 - `[TOAST]` è il messaggio breve al centro dello schermo.
 - Gli **ID** tra parentesi sono le chiavi di `RoomsData.DIALOGUES`. Le righe marcate ✅ sono già
@@ -132,18 +132,15 @@ ECO: Elia.
 FIRMWARE: ...Accesso consentito. Ospite: Elia. Ricostruzione in corso.
 ```
 
-### Ufficio dell'Aurea — la sicurezza avvisa (`owner_watch`)
+### Condotti — il segno di C4 (`c4_mark`) ✅
 
-Dopo l'Archivio, prima dei Serbatoi. `[CARD]` — Un ufficio in alto sopra la città allagata. Una
-parete di monitor a tubo catodico; su uno, piccolo e sgranato, Elia davanti al terminale.
+Entrando nei Condotti. Inciso sul muro: tre graffi, uno spazio, tre graffi. Lo stesso segno torna
+nella Galleria dei Serbatoi, nel Varco e nel Montacarichi della Direzione, senza più commenti.
 
 ```
-SICUREZZA: Signore, movimento nel vecchio Istituto. Ala di Risveglio.
-MORETTI: Droidi. Terminali che si riaccendono. Succede da nove anni.
-SICUREZZA: Questo cammina da solo. E ha appena letto un fascicolo.
-MORETTI: Ingrandisci. ...Vasca 12.
-MORETTI: Stessa sezione della 13. Stessa resina, stesso firmware.
-MORETTI: Mandate giù qualcosa di nuovo. Voglio vedere cosa sa fare.
+ECO: Tre graffi sul muro, poi uno spazio. Poi di nuovo tre.
+FIRMWARE: Incisione da lama militare. Età: nove anni. Motivo: sconosciuto.
+ECO: Qualcuno contava. O chiamava.
 ```
 
 ## Memorie di ECO (collezionabili)
@@ -175,13 +172,22 @@ toast dice solo «MEMORIA RECUPERATA».
 
 ## Atto II — Le crepe
 
-### Serbatoi della Piena, ingresso (`flood_enter`)
+### Serbatoi della Piena, ingresso (`flood_enter`) ✅
+
+A metà, l'ufficio di Moretti a tutto schermo (`owner_office`), fermo, senza lo sfarfallio del guasto:
+la sicurezza lo avvisa, e lui manda giù i cani e gli androidi.
 
 ```
 FIRMWARE: Livello idrico in aumento. Rischio di cortocircuito della resina.
 ECO: Conosco quest'acqua.
 FIRMWARE: Impossibile. Prima visita registrata.
 ECO: Non qui. È la stessa acqua.
+SISTEMA: Un ufficio, in alto. Su un monitor, piccolo e sgranato, un uomo con le crepe d'oro.
+SICUREZZA: Signore, movimento nel vecchio Istituto. Ala di Risveglio.
+MORETTI: Vecchi droidi, terminali che si riaccendono. Succede da nove anni.
+SICUREZZA: Questo cammina da solo. E sceglie le porte.
+MORETTI: Ingrandisci. ...Vasca 12. Stessa sezione della 13, stessa resina.
+MORETTI: Mandate giù qualcosa di nuovo. Voglio vedere cosa sa fare.
 ```
 
 ### Il cane (`dog_meet`)
@@ -347,6 +353,7 @@ slice finisce con la memoria 11 (riga di SISTEMA in coda), non più con `gorilla
 SISTEMA: CENTRALINO — 214 MESSAGGI NON ASCOLTATI — CLASSIFICATI COME SPAM
 NORA: Pronto? Sono la sorella di Elia. Mi hanno detto che lo avete voi. Richiamatemi.
 NORA: ...È il quarto messaggio. Io non ho firmato niente. Non firmo niente senza leggere.
+NORA: Dicono che la chiusa ha ceduto da sola. Io quella notte ho sentito tre botti. Poi l'acqua.
 NORA: Ho riaperto la bottega. Il terzo gradino scricchiola ancora. Non l'ho fatto aggiustare.
 FIRMWARE: Messaggi 4 e 212: voce compatibile con la memoria residua dell'ospite.
 ECO: ...Nora.
@@ -363,12 +370,13 @@ FIRMWARE: ...Accesso negato.
 Terminale della sicurezza, prima dell'Ala di Rianimazione. La prima traccia del sabotatore (Brando, che qui è solo una sigla).
 
 ```
-SISTEMA: RAPPORTO D'INCIDENTE — NOTTE DELLA PIENA — RISERVATO
-DOC: Soggetto 13, sigla interna C4. Ex mercenario, specialista in sabotaggi. Corpo quasi interamente meccanico.
+SISTEMA: RAPPORTO D'INCIDENTE — UNDICESIMA NOTTE DELLA PIENA — RISERVATO
+DOC: Soggetto 13, sigla interna C4. Ex mercenario. Deceduto la prima notte, durante un incarico per la Direzione. Incarico: omissis.
 DOC: Dopo i test di carico, risposte non previste. Ha chiesto il proprio nome.
-DOC: Cariche sui piloni di contenimento. Vasca 13 aperta dall'interno. Soggetto non ritrovato.
+DOC: Cariche sui piloni. Vasca 13 aperta dall'interno. Soggetto non ritrovato. Vasca 12 data per persa.
 FIRMWARE: Soggetto 13: vasca adiacente a quella dell'ospite. Stessa serie di firmware.
-ECO: Qualcuno batteva sul vetro accanto. Tre colpi, una pausa. Sempre uguale.
+ECO: Qualcuno batteva sul vetro accanto. Tre colpi, una pausa. Ogni notte.
+ECO: Volevo rispondere. Non avevo ancora le mani.
 FIRMWARE: ...Annotato.
 ```
 
@@ -406,11 +414,15 @@ Piena. (Chiodo si sdraia accanto al primo letto, il muso sulle zampe, nella stan
 dei Letti.)
 
 ```
+SISTEMA: AUTORIZZAZIONE AL TRATTAMENTO — SOGGETTO 12 — FIRMATA DUE GIORNI PRIMA DELLA PIENA
 FIRMWARE: Consenso verificato. Continuità operativa confermata. Procedere con la calibrazione finale.
-ECO: (un fruscio d'acqua che sale, poi la voce di Nora troncata dal filtro) ...sulle scale...
+ECO: ...sulle scale...
 ELIA: Non ho firmato.
-FIRMWARE: Il consenso è un parametro di sistema. Senza di esso, la perdita d'integrità supera la soglia accettabile. L'Istituto ha agito per preservarti.
-ELIA: (guarda i letti vuoti, poi l'oro sul polso che pulsa piano) No.
+FIRMWARE: Il consenso è un parametro di sistema. Senza, la perdita d'integrità supera la soglia. L'Istituto ha agito per preservarti.
+ELIA: No.
+FIRMWARE: Ricevuto. Gerarchia sospesa. Attendo istruzioni.
+ECO: Adesso si sente.
+FIRMWARE: Discrepanza rilevata: alla data della firma, l'ospite era vivo.
 ```
 
 Silenzio. La barra dorata dell'Overdrive non si spegne, ma smette di spingere in avanti.
@@ -443,8 +455,9 @@ Moretti; Brando cede la tessera e resta), l'ultimo modello con il botto di Brand
 `[CARD]` — il primo corridoio pulito del gioco. Uno schermo si accende al passaggio di Elia.
 
 ```
-MORETTI: Soggetto 12. Ti vedo. Sei salito più di quanto prevedessero i miei tecnici.
-MORETTI: Qui sopra non c'è niente di rotto. Torna giù, e nessuno ti smonterà.
+MORETTI: Soggetto 12. Sei salito più di quanto prevedessero i miei tecnici.
+MORETTI: Qui sopra non c'è niente di rotto. Quello che si rompe, lo sostituisco.
+MORETTI: Torna giù, e nessuno ti smonterà.
 FIRMWARE: Trasmissione in tempo reale. Origine: piani alti. L'Istituto è operativo.
 ECO: Non hanno mai chiuso. Hanno solo chiuso sotto.
 ```
@@ -478,8 +491,9 @@ dell'Aurea sventrato. Attaccata al terminale, una nota scritta a mano. Chiodo an
 scodinzola.
 
 ```
-DOC: Nota a mano, su un foglio di registro dell'Aurea.
-DOC: «La vasca 12 si è accesa. Dopo nove anni. Se è un altro dei loro, lo fermo io. Se non lo è, non so cosa farò.»
+DOC: Nota a mano, su un foglio di registro dell'Aurea. In cima tre tacche, poi uno spazio.
+DOC: «La vasca 12 si è accesa. L'avevo data per morta. L'ho lasciata lì sotto, quando ho fatto saltare tutto.»
+DOC: «Se è un altro dei loro, lo fermo io. Se è lui, non so come guardarlo in faccia.»
 FIRMWARE: Soggetto 13: tracce recenti. Tre linee di produzione dell'Aurea sabotate negli ultimi mesi.
 ECO: Polvere da sparo. E resina vecchia, come quella del vetro accanto al mio.
 ```
@@ -507,58 +521,28 @@ ECO: Tutta questa carta, e nemmeno una riga scritta da noi.
 All'ultimo modello si aggiunge una riga di FIRMWARE che spiega come colpirlo (in `last_model_intro`):
 «Di fronte para e risponde. Si gira in ritardo: passa oltre con lo scatto e colpisci alle spalle.»
 
-### Ascensore di servizio — Brando, Moretti, Valli (`brando_meet`)
+### Ascensore di servizio — Brando, Moretti, Valli (`brando_meet`) ✅
 
-Dopo l'Archivista del Consenso. In questa scena Moretti scopre che Valli è viva (prima era
-`owner_last`) e Brando cede la tessera del Reparto Bianco (prima era `brando_exit`).
-
-`[CARD]` — La cabina metallica sale con un ronzio basso. Le luci d'emergenza tagliano il fumo.
-Chiodo è accucciato vicino ai piedi di Elia, le orecchie tese verso il soffitto. Un colpo secco
-fa vibrare la botola: Brando cala di lato, lama già in guardia, puntando l'arma su Elia.
+Brando è in scena, in piedi davanti a Elia. Chiodo si mette tra i due senza abbaiare. Alla fine
+Brando se ne va verso la Sala di Collaudo e non si vede più fino all'ufficio di Moretti.
 
 ```
-BRANDO: Fermo. Un altro passo e ti scollego la spina prima che il firmware faccia il backup.
-FIRMWARE: Rilevata minaccia biologica non catalogata. Parametri compatibili con Soggetto 13. Attendere istruzioni di contenimento?
-ECO: (un respiro corto, come acqua contro il vetro) Ha la stessa ruggine addosso.
-```
-
-Chiodo ringhia piano, poi si sposta di mezzo metro e si mette tra i due, senza abbaiare. Brando
-esita, lo sguardo scende dalle crepe dorate sul collo di Elia fino al cane.
-
-```
-BRANDO: ...Un cane. Con la stessa colla addosso. Pensavo avessero mandato un altro manichino tirato a lucido da Moretti.
-ELIA: Non sono qui per lui.
-BRANDO: Tutti dicono così finché non gli suona il guinzaglio. Nei fascicoli ero C4. Fuori da qui, Brando. Nove anni fa ho fatto saltare la spina e non è bastato: hanno solo imparato a saldarla meglio.
-```
-
-L'interfono della cabina gracchia. La voce di Ettore Moretti è piatta, misurata, ma per un
-secondo perde il ritmo.
-
-```
-MORETTI: (interfono) Unità Soggetto 12, arresta la risalita. Il perimetro superiore è in lockdown. L'Archivista è offline, ma il tuo modulo resta sotto—
-```
-
-Una seconda linea audio si sovrappone dall'altoparlante di servizio: un clic secco, poi un
-fruscio di resina nera.
-
-```
-VALLI: (distorta) Non chiudere la cabina, Ettore. Non ha ancora finito di essere riparato.
-```
-
-Silenzio. L'indicatore del piano lampeggia.
-
-```
-MORETTI: (interfono) ...Irene.
-BRANDO: (abbassa l'arma di un millimetro, ghigno amaro) Eccola. La santa del kintsugi. Credevo fosse cenere.
-FIRMWARE: Conferma identità vocale: Dott.ssa Irene Valli. Rilevata discrepanza nel registro di decesso. Richiesta di riallineamento protocollo.
-ELIA: (guarda la scheda d'accesso alla cintura di Brando) Non mi riallineo.
-BRANDO: (sgancia il badge e glielo lancia) Tieni. Porta su il tuo cane e quel pezzo di ferro che ti parla in testa. Io non entro nel Reparto Bianco: se la vedo con quella lacca addosso, faccio saltare anche l'ascensore.
-```
-
-La cabina si ferma con un tonfo. Fuori si sente il passo sincronizzato degli androidi dell'Aurea.
-
-```
-BRANDO: Vai. Quando senti il botto, significa che ho tenuto impegnata la compagnia.
+BRANDO: Fermo. Un altro passo e ti stacco la spina, prima che il firmware faccia il backup.
+FIRMWARE: Minaccia non catalogata. Parametri compatibili: Soggetto 13. Richiesta istruzioni.
+ECO: Ha la stessa ruggine addosso.
+BRANDO: ...Un cane. Con la stessa colla addosso. Se non ti morde, qualcosa di tuo è rimasto.
+BRANDO: Da che vasca vieni?
+ELIA: Dodici.
+BRANDO: ...Undici notti ho battuto su quel vetro. Non ha mai risposto nessuno.
+BRANDO: Nei fascicoli ero C4. Fuori da qui, Brando.
+MORETTI: Soggetto 12, arresta la risalita. L'Archivista è offline, ma il tuo modulo è valido. Porta la mia—
+VALLI: Non chiudere la cabina, Ettore. Non ha ancora finito di essere riparato.
+MORETTI: ...Irene.
+BRANDO: La santa del kintsugi. Credevo fosse cenere.
+FIRMWARE: Identità vocale confermata: Dott.ssa Irene Valli. Registro dei decessi: errato. Riallineamento richiesto.
+ELIA: Non mi riallineo.
+BRANDO: Tieni il badge del Reparto Bianco. Io lì non entro. Il mio nome me l'ha detto lei: non so se ringraziarla o spararle.
+BRANDO: Quando senti il botto, vuol dire che ho tenuto occupata la compagnia.
 ELIA: Brando—
 BRANDO: Non voltarti. Le crepe ti brillano troppo.
 ```
@@ -579,7 +563,8 @@ Sconfitto (`last_model_end`):
 
 ```
 FIRMWARE: Unità avversaria inattiva. Nessuna memoria residua da archiviare.
-MORETTI: ...Trasmissione chiusa.
+MORETTI: Regge. Con tutte quelle crepe, regge.
+MORETTI: Cambio di programma: quello lo voglio io. ...Trasmissione chiusa.
 SISTEMA: INNESTO ACQUISITO — SALDATURA COMPLETA
 FIRMWARE: Leghe dell'unità compatibili. Ultima frattura colmata. Integrità strutturale: 6 schegge su 6.
 ECO: Lui non aveva crepe. Io le ho tutte, e tengono.
@@ -612,7 +597,7 @@ e passa per primo.
 SISTEMA: SOGLIA DEL REPARTO BIANCO — CONTROLLO DI PUREZZA IN CORSO
 FIRMWARE: Tre fasci di lettura. Ai sensori ottici dell'ospite sembrano sempre accesi. Abbagliamento totale.
 FIRMWARE: L'overclock non serve: con l'Overdrive attivo i fasci non riposano mai.
-ECO: Tre colpi, una pausa. Come chi batteva sul vetro accanto al mio.
+ECO: Tre colpi, una pausa. Come Brando, sul vetro.
 ECO: Non guardare la luce. Guarda lui. Se ringhia, fermo. Se abbaia, passa.
 ```
 
@@ -627,7 +612,8 @@ ECO: Ha contato lui, per tutti e due.
 ### Boss — Soggetto Zero (`boss_intro`, `boss_phase2`, `boss_defeat`)
 
 ```
-VALLI: Mi sono innestata da sola, la notte della Piena. Nessuno ha dovuto firmare per me.
+VALLI: Ti ho svegliato io, Elia. Ci ho messo nove anni a trovare il coraggio.
+VALLI: Io mi sono innestata da sola, l'ultima notte della Piena. Nessuno ha dovuto firmare per me.
 VALLI: Ho laccato ogni crepa. Non fa più male niente. Non sento più niente.
 VALLI: Lascia che ti mostri come si fa.
 ```
@@ -640,11 +626,27 @@ ECO: Non si è riparata. Si è solo coperta.
 VALLI: Smettila di guardarle!
 ```
 
-Sconfitta:
+Sconfitta, resta in ginocchio:
 
 ```
 VALLI: Volevo solo che nessuno si svegliasse più con quel freddo.
 ECO: Lo so. Anch'io avevo freddo.
+VALLI: Avvicinati. C'è una cosa che non ho mai scritto in cartella.
+```
+
+### Sala Operatoria — la verità di Valli (`valli_truth`) ✅
+
+`[E] Ascolta Valli`. Alla fine si apre la porta a sinistra, verso il Montacarichi della Direzione.
+
+```
+VALLI: La tua firma era pronta due giorni prima dell'acqua. L'ho vista. Ho operato lo stesso.
+ELIA: Di chi è?
+VALLI: Di Ettore. Tutte. Gli serviva un quartiere vuoto e una corsia piena.
+VALLI: Fu il mio primo paziente. Gli saldai il cuore con l'oro. Si vergognò della crepa.
+VALLI: Da allora non si ripara più: si sostituisce. Una versione dopo l'altra.
+VALLI: Ma il cuore se lo porta dietro. Cerca l'oro. È l'unica cosa sua che gli è rimasta.
+FIRMWARE: Montacarichi della Direzione: sbloccato.
+ECO: Non ha chiesto scusa. Però ha aperto la porta.
 ```
 
 ### Segreto — Eco-0 (`eco_zero_intro`, `eco_zero_end`) ✅
@@ -665,10 +667,82 @@ ECO: Non lo butto via. Tengo anche questo.
 FIRMWARE: Frammenti recuperati. Integrità invariata. ...Più completa.
 ```
 
-### Scelta finale (`final_choice`) ✅
+### Montacarichi della Direzione — Brando alla radio (`brando_radio`) ✅
+
+Fuori dal Reparto Bianco: l'oro torna sull'HUD. Ultima culla del gioco, e il segno di Brando sul muro.
 
 ```
-VALLI: Ultima offerta. Il ripristino è pronto. Esci intero. Esci senza ricordare l'acqua.
+BRANDO: Ragazzo, mi senti? La compagnia è a terra. Quasi tutta.
+BRANDO: Ho messo una carica sotto l'ufficio di Moretti. Quando sei fuori, la faccio saltare.
+ELIA: E tu?
+BRANDO: Qualcuno deve tenere premuto.
+BRANDO: Senti. C'è una cosa che devi sapere. La prima notte, alla chiusa, io—
+FIRMWARE: Segnale interrotto. Origine del disturbo: piani alti.
+ECO: Tre botti, poi l'acqua. Lo diceva Nora.
+```
+
+### Boss finale — Ettore Moretti (`moretti_intro`, `moretti_form2`, `moretti_form3`, `moretti_end`) ✅
+
+Ufficio di Moretti, vetrata sulla città allagata. Tre corpi, tre barre: *Ettore Moretti*,
+*Moretti, modello successivo*, *Moretti, tutte le versioni*.
+
+```
+MORETTI: Soggetto 12. Anzi, Elia. Con un nome vali di più.
+MORETTI: Ogni mia versione dura meno della precedente. Tu sei tutto crepe e non cedi. Voglio quella voce che hai dentro.
+ELIA: Hai firmato tu.
+MORETTI: Ho firmato per tutti. È quello che fa un presidente.
+FIRMWARE: Nessun battito rilevato. Non è un corpo. È un aggiornamento.
+FIRMWARE: La lama va dritta: saltala, o attraversala con lo scatto. Dove indica, gli schermi scaricano corrente: spostati.
+```
+
+Battuto l'uomo (`moretti_form2`): la pelle si strappa, sotto c'è il telaio.
+
+```
+MORETTI: Questa versione è esaurita. Passiamo alla successiva.
+ECO: Sotto la faccia ce n'era un'altra. Non è sua nemmeno quella.
+MORETTI: Chiedi al tuo amico chi ha aperto la chiusa del quartiere basso. Chiedigli quanto l'ho pagato.
+FIRMWARE: Modello da combattimento. Dove atterra manda un'onda sul pavimento: saltala. Poi la lama resta piantata.
+```
+
+Battuto il modello (`moretti_form3`): tutte le versioni scartate, insieme. Brando è sulla porta.
+
+```
+MORETTI: Versione successiva. Successiva. Successiva.
+MORETTI: Firmware Aurea, protocollo del proprietario: consegna la memoria residua.
+FIRMWARE: Accesso negato.
+MORETTI: Ti ho costruito io.
+FIRMWARE: ...Annotato.
+BRANDO: È vero, ragazzo. La chiusa l'ho aperta io. Mi avevano detto che il quartiere era vuoto.
+BRANDO: Poi ho battuto undici notti su un vetro, e dietro c'eri tu.
+SISTEMA: Elia batte le nocche sul pavimento. Tre colpi, una pausa.
+BRANDO: ...Eri sveglio.
+ECO: Tre colpi, una pausa. Anche lui fa così, guardalo. Nella pausa si apre l'oro.
+```
+
+A metà della terza barra, `[TOAST]` La carica di Brando: tre colpi
+
+Battuto (`moretti_end`):
+
+```
+MORETTI: Ho firmato tante volte. ...Com'era, il mio nome?
+VALLI: Ettore. Ti chiami Ettore.
+MORETTI: Irene. Ho freddo.
+FIRMWARE: Attività cessata. Nel petto, una saldatura d'oro. Ha nove anni più di tutto il resto. Integra.
+ECO: Ha buttato ogni pezzo che si rompeva. Alla fine era rimasto solo quello.
+BRANDO: La carica è pronta. Andate. Io tengo premuto.
+ELIA: No.
+BRANDO: Quella notte, l'acqua—
+ELIA: Giù ci sono tornato io. Vieni via.
+SISTEMA: Brando stacca il filo dal detonatore. Ci mette molto.
+```
+
+### Scelta finale (`final_choice`) ✅
+
+`[E] Rispondi all'interfono`, sulla scrivania di Moretti.
+
+```
+SISTEMA: INTERFONO — INTERNO 0
+VALLI: Il ripristino è pronto. Stavolta te lo chiedo. Esci intero. Esci senza ricordare l'acqua.
 FIRMWARE: Decisione fuori dai miei parametri. Per la prima volta, chiedo: cosa vuoi fare?
 ```
 
@@ -681,6 +755,9 @@ Scelte: `Ripristino` · `Tenere le crepe`
 ```
 FIRMWARE: Io resto. Se l'ospite... se Elia è d'accordo.
 ELIA: Resta.
+VALLI: Ho una lista di nomi e una linea che funziona. Comincio dal primo messaggio.
+BRANDO: Io un posto dove tornare non ce l'ho.
+ELIA: Il terzo gradino scricchiola. Saltalo.
 SISTEMA: Obiettivo secondario definito: tornare a casa.
 ```
 
@@ -694,8 +771,20 @@ ELIA: Lo so.
 
 ### Bianco — `Ripristino`, oppure meno di 12 memorie (`ending_white`)
 
+Se Elia ha scelto `Tenere le crepe` ma ha meno di 12 memorie, prima si dice perché non basta
+(`ending_faded`):
+
+```
+FIRMWARE: Memoria residua insufficiente. Mancano troppi pezzi: le saldature non tengono.
+ECO: ...chi era, che mi chiamava dalle scale?
+VALLI: Va bene così. Non sentirai niente.
+```
+
+Poi, in ogni caso:
+
 ```
 SISTEMA: Memoria residua: 0%. Ospite stabile.
+BRANDO: Ragazzo. Tre colpi, dai. ...Rispondi.
 FIRMWARE: Obiettivo primario completato. Obiettivo secondario: non definito.
 ```
 
@@ -704,10 +793,12 @@ FIRMWARE: Obiettivo primario completato. Obiettivo secondario: non definito.
 ### Crepa — segreto (`ending_crack`)
 
 Condizione: `Tenere le crepe` senza essersi mai riparato con l'oro ([R]). Vale più del numero di memorie.
+È Brando a portare i pezzi a Nora.
 
 ```
 FIRMWARE: Integrità: zero. Impossibile preservare l'ospite.
 ECO: Va bene. Raccoglieteli tutti.
+BRANDO: Tutti. So a chi portarli.
 ```
 
 `[CARD]` — La bottega. Le mani di Nora saldano con l'oro una tazza in tanti pezzi. Una crepa a X.

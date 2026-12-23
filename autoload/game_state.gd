@@ -13,7 +13,7 @@ signal room_entered(id: String)
 signal toast_requested(text: String)
 signal dialogue_requested(id: String)
 signal memory_collected(n: int)
-signal final_choice_reached  ## Elia answers Valli's last offer: main plays the Ending
+signal final_choice_reached  ## Elia answers Valli's last offer, on the intercom: main plays the Ending
 signal shake_requested(amount: float)
 signal firmware_mode_changed(mode: FirmwareMode)
 signal gold_suppression_changed(suppressed: bool)

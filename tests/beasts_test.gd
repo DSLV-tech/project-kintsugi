@@ -70,6 +70,7 @@ func _of(type: Variant) -> Array:
 func _run() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	GameState.save_path = SAVE
+	GameState.memories_read["c4_mark"] = true  # its lines would stop him in the Condotti
 	main = load("res://scenes/main.tscn").instantiate()
 	main.show_title = false
 	add_child(main)
