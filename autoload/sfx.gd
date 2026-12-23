@@ -222,6 +222,11 @@ func loop(key: String) -> AudioStream:
 			return null
 		file.set("loop", true)
 		file.set("loop_offset", MUSIC_LOOPS.get(key, 0.0))
+		# A browser decodes a whole track the first time it plays: up to 0.4 s with the
+		# game frozen, and a crossfade starts it 1.2 s into the room. Done here instead,
+		# while main is still loading the room behind the black.
+		if OS.has_feature("web"):
+			AudioServer.register_stream_as_sample(file)
 		_loops[key] = file
 	return _loops[key]
 

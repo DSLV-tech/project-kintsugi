@@ -1,24 +1,37 @@
 class_name Cradle
 extends Interactable
-## Resin cradle: checkpoint, restores Integrity and Overclock.
+## Resin cradle: checkpoint, restores Integrity and Overclock. Once it has, it takes Elia
+## to any other cradle he has rested in (GameState.cradles).
 
 
 func _setup() -> void:
-	prompt_text = "Riposa nella culla di resina"
 	var l := Fx.make_light(Palette.AMBER, 0.7, 0.7)
 	l.position = Vector2(0, -8)
 	add_child(l)
 
 
-func interact(_player: Player) -> void:
+func _process(delta: float) -> void:
+	super(delta)
+	prompt_text = "Raggiungi un'altra culla" if _spent() else "Riposa nella culla di resina"
+
+
+func _spent() -> bool:
 	var room := get_parent() as Room
-	if room:
-		GameState.checkpoint_room = room.id
-	GameState.restore_full()
-	GameState.add_overclock(GameState.MAX_OVERCLOCK)
+	return room != null and GameState.can_travel_from(room.id)
+
+
+func interact(_player: Player) -> void:
+	if _spent():
+		GameState.save_game()
+		GameState.cradle_network_opened.emit()
+		return
+	var room := get_parent() as Room
+	GameState.rest_at(room.id)
 	Sfx.play("repair", 0.0)
 	Fx.burst(get_parent(), global_position + Vector2(0, -8), Palette.GOLD, 20, 70)
 	GameState.toast("Resina assorbita · Integrità ripristinata · checkpoint")
+	if GameState.memories_read.has("first_cradle") and GameState.cradles.size() > 1:
+		GameState.story_beat("cradle_network")
 	GameState.story_beat("first_cradle")
 	GameState.save_game()
 

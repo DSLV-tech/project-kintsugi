@@ -632,7 +632,7 @@ const LINEE := [
 	"#           ##          ##             #",
 	"2           XX          XX             #",
 	"2           XX          XX             #",
-	"2   m       XX  Z C     XX             #",
+	"2   m   K   XX  Z C     XX             #",
 	"########################################",
 	"########################################",
 ]
@@ -862,7 +862,7 @@ const ASCENSORE := [
 	"#       m                              #",
 	"#     ======                           #",
 	"#                                      #",
-	"#                                      #",
+	"#                K                     #",
 	"#             ======                   #",
 	"#                                      #",
 	"#                                      #",
@@ -2019,6 +2019,12 @@ const DIALOGUES := {
 	"first_cradle": [
 		["FIRMWARE", "Resina assorbita. Integrità ripristinata. Punto di riattivazione registrato."],
 		["ECO", "Odora di colla calda. Di bottega."],
+	],
+	"cradle_network": [
+		["FIRMWARE", "Seconda culla registrata. Le vasche condividono la stessa resina: l'ospite può essere sciolto qui e ricomposto là."],
+		["ECO", "E chi si rialza sono ancora io?"],
+		["FIRMWARE", "Perdita stimata per trasferimento: trascurabile."],
+		["ECO", "Trascurabile per chi?"],
 	],
 	"workshop_note": [
 		["DOC", "Nota a mano sulla cartella: «La resina conduce meglio dei nervi. Dove il corpo si è spezzato, il segnale corre più veloce. — I.V.»"],

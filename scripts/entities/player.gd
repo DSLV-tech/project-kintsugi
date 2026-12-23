@@ -14,7 +14,9 @@ const MAX_FALL := 380.0
 const JUMP_VELOCITY := -330.0
 const JUMP_CUT := 0.45
 const COYOTE := 0.1
-const BUFFER := 0.12
+## Jumping into the corner of a block this near its edge, px, he slides past it.
+const CORNER := 5
+const BUFFER := 0.12  ## a jump, blow or dash asked this early still comes, s
 const DASH_SPEED := 380.0
 const DASH_TIME := 0.16
 const DASH_COOLDOWN := 0.35
@@ -86,6 +88,8 @@ var repair_t := 0.0
 
 var coyote_t := 0.0
 var buffer_t := 0.0
+var _attack_buffer := 0.0
+var _dash_buffer := 0.0
 var dashing := false
 var dash_t := 0.0
 var dash_cd := 0.0
@@ -242,9 +246,13 @@ func _physics_process(delta: float) -> void:
 			buffer_t = 0.0
 			_release(true)
 		if Input.is_action_just_pressed("dash"):
-			_try_dash(dir)
+			_dash_buffer = BUFFER
+		if _dash_buffer > 0.0 and _try_dash(dir):
+			_dash_buffer = 0.0
 		if Input.is_action_just_pressed("attack"):
-			_try_attack()
+			_attack_buffer = BUFFER
+		if _attack_buffer > 0.0 and _try_attack():
+			_attack_buffer = 0.0
 		_charge(delta)
 		if Input.is_action_just_pressed("resin"):
 			_try_resin()
@@ -305,6 +313,8 @@ func _physics_process(delta: float) -> void:
 		hitbox_shape.position = Vector2(facing * 14, -12)
 	_was_on_floor = on_floor
 	_fall_speed = velocity.y
+	if velocity.y < 0.0 and not anchor:
+		_round_corner(delta)
 	move_and_slide()
 	if anchor:
 		_rope_pull()
@@ -351,6 +361,8 @@ func _process(delta: float) -> void:
 func _tick(delta: float) -> void:
 	coyote_t -= delta
 	buffer_t -= delta
+	_attack_buffer -= delta
+	_dash_buffer -= delta
 	dash_cd -= delta
 	attack_cd -= delta
 	attack_t -= delta
@@ -380,16 +392,31 @@ func _jump() -> void:
 	Sfx.play("jump")
 
 
+## Rising with only the edge of his head under a block: he is moved out from under it, or the
+## jump would die on a corner he meant to clear.
+func _round_corner(delta: float) -> void:
+	var up := Vector2(0, velocity.y * delta)
+	if not test_move(global_transform, up):
+		return
+	for px in range(1, CORNER + 1):
+		for side: float in [facing, -facing]:
+			var aside := Vector2(px * side, 0)
+			if not test_move(global_transform, aside) and not test_move(global_transform.translated(aside), up):
+				position += aside
+				return
+
+
 func _on_one_way() -> bool:
 	return room != null and room.tile_at_world(global_position + Vector2(0, 2)) == "="
 
 
-func _try_dash(dir: float) -> void:
+## True if he dashes.
+func _try_dash(dir: float) -> bool:
 	if not GameState.has_ability("dash") or dashing or dash_cd > 0.0:
-		return
+		return false
 	if not is_on_floor():
 		if not can_air_dash:
-			return
+			return false
 		can_air_dash = false
 	if dir != 0.0:
 		facing = 1 if dir > 0.0 else -1
@@ -402,6 +429,7 @@ func _try_dash(dir: float) -> void:
 	_squash = Vector2(1.3, 0.75)
 	Sfx.play("dash")
 	GameState.shake(0.15)
+	return true
 
 
 func _end_dash() -> void:
@@ -607,12 +635,13 @@ func _release(jump: bool) -> void:
 		coyote_t = COYOTE
 
 
-func _try_attack() -> void:
+## True once the blow is thrown, or kept for the end of the dash (Innesco di trincea).
+func _try_attack() -> bool:
 	if dashing:
 		_trench_queued = GameState.has_ability("trench")
-		return
+		return _trench_queued
 	if attack_cd > 0.0 and trench_t <= 0.0:
-		return
+		return false
 	counter = trench_t > 0.0
 	trench_t = 0.0
 	parry_t = 0.0
@@ -635,6 +664,7 @@ func _try_attack() -> void:
 		hitbox_shape.position = Vector2(facing * 14, -12)
 		rs.size = Vector2(24, 18)
 	Sfx.play("attack")
+	return true
 
 
 ## Osteotomo: charging while attack is held, the heavy strike on release.
@@ -843,6 +873,8 @@ func _die() -> void:
 	repair_t = 0.0
 	trench_t = 0.0
 	_trench_queued = false
+	_attack_buffer = 0.0
+	_dash_buffer = 0.0
 	_resin_pose = 0.0
 	_lash_t = 0.0
 	_update_target()  # lets go of the aim brackets
@@ -867,10 +899,15 @@ func revive() -> void:
 	visual.visible = true
 	_down_t = -1.0
 	_hurt_t = -1.0
-	_rise_t = 0.4
-	velocity = Vector2.ZERO
-	invuln_t = INVULN
 	repair_t = 0.0
+	rise()
+
+
+## Getting up from a cradle.
+func rise() -> void:
+	_rise_t = 0.4
+	invuln_t = INVULN
+	velocity = Vector2.ZERO
 
 
 func _repair(delta: float, on_floor: bool, dir: float) -> void:

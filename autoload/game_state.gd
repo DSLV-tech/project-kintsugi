@@ -13,6 +13,7 @@ signal room_entered(id: String)
 signal toast_requested(text: String)
 signal dialogue_requested(id: String)
 signal memory_collected(n: int)
+signal cradle_network_opened  ## Elia asks a cradle for the others: main opens the page
 signal final_choice_reached  ## Elia answers Valli's last offer, on the intercom: main plays the Ending
 signal shake_requested(amount: float)
 signal firmware_mode_changed(mode: FirmwareMode)
@@ -58,6 +59,8 @@ var visited_rooms := {}
 var flood_levels := {}
 var current_room := ""
 var checkpoint_room := "lab"
+## Rooms whose cradle Elia has rested in: he can go from one to another.
+var cradles := {}
 var input_lock_until := 0
 ## Set by main once the player picks Riattiva or Continua in the real game.
 var autosave := false
@@ -68,6 +71,7 @@ var music_volume := 1.0
 var effects_volume := 1.0
 var fullscreen := false
 var screen_shake := true
+var vibration := true
 var firmware_mode := FirmwareMode.ENFORCED:
 	set(value):
 		if firmware_mode != value:
@@ -193,6 +197,20 @@ func enter_room(id: String) -> bool:
 	return first
 
 
+## Elia lies in this room's cradle: he restarts from there, and the others can reach it.
+func rest_at(room: String) -> void:
+	checkpoint_room = room
+	cradles[room] = true
+	restore_full()
+	add_overclock(MAX_OVERCLOCK)
+
+
+## True when the cradle of `room` has nothing left to give him and there is another to go to.
+func can_travel_from(room: String) -> bool:
+	return checkpoint_room == room and cradles.size() > 1 and integrity == max_integrity \
+		and overclock >= MAX_OVERCLOCK and not overdrive
+
+
 func collect_memory(n: int) -> void:
 	if memories.has(n):
 		return
@@ -227,6 +245,9 @@ func story_beat(id: String) -> void:
 
 
 func shake(amount: float) -> void:
+	if vibration and Keys.pad:
+		for pad in Input.get_connected_joypads():
+			Input.start_joy_vibration(pad, amount * 0.6, amount, 0.08 + amount * 0.25)
 	if screen_shake:
 		shake_requested.emit(amount)
 
@@ -270,6 +291,7 @@ func reset_run() -> void:
 	firmware_mode = FirmwareMode.ENFORCED
 	gold_suppressed = false
 	checkpoint_room = "lab"
+	cradles = {}
 	input_lock_until = 0
 	autosave = false
 
@@ -296,6 +318,7 @@ func save_game() -> void:
 		"visited": visited_rooms.keys(),
 		"flood": flood_levels,
 		"checkpoint": checkpoint_room,
+		"cradles": cradles.keys(),
 	}
 	var file := FileAccess.open(save_path, FileAccess.WRITE)
 	if file:
@@ -329,6 +352,11 @@ func load_game() -> bool:
 	for n in data.get("memories", []):
 		memories[int(n)] = true  # JSON numbers come back as floats
 	checkpoint_room = String(data["checkpoint"])
+	# Saves from before the network: he is taken to have rested wherever he could.
+	cradles = _set_of(data.get("cradles", visited_rooms.keys()))
+	for room: String in cradles.keys():
+		if not (visited_rooms.has(room) and RoomsData.ROOMS.has(room) and MapView.plan(room).has("cradle")):
+			cradles.erase(room)
 	return true
 
 
@@ -349,6 +377,8 @@ func load_options() -> void:
 			set(id, clampf(snappedf(float(cfg.get_value("audio", id, get(id))), VOLUME_STEP), 0.0, 1.0))
 		fullscreen = bool(cfg.get_value("display", "fullscreen", fullscreen))
 		screen_shake = bool(cfg.get_value("display", "shake", screen_shake))
+		vibration = bool(cfg.get_value("input", "vibration", vibration))
+	KeyBinds.load_from(cfg)
 	apply_volumes()
 
 
@@ -358,6 +388,8 @@ func save_options() -> void:
 		cfg.set_value("audio", id, get(id))
 	cfg.set_value("display", "fullscreen", fullscreen)
 	cfg.set_value("display", "shake", screen_shake)
+	cfg.set_value("input", "vibration", vibration)
+	KeyBinds.save_to(cfg)
 	cfg.save(options_path)
 
 

@@ -118,6 +118,8 @@ func label_of(item: Dictionary) -> String:
 			return "Effetti  < %d%% >" % roundi(GameState.effects_volume * 100.0)
 		"shake":
 			return "Scossa dello schermo  < %s >" % ("sì" if GameState.screen_shake else "no")
+		"vibration":
+			return "Vibrazione del gamepad  < %s >" % ("sì" if GameState.vibration else "no")
 		"fullscreen":
 			return "Schermo intero  < %s >" % ("sì" if GameState.fullscreen else "no")
 	return String(item["label"])
@@ -165,7 +167,7 @@ static func options_items() -> Array[Dictionary]:
 	GameState.fullscreen = mode == DisplayServer.WINDOW_MODE_FULLSCREEN \
 		or mode == DisplayServer.WINDOW_MODE_EXCLUSIVE_FULLSCREEN
 	var list: Array[Dictionary] = [{"id": "volume"}, {"id": "music_volume"}, {"id": "effects_volume"},
-		{"id": "shake"}, {"id": "back", "label": "Indietro"}]
+		{"id": "shake"}, {"id": "vibration"}, {"id": "back", "label": "Indietro"}]
 	if not OS.has_feature("web"):  # there the browser and itch.io have their own
 		list.insert(3, {"id": "fullscreen"})
 	return list
@@ -183,6 +185,8 @@ static func change_option(id: String, dir: int) -> bool:
 			GameState.apply_volumes()
 		"shake":
 			GameState.screen_shake = not GameState.screen_shake
+		"vibration":
+			GameState.vibration = not GameState.vibration
 		"fullscreen":
 			GameState.fullscreen = not GameState.fullscreen
 			GameState.apply_fullscreen()

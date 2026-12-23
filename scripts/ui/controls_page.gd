@@ -1,7 +1,8 @@
 class_name ControlsPage
 ## The pause menu's Comandi page: the keys on the left of each action, for the device in
 ## use (Keys), in groups. A graft's row appears once Elia owns it, and nothing on the
-## page says that others exist.
+## page says that others exist. A row that is one action's alone can be picked, to give it
+## another key (KeyBinds).
 
 ## Each group: its title, then its rows: [actions, what to do with the key, text, graft].
 const LEFT := [
@@ -31,20 +32,77 @@ const GROUP_GAP := 10.0
 const COLUMNS := [152.0, 448.0]  ## where the keys end and the texts begin, x
 const GAP := 8.0
 const CAP_HEIGHT := 13.0
+const RESET := "reset"  ## the last choice, there once a key has changed
+const RESET_AT := Vector2(456, 342)
 
 
-static func draw(c: Control) -> void:
+## `sel` is the picked action; `waiting`, its new key is being asked for.
+static func draw(c: Control, sel := "", waiting := false) -> void:
+	for line: Array in lines():
+		var at: Vector2 = line[0]
+		var row: Array = line[1]
+		if row.size() == 1:
+			_text(c, at + Vector2(GAP, 0), row[0], Palette.GOLD)
+			continue
+		var picked: bool = sel != "" and sel == line[2]
+		if picked and waiting:
+			_text(c, at - Vector2(_width("...") + 6, 0), "...", Palette.GOLD_HOT)
+		else:
+			_draw_keys(c, at, row)
+		_text(c, at + Vector2(GAP, 0), row[2], Palette.GOLD_HOT if picked else Palette.TEXT)
+		if picked:
+			c.draw_rect(Rect2(at + Vector2(GAP, 3), Vector2(_width(row[2]), 1)), Palette.GOLD)
+	if KeyBinds.changed():
+		_text(c, RESET_AT, "Tasti di partenza", Palette.GOLD_HOT if sel == RESET else Palette.TEXT_DIM)
+
+
+## What the page shows, top to bottom, left column first: [where its keys end, a group's
+## [title] or a row, the action it lets the player change or ""].
+static func lines() -> Array:
+	var out := []
+	var given := {}
 	for side in 2:
-		var x: float = COLUMNS[side]
-		var y := TOP
+		var at := Vector2(COLUMNS[side], TOP)
 		for group: Array in groups([LEFT, RIGHT][side]):
-			_text(c, Vector2(x + GAP, y), group[0], Palette.GOLD)
-			y += STEP
+			out.append([at, [group[0]], ""])
+			at.y += STEP
 			for row: Array in group.slice(1):
-				_draw_keys(c, Vector2(x, y), row)
-				_text(c, Vector2(x + GAP, y), row[2], Palette.TEXT)
-				y += STEP
-			y += GROUP_GAP
+				var action: String = row[0][0] if row[0].size() == 1 else ""
+				if given.has(action) or not KeyBinds.ACTIONS.has(action):
+					action = ""
+				given[action] = true
+				out.append([at, row, action])
+				at.y += STEP
+			at.y += GROUP_GAP
+	return out
+
+
+## Where each choice is, by action, in the order of the page.
+static func choices() -> Dictionary:
+	var out := {}
+	for line: Array in lines():
+		if line[2] != "":
+			out[line[2]] = Rect2(line[0] + Vector2(-60, -11), Vector2(60 + GAP + _width(line[1][2]), STEP - 1))
+	if KeyBinds.changed():
+		out[RESET] = Rect2(RESET_AT + Vector2(-4, -11), Vector2(_width("Tasti di partenza") + 8, STEP - 1))
+	return out
+
+
+## The choice after `from` going `dir`: up and down along the page, round its ends; left
+## and right to the nearest in the other column.
+static func step(from: String, dir: Vector2) -> String:
+	var all := choices()
+	var ids := all.keys()
+	if not all.has(from):
+		return ids[0]
+	if dir.y != 0.0:
+		return ids[wrapi(ids.find(from) + int(dir.y), 0, ids.size())]
+	var best := from
+	for id: String in ids:
+		var across: float = (all[id].position.x - all[from].position.x) * dir.x
+		if across > 100.0 and (best == from or absf(all[id].position.y - all[from].position.y) < absf(all[best].position.y - all[from].position.y)):
+			best = id
+	return best
 
 
 ## The groups as they show now: only owned grafts, only keys this device has, no

@@ -3,9 +3,11 @@ extends CanvasLayer
 ## Pause: Riprendi, Mappa, Memorie, Comandi, Opzioni, Torna al titolo. Opened with Esc /
 ## P / Start when `can_open` allows it (main: not during a dialogue or room change).
 ## The Mappa page is MapView's, with a room to pick. The Memorie page lists the ECO
-## memories: the found ones with their lines.
+## memories: the found ones with their lines. A cradle opens a page of its own, "travel":
+## the map, on the cradles Elia can reach.
 
 signal quit_to_title
+signal travel_chosen(room: String)
 signal opened
 signal closed
 
@@ -21,13 +23,15 @@ const SHORTCUTS := {"help": "help", "map": "map"}
 
 ## Returns true when gameplay may be paused.
 var can_open: Callable = func() -> bool: return true
-var page := ""  ## "" closed, "main", "map", "memories", "help", "options"
+var page := ""  ## "" closed, "main", "map", "memories", "help", "options", "travel"
 var _direct := false  ## the page was opened by its own key
 var _menu: MenuList
 var _root: Control
 var _detail: RichTextLabel
 var _map_sel := ""  ## the room highlighted on the map
 var _mem_sel := 0
+var _key_sel := ""  ## the action picked on the Comandi page
+var _asking := false  ## the next key or button becomes that action's
 var _input_from_frame := 0
 var _t := 0.0
 
@@ -84,13 +88,26 @@ func _process(delta: float) -> void:
 			if back:
 				_leave_page("options")
 		"help":
-			if back or MenuList._just(["ui_accept", "interact", "jump", "help"]):
+			if _asking:
+				pass  # _input takes the key
+			elif back or MenuList._just(["help"]):
 				_leave_page("help")
+			elif MenuList._just(["ui_accept", "interact", "jump"]):
+				_change_key()
+			else:
+				_help_input()
 		"map":
 			if back or MenuList._just(["ui_accept", "interact", "jump", "map"]):
 				_leave_page("map")
 			else:
 				_map_input()
+		"travel":
+			if back:
+				_leave_page("travel")
+			elif MenuList._just(["ui_accept", "interact", "jump"]):
+				_travel()
+			else:
+				_map_input(GameState.cradles.keys())
 		"memories":
 			if back or MenuList._just(["ui_accept", "interact", "jump"]):
 				_leave_page("memories")
@@ -99,20 +116,33 @@ func _process(delta: float) -> void:
 
 
 func _input(event: InputEvent) -> void:
-	if page not in ["map", "memories"] or not (event is InputEventMouseMotion or event is InputEventMouseButton):
+	if _asking:
+		_take_key(event)
+		return
+	if page not in ["map", "memories", "travel", "help"] or not (event is InputEventMouseMotion or event is InputEventMouseButton):
 		return
 	var p: Vector2 = _root.make_input_local(event).position
-	if page == "map":
+	var click: bool = event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT
+	if page == "help":
+		var choices := ControlsPage.choices()
+		for action: String in choices:
+			if choices[action].has_point(p):
+				_select_key(action)
+				if click:
+					_change_key()
+	elif page != "memories":
 		var placed := MapView.page_rooms()
 		for id: String in placed:
-			if placed[id].grow(1.0).has_point(p):  # the gap between rooms too
+			if placed[id].grow(1.0).has_point(p) and (page == "map" or GameState.cradles.has(id)):  # the gap between rooms too
 				_select_room(id)
+				if click and page == "travel":
+					_travel()
+					return
 	else:
 		for i in GameState.MEMORY_TOTAL:
 			if _slot_rect(i).has_point(p) and i != _mem_sel:
 				_select_memory(i)
-	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT \
-			and _back_rect().has_point(p):
+	if click and _back_rect().has_point(p):
 		_leave_page(page)
 
 
@@ -147,7 +177,9 @@ func _set_page(p: String) -> void:
 	_menu.visible = p == "main" or p == "options"
 	_menu.active = _menu.visible
 	_detail.visible = p == "memories"
-	if p == "map":
+	if p == "help":
+		_key_sel = ControlsPage.choices().keys()[0]
+	if p == "map" or p == "travel":
 		_map_sel = MapView.first()
 
 
@@ -197,10 +229,10 @@ func _on_chosen(id: String, dir: int) -> void:
 
 # --- Map page ----------------------------------------------------------------------
 
-func _map_input() -> void:
+func _map_input(only: Array = []) -> void:
 	for dir: Array in [[Vector2.LEFT, "left"], [Vector2.RIGHT, "right"], [Vector2.UP, "up"], [Vector2.DOWN, "down"]]:
 		if MenuList._just(["ui_" + dir[1], "move_" + dir[1]]):
-			_select_room(MapView.step(_map_sel, dir[0]))
+			_select_room(MapView.step(_map_sel, dir[0], only))
 			return
 
 
@@ -208,6 +240,60 @@ func _select_room(id: String) -> void:
 	if id != _map_sel:
 		_map_sel = id
 		Sfx.play("blip", 0.05)
+
+
+## To the cradle picked on the page; the one Elia lies in is no journey.
+func _travel() -> void:
+	if _map_sel == GameState.current_room:
+		Sfx.play("deny")
+		return
+	close()
+	travel_chosen.emit(_map_sel)
+
+
+# --- Comandi page ------------------------------------------------------------------
+
+func _help_input() -> void:
+	for dir: Array in [[Vector2.LEFT, "left"], [Vector2.RIGHT, "right"], [Vector2.UP, "up"], [Vector2.DOWN, "down"]]:
+		if MenuList._just(["ui_" + dir[1], "move_" + dir[1]]):
+			_select_key(ControlsPage.step(_key_sel, dir[0]))
+			return
+
+
+func _select_key(action: String) -> void:
+	if action != _key_sel:
+		_key_sel = action
+		Sfx.play("blip", 0.05)
+
+
+func _change_key() -> void:
+	Sfx.play("blip", 0.0)
+	if _key_sel == ControlsPage.RESET:
+		KeyBinds.reset()
+		GameState.save_options()
+		_key_sel = ControlsPage.choices().keys()[0]
+		return
+	_asking = true
+	_input_from_frame = Engine.get_process_frames() + 1  # not the key that asked
+
+
+## The next key or button goes to the picked action; the pause key, or a click, leaves it as it was.
+func _take_key(event: InputEvent) -> void:
+	if Engine.get_process_frames() < _input_from_frame:
+		return
+	if event.is_action_pressed("pause") or (event is InputEventMouseButton and event.pressed):
+		Sfx.play("blip", 0.0)
+	elif not KeyBinds.usable(event):
+		return
+	elif KeyBinds.assign(_key_sel, event):
+		GameState.save_options()
+		Sfx.play("repair", 0.0)
+	else:
+		Sfx.play("deny")
+		return  # taken by a direction: still asking
+	_asking = false
+	_input_from_frame = Engine.get_process_frames() + 2  # the new key must not also act on the page
+	get_viewport().set_input_as_handled()
 
 
 # --- Memories page -----------------------------------------------------------------
@@ -283,11 +369,17 @@ func _draw_page() -> void:
 			_text(c, Vector2(VIEW.x * 0.5, 300), RoomsData.area_of(info) + "  ·  " + String(info.get("name", "")), Palette.TEXT_DIM)
 		"help":
 			_title(c, "COMANDI", 58)
-			ControlsPage.draw(c)
+			ControlsPage.draw(c, _key_sel, _asking)
+			_text(c, Vector2(VIEW.x * 0.5, 75), "Premi il nuovo tasto  ·  [%s] Annulla" % Keys.cap("pause") if _asking \
+				else "[%s] Cambia il tasto scelto" % Keys.cap("interact"), Palette.GOLD_HOT if _asking else Palette.TEXT_DIM)
 			_draw_back(c)
 		"map":
 			_title(c, "MAPPA", 44)
 			MapView.draw_page(c, get_tree().get_first_node_in_group("player") as Player, _map_sel, _t)
+			_draw_back(c)
+		"travel":
+			_title(c, "RETE DELLE CULLE", 44)
+			MapView.draw_page(c, get_tree().get_first_node_in_group("player") as Player, _map_sel, _t, GameState.cradles.keys())
 			_draw_back(c)
 		"memories":
 			_draw_memories(c)

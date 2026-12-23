@@ -1,6 +1,6 @@
 # Project Kintsugi: come continuare
 
-Note di passaggio per chi (persona o modello) riprende il lavoro. Aggiornate al 18/12/2026.
+Note di passaggio per chi (persona o modello) riprende il lavoro. Aggiornate al 23/12/2026.
 
 ## Il progetto in breve
 
@@ -57,6 +57,8 @@ $G --path . res://tests/grapple_room.tscn            # gioca le tre stanze di pr
 $G --path . res://tests/serbatoi_room.tscn           # gioca i Serbatoi dallo Sfioratore, come a fine Atto I
 $G --headless --path . res://tests/sfx_dump.tscn     # elenca i suoni da file; i soli sintetizzati li scrive in WAV (user://sfx)
 $G --path . res://tests/fire_capture.tscn            # 12 fotogrammi della forgia (user://fire); la finestra deve essere visibile
+$G --headless --path . res://tests/culle_test.tscn   # rete delle culle: riposo, pagina, viaggio, salvataggi vecchi; con finestra e -- --capture salva in user://culle
+$G --headless --path . res://tests/comandi_test.tscn # tasti riassegnati (tastiera e gamepad), colpo e scatto anticipati, spigoli; con -- --capture salva in user://comandi
 $G --path . res://tests/perf_test.tscn               # prestazioni stanza per stanza (user://perf.txt); vedi docs/prestazioni.md
 ```
 
@@ -90,20 +92,22 @@ Se una cattura non termina, quasi sempre c'è un errore di parsing: rilancia sen
 ### Export web (itch.io)
 
 ```bash
-rm -f build/project-kintsugi-web.zip     # zip aggiunge a un archivio esistente: i file vecchi resterebbero dentro
-$G --headless --path . --export-release "Web" build/web/index.html
-zip -qrj build/project-kintsugi-web.zip build/web
+tools/export_web.sh      # build/web (da provare) e build/project-kintsugi-web.zip (da caricare)
 ```
 
+- Lo script rifà tutto da zero, si ferma se l'export dà errori e mette accanto al gioco `LICENZE.txt` (Godot e i suoi componenti: la licenza MIT lo chiede, e la pagina Crediti vi rimanda).
 - `build/` ha un `.gdignore`: senza, Godot importava ciò che c'era dentro (WAV di prova, le icone dell'export) e i `.import` finivano nello zip.
-
 - `export_presets.cfg` è in `.gitignore`. Se manca, ricrealo con queste impostazioni:
   - preset "Web";
   - senza thread, così itch non deve attivare SharedArrayBuffer;
+  - `html/custom_html_shell="res://tools/web/shell.html"`;
   - esclusi `tests/*`, `tools/*`, `docs/*` e `assets/source/*` (i sorgenti Gemini pesano 214 MB).
-- Il risultato pesa 47 MB, 17,4 MB zippato. Quasi tutto è il motore: `index.wasm` fa 39,5 MB, il gioco (`index.pck`) 7,5 MB, di cui circa 3,7 MB di suoni e musiche.
+- **Copertina di caricamento** (`tools/web/shell.template.html`): nero, il logotipo del titolo spaccato, e l'oro che riempie la crepa mentre il gioco si scarica. Niente percentuali: mostrerebbero un 7. Si modifica il template; `shell.html` è generato dallo script (`shell_images.tscn` vi mette le immagini) e non va in git. Il logo di Godot all'avvio è spento (`boot_splash/show_image`), anche in nativo.
+- Il risultato pesa 72 MB, 40 MB zippato: il motore (`index.wasm`) 39,5 MB, il gioco (`index.pck`) 32 MB, metà musiche e suoni e metà disegni.
 - Su itch: tipo HTML, "This file will be played in the browser", dimensione 1280×720, pulsante schermo intero attivo.
 - Per provarlo in locale c'è la configurazione `web-build` in `.claude/launch.json`: un server Python su `localhost:8765`.
+- **Musiche sul web.** Il browser decodifica un brano intero la prima volta che parte: 285–391 ms di gioco fermo, 1,2 s dopo l'ingresso in ogni ala nuova. Ora `Sfx.loop` lo fa subito (`AudioServer.register_stream_as_sample`), mentre `main` carica la stanza dietro il nero: quel nero dura circa 0,3 s in più, una volta per ala, e nel gioco restano punte di 39–86 ms.
+- **Provato il 23/12/2026** nel browser integrato (Chromium, WebGL 2): titolo, opzioni, intro, dialoghi, culla, cambio di un tasto, ricarica della pagina, Continua con il tasto cambiato; tutte le stanze caricate una per una, senza errori in console. Fluidità in `docs/prestazioni.md`. Non provati: Safari, Firefox, un gamepad, lo zip caricato su itch.io.
 
 ## Regole di lavoro (richieste dall'autore)
 
@@ -471,9 +475,7 @@ Immagini di riferimento: `docs/stanze_nuove.png`, `docs/officina.png`, `docs/for
    - **Atto II:** il piano è in `docs/atto-ii.md`. Prevede di costruire prima i Serbatoi della Piena e di partire dal Filo d'oro in una stanza di prova.
      - Le armi sono attrezzi e innesti con doppio uso: Filo d'oro, pistola a resina, osteotomo.
      - In fondo al file ci sono tre incoerenze dei testi da far decidere all'autore.
-4. **Export HTML5 per itch.io: fatto.** Lo zip è `build/project-kintsugi-web.zip`; resta il caricamento, che fa l'autore.
-   - Provato nel browser integrato (Chromium, WebGL 2): menu, opzioni, riga di ECO, nuova partita, passaggio ai Condotti, ricarica della pagina e Continua. Nessun errore in console.
-   - Non provato: Safari e Firefox, gamepad, schermo intero dal menu Opzioni sul web.
+4. **Export HTML5 per itch.io: fatto**, vedi «Export web». Resta il caricamento, che fa l'autore.
 
 ## Piedi sul pavimento (regola per ogni nuovo personaggio od oggetto a terra)
 
@@ -737,11 +739,30 @@ Richiesta dell'autore: mettere Chiodo nel gioco (narrativa.md, script.md `dog_me
   - Si salvano a ogni modifica in `user://options.cfg`, separato dal salvataggio: Riattiva non li tocca. I test usano un altro file (`GameState.options_path`).
 - **Crediti** (`scripts/ui/credits.gd`): una pagina, dal titolo e dopo il nome del finale; si chiude con qualunque tasto dei menu o un clic. Ci sono solo i nomi scritti nel repo.
   - «Un gioco di DSLV-tech» (nome scelto dall'autore, `Credits.AUTHOR`). Eventuali altre persone vanno in `Credits.LINES`.
-  - La licenza MIT di Godot chiede di allegare il suo testo: nella pagina c'è solo il rimando, perché l'avviso di copyright contiene un 7. Va messo un file di testo accanto alla build (`Engine.get_license_text()`). Non fatto.
+  - La licenza MIT di Godot chiede di allegare il suo testo: nella pagina c'è solo il rimando, perché l'avviso di copyright contiene un 7. Il file accanto alla build lo scrive `tools/export_web.sh` (`LICENZE.txt`).
 - **Gamepad.** Tre difetti trovati con eventi simulati e corretti:
   - B non tornava indietro in nessun menu: in Godot 4.7 `ui_cancel` ha solo Esc. Ora B è aggiunto in `GameState._setup_input`;
   - spingendo piano la levetta si scendeva di due righe (`move_*` scatta a 0,2, `ui_*` a 0,5): i menu contano da metà corsa (`MenuList._just`);
   - rispondeva solo il primo gamepad collegato: ora tutti.
   - Grilletti: destro = filo d'oro, sinistro = resina, ognuno solo il suo; al 10% della corsa non scattano.
-- **Non provato:** un gamepad vero, la build web. I suggerimenti a schermo (`[E]`, `[Esc]`, Comandi) mostrano solo i tasti della tastiera.
+- **Non provato:** un gamepad vero. I suggerimenti a schermo (`[E]`, `[Esc]`, Comandi) mostrano solo i tasti della tastiera.
 - **Test:** `tests/options_test.tscn`; `endings_test` passa dai crediti; `menu_capture` salva anche `title_credits` e `pause_options`.
+
+## Rete delle culle
+
+Il mondo è una fila di stanze senza scorciatoie: il Deposito degli Scarti si apre con l'ultima memoria, quasi alla fine, e per tornarci bisognava rifare a piedi tutto il gioco.
+
+- **Come funziona.** La prima pressione alla culla riposa, come sempre. Quando la culla non ha più niente da dare (Integrità e Overclock pieni, checkpoint già lì) e Elia ha riposato in almeno un'altra, il suggerimento diventa «Raggiungi un'altra culla» e la stessa pressione apre la pagina `"travel"` di `PauseMenu`: la mappa, dove si scelgono solo le culle già usate.
+- **Codice.** `GameState.cradles`, `rest_at`, `can_travel_from`; `main._travel`. Elia è invulnerabile durante la dissolvenza (un nemico vicino alla culla di partenza lo colpiva).
+- **Salvataggi vecchi:** senza `"cradles"`, valgono le culle delle stanze visitate.
+- **Battuta nuova** `cradle_network`, al riposo nella seconda culla. Testo mio, da far approvare all'autore.
+- **Due culle in più**, perché dopo la morte si riattraversavano troppe stanze: **Sala delle Linee** (prima del Cantore, erano quattro stanze) e **Ascensore di Servizio**, sulla passerella dove i cani non arrivano (prima dell'ultimo modello, erano due).
+- Su e giù nella mappa ora non saltano mai un'ala (`MapView.step`).
+
+## Comandi: tasti propri, colpi anticipati, vibrazione
+
+- **Tasti riassegnabili** (`scripts/ui/key_binds.gd`, pagina Comandi). Si sceglie una riga, si conferma, si preme il nuovo tasto. Un tasto per azione e per dispositivo; se era di un'altra azione le due si scambiano. Direzioni e pausa sono fisse, perché muovono i menu. Si salvano in `user://options.cfg`, solo quelli cambiati; «Tasti di partenza» compare quando serve.
+  - Un'azione nuova va aggiunta a `KeyBinds.ACTIONS`, oltre che a `ControlsPage`.
+- **Colpo e scatto anticipati:** chiesti fino a 0,12 s prima di essere pronti (`Player.BUFFER`, come il salto) partono da soli. Prima si perdevano.
+- **Spigoli:** un salto che tocca un blocco con al massimo 5 px di testa (`Player.CORNER`) scivola di lato e continua.
+- **Vibrazione del gamepad**, forte quanto la scossa dello schermo ma indipendente (`GameState.shake`), con la sua voce nelle Opzioni. **Non provata con un gamepad vero.**

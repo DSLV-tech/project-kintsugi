@@ -102,6 +102,15 @@ FIRMWARE: Resina assorbita. Integrità ripristinata. Punto di riattivazione regi
 ECO: Odora di colla calda. Di bottega.
 ```
 
+### Seconda culla: la rete delle culle (`cradle_network`) ✅
+
+```
+FIRMWARE: Seconda culla registrata. Le vasche condividono la stessa resina: l'ospite può essere sciolto qui e ricomposto là.
+ECO: E chi si rialza sono ancora io?
+FIRMWARE: Perdita stimata per trasferimento: trascurabile.
+ECO: Trascurabile per chi?
+```
+
 ### Officina di Saldatura — terminale (`workshop_note`) ✅
 
 ```
