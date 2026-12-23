@@ -8,7 +8,7 @@ extends Boss
 ##   after it (OPEN). From half health it turns and lunges once more first;
 ## - the leap: it coils (CROUCH), jumps where Elia stood, and the blade sticks in the
 ##   floor (STUCK), the longest opening;
-## - up close, a slash: the arm drawn back (RAISE), then the blow (SLASH).
+## - up close, a slash: the arm drawn back (RAISE), then a step and the blow (SLASH).
 ## On guard its shell turns blows away. The Filo d'oro pulls it off its feet (REEL),
 ## but not twice within WIRE_EVERY.
 ## Beaten, it kneels and collapses; first_android_end plays, it is gone for good.
@@ -30,6 +30,7 @@ const LEAP_MAX := 230.0  ## fastest across, px/s
 const STUCK := 1.3
 const RAISE := 0.42
 const SLASH := 0.16
+const SLASH_STEP := 90.0  ## it steps in with the slash: on guard it stops just out of reach, px/s
 const SLASH_OPEN := 0.7
 const REEL := 1.1
 const REEL_SPEED := 130.0
@@ -115,6 +116,7 @@ func _fight(dt: float, player: Player) -> void:
 			if _state_t <= 0.0:
 				_start(State.SLASH, SLASH, "uno_slash")
 		State.SLASH:
+			velocity.x = dir * SLASH_STEP
 			_blade(player)
 			if _state_t <= 0.0:
 				_go(State.OPEN, SLASH_OPEN)

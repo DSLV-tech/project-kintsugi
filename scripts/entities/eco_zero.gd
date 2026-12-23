@@ -232,6 +232,10 @@ class Drop extends Area2D:
 	var vel := Vector2(0, -40)
 	var life := LIFE
 	var landed := false
+	var half := 5  ## half as wide as it lies, texels
+	var dark := Color(0.42, 0.12, 0.08)
+	var mid := Color(0.7, 0.25, 0.14)
+	var glint := Palette.GOLD_HOT * Color(1, 0.8, 0.7)
 
 	func _ready() -> void:
 		collision_layer = 0
@@ -239,7 +243,7 @@ class Drop extends Area2D:
 		monitorable = false
 		var cs := CollisionShape2D.new()
 		var s := RectangleShape2D.new()
-		s.size = Vector2(6, 4)
+		s.size = Vector2(half * 2.0 / Art.SCALE + 1.0, 4)
 		cs.shape = s
 		cs.position = Vector2(0, -2)
 		add_child(cs)
@@ -271,11 +275,9 @@ class Drop extends Area2D:
 		if life < 0.5 and fmod(life, 0.16) < 0.08:
 			return
 		var tx := 1.0 / Art.SCALE
-		var dark := Color(0.42, 0.12, 0.08)
-		var mid := Color(0.7, 0.25, 0.14)
 		if not landed:
 			draw_rect(Rect2(Vector2(-tx, -tx * 3.0), Vector2(tx * 2.0, tx * 3.0)), mid)
 			return
-		draw_rect(Rect2(Vector2(-tx * 5.0, -tx * 2.0), Vector2(tx * 10.0, tx * 2.0)), dark)
-		draw_rect(Rect2(Vector2(-tx * 3.0, -tx * 3.0), Vector2(tx * 6.0, tx)), mid)
-		draw_rect(Rect2(Vector2(-tx, -tx * 3.0), Vector2(tx, tx)), Palette.GOLD_HOT * Color(1, 0.8, 0.7))
+		draw_rect(Rect2(Vector2(-tx * half, -tx * 2.0), Vector2(tx * half * 2.0, tx * 2.0)), dark)
+		draw_rect(Rect2(Vector2(-tx * (half - 2), -tx * 3.0), Vector2(tx * (half - 2) * 2.0, tx)), mid)
+		draw_rect(Rect2(Vector2(-tx, -tx * 3.0), Vector2(tx, tx)), glint)

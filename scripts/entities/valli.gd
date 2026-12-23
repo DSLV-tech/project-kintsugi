@@ -2,37 +2,45 @@ class_name Valli
 extends Boss
 ## Dott.ssa Irene Valli, Soggetto Zero ('I'), final boss in the Sala Operatoria
 ## Centrale (Act V, Reparto Bianco: no gold on the HUD, so every tell has its own
-## sound). She walks calmly after Elia and takes turns between three attacks:
-## - the sweep: the surgical arms unfold (tell), then the scalpels sweep the floor
-##   ahead of her up to SWEEP_REACH: back off, or dash through to her back;
-## - the resin: the nozzle arm aims (tell), then black resin globs arc at where
-##   Elia stands;
-## - the lunge: she crouches, arms coiled (tell), then slides at him with every arm
-##   forward, past where he was; after it she stands open for RECOVER.
+## sound). She walks calmly after Elia and answers where he stands:
+## - close, the sweep: the surgical arms unfold (tell), then she steps in and the
+##   scalpels cut the floor ahead of her: back off, or dash through to her back;
+## - far, in turn, the resin (the nozzle aims, then black globs arc at where he stands)
+##   and the lunge: she crouches, arms coiled (tell), sets her line LOCK before going,
+##   then slides past where he was. After it she stands open for RECOVER;
+## - on a catwalk, over her blades, always the resin: nowhere is out of its reach.
+## Every third move against someone who stays close is a lunge. Struck POISE times in a
+## row outside her openings, she slides back out of reach and answers at once.
 ## At half health the white lacquer cracks (boss_phase2): she staggers, then
-## everything is quicker, more resin, and a sweep follows every lunge.
+## everything is quicker, more globs, and they leave puddles that hurt for a while;
+## a lunge is followed by a sweep, or by resin if he got away, and only then she is open.
 ## Beaten, she kneels and boss_defeat plays. She stays there, also when the room
 ## reloads (`kneeling`), and going to her gives her last offer: the Ending.
 
-enum State { WALK, UNFOLD, SWEEP, AIM, SPRAY, COIL, LUNGE, RECOVER, CRACK }
+enum State { WALK, UNFOLD, SWEEP, AIM, SPRAY, COIL, LUNGE, RECOVER, CRACK, SLIP }
 
 const HALF_H := 21.0
 const WALK := 30.0
-const KEEP := 70.0
+const KEEP := 48.0
+const CLOSE := 74.0  ## within this she sweeps: her step and her blades cover it
 const COOLDOWN := 1.1
 const UNFOLD := 0.7
 const SWEEP := 0.3
-const SWEEP_REACH := 62.0
-const SWEEP_TALL := 50.0  ## how high above the floor the scalpels sweep, px
+const SWEEP_STEP := 130.0  ## how fast she steps in with it, px/s
+const SWEEP_REACH := 34.0  ## the drawn arc of the blades ahead of her, plus Elia's half width
+const TALL := 42.0  ## how high her blades hurt: sweep and lunge pass under a catwalk
 const AIM := 0.6
 const SPRAY := 0.35
 const NOZZLE := Vector2(26, -6)  ## the resin nozzle's mouth, facing right
 const COIL := 0.6
+const LOCK := 0.15  ## she no longer turns in the last of it, s
 const LUNGE := 260.0
 const LUNGE_RUN := 170.0
-const LUNGE_TALL := 42.0  ## the painted lunge's height: it passes under a catwalk
 const RECOVER := 0.9
 const CRACK := 1.0
+const POISE := 5
+const SLIP := 0.3
+const SLIP_SPEED := 260.0
 const KNEEL := 1.4  ## after the last blow she is down, s
 const RESIN := Color("15121a")
 const RESIN_HI := Color("4a3f55")
@@ -42,6 +50,7 @@ var _cool := 1.0
 var _turn := 0
 var _lunge_from := 0.0
 var _hit_done := false
+var _follow := false  ## this move follows a lunge: she is open after it
 var _phase_two := false
 var kneeling := false  ## beaten on an earlier visit: set before she enters the room
 var _offer: Offer
@@ -54,6 +63,7 @@ func _init() -> void:
 	intro_beat = "boss_intro"
 	end_beat = "boss_defeat"
 	spark = RESIN_HI
+	poise = POISE
 	wake_sound = "valli_unfold"
 	down_sound = "valli_down"
 	contact_size = Vector2(16, HALF_H * 2.0)
@@ -89,27 +99,32 @@ func _fight(dt: float, player: Player) -> void:
 			if absf(dx) > KEEP:
 				velocity.x = dir * WALK
 			_cool -= dt
-			if _cool <= 0.0 and is_on_floor() and not player.dead:
+			if not is_on_floor() or player.dead:
+				pass
+			elif _pressed():
+				if _room_behind() > 60.0:
+					_go(State.SLIP, SLIP)
+					Sfx.play("dash")
+				else:  # her back to the wall: out through him
+					_tell(State.COIL, quick)
+			elif _cool <= 0.0:
 				_turn += 1
-				match _turn % 3:
-					1:
-						_go(State.UNFOLD, UNFOLD * quick)
-						Sfx.play("valli_unfold")
-					2:
-						_go(State.AIM, AIM * quick)
-						Sfx.play("valli_aim", 0.0)
-					0:
-						_go(State.COIL, COIL * quick)
-						Sfx.play("valli_coil")
+				_tell(_choose(player), quick)
+		State.SLIP:
+			velocity.x = -dir * SLIP_SPEED * clampf(_state_t / SLIP * 1.5, 0.0, 1.0)
+			if _state_t <= 0.0:
+				_turn += 1
+				_tell(_choose(player), quick)
 		State.UNFOLD:  # her facing is set: behind her, the sweep misses
 			if _state_t <= 0.0:
 				_hit_done = false
 				_go(State.SWEEP, SWEEP)
 				Sfx.play("valli_sweep")
 		State.SWEEP:
+			velocity.x = dir * SWEEP_STEP
 			_sweep(player)
 			if _state_t <= 0.0:
-				_back(quick)
+				_done(quick)
 		State.AIM:
 			_face(player)
 			if _state_t <= 0.0:
@@ -117,9 +132,10 @@ func _fight(dt: float, player: Player) -> void:
 				_go(State.SPRAY, SPRAY)
 		State.SPRAY:
 			if _state_t <= 0.0:
-				_back(quick)
+				_done(quick)
 		State.COIL:
-			_face(player)
+			if _state_t > LOCK:
+				_face(player)
 			if _state_t <= 0.0:
 				_hit_done = false
 				_lunge_from = position.x
@@ -129,15 +145,16 @@ func _fight(dt: float, player: Player) -> void:
 			velocity.x = dir * LUNGE * (1.15 if _angry else 1.0)
 			var dx := player.global_position.x - global_position.x
 			if not _hit_done and not player.dashing and absf(dx) < 16.0 \
-					and player.global_position.y > global_position.y + HALF_H - LUNGE_TALL:
+					and player.global_position.y > global_position.y + HALF_H - TALL:
 				_hit_done = true
 				_strike(player, "ram", RESIN_HI)
 			var wall := position.x <= _left + 1.0 or position.x >= _right - 1.0
 			if absf(position.x - _lunge_from) > LUNGE_RUN or wall or _state_t <= 0.0:
-				if _phase_two:  # cracked, she follows the lunge with a sweep
+				if _phase_two:  # cracked, she does not stop there
 					_face(player)
-					_go(State.UNFOLD, UNFOLD * 0.6)
-					Sfx.play("valli_unfold")
+					_follow = true
+					var by := absf(player.global_position.x - global_position.x) < CLOSE and not _above(player)
+					_tell(State.UNFOLD if by else State.AIM, 0.6)
 				else:
 					_go(State.RECOVER, RECOVER)
 		State.RECOVER:
@@ -151,6 +168,42 @@ func _fight(dt: float, player: Player) -> void:
 func _go(s: State, time: float) -> void:
 	state = s
 	_enter_state(time)
+
+
+## What answers where Elia stands now.
+func _choose(player: Player) -> State:
+	if _above(player):
+		return State.AIM
+	if absf(player.global_position.x - global_position.x) < CLOSE:
+		return State.COIL if _turn % 3 == 0 else State.UNFOLD
+	return State.AIM if _turn % 2 == 0 else State.COIL
+
+
+## A move starts with its warning: pose and sound.
+func _tell(s: State, quick: float) -> void:
+	match s:
+		State.UNFOLD:
+			_go(s, UNFOLD * quick)
+			Sfx.play("valli_unfold")
+		State.AIM:
+			_go(s, AIM * quick)
+			Sfx.play("valli_aim", 0.0)
+		State.COIL:
+			_go(s, COIL * quick)
+			Sfx.play("valli_coil")
+
+
+## After a sweep or the resin: back to walking, or open if it followed a lunge.
+func _done(quick: float) -> void:
+	if _follow:
+		_follow = false
+		_go(State.RECOVER, RECOVER)
+	else:
+		_back(quick)
+
+
+func _is_open() -> bool:
+	return state in [State.RECOVER, State.CRACK]
 
 
 func _back(quick: float) -> void:
@@ -168,22 +221,26 @@ func _sweep(player: Player) -> void:
 		return
 	var ahead := (player.global_position.x - global_position.x) * dir
 	var up := global_position.y + HALF_H - player.global_position.y
-	if ahead > -6.0 and ahead < SWEEP_REACH and up < SWEEP_TALL:
+	if ahead > -6.0 and ahead < SWEEP_REACH and up < TALL:
 		_hit_done = true
 		_strike(player, "slash", RESIN_HI)  # her resin arms, dark against the white ward
 
 
-## Resin globs lobbed at where Elia stands, a little short and long of him too.
+## Resin globs lobbed at where Elia stands, on the floor or on a catwalk, a little
+## short and long of him too.
 func _spray(player: Player) -> void:
 	Sfx.play("valli_spray")
 	var from := global_position + Vector2(NOZZLE.x * dir, NOZZLE.y)
 	var reach := clampf((player.global_position.x - from.x) * dir, 24.0, 220.0)
 	var spread := [0.0, -0.3, 0.3] if not _phase_two else [0.0, -0.3, 0.3, -0.55, 0.55]
+	# Higher up, a longer flight: they come down on him from above, not up through the catwalk.
+	var under := player.global_position.y if _above(player) else global_position.y + HALF_H
+	var flight := 0.75 + (global_position.y + HALF_H - under) / 400.0
 	for s in spread:
 		var g := ResinGlob.new()
 		g.position = get_parent().to_local(from)
-		var flight := 0.75
-		var drop := global_position.y + HALF_H - from.y
+		g.puddle = _phase_two
+		var drop := under - from.y
 		g.vel = Vector2(dir * reach * (1.0 + s) / flight, drop / flight - 0.5 * ResinGlob.GRAVITY * flight)
 		get_parent().add_child(g)
 
@@ -191,6 +248,7 @@ func _spray(player: Player) -> void:
 ## The lacquer cracks: she staggers, boss_phase2 plays, and from now on she is quicker.
 func _on_angry() -> void:
 	_phase_two = true
+	_follow = false
 	_go(State.CRACK, CRACK)
 	Sfx.play("valli_crack")
 	GameState.shake(0.7)
@@ -201,6 +259,7 @@ func _on_angry() -> void:
 
 func _on_beaten() -> void:
 	_drop_shots(ResinGlob)
+	_drop_shots(EcoZero.Drop)
 
 
 func _draw() -> void:
@@ -236,6 +295,8 @@ func _draw() -> void:
 			State.CRACK:
 				sheet = b
 				f = 4
+			State.SLIP:
+				f = 5
 			_:
 				if _hit_t > 0.0:
 					f = 5
@@ -244,8 +305,31 @@ func _draw() -> void:
 					f = 1 if sheet == b else 0
 				else:  # A0, B0: the arms sway behind her
 					sheet = b if int(_t * 1.5) % 2 == 1 else a
+	if state == State.SWEEP and _beaten_t < 0.0:
+		_draw_blades(1.0 - _state_t / SWEEP)
 	# Cracked, the black resin under the lacquer shows through in a slow pulse.
 	_draw_pose(sheet, f, Vector2(0, HALF_H + Art.FLOOR_SINK), Color(0.55, 0.5, 0.62))
+
+
+## The path of the three scalpels, on the texel grid: arcs from over her head down to
+## the floor ahead, as far as they hurt; `k` 0..1 of the blow, the tail fading behind.
+func _draw_blades(k: float) -> void:
+	const FROM := -1.25
+	const TO := 0.75
+	const HUB := Vector2(2, -4)
+	var head := lerpf(FROM, TO, minf(k * 1.6, 1.0))
+	var fade := clampf((1.0 - k) * 2.5, 0.0, 1.0)
+	for i in 3:
+		var r := (SWEEP_REACH - 8.0 - i * 5.0) * Art.SCALE
+		for n in int(r * (head - FROM)):
+			var back := n / r  # radians behind the blade
+			var a := (1.0 - back / 1.5) * fade
+			if a <= 0.0:
+				break
+			var at := Vector2i((HUB * Art.SCALE + Vector2.from_angle(head - back) * r).round())
+			at.x = int(at.x * dir)
+			Art.texel(self, at, Color(Color.WHITE if back < 0.5 else Color("a9b6bf"), a))
+			Art.texel(self, at + Vector2i(0, 1), Color(RESIN, a * 0.9))
 
 
 ## Kneeling, she can be heard out: her last offer.
@@ -257,11 +341,13 @@ class Offer extends Interactable:
 		GameState.final_choice_reached.emit()
 
 
-## A glob of black resin in flight: it hurts Elia on contact and sets where it lands.
+## A glob of black resin in flight: it hurts Elia on contact and bursts where it lands,
+## or leaves a puddle there (`puddle`).
 class ResinGlob extends Area2D:
 	const GRAVITY := 600.0
 	var vel := Vector2.ZERO
 	var life := 2.0
+	var puddle := false
 
 	func _ready() -> void:
 		collision_layer = 0
@@ -286,6 +372,14 @@ class ResinGlob extends Area2D:
 		if vel.y > 0.0 and room.is_ground_at(position):
 			Sfx.play("stick", 0.1)
 			Fx.burst(room, position + Vector2(0, -2), Valli.RESIN, 6, 40.0)
+			if puddle:
+				var d := EcoZero.Drop.new()
+				d.position = position
+				d.half = 10
+				d.dark = Valli.RESIN
+				d.mid = Valli.RESIN_HI
+				d.glint = Color("9a8fa8")
+				room.add_child(d)
 			queue_free()
 		queue_redraw()
 

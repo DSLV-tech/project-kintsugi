@@ -7,12 +7,12 @@ extends Boss
 ## though: it turns round late (TURN), so a dash through it opens its back, and it
 ## leaves itself open after its own punch and dash (RECOVER).
 ## Its own moves: the punch (fist drawn back, then a lunge), the dash across the
-## room, and while its shoulder turrets work, two bolts at Elia. At half health
+## room, the leap (a punch thrown up at him when he stands on a catwalk), and while its shoulder turrets work, two bolts at Elia. At half health
 ## Brando's blast from below shuts the turrets off for good, and it turns quicker.
 ## Beaten, it kneels, cracking, and shatters; last_model_end plays, leaving the Saldatura completa
 ## (GameState.BEAT_GRAFTS), it is gone for good.
 
-enum State { STALK, WIND, PUNCH, COUNTER, DASH_TELL, DASH, AIM, RECOVER }
+enum State { STALK, WIND, PUNCH, COUNTER, DASH_TELL, DASH, AIM, RECOVER, LEAP }
 
 const HALF_H := 18.0
 const RUN := 96.0
@@ -40,6 +40,8 @@ var _turn := 0
 var _behind_t := 0.0  ## Elia behind it this long, s
 var _was_air := true  ## Elia off the floor last step
 var _dash_from := 0.0
+var _leaping := false  ## the fist drawn back is for a leap
+var _across := 0.0  ## the leap's speed across, px/s
 var _hit_done := false  ## this punch or dash has hurt Elia already
 var _visor: PointLight2D
 
@@ -88,7 +90,11 @@ func _fight(dt: float, player: Player) -> void:
 			_cool -= dt
 			if _cool <= 0.0 and is_on_floor() and not behind and not player.dead:
 				_turn += 1
-				if absf(dx) < 70.0:
+				_leaping = _above(player) and absf(dx) < 110.0 and (not turrets or _turn % 2 == 1)
+				if _above(player) and not _leaping and turrets:
+					_go(State.AIM, AIM * quick)
+					Sfx.play("model_aim")
+				elif absf(dx) < 70.0 or _leaping:
 					_go(State.WIND, WIND * quick)
 					Sfx.play("model_wind")
 				elif turrets and _turn % 2 == 0:
@@ -99,7 +105,10 @@ func _fight(dt: float, player: Player) -> void:
 		State.WIND:
 			if _state_t <= 0.0:
 				_hit_done = false
-				_go(State.PUNCH, PUNCH)
+				if _leaping:
+					_leap(player)
+				else:
+					_go(State.PUNCH, PUNCH)
 				Sfx.play("model_punch")
 		State.PUNCH, State.COUNTER:
 			if state == State.PUNCH:
@@ -110,6 +119,11 @@ func _fight(dt: float, player: Player) -> void:
 					_back(quick * 0.6)
 				else:
 					_go(State.RECOVER, RECOVER * quick)
+		State.LEAP:
+			velocity.x = _across
+			_punch(player)
+			if velocity.y >= 0.0 and is_on_floor():
+				_go(State.RECOVER, RECOVER * quick)
 		State.DASH_TELL:
 			if _state_t <= 0.0:
 				_hit_done = false
@@ -136,6 +150,17 @@ func _fight(dt: float, player: Player) -> void:
 			if _state_t <= 0.0:
 				_face(player)
 				_back(quick)
+
+
+## Up at Elia on his catwalk: as high as he stands, where he stood. It falls back to
+## the floor (catwalks do not hold it), open.
+func _leap(player: Player) -> void:
+	_face(player)
+	var up := clampf(global_position.y + HALF_H - player.global_position.y, 0.0, 110.0) + 8.0
+	velocity.y = -sqrt(2.0 * GRAVITY * up)
+	var dx := player.global_position.x - global_position.x
+	_across = clampf(dx - dir * 18.0, -160.0, 160.0) * GRAVITY / -velocity.y
+	_go(State.LEAP, 0.0)
 
 
 func _go(s: State, time: float) -> void:
@@ -221,6 +246,8 @@ func _draw() -> void:
 	if _beaten_t >= 0.0:
 		sheet = b
 		f = 4 if _beaten_t < 0.9 else 5
+	elif state == State.LEAP and velocity.y < 60.0:  # going up, fist first
+		f = 3
 	elif not is_on_floor():
 		sheet = b
 		f = 2

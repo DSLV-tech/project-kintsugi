@@ -27,6 +27,9 @@ var _angry := false
 var _beaten_t := -1.0  ## since it was beaten, s; < 0 while it fights
 var _hit_t := 0.0  ## the flinch pose after a blow, s left
 var _clank_t := 0.0  ## a blow that glanced off, s left
+var poise := 0  ## blows in a row it stands for outside its openings; 0: any number
+var _blows := 0
+var _blows_t := 0.0  ## until the row is forgotten, s
 var _left := 0.0  ## how far it may go, room x
 var _right := 0.0
 
@@ -46,6 +49,9 @@ func _physics_process(delta: float) -> void:
 	_t += dt
 	_hit_t = maxf(_hit_t - dt, 0.0)
 	_clank_t = maxf(_clank_t - dt, 0.0)
+	_blows_t = maxf(_blows_t - dt, 0.0)
+	if _blows_t <= 0.0:
+		_blows = 0
 	velocity.y = minf(velocity.y + GRAVITY * dt, 400.0)
 	if _beaten_t >= 0.0:
 		_beaten_t += dt
@@ -93,6 +99,29 @@ func _takes_blow(_from: Vector2) -> bool:
 	return true
 
 
+## Elia stands on a catwalk, over the blows it strikes from the floor.
+func _above(player: Player) -> bool:
+	return player.is_on_floor() and player.global_position.y < global_position.y + half_h - 44.0
+
+
+## Whether it is in one of its openings: blows there are earned, and do not add up.
+func _is_open() -> bool:
+	return false
+
+
+## Struck `poise` times in a row, it has had enough: true once, and the kind breaks away.
+func _pressed() -> bool:
+	if poise == 0 or _blows < poise:
+		return false
+	_blows = 0
+	return true
+
+
+## The room left behind it, px.
+func _room_behind() -> float:
+	return position.x - _left if dir > 0.0 else _right - position.x
+
+
 func _seal(sealed: bool) -> void:
 	var room := get_parent() as Room
 	if room:
@@ -123,6 +152,9 @@ func hit(dmg: int, from: Vector2) -> void:
 		_clank_t = 0.2
 		Fx.burst(get_parent(), global_position + Vector2(signf(from.x - global_position.x) * 10.0, -10), Palette.TEXT, 4, 50.0)
 		return
+	if not _is_open() and _glue_t <= 0.0:
+		_blows += 1
+		_blows_t = 1.5
 	hp -= dmg
 	_flash = 0.12
 	_hit_t = 0.25

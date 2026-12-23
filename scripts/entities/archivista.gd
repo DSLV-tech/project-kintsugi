@@ -15,13 +15,17 @@ extends Boss
 ##   the floor. Angry, a low and a high one follow each other.
 ## Beaten, it staggers and collapses; archivista_end plays and it is gone for good.
 
-enum State { GLIDE, WARM, CONE, RAISE, STAMP, STUCK, SCAN, BAR, DAZZLED }
+enum State { GLIDE, WARM, CONE, RAISE, STAMP, STUCK, SCAN, BAR, DAZZLED, RETREAT }
 
 const HALF_H := 28.0
 const GLIDE := 46.0
 const KEEP := 80.0  ## the distance it keeps from Elia while gliding, px
 const COOLDOWN := 1.2
 const WARM := 0.85
+const POISE := 5
+const TOO_CLOSE := 44.0  ## px
+const RETREAT := 0.35  ## struck POISE times in a row, it glides back out of reach
+const RETREAT_SPEED := 260.0
 const CONE := 0.8
 const CONE_REACH := 175.0
 const CONE_HALF := 0.2  ## half the cone's opening, rad
@@ -47,6 +51,7 @@ const Beam := preload("res://scripts/beam_fx.gd")
 var state := State.GLIDE
 var _cool := 1.0
 var _turn := 0  ## 1: cone, 2: stamp, 0: bars (mod 3)
+var _made_room := false  ## it has already stepped back for this move
 var _cone_aim := 0.4  ## the cone's angle below the horizontal, rad
 var _lamp: PointLight2D
 var _light: Light  ## the painted laser
@@ -66,6 +71,7 @@ func _init() -> void:
 	intro_beat = "archivista_intro"
 	end_beat = "archivista_end"
 	spark = Palette.ELECTRIC
+	poise = POISE
 	wake_sound = "arch_lens"
 	down_sound = "arch_down"
 	contact_size = Vector2(20, HALF_H * 2.0)
@@ -117,8 +123,23 @@ func _fight(dt: float, player: Player) -> void:
 			elif absf(dx) < KEEP - 30.0:
 				velocity.x = -dir * GLIDE * 0.6
 			_cool -= dt
-			if _cool <= 0.0 and is_on_floor() and not player.dead:
+			if _pressed() and _room_behind() > 60.0:
+				_go(State.RETREAT, RETREAT)
+				Sfx.play("arch_raise", 0.0)
+			elif _cool <= 0.0 and is_on_floor() and not player.dead:
+				# The cone and the bars start ahead of it, past someone this close: it makes
+				# room for them first, or stamps him with a wall at its back.
+				var close := absf(dx) < TOO_CLOSE and not _above(player) and _turn % 3 != 1
+				if close and _room_behind() > 60.0 and not _made_room:
+					_made_room = true
+					_go(State.RETREAT, RETREAT)
+					return
+				_made_room = false
 				_turn += 1
+				if close:
+					_turn += 2 - _turn % 3 if _turn % 3 < 2 else 0
+				elif _turn % 3 == 2 and _above(player):
+					_turn += 2  # the stamp would fall under him: the cone again
 				match _turn % 3:
 					1:
 						_go(State.WARM, WARM * quick)
@@ -130,6 +151,11 @@ func _fight(dt: float, player: Player) -> void:
 						_bars.assign([BAR_LOW, BAR_HIGH] if _angry else ([BAR_LOW] if _turn % 2 == 0 else [BAR_HIGH]))
 						_go(State.SCAN, SCAN * quick)
 						Sfx.play("arch_scan")
+		State.RETREAT:
+			velocity.x = -dir * RETREAT_SPEED * clampf(_state_t / RETREAT * 1.5, 0.0, 1.0)
+			if _state_t <= 0.0:
+				_back(quick)
+				_cool = 0.0
 		State.WARM:
 			_face(player)
 			_cone_aim = _aim_at(player)
@@ -194,7 +220,7 @@ func _lens() -> Vector2:
 ## Angle below the horizontal from the lens to Elia's chest, ahead of it.
 func _aim_at(player: Player) -> float:
 	var d := to_local(player.global_position + Vector2(0, -14)) - _lens()
-	return clampf(atan2(d.y, maxf(d.x * dir, 8.0)), -0.5, 1.1)
+	return clampf(atan2(d.y, maxf(d.x * dir, 8.0)), -0.9, 1.1)  # up too, at a catwalk
 
 
 ## Elia's chest in the cone: hurt, and the Overdrive stamped until the nodes break.
@@ -214,6 +240,10 @@ func _cone(player: Player) -> void:
 		return
 	player.hurt(1, global_position)
 	_stamp_overdrive()
+
+
+func _is_open() -> bool:
+	return state in [State.STUCK, State.DAZZLED]
 
 
 func _stamp_overdrive() -> void:

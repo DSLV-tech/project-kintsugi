@@ -414,14 +414,64 @@ func _valli() -> void:
 	var flew: bool = await _until(func() -> bool: return not _of(Valli.ResinGlob).is_empty(), 200)
 	_check(flew and _of(Valli.ResinGlob).size() == 3, "three resin globs fly at Elia (%d)" % _of(Valli.ResinGlob).size())
 
+	await _until(func() -> bool: return _of(Valli.ResinGlob).is_empty(), 200)
+
+	print("== Where he stands decides")
+	const S := Valli.State
+	var next := func(at: Vector2, turn: int) -> Valli.State:
+		await _until(func() -> bool: return v.state == S.WALK, 400)
+		p.global_position = at
+		p.velocity = Vector2.ZERO
+		v._cool = 99.0
+		await _steps(5)
+		_heal()
+		v._turn = turn
+		v._cool = 0.0
+		await _until(func() -> bool: return v.state != S.WALK, 30)
+		return v.state
+	v.position.x = 15.0 * TILE
+	var got: Valli.State = await next.call(Vector2(17.5 * TILE, FLOOR - 48.0), 2)
+	_check(got == S.AIM, "on a catwalk, over her blades: the resin (%s)" % S.keys()[got])
+	hp = GameState.integrity
+	await _until(func() -> bool: return GameState.integrity < hp, 120)
+	_check(GameState.integrity < hp, "and it reaches him up there")
+	v.position.x = 8.0 * TILE
+	got = await next.call(Vector2(8.0 * TILE + Valli.KEEP, FLOOR), 0)
+	_check(got == S.UNFOLD, "close: the sweep (%s)" % S.keys()[got])
+	hp = GameState.integrity
+	await _until(func() -> bool: return v.state == S.WALK, 100)
+	_check(GameState.integrity < hp, "and from where she stops, it reaches him")
+	got = await next.call(Vector2(v.global_position.x + 150.0, FLOOR), 0)
+	_check(got == S.COIL, "far: the lunge (%s)" % S.keys()[got])
+
+	print("== Struck over and over")
+	await _until(func() -> bool: return v.state == S.WALK, 400)
+	v.position.x = 15.0 * TILE
+	v._cool = 99.0
+	p.invuln_t = 999.0
+	await _stand(v.global_position.x + 24.0)
+	for i in Valli.POISE:
+		v.hit(1, p.global_position)
+	await _steps(2)
+	_check(v.state == S.SLIP, "after %d blows in a row she breaks away" % Valli.POISE)
+	await _until(func() -> bool: return v.state != S.SLIP, 60)
+	_check(absf(v.global_position.x - p.global_position.x) > 60.0 and v.state != S.WALK, "out of reach, and answers at once")
+
 	print("== The lacquer cracks")
 	p.invuln_t = 999.0
 	v.hit(v.hp - v.HP / 2, p.global_position)
 	await _until(func() -> bool: return get_tree().paused, 60)
 	_check(GameState.memories_read.has("boss_phase2") and v._phase_two, "at half health boss_phase2 plays")
 	await _close_dialogue()
+	await _until(func() -> bool: return v.state == S.WALK, 200)
+	await _stand(v.global_position.x + 120.0)
+	v._go(S.AIM, 0.0)
+	var lies := func() -> bool: return _of(EcoZero.Drop).any(func(d: EcoZero.Drop) -> bool: return d.landed)
+	await _until(lies, 120)
+	_check(lies.call(), "cracked, her resin leaves puddles")
 	v.hit(99, p.global_position)
 	await _until(func() -> bool: return get_tree().paused, 120)
+	_check(_of(EcoZero.Drop).is_empty(), "gone with her")
 	_check(GameState.memories_read.has("boss_defeat"), "beaten, boss_defeat plays")
 	await _close_dialogue()
 	var kneels: bool = await _until(func() -> bool: return v._offer != null, 200)
@@ -613,6 +663,35 @@ func _rules() -> void:
 	u.hit(99, p.global_position)
 	await _steps(2)
 	_check(_of(Bolt).is_empty() and not u._visor.enabled, "beaten, its bolts and its visor go out")
+
+	await _again("collaudo", UltimoModello)
+	u = _of(UltimoModello)[0]
+	u.turrets = false
+	u.position.x = 17.5 * TILE
+	p.invuln_t = 0.0
+	p.global_position = Vector2(17.5 * TILE, FLOOR - 48.0)
+	await _steps(5)
+	_heal()
+	hp = GameState.integrity
+	u._cool = 0.0
+	await _until(func() -> bool: return u.state == UltimoModello.State.RECOVER, 200)
+	_check(GameState.integrity < hp, "it leaps up at him on a catwalk")
+
+	print("== The android's slash, the Archivista crowded")
+	m = await _again("calata", ModelloUno) as ModelloUno
+	await _stand(m.global_position.x + ModelloUno.KEEP + 1.0)
+	_heal()
+	hp = GameState.integrity
+	m._cool = 0.0
+	await _until(func() -> bool: return m.state == ModelloUno.State.OPEN, 100)
+	_check(GameState.integrity < hp, "from where it stops on guard, its slash reaches him")
+	a = await _again("sala_moduli", Archivista) as Archivista
+	p.invuln_t = 999.0
+	await _stand(a.global_position.x + 20.0)
+	a._turn = 0
+	a._cool = 0.0
+	await _until(func() -> bool: return a.state == Archivista.State.WARM, 60)
+	_check(absf(a.global_position.x - p.global_position.x) > Archivista.TOO_CLOSE, "crowded, it makes room before the cone")
 
 	print("== Valli's lunge and resin")
 	var v := await _again("sala_operatoria", Valli) as Valli
