@@ -288,7 +288,7 @@ FIRMWARE: Il soggetto non riconosce l'ospite. Le saldature respingono i colpi.
 FIRMWARE: Punto debole: a terra, dopo l'impatto. La resina lo terrebbe fermo.
 ```
 
-`gorilla_end` quando è battuto (poi esce dal cancello; per ora qui finisce la vertical slice):
+`gorilla_end` quando è battuto (poi esce dal cancello):
 
 ```
 FIRMWARE: Soggetto primate inattivo. Nessun danno strutturale grave.
@@ -645,6 +645,24 @@ Sconfitta:
 ```
 VALLI: Volevo solo che nessuno si svegliasse più con quel freddo.
 ECO: Lo so. Anch'io avevo freddo.
+```
+
+### Segreto — Eco-0 (`eco_zero_intro`, `eco_zero_end`) ✅
+
+Deposito degli Scarti, dietro la porta dell'Officina che si apre con tutte le 16 memorie.
+
+```
+SISTEMA: DEPOSITO DEGLI SCARTI — REGISTRO DELLE ESITAZIONI
+FIRMWARE: Sagoma compatibile con l'ospite. Composizione: resina di scarto, frammenti di porcellana.
+ECO: È fatto di tutto quello che ho lasciato cadere.
+FIRMWARE: Ripete i movimenti dell'ospite con un secondo di ritardo. Dove l'ospite esita, lo raggiunge.
+```
+
+`eco_zero_end`, quando è battuto:
+
+```
+ECO: Non lo butto via. Tengo anche questo.
+FIRMWARE: Frammenti recuperati. Integrità invariata. ...Più completa.
 ```
 
 ### Scelta finale (`final_choice`) ✅
