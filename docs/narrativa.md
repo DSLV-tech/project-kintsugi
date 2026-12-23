@@ -159,11 +159,14 @@ essere fatto anche delle sue crepe.
 - Uno dei vecchi prototipi canini del Progetto, sottoposto allo stesso trattamento di Elia:
   corpo rianimato, fratture saldate con la resina, un firmware. Prima dei Soggetti umani si
   provava sui cani.
-- Quando incontra Elia comincia a seguirlo. Nei combattimenti lo aiuta quando può: non sempre,
-  ha i suoi tempi e le sue paure.
+- Elia lo incontra nell'Atto II, seduto sulla riva dello Sfioratore, prima dei cani da traccia
+  (`dog_meet`). Non attacca; quando Elia riparte, lo segue in ogni stanza.
+- Nei combattimenti lo aiuta quando può: non sempre, ha i suoi tempi e le sue paure. Ogni tanto
+  ringhia e salta a mordere un nemico vicino. Mai un boss: davanti a quelli resta indietro,
+  accucciato, e ringhia. Evita l'acqua. Nessuno lo ferisce.
 - Per FIRMWARE è un'anomalia come Elia: un Riparato che si comporta come se ricordasse.
 - Per il tema: è la prova che la crepa non è un difetto. Non parla, ma sceglie.
-- **Nell'Atto IV**, mentre tutto diventa sterile e metallico, reagisce col corpo: abbaia ai
+- **Nell'Atto IV** (reazioni ancora da fare nel gioco), mentre tutto diventa sterile e metallico, reagisce col corpo: abbaia ai
   vetri blindati, evita il pavimento troppo lucido, si avvicina d'istinto a Brando quando
   riconosce l'odore di polvere da sparo e di vecchia resina della vasca accanto. Nessuna riga di
   dialogo in più: racconta nove anni di storia condivisa.
@@ -261,11 +264,11 @@ contro-offensiva con Brando (IV) e la scelta finale nel Reparto Bianco (V).
 
 | Atto | Zone | Innesti e attrezzi | Boss e scontri | Svolta |
 |---|---|---|---|---|
-| I — Risveglio e debito | Vasca di Risveglio, Condotti, Contenimento, Officina, Archivio | **Saldatura d'oro** (scatto: breve, invulnerabile, attraversa i fasci e rompe le barriere) | Custode Primario (base, tutorial dello scatto) | Elia si sveglia con ECO e FIRMWARE; Chiodo lo segue; tracce di C4 nei condotti; la sicurezza avvisa Moretti. |
-| II — Le crepe | Serbatoi della Piena, Serra dei Tessuti | **Guanto d'acido / Neutralizzatore** (riduce la corrosione), **Filo d'oro**, **Pistola a resina** | Lavandaio Capo (nuovo, opzionale), Androide Modello 1 (base), gorilla Kintsugi (base, salvato) | ECO ricorda l'annegamento; i cani da traccia dell'Aurea in caccia. |
+| I — Risveglio e debito | Vasca di Risveglio, Condotti, Contenimento, Officina, Archivio | **Saldatura d'oro** (scatto: breve, invulnerabile, attraversa i fasci e rompe le barriere) | Custode Primario (base, tutorial dello scatto) | Elia si sveglia con ECO e FIRMWARE; tracce di C4 nei condotti; la sicurezza avvisa Moretti. |
+| II — Le crepe | Serbatoi della Piena, Serra dei Tessuti | **Guanto d'acido / Neutralizzatore** (riduce la corrosione), **Filo d'oro**, **Pistola a resina** | Lavandaio Capo (nuovo, opzionale), Androide Modello 1 (base), gorilla Kintsugi (base, salvato) | ECO ricorda l'annegamento; nello Sfioratore Chiodo comincia a seguire Elia; i cani da traccia dell'Aurea in caccia. |
 | III — Punto di non ritorno | Centralino, Ala di Rianimazione | **Osteotomo** (frantuma corazze, recide cavi e nodi di latenza), **Coro neurale** (Overdrive come risonanza condivisa, nell'Ala subito dopo il «No.») | Il Centralino (fase 1, taglio dei cavi) e il Cantore del Coro (fase 2 acustica, nuovo principale) | Il consenso è falso; Valli al telefono; nell'Ala Elia dice «No.»; FIRMWARE impara a chiedere il permesso. |
 | IV — Ceneri e acciaio | Settori di servizio, Ascensore di servizio | **Sintonizzatore di soglia** (parata: riflette i coni di luce), **Innesco di trincea** (contrattacco dopo lo scatto), **Saldatura completa** (tetto massimo di slot d'oro, sull'ultimo modello dell'Aurea, prima del Reparto Bianco) | L'Archivista del Consenso (nuovo principale), Brando (duello interrotto), l'ultimo modello dell'Aurea (base, copia le mosse) | L'avamposto di Brando; tregua; Moretti scopre Valli («...Irene.»). |
-| V — Lacca e resina | Reparto Bianco, Sala Operatoria Centrale | Nessuno: esito finale, il Sigillo di Kintsugi | La Soglia del Reparto Bianco (filtro sensoriale), Dott.ssa Irene Valli (boss finale), Eco-0 (segreto, post-game) | L'oro sparisce dall'HUD: si gioca a ritmo, audio e Chiodo; completare Elia o salvare ECO; epilogo nella bottega di Nora. |
+| V — Lacca e resina | Reparto Bianco, Sala Operatoria Centrale | Nessuno: esito finale, il Sigillo di Kintsugi | La Soglia del Reparto Bianco (filtro sensoriale), Dott.ssa Irene Valli (boss finale), Eco-0 (segreto, nel Deposito degli Scarti dietro l'Officina) | L'oro sparisce dall'HUD: si gioca a ritmo, audio e Chiodo; completare Elia o salvare ECO; epilogo nella bottega di Nora. |
 
 **Coro neurale e Saldatura completa.** Il Coro neurale arriva alla fine dell'Atto III, nell'Ala
 di Rianimazione subito dopo il «No.»: è il ponte che trasforma l'Overdrive da guinzaglio di
@@ -277,7 +280,7 @@ slot d'oro, poco prima che l'HUD dorato sparisca nel Reparto Bianco.
 ### Boss e scontri
 
 Legenda: **base** = scontri della struttura originale; **nuovo** = aggiunti per il gameplay
-(principali o opzionali); **filtro / segreto** = prove speciali e post-game. Ogni boss nuovo è uno
+(principali o opzionali); **filtro / segreto** = prove speciali e boss nascosti. Ogni boss nuovo è uno
 specchio di Elia: un modo sbagliato di essere riparati.
 
 - **Lavandaio Capo / Colosso della Piena** (Atto II, nuovo, opzionale). In una diramazione dei
@@ -297,10 +300,13 @@ specchio di Elia: un modo sbagliato di essere riparati.
 - **La Soglia del Reparto Bianco** (Atto V, filtro sensoriale, non un boss classico). Nell'atrio
   del Reparto Bianco, appena l'oro sparisce dall'HUD: luci che accecano, sensori di «purezza»,
   allarmi. Si passa con i sensi di Chiodo e il ritmo di ECO, non con l'overclock. Prepara a Valli.
-- **Eco-0, il doppio di resina** (segreto, post-game). Dietro un accesso sbloccabile col
-  backtracking, dopo il finale o con frammenti e log completi. Una sagoma che usa solo le mosse
-  che il giocatore ha rifiutato e i glitch di FIRMWARE a integrità bassa: le esitazioni della run,
-  messe in scena.
+- **Eco-0, il doppio di resina** (segreto). Nel Deposito degli Scarti, dietro una porta
+  dell'Officina che si apre solo con tutte le 16 memorie di ECO (l'ultima è nella Sala
+  Operatoria). La sagoma di Elia fatta di resina di scarto e frammenti di porcellana: non ha mosse
+  sue, ripete quelle di Elia poco più di un secondo dopo, sulle sue stesse orme. Dove lui si è
+  fermato lo raggiunge, dove ha colpito colpisce, dove ha fatto lo scatto lascia gocce di resina.
+  Le esitazioni della run, messe in scena. Sconfitto si scioglie, e ECO: «Non lo butto via. Tengo
+  anche questo.»
 
 ### L'Atto IV: l'Aurea come macchina fredda
 
