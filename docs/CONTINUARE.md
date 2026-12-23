@@ -220,7 +220,7 @@ Centralino, le cinque stanze (vedi atto-ii.md, «Centralino: cinque stanze»):
 
 Centralino, primo pezzo: l'osteotomo (provato in `prova_osteotomo`, nel gioco nello Studio di Valli):
 - **Colpo caricato.** Con l'osteotomo, tenendo J: il pugno normale parte subito; dopo 0,45 s una lama di luce cresce dal pugno e suona `chisel_ready`; lasciando, colpo forte: 3 di danno (6 in Overdrive), portata 44 px, più hitstop e scossa. Lasciato prima, niente in più. Si annulla con lo scatto o il filo.
-- **Muri incrinati (`X` nel layout, `CrackedWall`).** Un rettangolo di celle `X` è un blocco di cemento con crepe d'oro dall'alto in basso; solido, si apre solo al colpo caricato (`wall_break`) e resta aperto per sempre (chiave `cracked:<stanza>:<x>,<y>` in `memories_read`, come il gorilla battuto).
+- **Muri incrinati (`X` nel layout, `CrackedWall`).** Un rettangolo di celle `X`, largo due e alto al massimo quattro, è un muro di mattoni dipinto (`cracked_wall.png`) con crepe d'oro dall'alto in basso; solido, si apre solo al colpo caricato (`wall_break`) e resta aperto per sempre (chiave `cracked:<stanza>:<x>,<y>` in `memories_read`, come il gorilla battuto).
 - Altare `"chisel"`, testo `chisel_unlock` (nel gioco e in script.md). Due suoni nuovi da ElevenLabs, misurati e non ascoltati.
 - Valori da far provare all'autore: tempo di carica, danno, portata. I nemici che camminano non vedono ancora i muri `X` come muri.
 - Non fatto: la riga dell'osteotomo nell'aiuto (F1), che manca anche per la pistola a resina.
@@ -254,11 +254,11 @@ Sessione precedente (grafica dei Serbatoi):
   - Sfioratore: cemento con linee d'acqua e una bocca di troppopieno sbarrata. Vasca: piastrelle macchiate a strati. Sala pompe: lamiere rosse e un collettore con saracinesche. Galleria: il fronte di tre serbatoi rivettati. Cisterna: mattoni bagnati con archi ciechi e un raggio di luce dall'alto.
   - Luci agganciate a quello che è dipinto (chiave `"fx"`): lampada dello Sfioratore, neon della Vasca, lampeggiante e spie della Sala pompe, raggio della Cisterna, più nebbia e polvere.
   - Tolta con una modifica Gemini l'asta graduata dipinta in Sfioratore e Cisterna: in gioco sembrava una scala a pioli, e nel gioco non ci sono scale.
-- **Galleggiante** (`assets/art/pontoon.png`): un ponte su un serbatoio di galleggiamento, largo tre tile come ogni `ggg`. A riposo il serbatoio è tagliato al pavimento, così poggia invece di sporgere; in acqua la parte sotto la superficie resta velata. Le altre larghezze usano ancora il disegno provvisorio.
+- **Galleggiante** (`assets/art/pontoon.png`): un ponte su un serbatoio di galleggiamento, largo tre tile come ogni `ggg`. A riposo il serbatoio è tagliato al pavimento, così poggia invece di sporgere; in acqua la parte sotto la superficie resta velata.
   - `process_gemini.py`: un oggetto singolo può essere ridotto a una larghezza fissa (`"width"`) invece che a un'altezza.
 - Catture in gioco delle cinque stanze e del ponte di galleggianti: `docs/serbatoi_fondali.png`.
 - Lo zip web ora pesa 13,9 MB (`index.pck` 3,7 MB, per i cinque fondali).
-- **Restano in codice** valvola e anello: la ruota gira e l'anello cambia colore quando è mirato o tenuto, cose che uno sprite fermo non fa. Disegnati sulla griglia dei texel, sono già coerenti.
+- **Valvola e anello** sono dipinti: `valve.png` (quattro angoli della ruota) e `ring`, `ring_aim`, `ring_held` (un disegno per stato).
 - **Da guardare in gioco:**
   - la Vasca è più chiara delle altre stanze;
   - nella Sala pompe le saracinesche dipinte sono ruote rosse, simili alle valvole che si girano: lì non ce ne sono, ma un giocatore potrebbe provarci;
@@ -306,11 +306,9 @@ Acqua della Piena:
   - si prende il frammento nella nicchia in basso;
   - si riempie dalla valvola sul gradino e si sale sul galleggiante fino alla sporgenza alta.
   - C'è una culla; la porta sulla sporgenza alta riporta a `prova_filo`.
-- **Disegno in codice** condiviso in `Art`: `texel`, `texel_line`, `texel_circle` (li usano filo, anello e valvola).
+- **Disegno in codice** condiviso in `Art`: `texel`, `texel_line`, `texel_path` (li usano filo, freccia della valvola, cavi del Cantore).
 - **Test** `flood_test` (cortocircuito, bracciata, valvole nei due sensi, nicchia, salita sul galleggiante, Rigetto in acqua). `grapple_test` prova anche la porta verso `prova_piena`.
 - **Nota per i test.** La morte del primo Rigetto apre un dialogo che mette in pausa il gioco: segnare `first_reject` in `memories_read` prima.
-- **Da fare.**
-  - Grafica Gemini per valvola e galleggiante. *Galleggiante fatto nella sessione della grafica dei Serbatoi; la valvola resta in codice.*
 - **Provato dall'autore: velocità dell'acqua e ritmo del corto sono giusti.** Non cambiare `Flood.SPEED`, `Flood.DELAY`, `SHORT_FIRST` e `SHORT_EVERY` senza fargliela riprovare.
 
 Filo d'oro in combattimento:
@@ -321,13 +319,12 @@ Filo d'oro in combattimento:
   - A terra non spara, non fa danno a contatto e non si può riagganciare. Poi l'occhio sfarfalla e riprende quota.
   - Se cade nel liquido elettrificato va in corto e muore.
   - **Provato dall'autore: 2,5 s a terra sono giusti.** Non cambiare `STUN_TIME` senza fargliela riprovare.
-- **Rigetto corazzato** (carattere `R` nei layout, `Enemy.armored`). Porta una piastra sul petto, disegnata provvisoriamente in codice (`Enemy.PLATE`, 18×16 texel; segue il petto fotogramma per fotogramma con `Crawler.CHEST_SHIFT`).
-  - I pugni rimbalzano ("clank", nessun danno). Il filo strappa la piastra, che vola verso Elia, cade e sparisce, e il Rigetto barcolla in avanti.
+- **Rigetto corazzato** (carattere `R` nei layout, `Enemy.armored`). Porta una piastra sul petto (`plate.png`, 18×18 texel, dipinta sulla sua griglia: scalarla la sfoca; `Enemy.draw_plate`; segue il petto fotogramma per fotogramma con `Crawler.CHEST_SHIFT`).
+  - I pugni rimbalzano ("clank", nessun danno). Il filo strappa la piastra, che vola verso Elia, cade, si posa affondata di `Art.FLOOR_SINK` e sparisce, e il Rigetto barcolla in avanti.
   - Un Rigetto senza piastra non si aggancia.
 - **Stanza di prova** `prova_lotta` (due Custodi, due Rigetti corazzati, una vasca). Ci si arriva dalla porta sulla sporgenza alta di `prova_filo`.
 - **Test.** `grapple_test` prova anche la porta, la piastra (pugno respinto, strappo, pugno a segno), il Custode (caduta, schianto, colpo finale, ripresa del volo) e il corto nel liquido.
 - **Da fare.**
-  - Grafica Gemini per la piastra e per il Custode a terra.
   - Decidere se anelli e nemici vicini creano confusione nella mira (ora vince il più vicino).
 
 Filo d'oro, prototipo:
@@ -337,10 +334,10 @@ Filo d'oro, prototipo:
   - Rilasciando il tasto, la velocità resta e cala piano finché non tocca terra (`FLING_DRAG`).
   - Spazio stacca dal filo con un salto pieno. Anche un salto premuto subito dopo il rilascio conta (`coyote_t`).
   - Lo scatto, un colpo subito, il liquido elettrificato o la morte staccano il filo.
-  - Posa: fotogramma 1 di `hero_jump.png`, con tutte e due le mani in alto. Il filo parte dalla mano (`GRIP`, 43 px sopra i piedi) e Elia guarda verso l'anello.
+  - Posa: `hero_hang.png`, appeso a pugni chiusi. Il filo parte dal pugno più basso (`GRIP`, 43 px sopra i piedi) e Elia guarda verso l'anello.
 - **Anelli** (`scripts/entities/anchor.gd`, carattere `o` nei layout). Pendono da un'asta fino al soffitto, se c'è entro 6 tile.
   - L'anello bersaglio si accende d'oro e ha quattro angoli che lampeggiano.
-  - Disegno provvisorio, in codice, sulla griglia dei texel. Anche il filo è disegnato in codice: un texel d'oro con riflessi che corrono verso l'anello.
+  - Dipinti: `ring` (ottone spento), `ring_aim`, `ring_held`, e l'asta `ring_rod`, di cui si ripete una fascia fino all'anello. Il filo resta in codice, è luce: un texel d'oro con riflessi che corrono verso l'anello.
 - **Stanza di prova** `prova_filo` (`RoomsData.PROTOTYPES`). Non è in `ROOMS`, quindi non compare nella minimappa e non finisce nel salvataggio.
   - Contiene una vasca larga 10 tile, una di 16 con due anelli in fila e un anello sotto il soffitto per arrampicarsi fino a una sporgenza alta 6 tile.
   - `main.start_room` fa partire una stanza senza intro.
@@ -353,7 +350,6 @@ Filo d'oro, prototipo:
 - **Provato dall'autore: l'oscillazione è giusta.** Non cambiare portata, lunghezza del filo, spinta e velocità massima (`GRAPPLE_RANGE`, `ROPE_REST`, `SWING_ACCEL`, `SWING_MAX`) senza fargliela riprovare: le stanze dei Serbatoi si disegnano su questi valori.
 - **Nota per i test.** Un `Input.action_press` fatto su `physics_frame` arriva al giocatore solo al passo di fisica successivo: va tenuto premuto almeno due passi.
 - **Da fare.**
-  - Grafica Gemini per l'anello e un fotogramma "appeso al filo".
   - Riga nell'aiuto (F1) quando l'innesto entrerà nel gioco vero.
   - Grilletto del gamepad non provato.
 

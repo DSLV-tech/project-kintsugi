@@ -1,14 +1,14 @@
 class_name Crawler
 extends Enemy
 ## Ground patroller: a Reject, a failed reanimation that walks ledges ('C'); an
-## armoured one ('R') wears Enemy.PLATE on its chest.
+## armoured one ('R') wears the armour plate on its chest.
 ## Origin at the centre of a body as tall as the player: feet at +HALF_H.
 
 const HALF_H := 15.0
 
 ## Where the plate sits on the chest in "reject" (texels, from the frame's top-left
-## to the plate's), and how the chest moves in each frame that has one.
-const PLATE_AT := Vector2i(34, 33)
+## to the plate's centre), and how the chest moves in each frame that has one.
+const PLATE_AT := Vector2i(43, 41)
 const CHEST_SHIFT := {1: Vector2i(0, -1), 2: Vector2i(0, -1), 3: Vector2i(-1, 2), 6: Vector2i(5, -1)}
 
 const SPEED := 30.0

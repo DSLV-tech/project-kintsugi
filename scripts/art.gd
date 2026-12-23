@@ -94,22 +94,3 @@ static func texel_path(ci: CanvasItem, pts: PackedVector2Array, color: Color, of
 	for i in pts.size() - 1:
 		for t in texel_line(Vector2i((pts[i] * SCALE).round()), Vector2i((pts[i + 1] * SCALE).round())):
 			texel(ci, t + offset, color)
-
-
-## A one-texel circle outline of `radius` px around `center` (px), midpoint algorithm.
-static func texel_circle(ci: CanvasItem, center: Vector2, radius: float, color: Color) -> void:
-	var c := Vector2i((center * SCALE).round())
-	var r := int(radius * SCALE)
-	var x := r
-	var y := 0
-	var err := 1 - r
-	while x >= y:
-		for p: Vector2i in [Vector2i(x, y), Vector2i(y, x), Vector2i(-y, x), Vector2i(-x, y),
-				Vector2i(-x, -y), Vector2i(-y, -x), Vector2i(y, -x), Vector2i(x, -y)]:
-			texel(ci, c + p, color)
-		y += 1
-		if err < 0:
-			err += 2 * y + 1
-		else:
-			x -= 1
-			err += 2 * (y - x) + 1

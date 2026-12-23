@@ -781,5 +781,40 @@
    617
   ],
   "frames": 2
- }
+ },
+ "hero_hang": {
+  "hero_hang": {
+   "cell": [
+    52,
+    104
+   ],
+   "frames": 1
+  }
+ },
+ "wire_props": {
+  "ring": [
+   18,
+   18
+  ],
+  "ring_aim": [
+   18,
+   18
+  ],
+  "ring_held": [
+   18,
+   18
+  ],
+  "ring_rod": [
+   13,
+   84
+  ]
+ },
+ "plate": [
+  18,
+  18
+ ],
+ "cracked_wall": [
+  64,
+  128
+ ]
 }

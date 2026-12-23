@@ -758,6 +758,80 @@ round handwheel with exactly THREE spokes, chipped dull teal-green paint ... 4 f
 EXCEPT the handwheel turned 0, 30, 60, 90 degrees clockwise. No gold, no yellow, no red.
 ```
 
+### Filo d'oro: posa appesa, anello, asta; piastra del Rigetto (generati, nel gioco)
+
+`hero_hang.png`: chat nuova, allegato `hero_jump.png`. La prima posa serve solo per la scala.
+
+```text
+Generate an image. The attached picture is the hero sprite sheet of my 2D pixel-art side-scroller.
+Paint 2 poses of this SAME character, same face, same messy black hair, same olive green jacket,
+black t-shirt with the glowing gold (#f2b84b) kintsugi cracks, same torn dark trousers and boots,
+same pixel art style, palette and light, same scale, both FACING RIGHT, on one row, far apart, on a
+flat solid #FF00FF magenta background. Pose 1: exactly the last pose of the attached sheet, standing
+in his stance. Pose 2: hanging in the air by his hands from a rope above him (do NOT paint the
+rope): both arms stretched straight up over his head, the two fists closed tight together one just
+above the other, directly above his head, shoulders pulled up by his weight, face looking up to the
+right, body long and slightly arched, legs dangling loose with the knees bent and the feet trailing
+behind to the left. No rope, no ground, no shadow, no text, no effects.
+```
+
+`wire_props.png` → `ring`, `ring_aim`, `ring_held`, `ring_rod`: chat nuova, allegato `reject.png`. La
+corazza anatomica venuta con questo prompt era illeggibile a 18 texel: è cancellata dalla copia di
+lavoro (resta in `raw/`).
+
+```text
+Generate an image. The attached picture is an enemy sprite sheet from my 2D pixel-art side-scroller.
+Copy ONLY its pixel art style, chunky pixels, palette and light from top-left. Paint 5 separate small
+objects on one row, far apart, on a flat solid #FF00FF magenta background, no robot. 1) a heavy
+riveted steel breastplate armour ... 2) a thick round metal ring, a plain open circle seen exactly
+from the front, magenta showing through the hole, dull dark brass, dark outline. 3) the same
+identical ring, same size, now glowing warm gold (#f2b84b). 4) the same identical ring, same size, now
+blazing bright pale gold (#ffe2a1). 5) a very long thin straight vertical iron rod, twenty times as
+tall as wide, as tall as the whole picture, bolted at its top to a small flat square ceiling plate,
+dark grey-green steel. No glow halo, no text, no shadow, no ground.
+```
+
+`plate.png`: stessa chat, due richieste. Per oggetti così piccoli conviene chiedere la griglia esatta:
+la prima piastra era larga 14 pixel e portata a 18 si sfocava.
+
+```text
+Generate a new image: ONLY ONE object, large in the centre, on a flat solid #FF00FF magenta
+background, same style. A crude flat steel chest plate bolted onto a robot, seen from the front: like
+a small heater shield, slightly wider than tall, a shallow notch in the middle of the top edge,
+tapering to a blunt narrow bottom. Painted as if it were only 18 pixels wide and 16 pixels tall, with
+VERY big chunky square pixels: thick dark outline, one straight vertical ridge down the middle, flat
+dark grey steel (#525c5a), lighter left and top edges (#a9b2ad), darker right edge (#343c3b), four big
+round rivets near the corners, one small patch of brown rust. No anatomy, no muscles, no breasts, no
+neck, no arm holes, no text, no shadow.
+```
+
+```text
+Generate the image again: the same steel plate, same style, same big flat square pixels, on flat solid
+#FF00FF magenta, but with a finer pixel grid: the plate must be exactly 18 square pixels wide and 16
+square pixels tall, on a canvas of 24 by 24 square pixels, so each half of the plate is 8 pixels wide
+with the ridge in the middle. Closed dark outline (#141717) one pixel thick all around, four small
+rivets, a small rust patch on each half.
+```
+
+### Muro crepato dell'osteotomo (generato, nel gioco)
+
+`cracked_wall.png`: chat nuova, allegato `terrain.png`. Largo due tile e alto quattro; i muri più
+bassi ne mostrano la parte alta. L'oro è tenuto sulla rampa del gioco (`"gold": True`).
+
+```text
+Generate an image. The attached picture is the terrain sprite of my 2D pixel-art side-scroller. In
+exactly the same pixel art style, same chunky pixels, same dark grey-green stone, same light from
+top-left, paint ONE narrow vertical piece of wall that plugs a passage: a plain upright rectangle
+exactly twice as tall as wide, filling the picture's full height, on a flat solid #FF00FF magenta
+background. Big bricks, only 2 bricks across and 10 rows of bricks from top to bottom, with a thin
+rough stone edge on the left and right sides, and NO lip, NO cap, NO base: the bricks are cut flat at
+the top and at the bottom. The wall is broken and badly cracked, and was repaired with kintsugi: two
+thick branching cracks run all the way from the top edge to the bottom edge, filled with bright
+glowing gold (#f2b84b, highlights #ffe2a1), at least two chunky pixels wide, crossing bricks and
+mortar, with a few short gold side branches and small chipped stone along them. It must look weak and
+ready to break. No glow halo, no plants, no text, no shadow, no floor.
+```
+
 ### Pistola a resina: goccia, gradino, schizzo (generato, nel gioco)
 
 Chat nuova, allegato `fragments.png` come riferimento di stile. `resin.png`, tre oggetti in fila

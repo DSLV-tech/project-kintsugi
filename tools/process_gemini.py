@@ -57,6 +57,9 @@ MANIFEST = {
     # Hit reactions, from "hero" as reference: flinch, knocked up, falling back, landed on a knee,
     # getting up, electrocuted, collapsing, lying. Scaled by the flinch against "hero"'s guard pose.
     "hero_hurt": ("hero_hurt.png", "strip", {"frames": 8, "height": 41 * ART_SCALE, "ref_frame": 0}),
+    # Hanging from the Filo d'oro. The stance painted beside it only sets the scale (hero_jump's last pose).
+    "hero_hang": ("hero_hang.png", "strip", {"frames": 2, "height": 39 * ART_SCALE, "ref_frame": 0,
+                                             "groups": {"hero_hang": (1, 2)}}),
     "hero_run": ("hero_run.png", "strip", {"frames": 8, "height": 40 * ART_SCALE, "per_frame_height": False}),
     "reject": ("reject.png", "strip", {"frames": 7, "height": 39 * ART_SCALE}),
     "warden": ("warden.png", "strip", {"frames": 6, "height": 28 * ART_SCALE, "per_frame_height": False}),
@@ -151,6 +154,8 @@ MANIFEST = {
     "catwalk_settori": ("catwalk_settori.png", "single", {"height": 20 * ART_SCALE}),
     "catwalk_bianco": ("catwalk_bianco.png", "single", {"height": 20 * ART_SCALE}),
     "terrain": ("terrain.png", "single", {"height": 64 * ART_SCALE}),
+    # The wall the osteotomo breaks: two tiles wide, four tall; a lower one shows its top rows.
+    "cracked_wall": ("cracked_wall.png", "single", {"width": 32 * ART_SCALE, "gold": True}),
     "pipe_elbow": ("pipe_elbow.png", "single", {"height": 44 * ART_SCALE}),
     "barrier_ends": ("barrier_ends.png", "items", {"names": ["barrier_floor", "barrier_ceiling"],
                                                    "heights": {"barrier_floor": 20, "barrier_ceiling": 19}}),
@@ -169,6 +174,12 @@ MANIFEST = {
     "shutter": ("shutter.png", "strip", {"frames": 2, "height": 48 * ART_SCALE, "per_frame_height": False}),
     # Flood valve: the handwheel at 0, 30, 60, 90 degrees (three spokes repeat every 120).
     "valve": ("valve.png", "strip", {"frames": 4, "height": 24 * ART_SCALE, "per_frame_height": False}),
+    # The armoured Reject's plate, painted on an 18-pixel grid: any other width blurs it.
+    "plate": ("plate.png", "single", {"width": 18}),
+    # The Filo d'oro's ring (dull, aimed at, held) and its rod. A first breastplate, too detailed
+    # for its size, is wiped from the working copy (raw/kintsugi_gemini_wire_props.png has it).
+    "wire_props": ("wire_props.png", "items", {"names": ["ring", "ring_aim", "ring_held", "ring_rod"],
+                                               "heights": {"ring": 9, "ring_aim": 9, "ring_held": 9, "ring_rod": 42}}),
     # Three tiles wide, like every 'ggg' run in the layouts.
     "pontoon": ("pontoon.png", "single", {"width": 48 * ART_SCALE}),
     # Effects. fx_shock is painted on black and drawn additively.
@@ -640,7 +651,10 @@ def make_single(name: str, src: Image.Image, opts: dict) -> dict:
     part = split_figures(rgba, 1)[0]
     # "width" instead of "height" for props whose width is fixed by the level grid.
     k = opts["width"] / part.shape[1] if "width" in opts else opts["height"] / part.shape[0]
-    img = shared_palette([scale_to(part, k)])[0]
+    raw = [scale_to(part, k)]
+    img = shared_palette(raw)[0]
+    if opts.get("gold"):
+        img = force_gold(raw, [img])[0]
     img = img.crop(img.getbbox())
     img.save(OUT / f"{name}.png")
     return [img.width, img.height]

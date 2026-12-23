@@ -3,19 +3,13 @@ extends AnimatableBody2D
 ## A floating platform ('g' runs in the layouts): one-way on top, it rides the
 ## flood's surface and rests on its own row (on the floor below) when the water is
 ## lower. It never rises closer than HEADROOM to the solid above it.
-## Drawn with the Gemini sprite (a deck on a float tank, three tiles wide); other
-## widths fall back to placeholder art drawn here on the texel grid.
+## Drawn with the Gemini sprite, a deck on a float tank: every run is three tiles wide.
 ## It creaks ("creak", heard nearby) when it lifts off, when it settles, and now
 ## and then while it rides the water; the pontoons of a room take turns.
 
 const DEPTH := 8.0  ## thickness, px
 const DRAFT := 3.0  ## the deck stays this far above the water
 const HEADROOM := 32.0
-const RUST := Color("5a3424")
-const RUST_DARK := Color("3b2219")
-const DECK := Color("8a5a3a")
-const DECK_HI := Color("b07a52")
-const OUTLINE := Color("1a1210")
 const CREAK_DB := -4.0
 const CREAK_REACH := 360.0  ## px, where it falls silent
 const STILL_AFTER := 0.25  ## s without a step: it has stopped (its steps are half-texel snaps)
@@ -95,19 +89,7 @@ func _sound(delta: float) -> void:
 
 func _draw() -> void:
 	var art := Art.tex("pontoon")
-	if art and is_equal_approx(art.get_width() / Art.SCALE, width):
-		# The tank hangs deeper than the DEPTH it rests on: cut it at the floor, so
-		# at rest it sits in the floor instead of over it.
-		var h := minf(art.get_height() / Art.SCALE, rest + DEPTH - position.y)
-		draw_texture_rect_region(art, Rect2(0, 0, width, h), Rect2(0, 0, art.get_width(), h * Art.SCALE))
-		return
-	var w := int(width * Art.SCALE)
-	var h := int(DEPTH * Art.SCALE)
-	draw_rect(Rect2(0, 0, width, DEPTH), OUTLINE)
-	draw_rect(Rect2(0.5, 0.5, width - 1.0, DEPTH - 1.0), RUST)
-	draw_rect(Rect2(0.5, 0.5, width - 1.0, 1.0), DECK)
-	draw_rect(Rect2(0.5, 0.5, width - 1.0, 0.5), DECK_HI)
-	draw_rect(Rect2(0.5, DEPTH - 2.0, width - 1.0, 1.5), RUST_DARK)
-	for k in range(6, w - 4, 12):  # rivets along the side
-		Art.texel(self, Vector2i(k, 5), DECK_HI)
-		Art.texel(self, Vector2i(k, h - 6), RUST_DARK.darkened(0.3))
+	# The tank hangs deeper than the DEPTH it rests on: cut it at the floor, so
+	# at rest it sits in the floor instead of over it.
+	var h := minf(art.get_height() / Art.SCALE, rest + DEPTH - position.y)
+	draw_texture_rect_region(art, Rect2(0, 0, width, h), Rect2(0, 0, art.get_width(), h * Art.SCALE))

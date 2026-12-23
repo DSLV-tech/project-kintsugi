@@ -23,7 +23,7 @@ const ATTACK_COOLDOWN := 0.28
 const INVULN := 1.0
 const REPAIR_HOLD := 1.0
 ## Filo d'oro: hold the key near a ring to swing from it. The wire leaves the
-## raised hand of "hero_jump" frame 1 (GRIP, from the feet); a far catch reels
+## lower fist of "hero_hang" (GRIP, from the feet); a far catch reels
 ## in to ROPE_REST, up and down climb the wire.
 const GRAPPLE_RANGE := 120.0
 const GRIP := Vector2(0, -43)
@@ -861,8 +861,8 @@ func _draw_hero(v: CanvasItem, hero: Texture2D, crack: Color) -> void:
 		Art.draw_frame(v, hurt_art, 8, pose, feet, glow)
 	elif not hurt_art and invuln_t > INVULN - 0.3 and not dashing:
 		Art.draw_frame(v, hero, 8, 7, feet, glow)
-	elif anchor and jump:
-		Art.draw_frame(v, jump, 7, 1, feet, glow)  # both hands up on the wire
+	elif anchor:
+		Art.draw_frame(v, Art.tex("hero_hang"), 1, 0, feet, glow)  # both fists on the wire
 	elif _lash_t > 0.0:
 		Art.draw_frame(v, hero, 8, 4, feet, glow)  # the punch: the wire leaves the fist
 	elif jump and (f == Sprites.PlayerFrame.JUMP or f == Sprites.PlayerFrame.FALL or (_land_t > 0.0 and is_on_floor() and f < Sprites.PlayerFrame.ATTACK)):
