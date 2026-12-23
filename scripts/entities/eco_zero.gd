@@ -36,6 +36,7 @@ var _cursor := 0.0  ## index into _steps of the step being played
 var _played := -1  ## last whole step played
 var _rise_t := 0.0
 var _punch_t := 0.0
+var _hurry := 0.0  ## frames of delay still to make up (it turned angry)
 var _drop_n := 0
 var _air := false
 var _falling := false
@@ -69,9 +70,19 @@ func _on_notice() -> void:
 	_rise_t = RISE + float(DELAY) / 60.0
 
 
-func _fight(dt: float, player: Player) -> void:
-	_rise_t = maxf(_rise_t - dt, 0.0)
-	_punch_t = maxf(_punch_t - dt, 0.0)
+func _physics_process(delta: float) -> void:
+	var player := get_tree().get_first_node_in_group("player") as Player
+	if player and _noticed and not _dead:
+		_record(player)  # also while the resin holds it: his path has no gaps
+	super._physics_process(delta)
+
+
+func _on_angry() -> void:
+	super._on_angry()
+	_hurry = DELAY - DELAY_ANGRY
+
+
+func _record(player: Player) -> void:
 	var s := Step.new()
 	s.feet = player.global_position
 	s.grounded = player.is_on_floor()
@@ -79,13 +90,22 @@ func _fight(dt: float, player: Player) -> void:
 	s.dash = player.dashing
 	s.facing = float(player.facing)
 	_steps.append(s)
+
+
+func _fight(dt: float, player: Player) -> void:
+	_rise_t = maxf(_rise_t - dt, 0.0)
+	_punch_t = maxf(_punch_t - dt, 0.0)
 	var delay := DELAY_ANGRY if _angry else DELAY
 	if _steps.size() <= delay:
 		return  # still melting where it stood
 	if _played < 0:
 		_cursor = 0.0
-	_cursor += GameState.world_time_scale()
-	_cursor = maxf(_cursor, _steps.size() - 1 - MAX_LAG)
+	var pace := GameState.world_time_scale()
+	var gain := minf(_hurry, 0.25 * pace)
+	_hurry -= gain
+	# Past MAX_LAG it keeps up, and after the resin let it go it runs his path at double
+	# speed until it is back within it: it never skips a piece.
+	_cursor += clampf(_steps.size() - 1 - MAX_LAG - _cursor, pace, 2.0) + gain
 	_cursor = minf(_cursor, _steps.size() - 1 - delay)
 	var at := int(_cursor)
 	while _played < at:
@@ -143,7 +163,7 @@ func _takes_blow(_from: Vector2) -> bool:
 
 
 func _touch_player() -> void:
-	if _played >= 0:
+	if _played > 1:  # the overlaps are still those of the puddle on the first steps
 		super._touch_player()
 
 
@@ -152,6 +172,10 @@ func _move() -> void:
 	if _noticed and _played >= 0:
 		return
 	super._move()
+
+
+func _on_beaten() -> void:
+	_drop_shots(Drop)
 
 
 func _draw() -> void:

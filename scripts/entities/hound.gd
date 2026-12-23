@@ -83,9 +83,9 @@ func _physics_process(delta: float) -> void:
 		if _blocked(room):
 			dir = -dir
 	_kb = move_toward(_kb, 0.0, 600.0 * delta)
-	velocity.x = (dir * LUNGE.x if _lunging else dir * speed) * ts + _kb
+	velocity.x = (dir * LUNGE.x if _lunging else dir * speed) + _kb / ts
 	velocity.y = minf(velocity.y + GRAVITY * dt, 300.0)
-	move_and_slide()
+	_slide_world(ts)
 	_touch_player()
 
 

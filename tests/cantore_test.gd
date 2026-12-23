@@ -100,6 +100,12 @@ func _run() -> void:
 	await _close_dialogue()
 	_check(c.state == Cantore.State.WIRED and not main.room._shutters.is_empty() and c.boss_active(),
 		"it is wired, the door is shut and the boss bar shows")
+	var lamps := {}
+	for i in 60:
+		for cable in c._cables:
+			lamps[c._lamp(cable)] = true
+		await _steps(1)
+	_check(lamps.size() == 2 and lamps.has(0) and lamps.has(1), "every socket blinks between its two painted frames (%s)" % [lamps.keys()])
 	c.hit(3, p.global_position)
 	_check(c.hp == Cantore.HP, "hung on its cables it takes no blow")
 	var hp0 := GameState.integrity
@@ -107,6 +113,19 @@ func _run() -> void:
 	await _until(func() -> bool: return GameState.integrity < hp0, 240)
 	_check(GameState.integrity < hp0, "a column of current comes down where Elia stands")
 	_clear_song()
+	c._act_t = 99.0
+	for up in [0.0, 30.0]:
+		var col := Cantore.Column.new()
+		col.top = c.global_position.y + 16.0
+		col.global_position = Vector2(c._home.x + 100.0, fl)
+		main.room.add_child(col)
+		p.invuln_t = 0.0
+		hp0 = GameState.integrity
+		while is_instance_valid(col):
+			p.global_position = Vector2(c._home.x + 100.0, fl - up)
+			p.velocity = Vector2.ZERO
+			await _steps(1)
+		_check((GameState.integrity < hp0) == (up == 0.0), "the arc hurts at its foot only (%.0f px up)" % up)
 
 	var sock: Vector2 = c._cables[0].global_position
 	await _place(Vector2(sock.x - 20.0, fl - 1.0), 1)
@@ -165,6 +184,24 @@ func _run() -> void:
 	p.lag_t = 0.0
 	_clear_song()
 
+	p.dead = true
+	w = Cantore.LatencyWave.new()
+	w.global_position = Vector2(p.global_position.x - 20.0, fl)
+	main.room.add_child(w)
+	await _steps(20)
+	p.dead = false
+	_check(p.lag_t <= 0.0, "a wave over Elia dead leaves no lag for when he wakes")
+	p.lag()
+	p.revive()
+	_check(p.lag_t <= 0.0, "nor does one that caught him before he fell")
+	_clear_song()
+
+	GameState.overdrive = true
+	c._tell_t = 0.4
+	await _steps(30)
+	GameState.overdrive = false
+	_check(c._tell_t > 0.1, "in the Overdrive it draws breath as slowly as the mouth opens (%.2f s left)" % c._tell_t)
+
 	var hp1 := c.hp
 	await _place(Vector2(c.global_position.x - 36.0, fl - 1.0), 1)
 	p.global_position.x = c.global_position.x - 36.0  # it sways: line up again, from the side (under it, its body hurts)
@@ -175,6 +212,7 @@ func _run() -> void:
 	_check(c.hp < hp1, "a jump attack from the side lands (%d -> %d)" % [hp1, c.hp])
 	c.hp = 1
 	c.hit(1, p.global_position)
+	_check(c._flash == 0.0, "beaten, no white flash is left for the dialogue to freeze")
 	await _until(func() -> bool: return get_tree().paused, 30)
 	_check(GameState.memories_read.has("cantore_end") and c.state == Cantore.State.BEATEN and not c.boss_active(),
 		"beaten: cantore_end plays, the bar goes")

@@ -7,6 +7,7 @@ extends Node2D
 ## multiple of 90 degrees for other directions; it is never scaled.
 ##   burst(): flash for a few frames, then hide (arcs, sparks on water).
 ##   steady:  keep flickering through the frames (barriers).
+## Neural Overdrive slows it, like the hazards it belongs to.
 
 const FRAMES := 6
 const FPS := 16.0
@@ -41,6 +42,7 @@ func burst(duration := 0.14) -> void:
 func _process(delta: float) -> void:
 	if not visible:
 		return
+	delta *= GameState.world_time_scale()
 	_clock += delta
 	if _clock >= 1.0 / FPS:
 		_clock = 0.0

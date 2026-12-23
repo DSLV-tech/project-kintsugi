@@ -50,20 +50,21 @@ func _physics_process(delta: float) -> void:
 	if _beaten_t >= 0.0:
 		_beaten_t += dt
 		velocity.x = 0.0
-		move_and_slide()
+		_slide_world(GameState.world_time_scale())
 		return
 	var player := get_tree().get_first_node_in_group("player") as Player
 	velocity.x = 0.0
+	var held := _glued(delta)
 	if player and not _noticed and global_position.distance_to(player.global_position) < NOTICE:
 		_noticed = true
 		GameState.story_beat.call_deferred(intro_beat)
 		_seal(true)
 		_on_notice()
-	if player and _noticed and not _glued(delta):
+	if player and _noticed and not held:
 		_state_t -= dt
 		_fight(dt, player)
 	_move()
-	if _noticed:
+	if _noticed and not held and not _dead:  # a parried cone may have just beaten it
 		_touch_player()
 
 
@@ -73,7 +74,7 @@ func _fight(_dt: float, _player: Player) -> void:
 
 ## One step of movement once velocity is set: physics, within the arena.
 func _move() -> void:
-	move_and_slide()
+	_slide_world(GameState.world_time_scale())
 	position.x = clampf(position.x, _left, _right)
 
 
@@ -154,6 +155,14 @@ func _die() -> void:
 
 func _on_beaten() -> void:
 	pass
+
+
+## Its shots of this `kind` still in the room fall apart: beaten, it hurts no more.
+func _drop_shots(kind: Variant) -> void:
+	for n in get_parent().get_children():
+		if is_instance_of(n, kind):
+			Fx.burst(get_parent(), n.position, spark, 3, 40.0)
+			n.queue_free()
 
 
 ## A soft glow while angry, white otherwise.

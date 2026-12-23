@@ -1,6 +1,7 @@
 extends Node
 ## Headless playtest of the robot animals: the calm ward cat in the Condotti, the
-## feral one in the Sala di Contenimento, the Aurea's hounds in the Sfioratore.
+## feral one in the Sala di Contenimento, the Aurea's hounds in the Sfioratore; then
+## the common foes' blows one by one on the plain floor of prova_resina.
 ## Run: godot --headless --path . res://tests/beasts_test.tscn
 
 const TILE := 16.0
@@ -178,6 +179,132 @@ func _run() -> void:
 	_check(chased and lunged, "down on the floor they gallop and lunge (gallop %s, lunge %s)" % [chased, lunged])
 	_check(GameState.integrity < hp, "and the bite hurts (%d -> %d)" % [hp, GameState.integrity])
 
+	await _blows()
+
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(SAVE))
 	print("\nRESULT: %s (%d failures)" % ["PASS" if fails == 0 else "FAIL", fails])
 	get_tree().quit(1 if fails else 0)
+
+
+func _spawn(e: Enemy, at: Vector2) -> Enemy:
+	e.position = at
+	main.room.add_child(e)
+	return e
+
+
+## How high and how far a hound or a feral cat leaps at Elia, 40 px to its right.
+func _leap(e: Enemy, half_h: float, overdrive: bool) -> Vector2:
+	_spawn(e, Vector2(8 * TILE, 12 * TILE - half_h))
+	await _put(Vector2(8 * TILE + 40, 12 * TILE))
+	var flag := "_lunging" if e is Hound else "_leaping"
+	var from := Vector2.INF
+	var size := Vector2.ZERO
+	for i in 400:
+		p.invuln_t = 5.0
+		GameState.overclock = 100.0
+		GameState.overdrive = overdrive
+		await _frames(1)
+		if e.get(flag):
+			from = e.position if from == Vector2.INF else from
+			size = Vector2(absf(e.position.x - from.x), maxf(size.y, from.y - e.position.y))
+		elif from != Vector2.INF:
+			break
+	GameState.set_overdrive(false)
+	e.queue_free()
+	await _frames(2)
+	return size
+
+
+func _blows() -> void:
+	print("== prova_resina: the blows")
+	for id in RoomsData.DIALOGUES:
+		GameState.memories_read[id] = true
+	await _room("prova_resina")
+	for n in _of(Enemy) + _of(Chiodo):  # he would bite them mid-leap
+		n.queue_free()
+	await _frames(2)
+	var floor_y := 12 * TILE
+	var wall := 21 * TILE  # its left face
+
+	for hound in [true, false]:
+		var sizes: Array[Vector2] = []
+		for overdrive in [false, true]:
+			if hound:
+				sizes.append(await _leap(Hound.new(), Hound.HALF_H, overdrive))
+			else:
+				var z := WardCat.new()
+				z.feral = true
+				sizes.append(await _leap(z, WardCat.HALF_H, overdrive))
+		_check(sizes[0].y > 5.0 and sizes[0].distance_to(sizes[1]) < 6.0,
+			"with the Overdrive on the %s leaps as far and as high (%s, %s)" % ["hound" if hound else "cat", sizes[0], sizes[1]])
+
+	var c := WardCat.new()
+	c.feral = true
+	_spawn(c, Vector2(8 * TILE, floor_y - WardCat.HALF_H))
+	c._cool = 0.0
+	p.invuln_t = 5.0
+	p.global_position = Vector2(c.global_position.x, floor_y)
+	for i in 10:
+		await _frames(1)
+		if c._hiss > 0.0:
+			break
+	_check(c._hiss > 0.0 and c.dir != 0.0, "Elia right above it: the cat still faces a side (%s)" % c.dir)
+	c.queue_free()
+
+	await _put(Vector2(2 * TILE, floor_y))
+	for e: Enemy in [Crawler.new(), Washer.new()]:
+		var half: float = Crawler.HALF_H if e is Crawler else Washer.HALF_H
+		_spawn(e, Vector2(wall - 10, floor_y - half))  # the wall behind it
+		await _frames(6)
+		e.set("dir", -1.0)
+		e.hit(1, e.global_position - Vector2(20, 0))
+		var turns := 0
+		for i in 24:
+			var was: float = e.get("dir")
+			await _frames(1)
+			turns += int(e.get("dir") != was)
+		_check(turns == 0, "knocked against the wall behind it, the %s does not flicker (%d turns)" % ["Rigetto" if e is Crawler else "Lavandaio", turns])
+		e.queue_free()
+
+	var wreck := _spawn(Crawler.new(), Vector2(8 * TILE, floor_y - Crawler.HALF_H))
+	wreck.glue()
+	wreck.broken = true
+	wreck._wreck_body()
+	_check(wreck._glue_t <= 0.0, "shorted while glued, no resin stays on the wreck")
+	wreck.queue_free()
+
+	var w := Washer.new()
+	_spawn(w, Vector2(8 * TILE, floor_y - Washer.HALF_H))
+	w.set_physics_process(false)
+	w.dir = 1.0
+	await _put(Vector2(8 * TILE + 80, floor_y))
+	var aimed := p.global_position.x
+	w._throw(p)
+	await _put(Vector2(2 * TILE, floor_y))
+	await _frames(45)
+	var pools := _of(Washer.Puddle)
+	_check(pools.size() == 1 and absf(pools[0].position.x - aimed) < 5.0,
+		"the acid lands where Elia stood (%s, he was at %.1f)" % [pools.map(func(n: Node2D) -> float: return n.position.x), aimed])
+	w.queue_free()
+
+	for at: float in [wall - 16.0, wall - 4.0]:  # in the open, and born against the wall
+		var b := Bolt.new()
+		b.position = Vector2(at, 8 * TILE)
+		b.vel = Vector2(120, 0)
+		main.room.add_child(b)
+		var b_id := b.get_instance_id()
+		var last := at
+		for i in 60:
+			if not is_instance_id_valid(b_id):
+				break
+			last = b.position.x
+			await _frames(1)
+		_check(not is_instance_id_valid(b_id) and last < wall + 3.0, "a bolt stops at the wall (%.1f, wall at %.0f)" % [last, wall])
+
+	var d := Drone.new()
+	_spawn(d, Vector2(8 * TILE, 8 * TILE))
+	p.invuln_t = 5.0
+	for side in [1.0, -1.0]:
+		await _put(d.global_position + Vector2(side * 60.0, 4 * TILE))
+		_check(d._face == side, "the drone faces Elia (%s)" % side)
+	d.queue_free()

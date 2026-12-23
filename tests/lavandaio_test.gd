@@ -132,6 +132,21 @@ func _run() -> void:
 	await _until(func() -> bool: return c.state == LavandaioCapo.State.SPRAY, 200)
 	await _until(func() -> bool: return GameState.integrity < hp or c.state != LavandaioCapo.State.SPRAY, 200)
 	_check(GameState.integrity < hp, "in the open, the jet hurts (%d -> %d)" % [hp, GameState.integrity])
+	_check(c._jetting(), "and it is drawn while it does")
+	c.glue()
+	await _stand(26)
+	_heal()
+	hp = GameState.integrity
+	await _steps(10)
+	_check(c.state == LavandaioCapo.State.SPRAY and not c._jetting() and GameState.integrity == hp,
+		"held by the resin mid-jet, the stream stops: neither drawn nor hurting")
+	c._glue_t = 0.0
+	var sheet := Art.tex("lavandaio_capo").get_image()
+	var cell := sheet.get_width() / 6
+	for m in LavandaioCapo.RAISED_MOUTHS:  # painted facing left
+		var at := Vector2i(cell * 2 + cell / 2 - int((m.x - 1.0) * Art.SCALE),
+			sheet.get_height() - int((m.y + Art.FLOOR_SINK) * Art.SCALE))
+		_check(sheet.get_pixelv(at).a > 0.5, "the dribble hangs from a painted mouth, cannons up")
 	await _until(func() -> bool: return c.state == LavandaioCapo.State.WALK, 300)
 	await _stand(19)  # just left of the second pillar, behind it
 	_heal()

@@ -37,9 +37,21 @@ func _physics_process(delta: float) -> void:
 			Sfx.play("stick")
 			queue_free()
 			return
+		if _blocked(tip):
+			_splat()
+			return
 	if _flown > RANGE:
 		_splat()
 	queue_redraw()
+
+
+## Something solid that is not a wall tile (a cracked wall, a shutter): no step
+## there, since it goes away.
+func _blocked(at: Vector2) -> bool:
+	var q := PhysicsPointQueryParameters2D.new()
+	q.position = at
+	q.collision_mask = Layers.WORLD
+	return not get_world_2d().direct_space_state.intersect_point(q, 1).is_empty()
 
 
 func _splat() -> void:

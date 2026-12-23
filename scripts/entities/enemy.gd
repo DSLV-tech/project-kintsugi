@@ -239,6 +239,7 @@ func _wreck_body() -> void:
 	contact.monitoring = false
 	_kb = 0.0
 	_flash = 0.0
+	_glue_t = 0.0  # or the lumps would stay on the wreck for good
 	velocity = Vector2.ZERO
 	for c in get_children():
 		if c is PointLight2D:
@@ -258,6 +259,14 @@ func _wreck(delta: float) -> void:
 	if _spark <= 0.0:
 		_spark = randf_range(0.8, 2.4)
 		Fx.burst(get_parent(), global_position + Vector2(randf_range(-8, 8), randf_range(-4, 4)), Palette.ELECTRIC, 3, 40.0)
+
+
+## move_and_slide for a kind that leaps: its velocity stays in world time, so with
+## the Overdrive on a leap keeps its height and length and only takes longer.
+func _slide_world(ts: float) -> void:
+	velocity *= ts
+	move_and_slide()
+	velocity /= ts
 
 
 func _touch_player() -> void:

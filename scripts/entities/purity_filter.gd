@@ -12,6 +12,7 @@ extends Node2D
 ## Overdrive always runs out.
 
 const HALF := 30.0  ## half the width that burns, px
+const WIDE := 42.0  ## half the width drawn: the soft edge does not burn
 const BEAT := 0.7  ## s between two beats
 const BEATS := 3
 const PAUSE := 1.6  ## s of rest after them
@@ -19,8 +20,11 @@ const GRACE := 0.2  ## s from the first beat before the light burns
 const CROSS := 0.8  ## s of rest Chiodo needs left to go through
 const FROM := 32.0  ## top of the light: the ceiling's underside
 
+const Beam := preload("res://scripts/beam_fx.gd")
+
 var shafts: Array = []  ## centres, room px, in the order Elia meets them
 var floor_y := 0.0
+var _beams: Array[Beam] = []
 var caught_t := 0.0  ## since the last burn it counts down, s
 var _t := 0.0  ## into the cycle
 var _k := 1.0  ## fades to 0 once passed
@@ -33,17 +37,19 @@ var _side: Array[float] = []  ## where Elia last stood clear of each: 1 right, -
 func _ready() -> void:
 	add_to_group("filter")
 	z_index = 5  # over Elia: inside the light he is hard to see
-	var mat := CanvasItemMaterial.new()
-	mat.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
-	mat.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED
-	material = mat
 	for s in shafts:
 		_side.append(1.0)
+		var beam := Beam.new(preload("res://shaders/light_shaft.gdshader"))
+		var foot := Vector2(float(s), floor_y + Art.FLOOR_SINK)
+		beam.box = Rect2(foot.x - WIDE, FROM, WIDE * 2.0, foot.y - FROM)
+		beam.put({"foot": foot, "tall": foot.y - FROM, "half_wide": WIDE})
+		add_child(beam)
+		_beams.append(beam)
 
 
 func _physics_process(delta: float) -> void:
 	caught_t = maxf(caught_t - delta, 0.0)
-	queue_redraw()
+	_glow()
 	if _done:
 		_k = move_toward(_k, 0.0, delta)
 		if _k <= 0.0:
@@ -119,8 +125,7 @@ func shaft_at(x: float) -> bool:
 	return shafts.any(func(s: float) -> bool: return absf(x - s) < HALF + 4.0)
 
 
-func _draw() -> void:
-	var art := Art.tex("fx_soglia")
+func _glow() -> void:
 	var alone := get_tree().get_nodes_in_group("companion").is_empty()
 	for i in shafts.size():
 		var color := Color(1, 1, 1, 0.6)
@@ -129,8 +134,4 @@ func _draw() -> void:
 		elif alone:
 			color = Color(Palette.HOSTILE, 0.8) if not resting() else Color(1, 1, 1, 0.25)
 		color.a *= _k
-		var feet := Vector2(float(shafts[i]), floor_y + Art.FLOOR_SINK)
-		if art:
-			Art.draw_frame_bottom(self, art, 2, int(Time.get_ticks_msec() / 180) % 2, feet, floor_y - FROM, color)
-		else:
-			draw_rect(Rect2(feet.x - HALF, FROM, HALF * 2.0, feet.y - FROM), Color(color, color.a * 0.3))
+		_beams[i].put({"tint": color, "t": Time.get_ticks_msec() / 1000.0})

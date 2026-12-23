@@ -208,6 +208,7 @@ func _die() -> void:
 	state = State.BEATEN
 	_fall_v = 0.0
 	remove_from_group("enemy")
+	collision_layer = 0  # the wreck takes no blows: they would still charge the Overclock
 	contact.monitoring = false
 	Sfx.play("kill")
 	GameState.shake(0.8)

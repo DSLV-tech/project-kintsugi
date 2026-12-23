@@ -17,6 +17,7 @@ var stunned := false
 var _stun_t := 0.0
 var _crashed := false
 var _recoil := 0.0  ## the kick of a shot, s
+var _face := -1.0  ## towards Elia while it sees him, else the way it flies
 
 
 func _init() -> void:
@@ -48,6 +49,8 @@ func _physics_process(delta: float) -> void:
 		var to := aim - global_position
 		if to.length() < RANGE and _los(aim):
 			sees = true
+			if absf(to.x) > 4.0:
+				_face = signf(to.x)
 			var side := -1.0 if to.x > 0.0 else 1.0
 			target = aim + Vector2(side * 80.0, -50.0)
 			target = home + (target - home).limit_length(LEASH)
@@ -55,6 +58,8 @@ func _physics_process(delta: float) -> void:
 	_kb = move_toward(_kb, 0.0, 500.0 * delta)
 	velocity = ((target - global_position) * 1.5).limit_length(70.0) * ts + Vector2(_kb, 0)
 	move_and_slide()
+	if not sees and absf(velocity.x) > 25.0 * ts:
+		_face = signf(velocity.x)
 	if sees:
 		if _charge > 0.0:
 			_charge -= delta * ts
@@ -143,13 +148,15 @@ func _draw() -> void:
 			f = 2 + int(_t * 12.0) % 2
 		elif _recoil > 0.0:
 			f = 9
-		elif velocity.x < -25.0:
-			f = 6  # it faces left: flying that way it leans in
-		elif velocity.x > 25.0:
+		elif velocity.x * _face > 25.0:
+			f = 6  # flying the way it faces it leans in
+		elif velocity.x * _face < -25.0:
 			f = 7
 		elif fmod(_t, 3.2) < 0.6:
 			f = 8
+		draw_set_transform(Vector2.ZERO, 0.0, Vector2(-_face, 1.0))
 		Art.draw_pose(self, art, Art.tex("warden_b"), f, [0, 1, 0, 4, 4, 4], Vector2(0, 14), _tint(Color.WHITE), Art.CHARACTER)
+		draw_set_transform(Vector2.ZERO)
 		return
 	var f := int(_t * 20.0) % 2
 	Sprites.frame(self, Sprites.DRONE, f, Sprites.DRONE_SIZE, Sprites.DRONE_OFFSET, _tint(Color.WHITE))

@@ -69,9 +69,9 @@ func _physics_process(delta: float) -> void:
 			return
 	_kb = move_toward(_kb, 0.0, 600.0 * delta)
 	if not _leaping:
-		velocity.x = dir * speed * ts + _kb
+		velocity.x = dir * speed + _kb / ts
 	velocity.y = minf(velocity.y + GRAVITY * dt, 300.0)
-	move_and_slide()
+	_slide_world(ts)
 	if feral:
 		_touch_player()
 
@@ -116,7 +116,8 @@ func _feral(dt: float, player: Player, room: Room) -> float:
 			velocity = Vector2(dir * LEAP.x, LEAP.y)
 		return 0.0
 	if _cool <= 0.0 and _sees(player):
-		dir = signf(player.global_position.x - global_position.x)
+		var dx := player.global_position.x - global_position.x
+		dir = signf(dx) if dx != 0.0 else dir
 		_hiss = HISS
 		Sfx.play("hiss", 0.1)
 	return 0.0

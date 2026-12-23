@@ -332,15 +332,17 @@ func _process(delta: float) -> void:
 			_hurt_t = -1.0
 	# Pixel art is never stretched: only the procedural fallback squashes.
 	visual.scale = Vector2(facing, 1.0) if Art.tex("hero") else Vector2(_squash.x * facing, _squash.y)
-	visual.modulate.a = 0.35 if invuln_t > 0.0 and fmod(_anim_t, 0.12) < 0.06 else 1.0
+	visual.modulate.a = 0.35 if invuln_t > 0.0 and not dead and fmod(_anim_t, 0.12) < 0.06 else 1.0
 	light.energy = (1.25 if GameState.overdrive else 0.8) + 0.08 * sin(_anim_t * 3.0)
 	if dashing:
 		_ghost_t -= delta
 		if _ghost_t <= 0.0:
 			_ghost_t = 0.025
 			var g := Ghost.new()
-			g.position = global_position
+			g.position = (global_position * Art.SCALE).round() / Art.SCALE
+			g.scale.x = facing
 			get_parent().add_child(g)
+			get_parent().move_child(g, get_index())  # behind him, over the room
 	_pick_interactable()
 	visual.queue_redraw()
 	rope.queue_redraw()
@@ -620,6 +622,7 @@ func _try_attack() -> void:
 	heavy = false
 	attack_down = not is_on_floor() and Input.is_action_pressed("move_down")
 	_hit_ids.clear()
+	_hurt_t = -1.0  # striking back cuts the reaction short
 	var rs := hitbox_shape.shape as RectangleShape2D
 	if attack_down:
 		hitbox_shape.position = Vector2(0, 6)
@@ -658,6 +661,7 @@ func _heavy_strike() -> void:
 	heavy = true
 	counter = false
 	_hit_ids.clear()
+	_hurt_t = -1.0
 	var rs := hitbox_shape.shape as RectangleShape2D
 	hitbox_shape.position = Vector2(facing * (HEAVY_REACH.x * 0.5 + 4.0), -12)
 	rs.size = HEAVY_REACH
@@ -676,6 +680,7 @@ func _try_parry() -> void:
 	parry_t = PARRY_TIME
 	_parry_cd = PARRY_COOLDOWN
 	attack_t = 0.0
+	_hurt_t = -1.0
 	_guard_t = GUARD_TIME
 	Sfx.play("wire")
 
@@ -831,6 +836,16 @@ func _die() -> void:
 	_release(false)
 	dead = true
 	dashing = false
+	# _tick stops here: what he was doing would stay drawn on the body, and go on after the revive.
+	attack_t = 0.0
+	charge_t = 0.0
+	parry_t = 0.0
+	repair_t = 0.0
+	trench_t = 0.0
+	_trench_queued = false
+	_resin_pose = 0.0
+	_lash_t = 0.0
+	_update_target()  # lets go of the aim brackets
 	set_collision_mask_value(4, true)
 	velocity = Vector2.ZERO
 	GameState.set_overdrive(false)
@@ -847,6 +862,8 @@ func _die() -> void:
 
 func revive() -> void:
 	dead = false
+	lag_t = 0.0  # a latency wave does not outlive him
+	_dir_past.clear()
 	visual.visible = true
 	_down_t = -1.0
 	_hurt_t = -1.0
@@ -908,7 +925,9 @@ func _draw_visual() -> void:
 		Sprites.frame(v, Sprites.PLAYER, f, Sprites.PLAYER_SIZE, Sprites.PLAYER_OFFSET)
 		Sprites.frame(v, Sprites.PLAYER_CRACKS, f, Sprites.PLAYER_SIZE, Sprites.PLAYER_OFFSET, crack)
 
-	if attack_t > 0.0:
+	if _hurt_t >= 0.0 or _zap_t > 0.0:
+		pass  # taking a blow: the fist is not where these go
+	elif attack_t > 0.0:
 		var k := 1.0 - attack_t / ATTACK_TIME
 		# Impact at the fist (measured on the punch and down-strike frames).
 		_draw_impact(v, Vector2(0, 3) if attack_down else Vector2(30 if heavy or counter else 20, -28), k, crack)
@@ -921,8 +940,10 @@ func _draw_visual() -> void:
 		# Progress ring as single pixels, filled clockwise from the top.
 		var n := int(40.0 * repair_t / REPAIR_HOLD)
 		for i in n:
-			var p := Vector2(0, -15) + Vector2.from_angle(-PI * 0.5 + TAU * i / 40.0) * 16.0
-			v.draw_rect(Rect2(p.round(), Vector2.ONE), Palette.GOLD)
+			var p := (Vector2(0, -15) + Vector2.from_angle(-PI * 0.5 + TAU * i / 40.0) * 16.0).round()
+			if facing < 0:
+				p.x = -p.x - 1.0  # `v` is mirrored: still clockwise on screen
+			v.draw_rect(Rect2(p, Vector2.ONE), Palette.GOLD)
 
 
 ## Painted hero. "hero": on guard, at ease, jump, fall, punch, down strike, dash, hurt.
@@ -1095,6 +1116,7 @@ func _player_frame() -> int:
 	return Sprites.PlayerFrame.IDLE + int(_anim_t * 1.6) % 2
 
 
+## A gold copy of the dash pose left where he passed, fading.
 class Ghost extends Node2D:
 	func _ready() -> void:
 		var tw := create_tween()
@@ -1103,6 +1125,11 @@ class Ghost extends Node2D:
 
 	func _draw() -> void:
 		var c := Color(Palette.GOLD, 0.45)
+		var hero := Art.tex("hero")
+		if hero:
+			# His clothes are dark: overdriven, or the gold would sink into them.
+			Art.draw_frame(self, hero, 8, 6, Vector2(0, Art.FLOOR_SINK), Color(Palette.GOLD * 3.5, 0.5))
+			return
 		draw_rect(Rect2(-3, -26, 6, 6), c)
 		draw_rect(Rect2(-4, -19, 8, 10), c)
 		draw_rect(Rect2(-3, -9, 6, 9), c)

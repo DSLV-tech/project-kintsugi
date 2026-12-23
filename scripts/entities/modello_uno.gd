@@ -94,6 +94,7 @@ func _fight(dt: float, player: Player) -> void:
 					_go(State.OPEN, OPEN)
 		State.CROUCH:
 			if _state_t <= 0.0:
+				_face(player)  # he may have gone past it while it coiled
 				var air := -2.0 * JUMP / GRAVITY
 				_across = clampf(dx / air, -LEAP_MAX, LEAP_MAX)
 				velocity.y = JUMP
@@ -102,7 +103,7 @@ func _fight(dt: float, player: Player) -> void:
 			velocity.x = _across
 			if velocity.y > 0.0:
 				_blade(player, 16.0, 16.0)
-			if velocity.y >= 0.0 and is_on_floor() and _state_t < 0.4:
+			if velocity.y >= 0.0 and is_on_floor():
 				_blade(player, 20.0, 20.0)
 				_go(State.STUCK, STUCK)
 				Sfx.play("pound")

@@ -60,7 +60,7 @@ func _physics_process(delta: float) -> void:
 	_seam_t = maxf(_seam_t - dt, 0.0)
 	var player := get_tree().get_first_node_in_group("player") as Player
 	if state == State.BEATEN:
-		_beaten(delta)
+		_beaten(dt)
 		return
 	if not _noticed and player and global_position.distance_to(player.global_position) < NOTICE:
 		_noticed = true
@@ -101,9 +101,9 @@ func _physics_process(delta: float) -> void:
 				_enter(State.WALK, 0.0)
 				_cool = COOLDOWN * quick
 	if state != State.LEAP:
-		velocity.x = dir * speed * ts
+		velocity.x = dir * speed
 	velocity.y = minf(velocity.y + GRAVITY * dt, 400.0)
-	move_and_slide()
+	_slide_world(ts)
 	if state != State.ROAR:
 		_touch_player()
 
@@ -207,20 +207,20 @@ func _die() -> void:
 
 
 ## Sits for a moment, then knuckle-walks out to the left, through the gate.
-func _beaten(delta: float) -> void:
-	_state_t -= delta
+func _beaten(dt: float) -> void:
+	_state_t -= dt
 	if _state_t > 0.0 or get_tree().paused:
 		velocity.x = 0.0
 	else:
 		dir = -1.0
 		velocity.x = -WALK
-		_leaving += delta
+		_leaving += dt
 		modulate.a = clampf(1.0 - (_leaving - 3.0), 0.0, 1.0)
 		if modulate.a <= 0.0:
 			queue_free()
 			return
-	velocity.y = minf(velocity.y + GRAVITY * delta, 400.0)
-	move_and_slide()
+	velocity.y = minf(velocity.y + GRAVITY * dt, 400.0)
+	_slide_world(GameState.world_time_scale())
 	if is_on_wall():
 		_leaving = maxf(_leaving, 3.0)  # at the gate: it fades out through it
 

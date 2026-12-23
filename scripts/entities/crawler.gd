@@ -46,7 +46,8 @@ func _physics_process(delta: float) -> void:
 	_t += delta * ts
 	var room := get_parent() as Room
 	if is_on_floor() and room:
-		if is_on_wall() or not room.is_ground_at(global_position + Vector2(dir * 9.0, HALF_H + 1.0)) \
+		# Only a wall ahead turns it: knocked against one behind, it would turn every frame.
+		if (is_on_wall() and get_wall_normal().x * dir < 0.0) or not room.is_ground_at(global_position + Vector2(dir * 9.0, HALF_H + 1.0)) \
 				or room.is_door_at(global_position + Vector2(dir * 9.0, 0)):
 			dir = -dir
 	_kb = move_toward(_kb, 0.0, 600.0 * delta)

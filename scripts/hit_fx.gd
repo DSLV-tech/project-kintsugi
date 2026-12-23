@@ -100,9 +100,12 @@ func _draw() -> void:
 				_px(roundi(p.x), roundi(p.y), tint)
 		"slash":
 			var reach := 0.6 + 0.4 * minf(k / 0.4, 1.0)  # the arc, most of it there at the impact, sweeps on through
-			var steps := int(36 * reach)
-			for i in steps:
-				var ang := lerpf(-1.9, 0.9, i / 35.0)
-				for r in [27.0, 28.0, 29.0, 30.0]:
-					var p: Vector2 = Vector2(cos(ang), sin(ang)) * r - Vector2(18, 0)
-					_px(roundi(p.x), roundi(p.y), hot if (r == 28.0 or r == 29.0) and k < 0.6 else tint)
+			# Every texel between the two radii, once: no gaps along the arc.
+			for y in range(-30, 31):
+				for x in range(-10, 31):
+					var r := roundi(Vector2(x, y).length())
+					if r < 27 or r > 30:
+						continue
+					var ang := atan2(y, x)
+					if ang >= -1.9 and ang <= lerpf(-1.9, 0.9, reach):
+						_px(x - 18, y, hot if (r == 28 or r == 29) and k < 0.6 else tint)

@@ -52,4 +52,4 @@ static func burst(parent: Node, pos: Vector2, color: Color, amount: int, speed: 
 	p.position = pos
 	parent.add_child(p)
 	p.emitting = true
-	p.get_tree().create_timer(1.0).timeout.connect(p.queue_free)
+	p.get_tree().create_timer(1.0, false).timeout.connect(p.queue_free)

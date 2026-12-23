@@ -147,6 +147,22 @@ func _run() -> void:
 	_check(GameState.integrity == hp,
 		"jumped at the pound, the wave passes under (%d -> %d)" % [hp, GameState.integrity])
 
+	print("== The leap in the Overdrive")
+	p.invuln_t = 999.0
+	await _until(func() -> bool: return g.state == Gorilla.State.WALK and g.is_on_floor(), 300)
+	var ground := g.global_position.y
+	var rise := 0.0
+	GameState.overdrive = true
+	g._leap(p)
+	for i in 300:
+		await _steps(1)
+		rise = maxf(rise, ground - g.global_position.y)
+		if g.state != Gorilla.State.LEAP:
+			break
+	GameState.overdrive = false
+	_check(rise > 50.0 and rise < 70.0, "slowed down, it leaps no higher than usual (%.0f px)" % rise)
+	await _until(func() -> bool: return _of(Gorilla.Shockwave).is_empty(), 300)
+
 	print("== The fight")
 	GameState.integrity = GameState.max_integrity
 	GameState.integrity_changed.emit()

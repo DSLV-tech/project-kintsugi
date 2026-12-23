@@ -80,7 +80,7 @@ var gold_suppressed := false:
 			gold_suppressed = value
 			gold_suppression_changed.emit(value)
 
-var _hitstop_active := false
+var _hitstop: SceneTreeTimer = null  ## runs while the game is frozen
 
 
 func _ready() -> void:
@@ -238,15 +238,17 @@ func input_locked() -> bool:
 	return Time.get_ticks_msec() < input_lock_until
 
 
-## Freezes the whole game for a few milliseconds of real time on impact.
+## Freezes the whole game for a few milliseconds of real time on impact. A second
+## impact during the freeze makes it last as long as the longer of the two asks.
 func hitstop(duration: float) -> void:
-	if _hitstop_active:
+	if _hitstop:
+		_hitstop.time_left = maxf(_hitstop.time_left, duration)
 		return
-	_hitstop_active = true
 	Engine.time_scale = 0.05
-	await get_tree().create_timer(duration, true, false, true).timeout
+	_hitstop = get_tree().create_timer(duration, true, false, true)
+	await _hitstop.timeout
 	Engine.time_scale = 1.0
-	_hitstop_active = false
+	_hitstop = null
 
 
 ## Back to a fresh run, for "Torna al titolo". Options and the save path stay.

@@ -30,6 +30,12 @@ const NOZZLE := 44.0  ## the cannons' mouths, ahead of the origin
 const BEAM_LOW := 20.0  ## lowest jet: Elia's chest standing on the floor, px above its feet
 const BEAM_HALF := 4.0
 const MOUTH_UP := 36.0  ## the painted cannon mouths (spraying pose), px above its feet
+## The same two mouths, front and rear, ahead of the origin and px above its feet: a
+## stream leaves each, and they join JOIN px past NOZZLE.
+const MOUTHS: Array[Vector2] = [Vector2(35, 42), Vector2(13, 37)]
+const JOIN := 16.0
+## The mouths with the cannons up (aiming pose, A2): ahead of the origin, px above its feet.
+const RAISED_MOUTHS: Array[Vector2] = [Vector2(28, 82), Vector2(-7, 83)]
 const NOTICE := 220.0
 const TITLE := "Lavandaio Capo"
 
@@ -243,7 +249,7 @@ func _die() -> void:
 
 
 func _draw() -> void:
-	if state == State.SPRAY:
+	if _jetting():
 		_draw_beam()
 	elif state == State.AIM:
 		_draw_tell()
@@ -290,41 +296,65 @@ func _draw() -> void:
 	draw_set_transform(Vector2.ZERO)
 
 
-## The jet, all painted (fx_acid_jet): the stream segment repeated from the cannons
-## to the wall, scrolling outwards and alternating its two churns, the muzzle blast
-## at the mouths and the splash where it breaks. Old fallback: acid_beam.
+## The resin stops the jet too: no stream that hurts nobody while it holds.
+func _jetting() -> bool:
+	return state == State.SPRAY and _glue_t <= 0.0
+
+
+## The jet, all painted (fx_acid_jet): a stream from each cannon, joining into one that
+## runs to the wall, scrolling outwards and alternating its two churns, and the splash
+## where it breaks, flat on what it hits. Old fallback: acid_beam.
 func _draw_beam() -> void:
 	var jet := Art.tex("acid_jet_a" if fmod(_t, 0.16) < 0.08 else "acid_jet_b")
-	var splash := Art.tex("acid_jet_splash")
-	var muzzle := Art.tex("acid_jet_muzzle")
 	if jet == null:
 		jet = Art.tex("acid_beam")
 	if jet == null:
 		return
-	var seg := Vector2(jet.get_size()) / Art.SCALE
-	var slope := atan(_beam_k)
-	var length := (_beam_end - NOZZLE) / cos(slope)
-	# Along the jet: x from the mouths outwards, y across it.
-	draw_set_transform(Vector2(dir * NOZZLE, _mouth_y()), dir * slope, Vector2(dir, 1.0))
-	var stop := length
-	if splash:  # the splash's stub carries the stream into the wall
-		stop -= splash.get_width() / Art.SCALE * 0.6
-	var scroll := fmod(_t * 160.0, seg.x)
-	var at := -scroll
-	while at < stop:
-		var a := maxf(at, 0.0)
-		var b := minf(at + seg.x, stop)
-		if b > a:
-			var src := Rect2((a - at) * Art.SCALE, 0, (b - a) * Art.SCALE, jet.get_height())
-			draw_texture_rect_region(jet, Rect2(Vector2(a, -seg.y * 0.5), Vector2(b - a, seg.y)), src)
-		at += seg.x
-	if splash:  # painted breaking on a wall to its right
-		var ss := Vector2(splash.get_size()) / Art.SCALE
-		var bob := 1.0 / Art.SCALE if fmod(_t, 0.1) < 0.05 else 0.0
-		draw_texture_rect(splash, Rect2(Vector2(length - ss.x, -ss.y * 0.5 - bob), ss), false)
-	if muzzle:  # painted opening to the right, its point on the mouths
-		var ms := Vector2(muzzle.get_size()) / Art.SCALE
-		draw_texture_rect(muzzle, Rect2(Vector2(-2.0, -ms.y * 0.5), ms), false)
+	var end := Vector2(_beam_end, _beam_at(_beam_end))
+	var join := Vector2(minf(NOZZLE + JOIN, _beam_end), 0.0)
+	join.y = _beam_at(join.x)
+	for i in range(MOUTHS.size() - 1, -1, -1):
+		_draw_stream(jet, Vector2(MOUTHS[i].x, HALF_H - MOUTHS[i].y), join, i * 7.0)
+	_draw_stream(jet, join - Vector2(4, 4 * _beam_k), end, 0.0)
+	var splash := Art.tex("acid_jet_splash")
+	if splash == null:
+		return
+	# Painted breaking on a wall to its right, the stream's own stub left out; on the
+	# floor it is turned a quarter.
+	const STUB := 14
+	var src := Rect2(STUB, 0, splash.get_width() - STUB, splash.get_height())
+	var ss := src.size / Art.SCALE
+	var bob := 1.0 / Art.SCALE if fmod(_t, 0.1) < 0.05 else 0.0
+	var room := get_parent() as Room
+	var under := global_position + Vector2(dir * (_beam_end - 4.0), end.y + 5.0)
+	var on_floor := room != null and room.tile_at_world(room.to_local(under)) == "#"
+	draw_set_transform(Vector2(dir * (end.x + 2.0), end.y), dir * PI * 0.5 if on_floor else 0.0, Vector2(dir, 1.0))
+	draw_texture_rect_region(splash, Rect2(Vector2(-ss.x, -ss.y * 0.5 - bob), ss), src)
+	draw_set_transform(Vector2.ZERO)
+
+
+## One stream of the jet from a to b (local, x ahead). Every other segment is
+## mirrored, so their ends meet; `shift` px keeps two streams out of step.
+func _draw_stream(jet: Texture2D, a: Vector2, b: Vector2, shift: float) -> void:
+	var length := a.distance_to(b)
+	var angle := (b - a).angle()
+	var w := (jet.get_width() - 2.0) / Art.SCALE  # its outer columns are outline
+	var tall := jet.get_height() / Art.SCALE
+	var at := fposmod(_t * 160.0 + shift, w * 2.0) - w * 2.0
+	var flip := false
+	while at < length:
+		var x0 := maxf(at, 0.0)
+		var x1 := minf(at + w, length)
+		if x1 > x0:
+			var from := (at + w - x1 if flip else x0 - at) * Art.SCALE + 1.0
+			var src := Rect2(from, 0, (x1 - x0) * Art.SCALE, jet.get_height())
+			var turn := Transform2D(angle, a)
+			if flip:
+				turn *= Transform2D(Vector2(-1, 0), Vector2(0, 1), Vector2(x0 + x1, 0))
+			draw_set_transform_matrix(Transform2D(Vector2(dir, 0), Vector2(0, 1), Vector2.ZERO) * turn)
+			draw_texture_rect_region(jet, Rect2(x0, -tall * 0.5, x1 - x0, tall), src)
+		at += w
+		flip = not flip
 	draw_set_transform(Vector2.ZERO)
 
 
@@ -336,7 +366,8 @@ func _draw_tell() -> void:
 	var size := Vector2(drip.get_size()) / Art.SCALE
 	var sag := 1.0 / Art.SCALE if fmod(_t, 0.3) < 0.15 else 0.0
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2(dir, 1.0))
-	draw_texture_rect(drip, Rect2(Vector2(NOZZLE - 2.0, _mouth_y() - 1.0 + sag), size), false)
+	for m in RAISED_MOUTHS:
+		draw_texture_rect(drip, Rect2(Vector2(m.x, HALF_H - m.y + sag), size), false)
 	draw_set_transform(Vector2.ZERO)
 
 
@@ -353,8 +384,9 @@ class AcidWave extends Node2D:
 
 	func _physics_process(delta: float) -> void:
 		var room := get_parent() as Room
-		var step := SPEED * delta * GameState.world_time_scale()
-		_t += delta
+		var dt := delta * GameState.world_time_scale()
+		var step := SPEED * dt
+		_t += dt
 		position.x += dir * step
 		_run += step
 		var ahead := global_position + Vector2(dir * 4.0, -2.0)

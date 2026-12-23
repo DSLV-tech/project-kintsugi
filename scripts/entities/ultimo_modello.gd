@@ -31,7 +31,7 @@ const AIM := 0.5
 const RECOVER := 0.75
 const JUMP := -330.0
 const BOLT_SPEED := 170.0
-const TURRETS := Vector2(4, -32)  ## the shoulder pods, from the origin, facing right
+const TURRETS := Vector2(4, -14)  ## the shoulder pods, from the origin, facing right
 
 var state := State.STALK
 var turrets := true  ## until Brando's blast
@@ -41,6 +41,7 @@ var _behind_t := 0.0  ## Elia behind it this long, s
 var _was_air := true  ## Elia off the floor last step
 var _dash_from := 0.0
 var _hit_done := false  ## this punch or dash has hurt Elia already
+var _visor: PointLight2D
 
 
 func _init() -> void:
@@ -59,9 +60,9 @@ func _init() -> void:
 func _setup() -> void:
 	super._setup()
 	drop = 30
-	var visor := Fx.make_light(Palette.HOSTILE, 0.35, 0.3)
-	visor.position = Vector2(0, -16)  # on the visor line, not the hips
-	add_child(visor)
+	_visor = Fx.make_light(Palette.HOSTILE, 0.35, 0.3)
+	_visor.position = Vector2(0, -16)  # on the visor line, not the hips
+	add_child(_visor)
 
 
 func _fight(dt: float, player: Player) -> void:
@@ -126,7 +127,9 @@ func _fight(dt: float, player: Player) -> void:
 				_go(State.RECOVER, RECOVER * quick)
 		State.AIM:
 			_face(player)
-			if _state_t <= 0.0:
+			if not turrets:  # Brando's blast came while they took aim
+				_back(quick)
+			elif _state_t <= 0.0:
 				_fire(player)
 				_back(quick)
 		State.RECOVER:
@@ -173,12 +176,12 @@ func _fire(player: Player) -> void:
 
 
 ## A blow lands from behind, or while it recovers; from the front it meets the
-## guard, and the counter-punch comes at once.
+## guard, and the counter-punch comes at once (not while the resin holds it).
 func _takes_blow(from: Vector2) -> bool:
 	if state in [State.RECOVER, State.WIND, State.AIM, State.DASH_TELL]:
 		return true
 	var front := signf(from.x - global_position.x) == dir
-	if front and state == State.STALK and is_on_floor():
+	if front and state == State.STALK and is_on_floor() and _glue_t <= 0.0:
 		_hit_done = false
 		_go(State.COUNTER, COUNTER)
 		Sfx.play("model_punch")
@@ -197,6 +200,11 @@ func _on_angry() -> void:
 	Fx.burst(get_parent(), at, Palette.HOSTILE, 12, 80.0)
 	if room:
 		Fx.burst(room, Vector2(room.width * Room.TILE * 0.5, global_position.y + HALF_H - 2.0), Palette.CONCRETE_TOP, 16, 120.0)
+
+
+func _on_beaten() -> void:
+	_visor.enabled = false
+	_drop_shots(Bolt)
 
 
 func _draw() -> void:

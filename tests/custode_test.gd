@@ -164,6 +164,13 @@ func _run() -> void:
 	await _close_dialogue()
 	var down: bool = await _until(func() -> bool: return c.global_position.y >= 21 * TILE - Custode.ART_FEET - 0.5, 200)
 	_check(down, "it falls to the floor and stays there")
+	GameState.overclock = 0.0
+	await _stand(c.global_position.x / TILE + 1.6)
+	Input.action_press("move_left")
+	await _steps(1)
+	Input.action_release("move_left")
+	await _tap("attack", 16)
+	_check(GameState.overclock < 5.0, "a blow on the wreck lands on nothing: no Overclock from it (%.1f)" % GameState.overclock)
 	await _steps(30)
 	_check(_of(Shutter).all(func(s: Shutter) -> bool: return not s.shut) or _of(Shutter).is_empty(), "the doors open again")
 	main._load_room("archive", "5", false)

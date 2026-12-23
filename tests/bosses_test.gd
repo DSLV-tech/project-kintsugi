@@ -17,6 +17,9 @@ extends Node
 ##   the echo melts, then walks Elia's own path a second late; his blow comes back and
 ##   hurts him where he stood; his dash comes back with resin drops on the floor.
 ## Each one is gone for good when its room reloads.
+## _rules: what holds for their blows and effects: the Overdrive slows them without
+## lengthening a lunge or a leap, the resin holds them harmless, and beaten they leave
+## no shot, laser or lamp behind.
 ## Run: godot --headless --audio-driver Dummy --path . res://tests/bosses_test.tscn
 ## BOSSES_ONLY=_valli,_eco_zero plays only those fights (several can run at once).
 
@@ -160,7 +163,7 @@ func _run() -> void:
 	p = main.player
 	await get_tree().create_timer(1.0).timeout
 	var only := OS.get_environment("BOSSES_ONLY")
-	for fight: Callable in [_modello_uno, _archivista, _ultimo_modello, _valli, _eco_zero]:
+	for fight: Callable in [_modello_uno, _archivista, _ultimo_modello, _valli, _eco_zero, _rules]:
 		if only == "" or fight.get_method() in only.split(","):
 			await fight.call()
 	_finish()
@@ -483,6 +486,194 @@ func _eco_zero() -> void:
 
 	print("== Beaten")
 	await _beat_it(e, "scarti")
+
+
+## A boss back in its room, its lines all heard, with no attacks of its own.
+func _again(room_id: String, type: Variant) -> Boss:
+	GameState.set_overdrive(false)
+	for id in RoomsData.DIALOGUES:
+		GameState.memories_read[id] = true
+	for id in ["first_android_end", "archivista_end", "last_model_end", "boss_defeat", "eco_zero_end"]:
+		GameState.memories_read.erase(id)
+	var b := await _arena(room_id, type)
+	p.invuln_t = 999.0
+	await _stand(b.global_position.x + 100.0)
+	await _until(func() -> bool: return b._noticed, 30)
+	b.set("_cool", 999.0)
+	await _steps(20)
+	return b
+
+
+func _rules() -> void:
+	print("== In the Overdrive")
+	var m := await _again("calata", ModelloUno) as ModelloUno
+	var ran := []
+	var rose := []
+	for slow: bool in [false, true]:
+		GameState.overclock = GameState.MAX_OVERCLOCK
+		GameState.set_overdrive(slow)
+		await _stand(m.global_position.x - 80.0)
+		var top := m.position.y
+		m._go(ModelloUno.State.CROUCH, 0.0)
+		await _until(func() -> bool: return m.state == ModelloUno.State.LEAP, 60)
+		for i in 300:
+			if m.state != ModelloUno.State.LEAP:
+				break
+			top = minf(top, m.position.y)
+			await _steps(1)
+		rose.append(m.position.y - top)
+		await _stand(m.global_position.x + 200.0)
+		m._go(ModelloUno.State.GUARD, 0.0)
+		m._cool = 999.0
+		await _steps(2)
+		var from := m.position.x
+		m._go(ModelloUno.State.LUNGE, ModelloUno.LUNGE)
+		await _until(func() -> bool: return m.state != ModelloUno.State.LUNGE, 200)
+		ran.append(m.position.x - from)
+	GameState.set_overdrive(false)
+	_check(absf(rose[0] - rose[1]) < 8.0, "slowed, a leap goes no higher (%.0f, %.0f px)" % rose)
+	_check(absf(ran[0] - ran[1]) < 12.0, "slowed, a lunge goes no farther (%.0f, %.0f px)" % ran)
+	m._go(ModelloUno.State.GUARD, 0.0)
+	await _stand(m.global_position.x + 60.0)
+	m._go(ModelloUno.State.CROUCH, 0.2)
+	await _stand(m.global_position.x - 80.0)
+	await _until(func() -> bool: return m.state == ModelloUno.State.LEAP, 60)
+	_check(m.dir < 0.0, "it leaps facing Elia, gone past it while it coiled")
+
+	print("== The Archivista's light")
+	var a := await _again("sala_moduli", Archivista) as Archivista
+	a.glue()
+	await _stand(a.global_position.x + 6.0)
+	_heal()
+	var hp := GameState.integrity
+	await _steps(10)
+	_check(GameState.integrity == hp, "held by the resin, its touch does not hurt")
+	p.invuln_t = 999.0
+	var relay: Archivista.Relay = _of(Archivista.Relay)[0]
+	relay.glue()
+	await _steps(200)
+	_check(relay._glue_t <= 0.0, "the resin wears off a node")
+	await _until(func() -> bool: return a._glue_t <= 0.0, 200)
+	var stale := [0]
+	var lit := {}  # which light was seen in which state
+	a.draw.connect(func() -> void:
+		a._draw_lights()  # the signal comes before the boss draws itself
+		if a._ray.visible:
+			lit[a.state] = true
+		if a.state == Archivista.State.SCAN and absf(a._bar_end - a._bar_reach()) > 2.5:
+			stale[0] += 1)
+	for side: float in [-60.0, 90.0]:
+		await _stand(a.global_position.x + side)
+		a._turn = 5
+		a._cool = 0.0
+		await _until(func() -> bool: return a.state == Archivista.State.SCAN, 60)
+		await _until(func() -> bool: return a.state == Archivista.State.GLIDE, 200)
+		a._cool = 999.0
+	_check(lit.size() == 2 and lit.has(Archivista.State.SCAN) and lit.has(Archivista.State.BAR),
+		"the bar's light shows for its scan and its shot, and only then")
+	_check(stale[0] == 0, "the scan line stops at the wall from its first frame")
+	_check(a._spot.material.blend_mode == CanvasItemMaterial.BLEND_MODE_ADD, "the hot spot is added, its black ground unseen")
+	a.hp = 1  # its own light can finish it: no engine error in the log either
+	await _stand(a.global_position.x + 90.0)
+	a._go(Archivista.State.WARM, 0.1)
+	for i in 60:
+		if a._dead:
+			break
+		p.facing = -1
+		p.parry_t = 0.3
+		await _steps(1)
+	_check(a._dead and not a._lamp.enabled, "beaten by the parried cone, its lens goes out")
+	a._draw_lights()
+	_check(not a._burn.visible and not a._ray.visible, "and no cone or bar is left over the wreck")
+
+	print("== The ultimo modello's turrets")
+	var u := await _again("collaudo", UltimoModello) as UltimoModello
+	u._go(UltimoModello.State.STALK, 0.0)
+	await _until(func() -> bool: return u.is_on_floor(), 60)
+	u.glue()
+	u.hit(1, u.global_position + Vector2(u.dir * 20.0, 0.0))
+	_check(u.state == UltimoModello.State.STALK, "held by the resin, it does not counter")
+	await _until(func() -> bool: return u._glue_t <= 0.0, 200)
+	await _stand(u.global_position.x + 120.0)
+	u._go(UltimoModello.State.AIM, 0.0)
+	await _until(func() -> bool: return not _of(Bolt).is_empty(), 10)
+	var bolts := _of(Bolt)
+	_check(bolts.size() == 2 and bolts.all(func(b: Bolt) -> bool: return b.position.y > u.global_position.y - 24.0),
+		"two bolts leave its shoulders, not the air above its head")
+	for b: Bolt in bolts:
+		b.queue_free()
+	u._go(UltimoModello.State.AIM, 0.2)
+	u.hit(u.hp - u.HP / 2, p.global_position)
+	await _steps(20)
+	_check(_of(Bolt).is_empty(), "Brando's blast while it takes aim: no bolts")
+	u.turrets = true
+	u._go(UltimoModello.State.AIM, 0.0)
+	await _until(func() -> bool: return not _of(Bolt).is_empty(), 10)
+	u._go(UltimoModello.State.RECOVER, 1.0)
+	u.hit(99, p.global_position)
+	await _steps(2)
+	_check(_of(Bolt).is_empty() and not u._visor.enabled, "beaten, its bolts and its visor go out")
+
+	print("== Valli's lunge and resin")
+	var v := await _again("sala_operatoria", Valli) as Valli
+	for up: float in [48.0, 0.0]:  # on the low catwalk, then on the floor
+		v.position.x = 15.0 * TILE
+		v._go(Valli.State.WALK, 0.0)
+		p.global_position = Vector2(17.0 * TILE, FLOOR - up)
+		p.velocity = Vector2.ZERO
+		await _steps(5)
+		_heal()
+		hp = GameState.integrity
+		v._go(Valli.State.COIL, 0.0)
+		await _until(func() -> bool: return v.state == Valli.State.RECOVER, 100)
+		if up > 0.0:
+			_check(GameState.integrity == hp, "her lunge passes under the catwalk he stands on")
+		else:
+			_check(GameState.integrity == hp - 1, "and on the floor it hurts him")
+	p.invuln_t = 999.0
+	await _stand(v.global_position.x + 100.0)
+	v._go(Valli.State.AIM, 0.0)
+	await _until(func() -> bool: return not _of(Valli.ResinGlob).is_empty(), 10)
+	v.hit(99, p.global_position)
+	await _steps(2)
+	_check(_of(Valli.ResinGlob).is_empty(), "beaten, her globs fall apart")
+
+	print("== Eco-0 on his path")
+	var e := await _again("scarti", EcoZero) as EcoZero
+	await _until(func() -> bool: return e._played >= 60, 300)
+	e.hit(e.hp - e.HP / 2, p.global_position)
+	await _steps(120)
+	var lag := e._steps.size() - 1 - int(e._cursor)
+	_check(absi(lag - EcoZero.DELAY_ANGRY) <= 1, "angry, it closes in to %d frames (%d)" % [EcoZero.DELAY_ANGRY, lag])
+	await _stand(200.0)
+	await _steps(80)
+	e.glue()
+	Input.action_press("move_right")
+	var last := e.global_position
+	var leap := 0.0
+	for i in 420:
+		if i == 120:
+			Input.action_release("move_right")
+		await _steps(1)
+		leap = maxf(leap, e.global_position.distance_to(last))
+		last = e.global_position
+	_check(leap < 12.0, "let go by the resin, it takes up his path where it was (longest step %.0f px)" % leap)
+	e = await _again("scarti", EcoZero) as EcoZero
+	await _until(func() -> bool: return e._steps.size() > EcoZero.DELAY - 6, 200)
+	await _stand(e.global_position.x)
+	_heal()
+	hp = GameState.integrity
+	await _steps(10)
+	_check(e._played > 0 and GameState.integrity == hp, "as it rises elsewhere, its puddle does not hurt")
+	p.invuln_t = 999.0
+	Input.action_press("move_left")
+	await _steps(2)
+	await _tap("dash", 2)
+	Input.action_release("move_left")
+	var shed: bool = await _until(func() -> bool: return not _of(EcoZero.Drop).is_empty(), 200)
+	e.hit(99, p.global_position)
+	await _steps(2)
+	_check(shed and _of(EcoZero.Drop).is_empty(), "beaten, its drops go with it")
 
 
 func _finish() -> void:

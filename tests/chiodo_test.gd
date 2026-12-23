@@ -143,7 +143,7 @@ func _run() -> void:
 	seed(12)
 	dog._cool = 0.0
 	var bitten := false
-	for i in 600:
+	for i in 1800:  # each try is a coin toss: 600 ran out now and then
 		await _frames(1)
 		if not is_instance_valid(cr) or cr.hp < hp0:
 			bitten = true

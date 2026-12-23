@@ -142,8 +142,22 @@ func _on_final_choice() -> void:
 func _process(delta: float) -> void:
 	_trauma = maxf(_trauma - delta * 1.8, 0.0)
 	var s := _trauma * _trauma * 7.0
-	camera.offset = Vector2(randf_range(-s, s), randf_range(-s, s))
+	camera.offset = _shake_inside(Vector2(randf_range(-s, s), randf_range(-s, s)))
 	camera.position = CAMERA_AT + Vector2(0, _ring_lean())
+
+
+## The camera's limits do not hold its offset: at the edge of the room the shake
+## is turned inwards, or the void past the walls would flash in.
+func _shake_inside(shake: Vector2) -> Vector2:
+	var at := camera.get_screen_center_position() - camera.offset
+	var half := get_viewport().get_visible_rect().size / camera.zoom * 0.5
+	var low := Vector2(camera.limit_left, camera.limit_top) + half - at
+	var high := Vector2(camera.limit_right, camera.limit_bottom) - half - at
+	for axis in 2:
+		if shake[axis] < low[axis] or shake[axis] > high[axis]:
+			shake[axis] = -shake[axis]
+		shake[axis] = clampf(shake[axis], minf(low[axis], 0.0), maxf(high[axis], 0.0))
+	return shake
 
 
 ## A ring the wire holds or would catch, high enough to be above the view (the

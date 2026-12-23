@@ -15,6 +15,7 @@ const SIGHT_DY := 28.0  ## and how far above or below its feet
 const WINDUP := 0.7  ## telegraph before the throw, s
 const COOLDOWN := 2.2
 const SPRAY_SHOW := 0.3  ## the spray pose after a throw
+const NOZZLE := Vector2(21, 4)  ## the lance's tip in the spray pose, facing right
 const FLIGHT := 0.5  ## time a glob takes to come down to the floor it stands on, s
 const ACID := Color("b5c93a")
 const ACID_DARK := Color("5d6b1d")
@@ -62,7 +63,8 @@ func _physics_process(delta: float) -> void:
 		Sfx.play("pressure", 0.0)
 	var walking := _windup <= 0.0 and _spray <= 0.0
 	if walking and is_on_floor() and room:
-		if is_on_wall() or not room.is_ground_at(global_position + Vector2(dir * 10.0, HALF_H + 1.0)) \
+		# Only a wall ahead turns it: knocked against one behind, it would turn every frame.
+		if (is_on_wall() and get_wall_normal().x * dir < 0.0) or not room.is_ground_at(global_position + Vector2(dir * 10.0, HALF_H + 1.0)) \
 				or room.is_door_at(global_position + Vector2(dir * 10.0, 0)):
 			dir = -dir
 	_kb = move_toward(_kb, 0.0, 600.0 * delta)
@@ -92,9 +94,9 @@ func _throw(player: Player) -> void:
 	if player and not player.dead:
 		reach = clampf(absf(player.global_position.x - global_position.x), 20.0, SIGHT)
 	var g := Glob.new()
-	g.position = global_position + Vector2(dir * 10.0, -6.0)
-	var drop := HALF_H + 6.0  # from the lance down to the feet
-	g.vel = Vector2(dir * reach / FLIGHT, drop / FLIGHT - 0.5 * Glob.GRAVITY * FLIGHT)
+	g.position = global_position + Vector2(dir * NOZZLE.x, NOZZLE.y)
+	var drop := HALF_H - NOZZLE.y  # from the lance down to the feet
+	g.vel = Vector2(dir * (reach - NOZZLE.x) / FLIGHT, drop / FLIGHT - 0.5 * Glob.GRAVITY * FLIGHT)
 	get_parent().add_child(g)
 	Sfx.play("spray")
 
@@ -165,6 +167,7 @@ class Glob extends Area2D:
 	func _on_body(body: Node2D) -> void:
 		if body is Player:
 			body.corrode(1, global_position)
+			Fx.burst(get_parent(), global_position, Washer.ACID, 6, 40.0)
 			queue_free()
 
 	func _draw() -> void:

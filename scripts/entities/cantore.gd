@@ -79,6 +79,9 @@ func _setup() -> void:
 func _physics_process(delta: float) -> void:
 	var dt := delta * GameState.world_time_scale()
 	_t += dt
+	_ripple_t = maxf(_ripple_t - dt, 0.0)
+	_tell_t = maxf(_tell_t - dt, 0.0)
+	_hit_t = maxf(_hit_t - dt, 0.0)
 	var player := get_tree().get_first_node_in_group("player") as Player
 	match state:
 		State.WAIT:
@@ -113,8 +116,8 @@ func _physics_process(delta: float) -> void:
 			_touch_player()
 		State.BEATEN:
 			if global_position.y < floor_y - REST_UP:
-				_fall_v = minf(_fall_v + 900.0 * delta, 400.0)
-				global_position.y = minf(global_position.y + _fall_v * delta, floor_y - REST_UP)
+				_fall_v = minf(_fall_v + 900.0 * dt, 400.0)
+				global_position.y = minf(global_position.y + _fall_v * dt, floor_y - REST_UP)
 
 
 ## One thing sung: three mouths, then the latency wave, then a breath.
@@ -158,6 +161,7 @@ func _cable_cut() -> void:
 		col.queue_free()
 	Sfx.play("roar", 0.0)
 	GameState.story_beat.call_deferred("cantore_wake")
+	queue_redraw()  # the dialogue pauses the tree: draw the last cable cut before that
 
 
 func _seal(sealed: bool) -> void:
@@ -211,14 +215,12 @@ func _die() -> void:
 	Fx.burst(get_parent(), global_position, Palette.GOLD, 16, 110.0)
 	Sfx.play("kill")
 	GameState.story_beat.call_deferred("cantore_end")
+	_flash = 0.0
+	queue_redraw()  # the dialogue pauses the tree: draw it dark, unflashed, before that
 
 
 func _draw() -> void:
 	var dark := state == State.BEATEN
-	var dt := get_process_delta_time()
-	_ripple_t = maxf(_ripple_t - dt, 0.0)
-	_tell_t = maxf(_tell_t - dt, 0.0)
-	_hit_t = maxf(_hit_t - dt, 0.0)
 	var art := Art.tex("cantore")
 	# Cables: from the node down to the floor sockets, sagging; cut ones hang loose.
 	for c in _cables:
@@ -242,11 +244,9 @@ func _draw() -> void:
 			var u := i / 12.0
 			pts.append(a.lerp(mid, u).lerp(mid.lerp(foot, u), u))
 		_cable(pts)
-		var pulse := fmod(_t * 0.8 + c.position.x * 0.01, 1.0)
-		var at := (pts[int(pulse * 12.0)] * Art.SCALE).round() / Art.SCALE
-		draw_rect(Rect2(at - Vector2.ONE / Art.SCALE, Vector2(3, 3) / Art.SCALE), Palette.ELECTRIC)
+		_current(pts, fposmod(_t * 0.8 + c.position.x * 0.01, 1.0))
 		if sock:  # the painted floor socket, its lamp blinking
-			Art.draw_frame(self, sock, 4, int(_t * 2.5 + c.position.x) % 2, b)
+			Art.draw_frame(self, sock, 4, _lamp(c), b)
 		else:
 			draw_rect(Rect2(b + Vector2(-5, -6), Vector2(10, 6)), Palette.CONCRETE_EDGE)
 			draw_rect(Rect2(b + Vector2(-5, -6), Vector2(10, 6)), Color(Palette.ELECTRIC, 0.4 + 0.3 * sin(_t * 5.0)), false, 1.0)
@@ -268,6 +268,32 @@ func _draw() -> void:
 				var k := fmod(_t * 0.9 + r / 3.0, 1.0)
 				draw_arc(Vector2.ZERO, 18.0 + k * 22.0, 0.0, TAU, 32, Color(Palette.HOSTILE, 0.35 * (1.0 - k)), 1.0)
 
+
+
+## Current running down a cable: a white head, `k` (0..1) of the way, and the glow it
+## drags behind it, on the rubber's own texels.
+func _current(pts: PackedVector2Array, k: float) -> void:
+	const TAIL := 22  ## texels
+	var line: Array[Vector2i] = []
+	for i in pts.size() - 1:
+		line.append_array(Art.texel_line(Vector2i((pts[i] * Art.SCALE).round()), Vector2i((pts[i + 1] * Art.SCALE).round())))
+	var head := int(k * (line.size() + TAIL))
+	for i in range(maxi(head - TAIL, 0), mini(head + 1, line.size())):
+		var hot := 1.0 - float(head - i) / TAIL
+		var c := Palette.ELECTRIC.lerp(Color.WHITE, clampf(hot * 3.0 - 2.0, 0.0, 1.0))
+		Art.texel(self, line[i] + Vector2i(0, 1), Color(c, hot))
+		Art.texel(self, line[i] + Vector2i(0, 2), Color(c, hot))
+		if hot > 0.4:
+			Art.texel(self, line[i], Color(Palette.ELECTRIC, hot * 0.7))
+			Art.texel(self, line[i] + Vector2i(0, 3), Color(Palette.ELECTRIC, hot * 0.5))
+		if hot > 0.8:
+			for y in [-1, 4]:
+				Art.texel(self, line[i] + Vector2i(0, y), Color(Palette.ELECTRIC, 0.45))
+
+
+## A live socket's frame: its lamp off or on. posmod, as the left ones' x is negative.
+func _lamp(c: Cable) -> int:
+	return posmod(int(floorf(_t * 2.5 + c.position.x)), 2)
 
 
 ## A cable on the texel grid: a dark outline, a lit top texel and a shaded core,
@@ -344,20 +370,20 @@ class Cable extends Node2D:
 
 ## Phase 1: a lit mark on the floor under Elia, a dotted line from the drum to it,
 ## then an arc of current jumps from the drum down that line and strikes the mark.
-## Only its foot hurts, HALF_W either side of the mark. Drawn on the texel grid: a
-## jagged bolt re-rolled FLICKER times a second, a fork, a white core, a glow.
+## Only its foot hurts, HALF_W either side of the mark. The arc is the barriers'
+## painted bolt (ShockFx), turned along the line; the flares at its ends are texels.
 class Column extends Node2D:
 	const WARN := 0.75
 	const LIVE := 0.3
 	const HALF_W := 8.0
+	const FOOT_H := 10.0  ## and this high above the floor: a jump clears it
 	const FLICKER := 18.0
-	const STEP := 7.0  ## px between two kinks of the bolt
-	const JAG := 4.5  ## px a kink strays from the straight line
 
 	var top := 0.0  ## world y where it starts, under the node
 	var from := Vector2.ZERO  ## world point it jumps from, on the drum's edge
 	var _t := 0.0
 	var _struck := false
+	var _arc: ShockFx
 
 	func _ready() -> void:
 		add_to_group("cantore_column")
@@ -366,6 +392,12 @@ class Column extends Node2D:
 		material = m
 		if from == Vector2.ZERO:
 			from = Vector2(global_position.x, top)
+		var way := global_position + Vector2(0, -1) - from
+		_arc = ShockFx.new(way.length(), true)
+		add_child(_arc)
+		_arc.global_position = from
+		_arc.rotation = way.angle() - PI * 0.5  # painted running down
+		_arc.hide()
 
 	func _physics_process(delta: float) -> void:
 		_t += delta * GameState.world_time_scale()
@@ -375,28 +407,30 @@ class Column extends Node2D:
 		if _t > WARN:
 			if not _struck:
 				_struck = true
+				_arc.show()
 				Fx.burst(get_parent(), global_position + Vector2(0, -2), Palette.ELECTRIC, 10, 90.0)
 				Sfx.play("zap", 0.1)
 				GameState.shake(0.2)
 			var player := get_tree().get_first_node_in_group("player") as Player
 			if player and absf(player.global_position.x - global_position.x) < HALF_W + 5.0 \
-					and player.global_position.y > top:
+					and player.global_position.y > global_position.y - FOOT_H:
 				player.hurt(1, global_position + Vector2(0, -20))
 		queue_redraw()
 
-	## A jagged line from a to b: kinks every STEP px, strayed sideways by up to
-	## `jag`, the ends fixed. Seeded, so one flicker step draws the same bolt.
-	static func bolt(a: Vector2, b: Vector2, jag: float, seed_: int) -> PackedVector2Array:
-		var rng := RandomNumberGenerator.new()
-		rng.seed = seed_
-		var n := maxi(int(a.distance_to(b) / STEP), 2)
-		var side := (b - a).normalized().orthogonal()
-		var pts := PackedVector2Array()
-		for i in n + 1:
-			var u := float(i) / n
-			var k := 0.0 if i == 0 or i == n else rng.randf_range(-jag, jag) * sin(u * PI)
-			pts.append(a.lerp(b, u) + side * k)
-		return pts
+	## A burst of current: a dithered diamond with a white heart and four long points,
+	## r texels.
+	func _flare(at: Vector2, r: int, a: float) -> void:
+		var c := Vector2i((at * Art.SCALE).round())
+		for y in range(-r, r + 1):
+			for x in range(-r, r + 1):
+				var d := absi(x) + absi(y)
+				if d <= r / 3:
+					Art.texel(self, c + Vector2i(x, y), Color(1, 1, 1, a))
+				elif d <= r * 2 / 3 or (d <= r and (x + y) % 2 == 0):
+					Art.texel(self, c + Vector2i(x, y), Color(Palette.ELECTRIC, a * (0.75 if d <= r * 2 / 3 else 0.4)))
+		for i in range(r, r * 2):
+			for o: Vector2i in [Vector2i(i, 0), Vector2i(-i, 0), Vector2i(0, i), Vector2i(0, -i)]:
+				Art.texel(self, c + o, Color(Palette.ELECTRIC, a * (2.0 - float(i) / r)))
 
 	func _draw() -> void:
 		var src := from - global_position  # the drum's edge, local
@@ -415,20 +449,12 @@ class Column extends Node2D:
 			return
 		var k := int(_t * FLICKER)
 		var fade := 1.0 - clampf((_t - WARN) / LIVE, 0.0, 1.0) * 0.5
-		var arc := bolt(src, Vector2(0, -1), JAG, k * 7919 + int(global_position.x))
-		var mid := arc[arc.size() / 2]
-		var fork := bolt(mid, mid.lerp(Vector2(signf(src.x + 0.01) * -14.0, -1), 0.7), 3.0, k * 104729)
-		var glow := Color(Palette.ELECTRIC, 0.28 * fade)
-		for o in [Vector2i(-2, 0), Vector2i(2, 0), Vector2i(0, -2), Vector2i(0, 2), Vector2i(-1, -1), Vector2i(1, 1)]:
-			Art.texel_path(self, arc, glow, o)
-		for o in [Vector2i(-1, 0), Vector2i(1, 0), Vector2i(0, 1)]:
-			Art.texel_path(self, arc, Color(Palette.ELECTRIC, fade), o)
-		Art.texel_path(self, arc, Color(1, 1, 1, fade))
-		Art.texel_path(self, fork, Color(Palette.ELECTRIC, 0.7 * fade))
-		# Where it lands: a flat white-hot splash on the floor, and a flare at the drum.
+		_arc.modulate.a = fade
+		# Where it lands: a flat white-hot splash on the floor under a flare; one at the drum.
 		draw_rect(Rect2(-HALF_W, -2, HALF_W * 2.0, 2), Color(Palette.ELECTRIC, fade))
 		draw_rect(Rect2(-HALF_W * 0.5, -1.5, HALF_W, 1), Color(1, 1, 1, fade))
-		draw_circle(src, 3.0 + (k % 2), Color(Palette.ELECTRIC, 0.5 * fade))
+		_flare(Vector2(0, -2), 9 + k % 3, fade)
+		_flare(src, 6 + k % 3, fade)
 
 
 ## Phase 2: a mouth of the choir, one of the patients who said yes, wailing with no
@@ -584,15 +610,16 @@ class LatencyWave extends Node2D:
 		material = m
 
 	func _physics_process(delta: float) -> void:
-		var step := SPEED * delta * GameState.world_time_scale()
-		_t += delta
+		var dt := delta * GameState.world_time_scale()
+		var step := SPEED * dt
+		_t += dt
 		position.x += dir * step
 		var room := get_parent() as Room
 		if room and room.tile_at_world(room.to_local(global_position + Vector2(dir * 4.0, -2.0))) == "#":
 			queue_free()
 			return
 		var player := get_tree().get_first_node_in_group("player") as Player
-		if not _done and player and absf(player.global_position.x - global_position.x) < 8.0 \
+		if not _done and player and not player.dead and absf(player.global_position.x - global_position.x) < 8.0 \
 				and player.global_position.y > global_position.y - HEIGHT:
 			_done = true
 			player.lag()

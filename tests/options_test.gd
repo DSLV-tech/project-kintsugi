@@ -231,6 +231,44 @@ func _run() -> void:
 		await _axis(t[0], 0.0)
 		_check(not Input.is_action_pressed(t[1]), "%s: let go" % t[1])
 
+	print("== Hitstop, shake, bursts and bolts")
+	var start := Time.get_ticks_msec()
+	GameState.hitstop(0.04)
+	GameState.hitstop(0.3)
+	GameState.hitstop(0.04)
+	await _until(func() -> bool: return Engine.time_scale == 1.0, 2.0)
+	var froze := Time.get_ticks_msec() - start
+	_check(froze > 250 and froze < 700 and Engine.time_scale == 1.0, "overlapping hitstops last as long as the longest (%d ms)" % froze)
+	await _frames(2)
+	var cam: Camera2D = main.camera
+	main.set_process(false)
+	main.player.global_position = Vector2(20, 330)  # the lab's bottom left corner
+	cam.reset_smoothing()
+	cam.offset = Vector2.ZERO
+	await _frames(3)
+	var turned: Vector2 = main._shake_inside(Vector2(-5, 5))
+	_check(turned.x >= 0.0 and turned.y <= 0.0 and turned.length() > 5.0, "a shake in the room's corner stays in the room (%s)" % turned)
+	main.set_process(true)
+	Fx.burst(main.room, main.player.global_position, Color.WHITE, 4)
+	var burst: Node = main.room.get_children().back()
+	get_tree().paused = true
+	await get_tree().create_timer(1.3).timeout
+	_check(is_instance_valid(burst), "a burst waits while the game is paused")
+	get_tree().paused = false
+	await get_tree().create_timer(1.3).timeout
+	_check(not is_instance_valid(burst), "and goes once it has played")
+	var bolt := ShockFx.new(20.0)
+	main.room.add_child(bolt)
+	bolt.set_process(false)
+	GameState.overdrive = true
+	bolt.burst(0.14)
+	bolt._process(0.2)
+	_check(bolt.visible, "the Overdrive slows a hazard's bolt")
+	GameState.overdrive = false
+	bolt._process(0.2)
+	_check(not bolt.visible, "at full speed it is over")
+	bolt.free()
+
 	for f in [OPTIONS, SAVE]:
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(f))
 	print("RESULT: %s (%d failures)" % ["PASS" if fails == 0 else "FAIL", fails])

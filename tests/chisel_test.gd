@@ -101,6 +101,18 @@ func _run() -> void:
 
 	print("== The cracked wall")
 	await _place(by_wall)
+	var behind: Crawler = _of(Crawler)[0]
+	var stood := behind.global_position
+	var walked := behind.is_physics_processing()
+	behind.set_physics_process(false)
+	behind.global_position.x = 26 * TILE + 40.0
+	var drop := ResinShot.new()
+	drop.position = Vector2(22.5 * TILE, behind.global_position.y)
+	main.room.add_child(drop)
+	await _steps(40)
+	_check(not is_instance_valid(drop) and behind._glue_t <= 0.0, "a drop of resin does not fly through it")
+	behind.global_position = stood
+	behind.set_physics_process(walked)
 	await _hold_attack(4)
 	_check(_of(CrackedWall).size() == 1, "a tap bounces off the cracked wall")
 	await _hold_attack(int(Player.CHARGE_TIME * 60.0) + 4)
@@ -120,6 +132,37 @@ func _run() -> void:
 	Input.action_release("attack")
 	await _steps(4)
 	_check(not is_instance_valid(r) or r.hp <= 0, "one charged strike takes its 3 hp (%s)" % (str(r.hp) if is_instance_valid(r) else "gone"))
+
+	print("== Beaten in the middle of it")
+	await _close_dialogue()  # the Rigetto's own lines
+	await _place(by_wall - Vector2(TILE * 3, 0))
+	var hp := GameState.integrity
+	Input.action_press("attack")
+	await _steps(int(Player.CHARGE_TIME * 60.0) + 4)
+	p.invuln_t = 0.0
+	GameState.integrity = 1
+	p.attack_t = Player.ATTACK_TIME
+	p.hurt(1, p.global_position + Vector2(20, 0))
+	Input.action_release("attack")
+	_check(p.dead and p.charge_t == 0.0 and p.attack_t == 0.0, "the last blow puts out the blade and the punch")
+	var blinks := 0
+	for i in 20:
+		await _steps(1)
+		blinks += int(p.visual.modulate.a < 1.0)
+	_check(blinks == 0, "the fallen body does not blink")
+	GameState.integrity = hp
+	p.revive()
+	await _steps(3)
+	_check(not p.heavy or p.attack_t <= 0.0, "no charged strike by itself after the revive")
+	p.invuln_t = 0.0
+	p.hurt(1, p.global_position + Vector2(20, 0))
+	await _until(func() -> bool: return not GameState.input_locked(), 60)
+	await _tap("attack")
+	_check(p._hurt_t < 0.0 and p.attack_t > 0.0, "a punch cuts the hit reaction short")
+	p.invuln_t = 999.0
+	await _until(func() -> bool: return not p.dead and not main._busy, 400)
+	await _steps(200)  # the death's own respawn
+	await _close_dialogue()
 
 	print("== Coming back")
 	main._load_room("prova_osteotomo", "P", false)

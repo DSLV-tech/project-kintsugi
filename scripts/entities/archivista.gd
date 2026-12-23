@@ -28,7 +28,10 @@ const CONE_HALF := 0.2  ## half the cone's opening, rad
 const GLARE_DAMAGE := 2
 const DAZZLED := 1.8
 const GLARE := 0.3  ## the light seen going back into the lens, s
-const LENS := Vector2(9, -24)  ## from the origin, facing right
+const LENS := Vector2(12.5, -14.5)  ## the painted lens as it burns (C2), from the origin, facing right
+const LENS_WARM := Vector2(7.5, -19)  ## and while it warms (B2)
+const TIP_LOW := Vector2(33.5, 7.5)  ## the scalpel's tip in the slash (A4), for the low bar
+const TIP_HIGH := Vector2(38, -10)  ## and with the arm straight out (C4), for the high one
 const RAISE := 0.7
 const STAMP := 0.2
 const STUCK := 1.1
@@ -39,14 +42,17 @@ const BAR_FROM := 26.0  ## the scalpel's tip, ahead of the origin
 const BAR_LOW := 6.0  ## px above the floor: jump it
 const BAR_HIGH := 46.0  ## px above the floor: over Elia standing
 const ELIA_TALL := 30.0  ## the body a bar or the cone hurts, above his feet
-const CONE_GAIN := 1.2  ## the painted cone is dark red at its edges: brighter, added on the room
+const Beam := preload("res://scripts/beam_fx.gd")
 
 var state := State.GLIDE
 var _cool := 1.0
 var _turn := 0  ## 1: cone, 2: stamp, 0: bars (mod 3)
 var _cone_aim := 0.4  ## the cone's angle below the horizontal, rad
-var _light: Node2D
-var _spot := Vector2.INF  ## where the burning cone lands, local (painted hot spot)
+var _lamp: PointLight2D
+var _light: Light  ## the painted laser
+var _burn: Beam  ## the cone, and the parried one going back
+var _ray: Beam  ## the bar and its scan line
+var _spot: Light  ## the hot spot where the burning cone lands
 var _cone_done := false  ## the cone has stamped Elia already
 var _bars: Array[float] = []  ## heights above the floor still to fire, the first now
 var _bar_end := 0.0  ## where the bar stops, ahead of the origin
@@ -69,11 +75,22 @@ func _init() -> void:
 func _setup() -> void:
 	super._setup()
 	drop = 30
-	var lamp := Fx.make_light(Palette.HOSTILE, 0.4, 0.45)
-	lamp.position = Vector2(0, LENS.y)  # on the projector head, not the hips
-	add_child(lamp)
-	_light = Light.new()  # the painted cone, laser and spot, blended additively
+	_lamp = Fx.make_light(Palette.HOSTILE, 0.4, 0.45)
+	_lamp.position = Vector2(0, LENS_WARM.y)  # on the projector head, not the hips
+	add_child(_lamp)
+	_light = Light.new()
+	_light.paint = _draw_light
+	_light.z_index = -1  # under the room's tiles: the floor and walls stop the light
 	add_child(_light)
+	_spot = Light.new()  # over them: it lies on the surface
+	_spot.paint = _draw_spot
+	add_child(_spot)
+	_burn = Beam.new(preload("res://shaders/light_cone.gdshader"))
+	_burn.z_index = -1  # under the tiles too
+	add_child(_burn)
+	_ray = Beam.new(preload("res://shaders/light_bar.gdshader"))
+	_ray.show_behind_parent = true
+	add_child(_ray)
 	# The two transmission nodes, near the ends of the arena on its floor: clear of the
 	# shutters and of where Elia walks in.
 	var room := get_parent() as Room
@@ -119,6 +136,7 @@ func _fight(dt: float, player: Player) -> void:
 			if _state_t <= 0.0:
 				_cone_done = false
 				_go(State.CONE, CONE)
+				_cone_aim = _aim_at(player)  # from where the lens is now, leaning in
 				Sfx.play("arch_cone", 0.0)
 		State.CONE:
 			_cone(player)
@@ -159,6 +177,8 @@ func _fight(dt: float, player: Player) -> void:
 func _go(s: State, time: float) -> void:
 	state = s
 	_enter_state(time)
+	if s == State.SCAN:  # already on the first frame drawn
+		_bar_end = _bar_reach()
 
 
 func _back(quick: float) -> void:
@@ -167,7 +187,8 @@ func _back(quick: float) -> void:
 
 
 func _lens() -> Vector2:
-	return Vector2(LENS.x * dir, LENS.y)
+	var at := LENS_WARM if state == State.WARM else LENS
+	return Vector2(at.x * dir, at.y)
 
 
 ## Angle below the horizontal from the lens to Elia's chest, ahead of it.
@@ -255,6 +276,7 @@ func _bar(player: Player) -> void:
 
 
 func _on_beaten() -> void:
+	_lamp.enabled = false
 	GameState.overdrive_stamped = false
 	for r in _relays:
 		if is_instance_valid(r):
@@ -263,20 +285,7 @@ func _on_beaten() -> void:
 
 func _draw() -> void:
 	if _light:
-		_light.queue_redraw()
-	match state:
-		State.CONE:
-			if _beaten_t < 0.0 and _spot != Vector2.INF:  # the hot spot, on the surface
-				var t := Art.tex("arch_spot_a" if fmod(_t, 0.08) < 0.04 else "arch_spot_b")
-				if t:
-					var size := Vector2(t.get_size()) / Art.SCALE
-					draw_texture_rect(t, Rect2(_spot - size * 0.5, size), false)
-		State.WARM:
-			pass  # painted, on _light
-		State.SCAN:
-			_draw_bar(true)
-		State.BAR:
-			_draw_bar(false)
+		_draw_lights()
 	var a := Art.tex("archivista")
 	var b := Art.tex("archivista_b")
 	var c := Art.tex("archivista_c")  # third sheet; without it the poses below fall back on A and B
@@ -298,9 +307,9 @@ func _draw() -> void:
 				sheet = b
 				f = 2
 			State.CONE:
-				# The warm lens (B2), and C2 leaning into it: the painted light comes from
-				# the lens at any angle, and the cone pose (A2) has a wedge of its own.
-				sheet = c if c and fmod(_t, 0.24) < 0.12 else b
+				# C2, leaning into it, its lens at LENS: the light comes from there at any
+				# angle, and the cone pose (A2) has a wedge of its own.
+				sheet = c if c else b
 				f = 2
 			State.DAZZLED:  # B4: staggering
 				sheet = b
@@ -315,8 +324,8 @@ func _draw() -> void:
 				f = 3
 			State.SCAN:
 				sheet = b
-			State.BAR:  # A4 and C4, the scalpel reaching further
-				sheet = c if c and fmod(_t, 0.2) < 0.1 else a
+			State.BAR:  # A4 slashes low, C4 reaches straight out: see TIP_LOW, TIP_HIGH
+				sheet = c if c and _high_bar() else a
 				f = 4
 			_:
 				if _hit_t > 0.0:
@@ -336,49 +345,57 @@ func _draw() -> void:
 	_draw_pose(sheet, f, Vector2(0, HALF_H + Art.FLOOR_SINK), Palette.HOSTILE)
 
 
-## The painted light (fx_archivista), drawn on `on` (additive). Burning: the cone
-## from the lens, its two paintings alternating, and the hot spot where its middle lands. Warming:
-## the dotted laser along where it looks, and in the last 0.35 s the cone, faint,
-## blinking.
+func _draw_lights() -> void:
+	_light.queue_redraw()
+	_spot.queue_redraw()
+	_show_cone()
+	_show_bar()
+
+
+## Warming: the painted dotted laser along where it looks.
 func _draw_light(on: CanvasItem) -> void:
-	if _beaten_t >= 0.0:
-		return
-	if state == State.CONE:
-		_draw_cone(on, Art.tex("arch_cone_a" if fmod(_t, 0.1) < 0.05 else "arch_cone_b"), 1.0, true)
-	elif state == State.DAZZLED and _state_t > DAZZLED - GLARE:
-		_draw_glare(on)
-	elif state == State.WARM:
+	if _beaten_t < 0.0 and state == State.WARM:
 		_draw_laser(on)
-		if _state_t < 0.35 and fmod(_t, 0.12) < 0.06:
-			_draw_cone(on, Art.tex("arch_cone_a"), 0.45, false)
 
 
-func _draw_cone(on: CanvasItem, cone: Texture2D, alpha: float, spot: bool) -> void:
-	if cone == null:
+## The cone from the lens: burning; faint and blinking in the last 0.35 s of the
+## warming; parried, turned round, from Elia's fist into the lens.
+func _show_cone() -> void:
+	var from := _lens()
+	var way := Vector2(dir * cos(_cone_aim), sin(_cone_aim)) * CONE_REACH * (1.15 if _angry else 1.0)
+	var power := 0.0
+	if _beaten_t >= 0.0:
+		pass
+	elif state == State.CONE:
+		# It bursts open and, at the end, dies down.
+		power = clampf((CONE - _state_t) / 0.06, 0.4, 1.0) * clampf(_state_t / 0.12, 0.3, 1.0)
+	elif state == State.WARM and _state_t < 0.35 and fmod(_t, 0.12) < 0.06:
+		power = 0.4
+	elif state == State.DAZZLED and _state_t > DAZZLED - GLARE:
+		var player := get_tree().get_first_node_in_group("player") as Player
+		if player:
+			from = to_local(player.global_position + Vector2(Player.FIST.x * player.facing, Player.FIST.y))
+			way = (_lens() - from) * 1.15  # past the lens, where it fades out
+			power = 1.0
+	_burn.visible = power > 0.0 and way != Vector2.ZERO
+	if not _burn.visible:
 		return
-	var lens := _lens()
-	var reach := CONE_REACH * (1.15 if _angry else 1.0)
-	var tall := 2.0 * reach * tan(CONE_HALF)  # the painting's height at its open end
-	# Painted pointing right, apex on the lens; the floor and walls cover what passes them.
-	on.draw_set_transform(lens, dir * _cone_aim, Vector2(dir, 1.0))
-	on.draw_texture_rect(cone, Rect2(Vector2(0, -tall * 0.5), Vector2(reach, tall)), false, Color(CONE_GAIN, CONE_GAIN, CONE_GAIN, alpha))
-	on.draw_set_transform(Vector2.ZERO)
-	if spot:
-		_spot = _first_solid(lens, reach)
+	var side := way.orthogonal() * tan(CONE_HALF)
+	_burn.box = Rect2(from, Vector2.ZERO).expand(from + way + side).expand(from + way - side).grow(3.0)
+	_burn.put({"apex": from, "axis": way.normalized(), "reach": way.length(), "half_angle": CONE_HALF,
+		"power": power, "t": _t})
 
 
-## The parried cone: the same painting turned round, from Elia's fist into the lens.
-func _draw_glare(on: CanvasItem) -> void:
-	var cone := Art.tex("arch_cone_a" if fmod(_t, 0.1) < 0.05 else "arch_cone_b")
-	var player := get_tree().get_first_node_in_group("player") as Player
-	if cone == null or player == null:
+## The hot spot where the middle of the burning cone lands. Painted on black like the
+## cone, so it is added too.
+func _draw_spot(on: CanvasItem) -> void:
+	if _beaten_t >= 0.0 or state != State.CONE:
 		return
-	var fist := to_local(player.global_position + Vector2(Player.FIST.x * player.facing, Player.FIST.y))
-	var way := _lens() - fist
-	var tall := maxf(2.0 * way.length() * tan(CONE_HALF), 12.0)
-	on.draw_set_transform(fist, way.angle())
-	on.draw_texture_rect(cone, Rect2(Vector2(0, -tall * 0.5), Vector2(way.length(), tall)), false, Color(CONE_GAIN, CONE_GAIN, CONE_GAIN))
-	on.draw_set_transform(Vector2.ZERO)
+	var t := Art.tex("arch_spot_a" if fmod(_t, 0.08) < 0.04 else "arch_spot_b")
+	var at := _first_solid(_lens(), CONE_REACH * (1.15 if _angry else 1.0))
+	if t and at != Vector2.INF:
+		var size := Vector2(t.get_size()) / Art.SCALE
+		on.draw_texture_rect(t, Rect2(at - size * 0.5, size), false)
 
 
 ## Where the middle of the light first meets the floor or a wall, local; INF if nowhere.
@@ -422,38 +439,37 @@ func _draw_laser(on: CanvasItem) -> void:
 	on.draw_set_transform(Vector2.ZERO)
 
 
-## Draws the Archivista's painted light additively, so its black ground vanishes.
+## Draws the Archivista's painted laser and hot spot additively, so its black ground vanishes.
 class Light extends Node2D:
+	var paint: Callable  ## draws on the node it is given
+
 	func _ready() -> void:
 		var m := CanvasItemMaterial.new()
 		m.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
 		material = m
-		z_index = -1  # under the room's tiles: the floor and walls stop the light
 
 	func _draw() -> void:
-		(get_parent() as Archivista)._draw_light(self)
+		paint.call(self)
 
 
-## The bar from the scalpel to the wall: dotted and blinking while it scans, then a
-## solid line with a white core.
-func _draw_bar(scan: bool) -> void:
-	if _bars.is_empty():
+func _high_bar() -> bool:
+	return not _bars.is_empty() and _bars[0] == BAR_HIGH
+
+
+## The bar from the scalpel to the wall: a sliding scan line, then the laser itself,
+## thinning out as it dies.
+func _show_bar() -> void:
+	_ray.visible = _beaten_t < 0.0 and state in [State.SCAN, State.BAR] and not _bars.is_empty()
+	if not _ray.visible:
 		return
-	var tx := 1.0 / Art.SCALE
-	var y := snappedf(HALF_H - _bars[0], tx)
-	var x := BAR_FROM
-	if scan:
-		if fmod(_t, 0.16) > 0.1:
-			return
-		while x < _bar_end:
-			draw_rect(Rect2(dir * x, y, tx * 2.0, tx), Color(Palette.ELECTRIC, 0.8))
-			x += 4.0
-		return
-	var l := minf(dir * BAR_FROM, dir * _bar_end)
-	var w := absf(_bar_end - BAR_FROM)
-	draw_rect(Rect2(l, y - tx * 2.0, w, tx * 5.0), Color(Palette.ELECTRIC, 0.35))
-	draw_rect(Rect2(l, y - tx, w, tx * 3.0), Palette.ELECTRIC)
-	draw_rect(Rect2(l, y, w, tx), Color.WHITE)
+	var y := snappedf(HALF_H - _bars[0], 1.0 / Art.SCALE)
+	var from := Vector2(dir * BAR_FROM, y)
+	var to := Vector2(dir * _bar_end, y)
+	var tip := TIP_HIGH if _high_bar() else TIP_LOW
+	tip.x *= dir
+	_ray.box = Rect2(from, Vector2.ZERO).expand(to).expand(tip).grow(18.0)
+	_ray.put({"from": from, "to": to, "tip": tip, "t": _t, "scan": state == State.SCAN,
+		"power": 1.0 if state == State.SCAN else clampf(_state_t / BAR * 1.6, 0.0, 1.0)})
 
 
 ## A transmission node by the wall: dark until the Archivista stamps Elia, then it
@@ -555,6 +571,7 @@ class Relay extends Enemy:
 				b.relay_broken()
 
 	func _physics_process(delta: float) -> void:
+		_glued(delta)  # it only stands there, but the resin on it still wears off
 		_broken_t = maxf(_broken_t - delta, 0.0)
 		if _broken_t > 0.0 and fmod(_broken_t, 0.2) < delta:
 			Fx.burst(get_parent(), global_position + Vector2(randf_range(-4, 4), -HALF_H + 4.0), Palette.ELECTRIC, 2, 40.0)

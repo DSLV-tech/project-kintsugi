@@ -30,6 +30,7 @@ const NOZZLE := Vector2(26, -6)  ## the resin nozzle's mouth, facing right
 const COIL := 0.6
 const LUNGE := 260.0
 const LUNGE_RUN := 170.0
+const LUNGE_TALL := 42.0  ## the painted lunge's height: it passes under a catwalk
 const RECOVER := 0.9
 const CRACK := 1.0
 const KNEEL := 1.4  ## after the last blow she is down, s
@@ -128,7 +129,7 @@ func _fight(dt: float, player: Player) -> void:
 			velocity.x = dir * LUNGE * (1.15 if _angry else 1.0)
 			var dx := player.global_position.x - global_position.x
 			if not _hit_done and not player.dashing and absf(dx) < 16.0 \
-					and player.global_position.y > global_position.y + HALF_H - SWEEP_TALL:
+					and player.global_position.y > global_position.y + HALF_H - LUNGE_TALL:
 				_hit_done = true
 				_strike(player, "ram", RESIN_HI)
 			var wall := position.x <= _left + 1.0 or position.x >= _right - 1.0
@@ -196,6 +197,10 @@ func _on_angry() -> void:
 	Fx.burst(get_parent(), global_position + Vector2(0, -12), Palette.TEXT, 14, 90.0)
 	Fx.burst(get_parent(), global_position + Vector2(0, -12), RESIN, 10, 70.0)
 	GameState.story_beat.call_deferred("boss_phase2")
+
+
+func _on_beaten() -> void:
+	_drop_shots(ResinGlob)
 
 
 func _draw() -> void:
