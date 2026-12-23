@@ -237,8 +237,12 @@ func _run() -> void:
 
 	foes = await _enter("move_left", "soglia")
 	print("== La Soglia")
-	_check(foes.get("Hound", 0) == 2 and foes.get("WardCat", 0) == 1 and foes.get("Drone", 0) == 1,
-		"two hounds, a feral cat and a Custode (%s)" % foes)
+	await _beat("soglia_enter")
+	_check(foes.is_empty() and _nodes(PurityFilter).size() == 1, "no foes: the filter (played in soglia_test)")
+	GameState.memories_read["soglia_end"] = true  # past it: the shafts are out
+	main._load_room("soglia", "1", false)
+	await _steps(10)
+	_check(_nodes(PurityFilter).is_empty(), "once past, the shafts stay out")
 	await _fragment(_climb.bind([[14.5, "", 13, 16, 18], [15.6, "move_right", 17, 23, 15]], 20.5), "the Soglia")  # under the middle window
 	await _walk_to(3 * TILE)
 

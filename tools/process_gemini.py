@@ -69,6 +69,9 @@ MANIFEST = {
     # Chiodo, the companion (painted facing right): sitting, trot A, trot B, growling, leaping bite,
     # yelping. Scaled by the first trot step, as tall as the hound; his kintsugi seams kept gold.
     "dog": ("dog.png", "strip", {"frames": 6, "height": 21 * ART_SCALE, "ref_frame": 1, "gold": True}),
+    # His second sheet, drawn from the first; the standing pose holds its head higher than the trot: standing, lying, lying
+    # with eyes shut, sniffing, barking, recoiling.
+    "dog_b": ("dog_b.png", "strip", {"frames": 6, "height": 25 * ART_SCALE, "ref_frame": 0, "gold": True}),
     # Second sheets of the plain enemies, drawn from the first (more idle, run, landing poses),
     # scaled like the first so the frames mix.
     "ward_cat_b": ("ward_cat_b.png", "strip", {"frames": 6, "height": 15 * ART_SCALE, "ref_frame": 0}),
@@ -155,6 +158,9 @@ MANIFEST = {
     "memory": ("memory.png", "strip", {"frames": 6, "height": 14 * ART_SCALE, "per_frame_height": False}),
     "altar": ("altar.png", "single", {"height": 34 * ART_SCALE}),
     "cradle": ("cradle.png", "single", {"height": 34 * ART_SCALE}),
+    # Chiodo's kennel in the Sfioratore; the polished floor he will not step on (4 tiles wide).
+    "kennel": ("kennel.png", "single", {"height": 40 * ART_SCALE}),
+    "floor_polish": ("floor_polish.png", "single", {"width": 64 * ART_SCALE}),
     # Pistola a resina: the drop in flight (facing right), the hardened step (the wall on its
     # right), the splat that glues a foe.
     "resin": ("resin.png", "items", {"names": ["resin_drop", "resin_step", "resin_glue"],
@@ -172,6 +178,9 @@ MANIFEST = {
     "fx_archivista": ("fx_archivista.png", "items", {"names": ["arch_cone_a", "arch_cone_b", "arch_laser", "arch_spot_a", "arch_spot_b"],
                                                    "heights": {"arch_cone_a": 40, "arch_cone_b": 40, "arch_laser": 3,
                                                                "arch_spot_a": 14, "arch_spot_b": 14}}),
+    # A shaft of the Soglia's filter, two frames, floor to ceiling (19 tiles). The pool of light at its
+    # foot hid Chiodo: blacked out in the working copy.
+    "fx_soglia": ("fx_soglia.png", "strip", {"frames": 2, "height": 308 * ART_SCALE, "per_frame_height": False}),
     "fx_shock": ("fx_shock.png", "strip", {"frames": 6, "height": 60 * ART_SCALE, "per_frame_height": False}),
     # Gorilla: impact growing (3), the shockwave's crest (2), the gold seams' flash; one scale, the impact 40 px tall.
     "fx_gorilla": ("fx_gorilla.png", "strip", {"frames": 6, "height": 40 * ART_SCALE, "per_frame_height": False}),

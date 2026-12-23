@@ -35,6 +35,9 @@ $G --headless --path . res://tests/beasts_test.tscn   # gatti da corsia (Condott
 $G --path . res://tests/beasts_capture.tscn           # fotogrammi di gatti e cani in gioco (user://beasts); la finestra deve essere visibile
 $G --headless --path . res://tests/chiodo_test.tscn   # Chiodo: incontro nello Sfioratore, segue, recupera, morde, si tiene lontano dai boss, ogni stanza da ogni porta
 $G --path . res://tests/chiodo_capture.tscn          # Chiodo in gioco: attende, incontro, trotto, seduto, ringhio, morso, davanti al boss, Vasca (user://chiodo)
+$G --headless --path . res://tests/chiodo_atto4_test.tscn # Chiodo negli Atti III-IV: letto, vetro blindato, pavimento lucido, carica di Brando, ascensore
+$G --headless --path . res://tests/soglia_test.tscn   # il filtro della Soglia: bruciature da ogni lato, Overdrive, passaggio guardando solo Chiodo, e senza Chiodo
+$G --path . res://tests/chiodo_atto4_capture.tscn    # canile, reazioni e Soglia in gioco (user://chiodo, 10-20)
 $G --headless --path . res://tests/gorilla_test.tscn  # il gorilla Kintsugi: onda d'urto, resina sui pugni, seconda fase, uscita
 $G --path . res://tests/gorilla_capture.tscn          # fotogrammi del combattimento: cuciture colpite, pugni alzati, onda, resina, petto, ruggito, saracinesca, a terra (user://gorilla)
 $G --headless --path . res://tests/serra_test.tscn    # la Serra dei Tessuti dalla Cisterna al Recinto, salto per salto
@@ -515,7 +518,7 @@ Immagini di riferimento: `docs/stanze_nuove.png`, `docs/officina.png`, `docs/for
 - **Coro neurale:** l'Overdrive consuma la metà (10 al secondo invece di 20). Nient'altro, per ora.
 - Il gioco finisce nella Sala Operatoria (vedi «Scelta finale e finali»).
 - **Fondali Gemini** (`bg_varco`, `bg_corsia`, `bg_rianimazione`): finestra della guardiola, monitor di sorveglianza e strisce di pericolo; cinque testate dei letti con tende strappate; il monitor con la linea piatta e la firma cancellata, tra due defibrillatori (dal pavimento resta sopra l'inquadratura: si vede salendo verso la memoria 13). Prompt in art-prompts.md.
-- **Non fatto:** musica dell'Ala, Chiodo sdraiato accanto al primo letto, la voce di FIRMWARE e lo spegnimento dei telegraph dorati dopo il «No.».
+- **Non fatto:** musica dell'Ala, la voce di FIRMWARE e lo spegnimento dei telegraph dorati dopo il «No.».
 - **Test:** `tests/ala_test.tscn`.
 
 ## Atti IV e V: le stanze (layout)
@@ -530,12 +533,12 @@ Dall'Ala di Rianimazione (porta 2, aperta quando si prende il Coro neurale) otto
 | Ascensore di Servizio | `ascensore` | `brando_meet` (Brando, Moretti, «...Irene.»), memoria 14; fuori dalla cabina gli androidi dell'Aurea: due cani e un Rigetto corazzato |
 | Sala di Collaudo | `collaudo` | arena dell'ultimo modello dell'Aurea (`M`), due cani e un Rigetto corazzato, frammento |
 | Atrio del Reparto Bianco | `atrio_bianco` | `white_ward`: l'oro sparisce dall'HUD, FIRMWARE rifiuta il comando; culla, memoria 15; un cane e un Custode |
-| La Soglia | `soglia` | Reparto Bianco; due cani, un gatto dal firmware rotto, un Custode, frammento (il filtro sensoriale vero non è fatto) |
+| La Soglia | `soglia` | Reparto Bianco; il filtro sensoriale (vedi «La Soglia»), nessun nemico, frammento |
 | Sala Operatoria Centrale | `sala_operatoria` | Reparto Bianco; Valli (`I`), poi la scelta finale e i finali; memoria 16 |
 
 - **Fondali Gemini** per tutte e otto (`bg_settori` … `bg_sala_operatoria`, prompt in art-prompts.md), con luci e nebbia. Le piastrelle dei blocchi restano quelle in cemento di sempre, anche nel Reparto Bianco.
 - I dialoghi `MORETTI` e `BRANDO` usano il nome com'è (nessun colore proprio nell'HUD).
-- Non fatti: Chiodo, l'Ascensore come pozzo verticale, la musica delle due aree. I boss sono nella sezione qui sotto.
+- Non fatti: l'Ascensore come pozzo verticale, la musica delle due aree. I boss sono nella sezione qui sotto.
 - Test: `tests/atti_test.tscn`.
 
 ## Boss degli Atti IV e V (Archivista, ultimo modello, Valli)
@@ -626,13 +629,31 @@ Richiesta dell'autore: «vorrei una musica più d'azione». Chiesto se intendess
 Richiesta dell'autore: mettere Chiodo nel gioco (narrativa.md, script.md `dog_meet`).
 
 - **Grafica.** Il foglio Gemini `dog.png` c'era già (prompt in art-prompts.md, «Compagno: il cane prototipo»), mai elaborato: ora è `assets/art/dog.png`, 6 pose (seduto, due passi di trotto, accucciato che ringhia, morso in salto, guaito), alto come il cane da traccia, saldature tenute sulla rampa dell'oro (`"gold"` in `process_gemini.py`). Dipinto verso destra.
-- **Incontro.** Carattere `c` nei layout: Chiodo aspetta seduto nello Sfioratore, a sinistra della valvola di destra (vicino alla culla la culla lo copriva). Dopo `flood_enter`, quando Elia arriva a 60 px parte `dog_meet` (testo di script.md). Entrando dalla porta 1 lo si incontra prima di vedere il branco (`first_hounds` scatta più a sinistra). Niente canile dipinto: per ora è la riva dello Sfioratore.
+- **Incontro.** Carattere `c` nei layout: Chiodo aspetta seduto nello Sfioratore, a sinistra della valvola di destra (vicino alla culla la culla lo copriva). Dopo `flood_enter`, quando Elia arriva a 60 px parte `dog_meet` (testo di script.md). Entrando dalla porta 1 lo si incontra prima di vedere il branco (`first_hounds` scatta più a sinistra). Dietro di lui c'è il suo canile dipinto (`kennel`, chiave `"props"` della stanza), porta divelta e catena spezzata.
 - **Compagno** (`scripts/entities/chiodo.gd`, classe `Chiodo`, gruppo `companion`). Dopo `dog_meet` `main._load_room` lo mette accanto a Elia in ogni stanza, anche dopo la morte; il salvataggio lo ricorda con la battuta.
   - Sta 26 px dietro Elia (davanti, se dietro c'è una porta o il bordo della stanza), trotta (80 px/s) e corre (150, poco più di Elia), si siede quando Elia si ferma. Salta gradini e buchi verso Elia, scende dalle passerelle quando Elia è sotto.
   - Non entra in acqua, nel liquido elettrificato e nelle barriere ad arco. Se resta indietro oltre 240 px, o bloccato per 1,5 s, ricompare dove Elia ha toccato terra asciutta l'ultima volta (`Player.last_safe`).
   - **Aiuta quando può:** ogni 4-8 s, con un nemico al suo livello entro 90 px, una volta su due ringhia (`growl`, 0,4 s) e salta a mordere (`bark`): 1 di danno.
   - **Paure:** mai contro un boss. Con un boss vivo nella stanza resta a 64 px da Elia, dalla parte opposta al boss, accucciato che ringhia.
   - Nessuno lo ferisce e non blocca nessuno (niente layer di collisione).
-- **Non fatto:** il canile vero (fondale o oggetti), suoni suoi (usa `growl` e `bark` del cane da traccia, robotici), le reazioni dell'Atto IV (abbaia ai vetri blindati, evita il pavimento lucido, va verso Brando), il suo ruolo nella Soglia del Reparto Bianco (i sensi di Chiodo contro il filtro sensoriale), la posa sdraiata dell'Ala di Rianimazione. La posa del guaito non è ancora usata.
+- **Secondo foglio** `dog_b.png`: in piedi, sdraiato (occhi aperti e chiusi), annusa, abbaia, si ritrae.
+- **Reazioni nelle stanze** (chiave `"dog"` in `RoomsData`: dove, entro quanto da Elia, cosa fa). Finché Elia è vicino Chiodo va lì, poi torna al passo; un nemico da mordere viene prima.
+  - **Corsia:** si sdraia accanto al primo letto. Solo lì: nell'Ala di Rianimazione non ci sono letti.
+  - **Settori:** tre abbai sotto il primo oblò blindato. Più avanti una lastra d'acciaio lucidata (`floor_polish`, chiave `"polish"`): non ci mette le zampe, aspetta sul bordo ritraendosi e la salta quando Elia è oltre. Se ci finisce sopra guaisce (posa del primo foglio) e scappa.
+  - **Avamposto:** annusa la carica di Brando col nastro.
+  - **Ascensore:** durante `brando_meet` si mette davanti a Elia, senza abbaiare, poi resta seduto a guardare di là. Brando non ha uno sprite in scena, e il riquadro dei dialoghi copre i piedi dei personaggi: il movimento si vede solo a battute finite.
+- **Non fatto:** suoni suoi (usa `growl` e `bark` del cane da traccia, anche per il guaito).
 - **Valori da far provare all'autore:** quanto spesso morde (`BITE_COOL`, `BITE_CHANCE`), la distanza a cui sta, la velocità.
 - **Test:** `tests/chiodo_test.tscn` (anche il giro di tutte le stanze da tutte le porte: asciutto, a terra, vicino), `tests/chiodo_capture.tscn`. `beasts_test` toglie Chiodo dallo Sfioratore; `serbatoi_test` fa l'incontro sulla strada per la valvola.
+
+## La Soglia, il filtro sensoriale
+
+`PurityFilter` (`scripts/entities/purity_filter.gd`), chiave `"filter"` della stanza `soglia`: tre fasci sotto i tre pannelli dipinti, da terra al soffitto.
+
+- **Ritmo.** Tre colpi (uno ogni 0,7 s, suono `monitor`) in cui bruciano, poi 1,6 s di pausa: il «tre colpi, una pausa» di `incident_report`. A occhio i fasci sono sempre uguali.
+- **Chiodo guida** (`Chiodo._guide`): si ferma prima del fascio e ringhia mentre brucia; alla pausa abbaia, passa se Elia è entro 90 px, e lo chiama dall'altra parte. Non entra mai in un fascio acceso.
+- **Bruciarsi:** 1 di Integrità, e Elia torna sul pavimento sicuro dal lato da cui veniva, col fascio rosso e Chiodo che guaisce. Lo scatto non protegge. Con l'Overdrive i fasci non riposano mai.
+- **Non ci si blocca:** fra due fasci c'è sempre pavimento sicuro, si può tornare indietro, l'Overdrive finisce da solo, c'è una culla nell'Atrio. Senza Chiodo (salvataggi vecchi) i fasci si vedono rossi quando bruciano e pallidi in pausa.
+- **Oltre il terzo** parte `soglia_end` e si spengono per sempre.
+- **Scelte prese qui:** tolti i due cani, il gatto e il Custode (con i fasci accesi il contraccolpo sarebbe ingiusto, e la stanza prepara a Valli); gli «allarmi» sono il fascio rosso; nessun suono nuovo.
+- **Valori da far provare all'autore:** `BEAT`, `PAUSE`, il danno, quanto è larga la luce (`HALF`).

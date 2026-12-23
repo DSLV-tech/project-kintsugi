@@ -256,6 +256,68 @@ standing, snout low, sniffing; 2, 3: galloping; 4: crouched, ready to pounce; 5:
 6: hit, plates cracking, pale cyan sparks.
 ```
 
+### Chiodo: secondo foglio, canile, pavimento lucido, fasci della Soglia
+
+In uso: `dog_b`, `kennel`, `floor_polish`, `fx_soglia`. Account Pro, modello Neon.
+
+**`dog_b.png`**, chat nuova, allegato `dog.png`:
+
+```text
+Generate an image: 6 new poses of the exact same dog as in the attached sprite sheet, for my 2D
+pixel-art side-scroller. Same dog: scruffy grey-brown fur, folded ears, leather collar, rusty steel
+back plate, steel hind leg, thin glowing gold seams. Same pixel art style, pixel size, scale, palette
+and light. One single row, evenly spaced, clearly separated, feet on one shared baseline, all facing
+RIGHT, plain flat solid #FF00FF magenta background, no ground, no shadow, no text, no sparks. Poses:
+1: standing still, calm, exactly like the second pose of the attachment. 2: lying down flat on his
+belly, front paws stretched ahead, muzzle resting on the paws, eyes open and sad, tail on the floor.
+3: the same lying pose, eyes closed, ears lower. 4: standing with the head down, nose close to the
+floor, sniffing, tail raised and wagging. 5: standing firm on four legs, head raised, mouth open,
+barking upwards, tail straight. 6: recoiling: weight thrown back on the hind legs, one front paw
+lifted off the floor, ears flat, head low, wary.
+```
+
+**`kennel.png`**, chat nuova, allegato `assets/art/bg_sfioratore.png`:
+
+```text
+Generate an image. The attached picture is a room of my 2D pixel-art side-scroller: use it ONLY as
+the reference for pixel art style, pixel size, palette and mood. Paint ONE single prop, side view,
+straight on, flat bottom, centred, on a plain flat solid #FF00FF magenta background, no ground, no
+shadow, no text, no letters, no numbers. The prop is an OLD LABORATORY DOG KENNEL from an abandoned
+clinic: a low, sturdy hutch of stained concrete and riveted rusty steel plates, about one and a half
+times as wide as it is tall, with a slightly sloping sheet-metal roof. On its front one wide dark
+arched opening; its solid steel door hangs open and bent on one hinge at the left side. Inside, a
+worn grey blanket and a little dirty straw spilling out over the threshold. A dented steel water bowl
+on the floor at the left. A short broken chain hangs from a ring beside the opening, its last link
+snapped. A small blank enamel plate over the arch. Damp stains, a bit of moss, faint warm light from
+the left. No dog, no bars, no grate, no gold.
+```
+
+**`fx_soglia.png`**, stessa chat del cane, nessun allegato. La pozza di luce ai piedi copriva Chiodo:
+annerita nella copia di lavoro (l'originale è in `raw/`).
+
+```text
+Generate a new image, unrelated to the dog but in the same crisp pixel art style with hard-edged
+pixels. An effects sheet for my 2D side-scroller on a flat pure black background: exactly 2 frames
+side by side, widely separated by black, no text. Each frame is one tall perfectly vertical shaft of
+blinding clinical white light, nearly the full height of the image and about one fifth as wide as it
+is tall, straight parallel sides, same width from top to bottom. A bright white core, pale icy
+blue-grey towards both edges, drawn as a few hard vertical bands with dithered pixels between them,
+tiny bright dust specks floating inside, a flat bright pool of light where it lands at the very
+bottom. The two frames are the same shaft with slightly different bands and specks, so they can
+alternate and shimmer. No lamp, no floor, no colours other than white and pale blue-grey.
+```
+
+**`floor_polish.png`**, chat nuova senza allegati (nella chat del canile Gemini ha rifiutato due volte):
+
+```text
+Generate an image: a pixel art game prop for a 2D side-scroller, crisp hard-edged pixels, limited
+palette, on a plain flat solid #FF00FF magenta background. The prop is one long horizontal strip of
+mirror-polished steel floor, seen straight from the side, a clean rectangle about nine times as wide
+as it is tall, centred. Cold blue-grey steel, a bright almost white line along the top edge, a few
+crisp diagonal reflections of white ceiling lamps on its face, one flush screw near each end. Brand
+new and spotless. No rust, no text, no shadow, nothing else in the picture.
+```
+
 ### Compagno: il cane prototipo
 
 In uso: `dog.png`, elaborato in `assets/art/dog.png` per Chiodo (vedi CONTINUARE.md).

@@ -186,8 +186,9 @@ ECO: Non qui. È la stessa acqua.
 
 ### Il cane (`dog_meet`)
 
-Atto II, prima dei cani da traccia: in un canile di laboratorio allagato, un vecchio prototipo
-canino con crepe saldate come quelle di Elia. Non attacca. Quando Elia riparte, lo segue.
+Atto II, prima dei cani da traccia: sulla riva asciutta dello Sfioratore, davanti al suo vecchio
+canile di laboratorio con la porta divelta e la catena spezzata, siede un prototipo canino con crepe
+saldate come quelle di Elia. Non attacca. Quando Elia riparte, lo segue.
 
 ```
 FIRMWARE: Unità canina, serie prototipo. Trattamento Kintsugi completo. Antecedente all'ospite.
@@ -384,7 +385,8 @@ ECO: Voci prese in prestito. Nessuno di loro ha firmato.
 
 Dopo il Centralino. `[CARD]` — Una fila di letti vuoti sotto neon spenti. Sul monitor centrale
 scorre l'autorizzazione firmata a nome di Elia: firma sovrascritta, timestamp antecedente alla
-Piena. Chiodo è sdraiato accanto al primo telaio, il muso sulle zampe.
+Piena. (Chiodo si sdraia accanto al primo letto, il muso sulle zampe, nella stanza prima: la Corsia
+dei Letti.)
 
 ```
 FIRMWARE: Consenso verificato. Continuità operativa confermata. Procedere con la calibrazione finale.
@@ -554,6 +556,28 @@ FIRMWARE: Comando in conflitto con l'obiettivo primario: preservare l'ospite.
 FIRMWARE: Comando rifiutato.
 ECO: Perché?
 FIRMWARE: L'ospite è composto anche dalle fratture. Rimuoverle non è preservarlo.
+```
+
+### La Soglia (`soglia_enter`, `soglia_end`)
+
+Dopo l'Atrio del Reparto Bianco (`white_ward`, qui sopra). Tre fasci di luce accecante: a occhio
+sempre accesi, bruciano per tre colpi e riposano per una pausa. Chiodo lo sente: ringhia, poi abbaia
+e passa per primo.
+
+```
+SISTEMA: SOGLIA DEL REPARTO BIANCO — CONTROLLO DI PUREZZA IN CORSO
+FIRMWARE: Tre fasci di lettura. Ai sensori ottici dell'ospite sembrano sempre accesi. Abbagliamento totale.
+FIRMWARE: L'overclock non serve: con l'Overdrive attivo i fasci non riposano mai.
+ECO: Tre colpi, una pausa. Come chi batteva sul vetro accanto al mio.
+ECO: Non guardare la luce. Guarda lui. Se ringhia, fermo. Se abbaia, passa.
+```
+
+Superato il terzo fascio (`soglia_end`), i fasci si spengono per sempre:
+
+```
+SISTEMA: LETTURA INTERROTTA. NESSUN CAMPIONE VALIDO.
+FIRMWARE: Filtro superato senza overclock. Contributo determinante: unità canina.
+ECO: Ha contato lui, per tutti e due.
 ```
 
 ### Boss — Soggetto Zero (`boss_intro`, `boss_phase2`, `boss_defeat`)

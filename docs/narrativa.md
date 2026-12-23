@@ -159,14 +159,14 @@ essere fatto anche delle sue crepe.
 - Uno dei vecchi prototipi canini del Progetto, sottoposto allo stesso trattamento di Elia:
   corpo rianimato, fratture saldate con la resina, un firmware. Prima dei Soggetti umani si
   provava sui cani.
-- Elia lo incontra nell'Atto II, seduto sulla riva dello Sfioratore, prima dei cani da traccia
+- Elia lo incontra nell'Atto II, seduto davanti al suo vecchio canile sulla riva dello Sfioratore, prima dei cani da traccia
   (`dog_meet`). Non attacca; quando Elia riparte, lo segue in ogni stanza.
 - Nei combattimenti lo aiuta quando può: non sempre, ha i suoi tempi e le sue paure. Ogni tanto
   ringhia e salta a mordere un nemico vicino. Mai un boss: davanti a quelli resta indietro,
   accucciato, e ringhia. Evita l'acqua. Nessuno lo ferisce.
 - Per FIRMWARE è un'anomalia come Elia: un Riparato che si comporta come se ricordasse.
 - Per il tema: è la prova che la crepa non è un difetto. Non parla, ma sceglie.
-- **Nell'Atto IV** (reazioni ancora da fare nel gioco), mentre tutto diventa sterile e metallico, reagisce col corpo: abbaia ai
+- **Nell'Atto IV**, mentre tutto diventa sterile e metallico, reagisce col corpo: abbaia ai
   vetri blindati, evita il pavimento troppo lucido, si avvicina d'istinto a Brando quando
   riconosce l'odore di polvere da sparo e di vecchia resina della vasca accanto. Nessuna riga di
   dialogo in più: racconta nove anni di storia condivisa.
@@ -300,6 +300,9 @@ specchio di Elia: un modo sbagliato di essere riparati.
 - **La Soglia del Reparto Bianco** (Atto V, filtro sensoriale, non un boss classico). Nell'atrio
   del Reparto Bianco, appena l'oro sparisce dall'HUD: luci che accecano, sensori di «purezza»,
   allarmi. Si passa con i sensi di Chiodo e il ritmo di ECO, non con l'overclock. Prepara a Valli.
+  Nel gioco: tre fasci che a occhio sembrano sempre accesi, sul ritmo «tre colpi, una pausa» (lo
+  stesso di chi batteva sul vetro accanto a Elia); Chiodo ringhia mentre bruciano, abbaia e passa
+  quando riposano. Nessun nemico nella stanza.
 - **Eco-0, il doppio di resina** (segreto). Nel Deposito degli Scarti, dietro una porta
   dell'Officina che si apre solo con tutte le 16 memorie di ECO (l'ultima è nella Sala
   Operatoria). La sagoma di Elia fatta di resina di scarto e frammenti di porcellana: non ha mosse
