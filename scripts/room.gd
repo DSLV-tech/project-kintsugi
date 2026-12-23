@@ -46,6 +46,7 @@ func build(room_id: String, room_info: Dictionary) -> void:
 	var gate: Array = info.get("gate", [])
 	if gate and not _gate_open(gate):
 		_shut(String(gate[0]), true)
+	_build_filter()
 	_spawn_entities()
 	_build_decor()
 	_build_air_distance()
@@ -364,6 +365,16 @@ func _build_cracked() -> void:
 			add_child(c)
 
 
+## "filter": the shafts of the Soglia (PurityFilter), until Elia has got past them.
+func _build_filter() -> void:
+	if not info.has("filter") or GameState.memories_read.has("soglia_end"):
+		return
+	var f := PurityFilter.new()
+	f.shafts = info["filter"]
+	f.floor_y = get_spawn("1").y
+	add_child(f)
+
+
 func _spawn_entities() -> void:
 	var valves: Array = (info.get("flood", {}) as Dictionary).get("valves", [])
 	var valve_n := 0
@@ -532,6 +543,10 @@ func _draw() -> void:
 				_draw_block(x, y)
 			elif c == "=":
 				_draw_catwalk(x, y)
+	for p: Array in info.get("props", []):  # painted scenery: [texture, x, y of its foot], px
+		var art := Art.tex(String(p[0]))
+		if art:
+			Art.draw_at_feet(self, art, Vector2(p[1], p[2]))
 	# Each joint and shade covers only its own tile, so drawing them after all
 	# the tiles gives the same picture.
 	for j in _joints:

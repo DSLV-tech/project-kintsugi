@@ -25,6 +25,10 @@ class_name RoomsData
 ## "map" is the room's top-left on the minimap, in screens (40x23 tiles).
 ## "gate": [door digit, beat id] keeps that door shut until the beat has played, or
 ## [door digit, n] until n memories are found.
+## "props": painted scenery on the blocks, [texture, x, y of its foot] each, px.
+## "dog": what draws Chiodo there: "at" x and "near" px (while Elia is within it),
+## "do" (bark, sniff, lie, sit), "look" -1/1, "scene" a beat he moves through.
+## "polish": [x0, x1] px of floor he will not step on. "filter": the Soglia's shafts, x px.
 
 const LAB := [
 	"########################################",
@@ -901,7 +905,7 @@ const SOGLIA := [
 	"#                                      #",
 	"#                                      #",
 	"#                                      #",
-	"#           D                          #",
+	"#                                      #",
 	"#                                      #",
 	"#                                      #",
 	"#                                      #",
@@ -913,7 +917,7 @@ const SOGLIA := [
 	"#                                      #",
 	"2      ====  ===        ===  ====      1",
 	"2                                      1",
-	"2      Z            H H           P    1",
+	"2                                 P    1",
 	"########################################",
 	"########################################",
 ]
@@ -1194,6 +1198,7 @@ const ROOMS := {
 		"name": "Sfioratore",
 		"map": [6.3, 0.0],
 		"layout": SFIORATORE,
+		"props": [["kennel", 544, 227]],  # Chiodo waits before it
 		"backdrop": "bg_sfioratore",
 		"fx": [
 			{"type": "lamp", "at": [0.137, 0.17], "color": Palette.GOLD_HOT, "radius": 80.0, "energy": 0.5},
@@ -1481,6 +1486,7 @@ const ROOMS := {
 		"name": "Corsia dei Letti",
 		"map": [-3.2, 0.0],
 		"layout": CORSIA,
+		"dog": {"at": 530, "near": 120, "do": "lie", "look": 1},  # beside the first bed
 		"memory": 12,
 		"doors": {"1": ["varco", "2"], "2": ["rianimazione", "1"]},
 		"tip": "",
@@ -1528,6 +1534,9 @@ const ROOMS := {
 		"name": "Settori di Servizio",
 		"map": [-5.2, 0.0],
 		"layout": SETTORI,
+		"dog": {"at": 540, "near": 110, "do": "bark", "look": 1},  # under an armoured porthole
+		"props": [["floor_polish", 368, 344]],
+		"polish": [336, 400],
 		"beat": "moretti_live",
 		"doors": {"1": ["rianimazione", "2"], "2": ["avamposto", "1"]},
 		"tip": "",
@@ -1543,6 +1552,7 @@ const ROOMS := {
 		"name": "Avamposto di Brando",
 		"map": [-6.2, 0.0],
 		"layout": AVAMPOSTO,
+		"dog": {"at": 268, "near": 110, "do": "sniff", "look": 1},  # Brando's charge taped to the wall
 		"terminal": "brando_note",
 		"doors": {"1": ["settori", "2"], "2": ["sala_moduli", "1"]},
 		"tip": "",
@@ -1574,6 +1584,7 @@ const ROOMS := {
 		"name": "Ascensore di Servizio",
 		"map": [-8.2, 0.0],
 		"layout": ASCENSORE,
+		"dog": {"at": 566, "near": 110, "do": "sit", "look": -1, "scene": "brando_meet"},  # between the two
 		"beat": "brando_meet",
 		"memory": 14,
 		"doors": {"1": ["sala_moduli", "2"], "2": ["collaudo", "1"]},
@@ -1623,6 +1634,8 @@ const ROOMS := {
 		"name": "La Soglia",
 		"map": [-11.2, 0.0],
 		"layout": SOGLIA,
+		"filter": [500, 320, 140],  # under the three painted panels, from door 1
+		"beat": "soglia_enter",
 		"white_ward": true,  # the gold leaves the HUD; FIRMWARE in WHITE_WARD mode
 		"doors": {"1": ["atrio_bianco", "2"], "2": ["sala_operatoria", "1"]},
 		"tip": "",
@@ -1909,6 +1922,18 @@ const DIALOGUES := {
 		["FIRMWARE", "Comando rifiutato."],
 		["ECO", "Perché?"],
 		["FIRMWARE", "L'ospite è composto anche dalle fratture. Rimuoverle non è preservarlo."],
+	],
+	"soglia_enter": [
+		["SISTEMA", "SOGLIA DEL REPARTO BIANCO — CONTROLLO DI PUREZZA IN CORSO"],
+		["FIRMWARE", "Tre fasci di lettura. Ai sensori ottici dell'ospite sembrano sempre accesi. Abbagliamento totale."],
+		["FIRMWARE", "L'overclock non serve: con l'Overdrive attivo i fasci non riposano mai."],
+		["ECO", "Tre colpi, una pausa. Come chi batteva sul vetro accanto al mio."],
+		["ECO", "Non guardare la luce. Guarda lui. Se ringhia, fermo. Se abbaia, passa."],
+	],
+	"soglia_end": [
+		["SISTEMA", "LETTURA INTERROTTA. NESSUN CAMPIONE VALIDO."],
+		["FIRMWARE", "Filtro superato senza overclock. Contributo determinante: unità canina."],
+		["ECO", "Ha contato lui, per tutti e due."],
 	],
 	"final_choice": [
 		["VALLI", "Ultima offerta. Il ripristino è pronto. Esci intero. Esci senza ricordare l'acqua."],
