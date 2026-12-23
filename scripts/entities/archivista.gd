@@ -65,7 +65,7 @@ var _relays: Array = []
 
 
 func _init() -> void:
-	HP = 20
+	HP = 24
 	TITLE = "Archivista del Consenso"
 	half_h = HALF_H
 	intro_beat = "archivista_intro"

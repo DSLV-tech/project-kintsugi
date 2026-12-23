@@ -3,23 +3,40 @@ extends Enemy
 ## The Kintsugi gorilla ('G'), boss of the Recinto: a primate prototype repaired
 ## with gold like Elia, who never leaves its enclosure. Blows glance off its
 ## seams; it opens only when a drop of the pistola a resina glues its fists to the
-## floor right after a ground pound (RECOVER). Then blows land, for GLUE_TIME.
-## Attacks: a ground pound when Elia is close, sending a shockwave along the floor
-## both ways (jump it); a leap at Elia when he is far, landing with the same wave.
+## floor. Every attack ends with them there (RECOVER). Then blows land, for GLUE.
+## Attacks, each with its warning:
+## - Elia close, a ground pound (RAISE): the fists hurt where they fall, and a
+##   shockwave runs along the floor both ways: jump it;
+## - Elia far, in turn, a leap at where he stands (it rocks back first, CROUCH), landing
+##   with the same pound, and a charge past him (it roars first, ROUSE): dash through it
+##   or get on a catwalk. Run into a wall, it is stunned: a longer RECOVER;
+## - Elia on a catwalk, always the leap.
+## Its body hurts only in the leap and the charge; on its feet it stops short of him.
+## The resin gone, it pounds at whoever stayed there.
 ## At half health it beats its chest (the gold seams flare), then everything is
-## quicker and the resin holds half as long. Beaten, it does not die: it sits,
+## quicker, each attack comes twice before it opens (it always goes back, like Elia)
+## and the resin holds half as long. Beaten, it does not die: it sits,
 ## gorilla_end plays, and it walks out of the open gate. It stays gone.
 ## Origin at the centre of the body: feet at +HALF_H.
 
-enum State { WALK, RAISE, RECOVER, LEAP, ROAR, BEATEN }
+enum State { WALK, RAISE, RECOVER, LEAP, ROAR, BEATEN, CROUCH, ROUSE, CHARGE }
 
 const HALF_H := 28.0
 const HP := 16
 const GRAVITY := 900.0
 const WALK := 34.0
 const POUND_AT := 72.0  ## pounds when Elia is this close (dx), else leaps
+const KEEP := 44.0  ## it comes no closer on foot, px
+const CROUCH := 0.45  ## rocking back before a leap, s
+const ROUSE := 0.6  ## roaring before a charge, s
+const LOCK := 0.15  ## it no longer turns in the last of the roar, s
+const CHARGE_SPEED := 230.0
+const CHARGE_PAST := 70.0  ## how far past where Elia was it charges, px
+const CHARGE_TALL := 40.0  ## its low run passes under a catwalk, px
+const STUN := 1.9  ## RECOVER after charging into a wall, s
+const FISTS := 26.0  ## how far from where the fists fall they hurt, px
 const RAISE := 0.65  ## fists up: the tell before a pound, s
-const RECOVER := 1.3  ## fists on the floor after a pound: the drop's window, s
+const RECOVER := 1.3  ## fists on the floor after an attack: the drop's window, s
 const GLUE := 3.0  ## how long the resin holds it, s; half in the second phase
 const COOLDOWN := 1.4
 const LEAP_UP := -330.0
@@ -34,6 +51,10 @@ var _t := 0.0
 var _seam_t := 0.0  ## the pose of the gold seams taking a blow, s left
 var _state_t := 0.0
 var _cool := 1.0
+var _turn := 0  ## attacks on a far Elia: odd ones leap, even ones charge
+var _again := false  ## angry: this attack comes once more before it opens
+var _charge_to := 0.0  ## where the charge ends, world x
+var _charge_hit := false
 var _angry := false
 var _noticed := false
 var _leaving := 0.0
@@ -42,6 +63,8 @@ var _leaving := 0.0
 func _init() -> void:
 	contact_size = Vector2(40, HALF_H * 2.0)
 	aim_box = Rect2(-24, -34, 48, 62)
+	impact = "ram"
+	impact_color = Palette.GOLD_HOT
 
 
 func _setup() -> void:
@@ -70,6 +93,10 @@ func _physics_process(delta: float) -> void:
 	if _glue_t > 0.0:
 		_glue_t -= dt
 		velocity = Vector2.ZERO
+		if _glue_t <= 0.0:  # it tears its fists free
+			_again = false
+			_enter(State.WALK, 0.0)
+			_cool = 0.0
 		return
 	var quick := 0.65 if _angry else 1.0
 	_state_t -= dt
@@ -81,30 +108,42 @@ func _physics_process(delta: float) -> void:
 				var dx := player.global_position.x - global_position.x
 				dir = signf(dx) if absf(dx) > 4.0 else dir
 				if _cool <= 0.0 and is_on_floor():
-					if absf(dx) < POUND_AT:
-						_enter(State.RAISE, RAISE * quick)
-					else:
-						_leap(player)
-				else:
+					_again = _angry
+					_attack(player, quick)
+				elif absf(dx) > KEEP:
 					speed = WALK * (1.4 if _angry else 1.0)
 		State.RAISE:
 			if _state_t <= 0.0:
 				_pound()
-				_enter(State.RECOVER, RECOVER * quick)
-		State.RECOVER, State.ROAR:
-			if _state_t <= 0.0:
-				_enter(State.WALK, 0.0)
-				_cool = COOLDOWN * quick
+				_open(player, quick)
+		State.CROUCH:
+			speed = -WALK * 0.7
+			if _state_t <= 0.0 and player:
+				_leap(player)
 		State.LEAP:
 			if is_on_floor() and velocity.y >= 0.0 and _state_t <= 0.0:
 				_pound()
+				_open(player, quick)
+		State.ROUSE:
+			if player and _state_t > LOCK:
+				_face(player)
+			if _state_t <= 0.0 and player:
+				_charge_hit = false
+				_charge_to = player.global_position.x + dir * CHARGE_PAST
+				_enter(State.CHARGE, 1.6)
+				Sfx.play("dash")
+		State.CHARGE:
+			speed = CHARGE_SPEED
+			_charge(player, quick)
+		State.RECOVER, State.ROAR:
+			if _state_t <= 0.0:
 				_enter(State.WALK, 0.0)
 				_cool = COOLDOWN * quick
 	if state != State.LEAP:
 		velocity.x = dir * speed
 	velocity.y = minf(velocity.y + GRAVITY * dt, 400.0)
 	_slide_world(ts)
-	if state != State.ROAR:
+	if state == State.LEAP:
 		_touch_player()
 
 
@@ -113,7 +152,56 @@ func _enter(s: State, time: float) -> void:
 	_state_t = time
 
 
+func _face(player: Player) -> void:
+	var dx := player.global_position.x - global_position.x
+	dir = signf(dx) if absf(dx) > 4.0 else dir
+
+
+## The warning of what answers where Elia stands now.
+func _attack(player: Player, quick: float) -> void:
+	_face(player)
+	var gap := absf(player.global_position.x - global_position.x)
+	var above := player.is_on_floor() and player.global_position.y < global_position.y + HALF_H - CHARGE_TALL
+	if gap < POUND_AT and not above:
+		_enter(State.RAISE, RAISE * quick)
+		return
+	_turn += 1
+	if above or _turn % 2 == 1:
+		_enter(State.CROUCH, CROUCH * quick)
+		Sfx.play("creak")
+	else:
+		_enter(State.ROUSE, ROUSE * quick)
+		Sfx.play("roar")
+
+
+## After an attack: once more if it is angry, then its fists stay on the floor.
+func _open(player: Player, quick: float, time := RECOVER) -> void:
+	if _again and player and not player.dead:
+		_again = false
+		_attack(player, quick * 0.8)
+	else:
+		_enter(State.RECOVER, time * quick)
+
+
+## One step of the charge: it hurts once, and ends past Elia or against a wall.
+func _charge(player: Player, quick: float) -> void:
+	if fmod(_t, 0.12) < 0.02:
+		Fx.burst(get_parent(), global_position + Vector2(-dir * 16.0, HALF_H - 2.0), Palette.CONCRETE_TOP, 4, 50.0)
+	if player and not _charge_hit and player.global_position.y > global_position.y + HALF_H - CHARGE_TALL \
+			and absf(player.global_position.x - global_position.x) < contact_size.x * 0.5 + 6.0:
+		_charge_hit = _strike(player, impact, impact_color)
+	if is_on_wall() and get_wall_normal().x * dir < 0.0:
+		Sfx.play("pound", 0.06)
+		GameState.shake(0.8)
+		Fx.burst(get_parent(), global_position + Vector2(dir * 20.0, -6), Palette.CONCRETE_TOP, 16, 110.0)
+		_again = false
+		_enter(State.RECOVER, STUN)
+	elif (global_position.x - _charge_to) * dir >= 0.0 or _state_t <= 0.0:
+		_open(player, quick)
+
+
 func _leap(player: Player) -> void:
+	_face(player)
 	var flight := 2.0 * -LEAP_UP / GRAVITY
 	velocity = Vector2(clampf((player.global_position.x - global_position.x) / flight, -LEAP_MAX, LEAP_MAX), LEAP_UP)
 	_enter(State.LEAP, 0.1)
@@ -132,6 +220,9 @@ func _pound() -> void:
 	else:
 		Ring.spawn(get_parent(), feet + Vector2(dir * 18.0, 0), Palette.CONCRETE_TOP, 44.0, 0.28, false)
 	GameState.hitstop(0.05)
+	var player := get_tree().get_first_node_in_group("player") as Player
+	if player and absf(player.global_position.x - feet.x - dir * 18.0) < FISTS and player.global_position.y > feet.y - 20.0:
+		player.hurt(1, global_position)
 	for side in [-1.0, 1.0]:
 		var w := Shockwave.new()
 		w.position = get_parent().to_local(feet + Vector2(side * 20.0, 0))
@@ -236,13 +327,20 @@ func _draw() -> void:
 	var b := Art.tex("gorilla_b")
 	var sheet := art
 	var f := 0
-	var beat := int(_t * 4.0) % 4
+	var beat := int(_t * (12.0 if state == State.CHARGE else 4.0)) % 4
 	if state == State.BEATEN:
 		if b:
 			sheet = b
 			f = 5
 	elif _glue_t > 0.0:
 		f = 5
+	elif state == State.ROUSE:
+		sheet = b if b else art
+		f = 2
+	elif state == State.CHARGE:  # the walk, twice as fast
+		f = 1 if beat % 2 == 0 else 0
+		if b and beat == 2:
+			sheet = b
 	elif state == State.ROAR:
 		f = 2  # chest beat and roar in turn
 		if b and int(_t * 3.0) % 2 == 1:

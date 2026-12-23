@@ -8,6 +8,7 @@ extends Node2D
 const PARALLAX := 0.6  # 0 = fixed to the screen, 1 = moves with the world
 const DIM := Color(0.82, 0.85, 0.84)  # pushes the plate behind gameplay
 const FOG_SHADER := preload("res://shaders/fog.gdshader")
+const CAUSTICS_SHADER := preload("res://shaders/caustics.gdshader")
 
 var texture: Texture2D
 var plate_size := Vector2.ZERO
@@ -92,6 +93,17 @@ func _add_effect(e: Dictionary) -> void:
 			_add_arc(e)
 		"fog":
 			_add_fog(e)
+		"anim", "leds":
+			var node: Node2D = PlateAnim.new().setup(e) if e["type"] == "anim" else PlateLeds.new().setup(e)
+			node.position = _uv(e["at"]).round()
+			node.scale = Vector2.ONE * (plate_size.x / texture.get_width())  # the node draws in plate texels
+			if e["type"] == "anim" and not e.get("lit", false):
+				node.modulate = DIM
+			add_child(node)
+		"steam":
+			_add_particles(e, "steam")
+		"caustics":  # rippling light thrown on the wall by water nearby
+			_add_shader_rect(e, CAUSTICS_SHADER, Color(0.45, 0.8, 0.85), 0.25)
 		"flames":  # rect [x, y, w, h] over a painted hearth, bottom edge on the coals
 			var r: Array = e["rect"]
 			var a := _uv([r[0], r[1]])
@@ -183,6 +195,21 @@ func _add_particles(e: Dictionary, kind: String) -> void:
 			p.scale_amount_max = 1.0
 			p.color = Palette.GOLD_HOT
 			p.explosiveness = 0.2
+		"steam":  # a leaking joint: "dir" is where it blows, [x, y]
+			var d: Array = e.get("dir", [0, -1])
+			p.position = _uv(e["at"])
+			p.amount = 16
+			p.lifetime = 1.8
+			p.gravity = Vector2(0, -10)
+			p.direction = Vector2(d[0], d[1])
+			p.spread = 14.0
+			p.initial_velocity_min = 8.0
+			p.initial_velocity_max = 20.0
+			p.damping_min = 6.0
+			p.damping_max = 10.0
+			p.scale_amount_min = 1.0
+			p.scale_amount_max = 3.0
+			p.color = e.get("color", Color(0.7, 0.8, 0.8, 0.16))
 		"bubbles", "dust":
 			var r: Array = e["rect"]
 			var a := _uv([r[0], r[1]])
@@ -266,6 +293,10 @@ func _animate_arc(a: Array, delta: float) -> void:
 
 
 func _add_fog(e: Dictionary) -> void:
+	_add_shader_rect(e, FOG_SHADER, Color(0.55, 0.7, 0.68), 0.3)
+
+
+func _add_shader_rect(e: Dictionary, shader: Shader, tint: Color, density: float) -> void:
 	var r: Array = e["rect"]
 	var a := _uv([r[0], r[1]])
 	var b := _uv([float(r[0]) + float(r[2]), float(r[1]) + float(r[3])])
@@ -274,9 +305,9 @@ func _add_fog(e: Dictionary) -> void:
 	rect.size = b - a
 	rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var mat := ShaderMaterial.new()
-	mat.shader = FOG_SHADER
-	mat.set_shader_parameter("tint", e.get("color", Color(0.55, 0.7, 0.68)))
-	mat.set_shader_parameter("density", e.get("density", 0.3))
+	mat.shader = shader
+	mat.set_shader_parameter("tint", e.get("color", tint))
+	mat.set_shader_parameter("density", e.get("density", density))
 	mat.set_shader_parameter("size", (b - a).round())
 	rect.material = mat
 	add_child(rect)

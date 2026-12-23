@@ -559,6 +559,7 @@ func _draw() -> void:
 				_draw_block(x, y)
 			elif c == "=":
 				_draw_catwalk(x, y)
+	_draw_decals()
 	for p: Array in info.get("props", []):  # painted scenery: [texture, x, y of its foot], px
 		var art := Art.tex(String(p[0]))
 		if art:
@@ -613,7 +614,7 @@ func _draw_block(x: int, y: int) -> void:
 	if tile_at(Vector2i(x - 1, y)) != "#":
 		mask |= 8
 	var tint := _tile_tint(x, y, mask)
-	var terrain := Art.tex("terrain")
+	var terrain := _terrain_tex()
 	if terrain:
 		_draw_terrain(terrain, x, y, mask, Color.WHITE)
 		_draw_inner_corners(terrain, x, y)
@@ -635,6 +636,103 @@ const TERRAIN_LEFT := 2      # first column of the left pillar
 const TERRAIN_RIGHT := 257   # first column of the right pillar band
 const TERRAIN_BRICKS := Rect2i(63, 27, 125, 32)  # one repeat of the bricks (measured)
 const TERRAIN_PHASE := Vector2i(0, 8)  # lines the courses up under the lip
+const TERRAIN_HEIGHT := 127  # one chunk; a wing's sheet stacks several, all with these measures
+
+## Each wing's own masonry, written by tools/wings/<slug>.py. All optional:
+##   terrain_<slug>  chunks like "terrain" stacked downwards; every repeat of the bricks picks one
+##   face_<slug>     strip of FACE cells set into the blocks (2x2 tiles, all solid)
+##   hang_<slug>     strip of HANG cells hanging from ceilings and undersides
+##   tuft_<slug>     strip of TUFT cells standing on the floor's edge
+const WINGS := {
+	"Ala di Risveglio": "risveglio",
+	"Serbatoi della Piena": "serbatoi",
+	"Serra dei Tessuti": "serra",
+	"Centralino": "centralino",
+	"Ala di Rianimazione": "rianimazione",
+	"Settori di Servizio": "settori",
+	"Reparto Bianco": "bianco",
+	"Direzione": "settori",
+}
+const FACE := Vector2i(64, 64)  # texels
+const HANG := Vector2i(32, 48)
+const TUFT := Vector2i(32, 16)
+
+
+func _wing_tex(kind: String) -> Texture2D:
+	return Art.tex("%s_%s" % [kind, WINGS.get(RoomsData.area_of(info), "")])
+
+
+func _terrain_tex() -> Texture2D:
+	var own := _wing_tex("terrain")
+	return own if own else Art.tex("terrain")
+
+
+## First row of the chunk used at world texel (gx, gy): one choice for each repeat of
+## the bricks, the plain first chunk most often. The chunks agree along the repeat's edges.
+func _chunk_row(tex: Texture2D, gx: int, gy: int) -> int:
+	var n := tex.get_height() / TERRAIN_HEIGHT
+	if n < 2:
+		return 0
+	var cx := floori(float(gx + TERRAIN_PHASE.x) / TERRAIN_BRICKS.size.x)
+	var cy := floori(float(gy + TERRAIN_PHASE.y) / TERRAIN_BRICKS.size.y)
+	var chunk := _chunk_pick(cx, cy, n)
+	# The same detail twice in a row reads as a pattern: the second one is plain.
+	return 0 if chunk == _chunk_pick(cx - 1, cy, n) or chunk == _chunk_pick(cx, cy - 1, n) else chunk * TERRAIN_HEIGHT
+
+
+## hash() alone runs in step along a row; the generator scrambles it.
+func _chunk_pick(cx: int, cy: int, n: int) -> int:
+	var r := rand_from_seed(hash(Vector3i(cx, cy, hash(id))))[0]
+	return 0 if r % 5 < 2 else 1 + (r / 5) % (n - 1)
+
+
+func _solid(x: int, y: int) -> bool:
+	return tile_at(Vector2i(x, y)) == "#"
+
+
+## Seeded by the room, so a room always looks the same. Never on doors, catwalks or
+## objects: hangers and tufts only take empty tiles.
+func _draw_decals() -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash(id)
+	_last_decal.clear()
+	var face := _wing_tex("face")
+	if face:
+		var used := {}
+		for y in height - 1:
+			for x in width - 1:
+				if rng.randf() > 0.16 or used.has(Vector2i(x, y)) or used.has(Vector2i(x + 1, y)) \
+						or used.has(Vector2i(x, y + 1)) or used.has(Vector2i(x + 1, y + 1)):
+					continue
+				if not (_solid(x, y) and _solid(x + 1, y) and _solid(x, y + 1) and _solid(x + 1, y + 1)):
+					continue
+				if _air_at(x + 1, y + 1) > SHADE_FROM + SHADE_SPAN * 0.7:
+					continue  # lost in the dark
+				for cy in range(y - 1, y + 3):  # and a tile of plain wall around it
+					for cx in range(x - 1, x + 3):
+						used[Vector2i(cx, cy)] = true
+				_draw_decal(face, FACE, rng, Vector2(x, y) * TILE)
+	var hang := _wing_tex("hang")
+	var tuft := _wing_tex("tuft")
+	for y in range(1, height):
+		for x in width:
+			if hang and _solid(x, y - 1) and rng.randf() < 0.2 \
+					and range(4).all(func(i: int) -> bool: return tile_at(Vector2i(x, y + i)) == " "):
+				_draw_decal(hang, HANG, rng, Vector2(x, y) * TILE)
+			if tuft and _solid(x, y) and tile_at(Vector2i(x, y - 1)) == " " and rng.randf() < 0.22:
+				_draw_decal(tuft, TUFT, rng, Vector2(x, y) * TILE - Vector2(0, TUFT.y / Art.SCALE))
+
+
+var _last_decal := {}
+
+
+func _draw_decal(tex: Texture2D, cell: Vector2i, rng: RandomNumberGenerator, at: Vector2) -> void:
+	var n := tex.get_width() / cell.x
+	var i := rng.randi() % n
+	if i == _last_decal.get(tex, -1):  # never the same one twice in a row
+		i = (i + 1) % n
+	_last_decal[tex] = i
+	draw_texture_rect_region(tex, Rect2(at, Vector2(cell) / Art.SCALE), Rect2(Vector2(i * cell.x, 0), cell))
 
 
 ## Deep inside the ground the bricks sink into shadow: a smooth fade by the true
@@ -706,7 +804,7 @@ func _draw_terrain(tex: Texture2D, x: int, y: int, mask: int, tint: Color) -> vo
 		for c in cols:
 			draw_texture_rect_region(tex,
 				Rect2(origin + Vector2(c[0], r[0]) / Art.SCALE, Vector2(c[2], r[2]) / Art.SCALE),
-				Rect2(c[1], r[1], c[2], r[2]), tint)
+				Rect2(c[1], r[1] + _chunk_row(tex, x * half * 2 + c[0], y * half * 2 + r[0]), c[2], r[2]), tint)
 
 
 ## Inside corners, where a floor meets a wall going up (or a ceiling one going
@@ -737,14 +835,15 @@ func _draw_mitre(tex: Texture2D, x: int, y: int, q: Vector2i) -> void:
 		var p0 := 0 if q.x > 0 else k
 		var p1 := half - k if q.x > 0 else half
 		var brick_row := TERRAIN_BRICKS.position.y + posmod(g.y + r + TERRAIN_PHASE.y, TERRAIN_BRICKS.size.y)
-		_blit_row(tex, g + Vector2i(p0, r), Vector2i(pillar_col + p0, brick_row), p1 - p0)
+		_blit_row(tex, g + Vector2i(p0, r), Vector2i(pillar_col + p0, brick_row + _chunk_row(tex, g.x, g.y + r)), p1 - p0)
 		var l0 := p1 if q.x > 0 else 0
 		var l1 := half if q.x > 0 else p0
 		var c := l0
 		while c < l1:  # the lip wraps through the brick repeat, like _terrain_spans
 			var src := posmod(g.x + c + TERRAIN_PHASE.x, TERRAIN_BRICKS.size.x)
 			var n := mini(l1 - c, TERRAIN_BRICKS.size.x - src)
-			_blit_row(tex, g + Vector2i(c, r), Vector2i(TERRAIN_BRICKS.position.x + src, lip_row + r), n)
+			_blit_row(tex, g + Vector2i(c, r),
+				Vector2i(TERRAIN_BRICKS.position.x + src, lip_row + r + _chunk_row(tex, g.x + c, g.y)), n)
 			c += n
 		# The joint: one dark texel per row on the lip's side of the cut, like the
 		# joints between the lip's slabs.
