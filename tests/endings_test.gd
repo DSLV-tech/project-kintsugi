@@ -2,7 +2,7 @@ extends Node
 ## The final choice and the endings, from Valli already beaten (sala_operatoria):
 ## she kneels there with no boss bar; [E] plays final_choice, then the two answers;
 ## each answer leads to the right ending (memories, gold welds), its lines, its card
-## and its name; the save made before the choice brings her back kneeling.
+## and its name, then the credits; the save made before the choice brings her back kneeling.
 ## With "--capture" (after --) and a window it saves frames to user://endings.
 ## Run: godot --headless --audio-driver Dummy --path . res://tests/endings_test.tscn
 
@@ -123,6 +123,11 @@ func _play(label: String, memories: int, repaired: bool, down: int, want: String
 		ending.finished.disconnect(c["callable"])
 	var over := [false]
 	ending.finished.connect(func() -> void: over[0] = true)
+	await _tap("interact")
+	_check(not over[0] and ending.get_child(-1) is Credits, "a key goes on to the credits")
+	await get_tree().create_timer(3.0 if _capture else 0.1).timeout
+	await _shot(want + "_5_credits")
+	await get_tree().process_frame  # a key pressed right after a timer is read by nobody
 	await _tap("interact")
 	_check(over[0], "a key ends the game")
 	GameState.reset_run()

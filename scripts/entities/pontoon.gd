@@ -50,6 +50,7 @@ func _ready() -> void:
 	if sound:
 		_creak = AudioStreamPlayer2D.new()
 		_creak.stream = sound
+		_creak.bus = &"Effetti"
 		_creak.volume_db = CREAK_DB
 		_creak.max_distance = CREAK_REACH
 		_creak.position = Vector2(width * 0.5, 0.0)

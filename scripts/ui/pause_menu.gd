@@ -157,7 +157,6 @@ func _on_chosen(id: String, dir: int) -> void:
 
 
 func _leave_options() -> void:
-	GameState.save_options()
 	_show_main(3)
 
 

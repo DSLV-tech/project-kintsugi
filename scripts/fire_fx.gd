@@ -39,6 +39,7 @@ func setup(size: Vector2, cell: float) -> FireFx:
 	if sound:
 		var crackle := AudioStreamPlayer2D.new()
 		crackle.stream = sound
+		crackle.bus = &"Effetti"
 		crackle.volume_db = CRACKLE_DB
 		crackle.max_distance = CRACKLE_REACH
 		crackle.position = Vector2(size.x * 0.5, -size.y * 0.3)

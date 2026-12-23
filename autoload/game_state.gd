@@ -31,7 +31,9 @@ const PASSIVE_CAP := 30.0
 const REPAIR_COST := 10
 const OVERDRIVE_TIME_SCALE := 0.4
 const MEMORY_TOTAL := 16
-const OPTIONS_PATH := "user://options.cfg"
+## The volume options, each on its own bus (default_bus_layout.tres).
+const VOLUMES := {"volume": &"Master", "music_volume": &"Musica", "effects_volume": &"Effetti"}
+const VOLUME_STEP := 0.2  ## in fifths, so no volume ever shows a 7
 
 var max_integrity := 5
 var integrity := 5
@@ -54,8 +56,12 @@ var input_lock_until := 0
 ## Set by main once the player picks Riattiva or Continua in the real game.
 var autosave := false
 var save_path := "user://save.json"
+var options_path := "user://options.cfg"  ## apart from the save: a new game keeps them
 var volume := 0.8
+var music_volume := 1.0
+var effects_volume := 1.0
 var fullscreen := false
+var screen_shake := true
 var firmware_mode := FirmwareMode.ENFORCED:
 	set(value):
 		if firmware_mode != value:
@@ -73,7 +79,7 @@ var _hitstop_active := false
 
 func _ready() -> void:
 	_setup_input()
-	_load_options()
+	load_options()
 
 
 func _process(delta: float) -> void:
@@ -209,7 +215,8 @@ func story_beat(id: String) -> void:
 
 
 func shake(amount: float) -> void:
-	shake_requested.emit(amount)
+	if screen_shake:
+		shake_requested.emit(amount)
 
 
 func lock_input(seconds: float) -> void:
@@ -316,24 +323,30 @@ func _set_of(items: Variant) -> Dictionary:
 
 # --- Options ----------------------------------------------------------------------
 
-func _load_options() -> void:
+func load_options() -> void:
 	var cfg := ConfigFile.new()
-	if cfg.load(OPTIONS_PATH) == OK:
-		volume = clampf(float(cfg.get_value("audio", "volume", volume)), 0.0, 1.0)
+	if cfg.load(options_path) == OK:
+		for id: String in VOLUMES:
+			set(id, clampf(snappedf(float(cfg.get_value("audio", id, get(id))), VOLUME_STEP), 0.0, 1.0))
 		fullscreen = bool(cfg.get_value("display", "fullscreen", fullscreen))
-	apply_volume()
+		screen_shake = bool(cfg.get_value("display", "shake", screen_shake))
+	apply_volumes()
 
 
 func save_options() -> void:
 	var cfg := ConfigFile.new()
-	cfg.set_value("audio", "volume", volume)
+	for id: String in VOLUMES:
+		cfg.set_value("audio", id, get(id))
 	cfg.set_value("display", "fullscreen", fullscreen)
-	cfg.save(OPTIONS_PATH)
+	cfg.set_value("display", "shake", screen_shake)
+	cfg.save(options_path)
 
 
-func apply_volume() -> void:
-	AudioServer.set_bus_volume_db(0, linear_to_db(volume))
-	AudioServer.set_bus_mute(0, volume <= 0.0)
+func apply_volumes() -> void:
+	for id: String in VOLUMES:
+		var bus := AudioServer.get_bus_index(VOLUMES[id])
+		AudioServer.set_bus_volume_db(bus, linear_to_db(get(id)))
+		AudioServer.set_bus_mute(bus, get(id) <= 0.0)
 
 
 ## Only the real game applies it: tests and captures keep their own window.
@@ -357,6 +370,7 @@ func _setup_input() -> void:
 	_bind("repair", [KEY_R], [JOY_BUTTON_LEFT_SHOULDER])
 	_bind("help", [KEY_F1, KEY_TAB], [JOY_BUTTON_BACK])
 	_bind("pause", [KEY_ESCAPE, KEY_P], [JOY_BUTTON_START])
+	_bind("ui_cancel", [], [JOY_BUTTON_B])  # Godot gives it only Esc
 
 
 func _bind(action: String, keys: Array, buttons: Array, axis: int = -1, axis_value: float = 0.0) -> void:
@@ -368,10 +382,12 @@ func _bind(action: String, keys: Array, buttons: Array, axis: int = -1, axis_val
 		InputMap.action_add_event(action, ev)
 	for b in buttons:
 		var jb := InputEventJoypadButton.new()
+		jb.device = -1  # any gamepad, not only the first
 		jb.button_index = b
 		InputMap.action_add_event(action, jb)
 	if axis >= 0:
 		var jm := InputEventJoypadMotion.new()
+		jm.device = -1
 		jm.axis = axis
 		jm.axis_value = axis_value
 		InputMap.action_add_event(action, jm)
