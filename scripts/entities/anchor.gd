@@ -1,11 +1,14 @@
 class_name Anchor
 extends Node2D
 ## A metal ring the Filo d'oro can catch ('o' in the layouts). It hangs from the
-## ceiling on a rod when there is one close above. Placeholder art drawn here,
-## on the texel grid, until the Gemini sprite exists.
+## ceiling on a rod when there is one close above. Painted: "ring" (dull brass),
+## "ring_aim" (the wire would catch it), "ring_held", and "ring_rod".
 
 const RING := 4.0  ## radius in world px
-const BRASS := Color("9a7434")
+## "ring_rod", texel rows: the ceiling plate with the top of the rod, then the band
+## at its foot repeated down to the ring.
+const ROD_HEAD := 16
+const ROD_BAND := 9
 
 ## px from the ring's centre up to the ceiling it hangs from; 0 = no rod.
 var reach := 0.0
@@ -27,14 +30,20 @@ func _process(delta: float) -> void:
 
 func _draw() -> void:
 	if reach > RING:
-		# Rod and ceiling plate, in the pipes' colours.
-		draw_rect(Rect2(-1, -reach, 2, reach - RING), Palette.PIPE)
-		draw_rect(Rect2(-1, -reach, 1, reach - RING), Palette.PIPE_HI)
-		draw_rect(Rect2(-3, -reach, 6, 2), Palette.PIPE_HI)
-	var ring := Palette.GOLD_HOT if held else (Palette.GOLD if targeted else BRASS)
-	Art.texel_circle(self, Vector2(0, 0.5), RING, Color(0.05, 0.06, 0.06))  # shadow
-	Art.texel_circle(self, Vector2.ZERO, RING, ring)
-	Art.texel_circle(self, Vector2.ZERO, RING - 0.5, ring.darkened(0.35))
+		var rod := Art.tex("ring_rod")
+		var left := int((reach - RING) * Art.SCALE)
+		var y := -reach
+		var src := 0
+		while left > 0:
+			var rows := mini(ROD_HEAD if src == 0 else ROD_BAND, left)
+			draw_texture_rect_region(rod, Rect2(-3, y, rod.get_width() / Art.SCALE, rows / Art.SCALE),
+				Rect2(0, src, rod.get_width(), rows))
+			y += rows / Art.SCALE
+			left -= rows
+			src = ROD_HEAD - ROD_BAND
+	var ring := Art.tex("ring_held" if held else ("ring_aim" if targeted else "ring"))
+	var size := Vector2(ring.get_size()) / Art.SCALE
+	draw_texture_rect(ring, Rect2(-size * 0.5, size), false)
 	if targeted and not held:
 		draw_aim(self, Vector2(RING + 3.0, RING + 3.0), _t)
 

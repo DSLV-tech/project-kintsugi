@@ -5,30 +5,8 @@ extends CharacterBody2D
 ## water does to it (_shorted: it breaks down and the wreck stays).
 ## Movement is scaled by GameState.world_time_scale() (Neural Overdrive).
 
-## Riveted breastplate (18x16 texels), placeholder art on the texel grid (one char per texel):
-## k outline, w highlight, l light, m steel, s shade, u rust.
-const PLATE := [
-	"..kkkkk....kkkkk..",
-	".kwllllk..kllllsk.",
-	"kwlmmmmmkkmmmmmmsk",
-	"klmwmmmmwlmmmmwmsk",
-	"klmmmmmmllmmmmmmsk",
-	"klmmmmmmllmmmmumsk",
-	"klmmmmmmllmmmuumsk",
-	".klmmmmmllmmmmmsk.",
-	".klmmmmmllmmmmmsk.",
-	".klmmumullmmmmmsk.",
-	"..klmuumllmmmmsk..",
-	"..klmmmmllmmmmsk..",
-	"...klmmmllmmmsk...",
-	"...klwmmllmmwsk...",
-	"....klssllsssk....",
-	".....kkkkkkkk.....",
-]
-const PLATE_COLORS := {
-	"k": Color("141717"), "w": Color("a9b2ad"), "l": Color("7b8682"),
-	"m": Color("525c5a"), "s": Color("343c3b"), "u": Color("6b3b22"),
-}
+## The armour plate's colour, for the sparks of a blow that glances off it.
+const PLATE_SPARK := Color("a9b2ad")
 
 var hp := 3
 var drop := 3
@@ -37,7 +15,7 @@ var contact: Area2D
 var _flash := 0.0
 var _kb := 0.0
 var _dead := false
-## Wears PLATE: every blow glances off until the Filo d'oro tears it away.
+## Wears the armour plate: every blow glances off until the Filo d'oro tears it away.
 var armored := false
 ## Set by the player: the wire would catch this enemy now.
 var targeted := false
@@ -108,7 +86,7 @@ func hit(dmg: int, from: Vector2) -> void:
 	if armored:
 		_kb = signf(global_position.x - from.x) * 60.0
 		Sfx.play("clank")
-		Fx.burst(get_parent(), global_position + Vector2(0, -8), PLATE_COLORS["w"], 5, 60.0)
+		Fx.burst(get_parent(), global_position + Vector2(0, -8), PLATE_SPARK, 5, 60.0)
 		return
 	hp -= dmg
 	_flash = 0.12
@@ -194,13 +172,11 @@ func _draw_glue() -> void:
 		_aim.draw_circle(at + Vector2(-1, -1), 1.2, Palette.GOLD_HOT)
 
 
-## PLATE with its top-left texel at `at` (px), one texel = 1 / Art.SCALE px.
+## The painted armour plate ("plate"), centred at `at` (px).
 static func draw_plate(ci: CanvasItem, at: Vector2) -> void:
-	for y in PLATE.size():
-		var row: String = PLATE[y]
-		for x in row.length():
-			if PLATE_COLORS.has(row[x]):
-				ci.draw_rect(Rect2(at + Vector2(x, y) / Art.SCALE, Vector2.ONE / Art.SCALE), PLATE_COLORS[row[x]])
+	var art := Art.tex("plate")
+	var size := Vector2(art.get_size()) / Art.SCALE
+	ci.draw_texture_rect(art, Rect2(at - size * 0.5, size), false)
 
 
 ## The torn plate: thrown towards the wire, it falls to the floor and blinks out.
@@ -208,7 +184,7 @@ class Plate extends Node2D:
 	var vel := Vector2.ZERO
 	var life := 1.4
 
-	func _process(delta: float) -> void:
+	func _physics_process(delta: float) -> void:
 		life -= delta
 		if life <= 0.0:
 			queue_free()
@@ -219,12 +195,15 @@ class Plate extends Node2D:
 			position += vel * delta
 			if vel.y > 0.0 and room and room.is_ground_at(position + Vector2(0, 4)):
 				vel = Vector2.ZERO
+				# Its lower edge on the floor's dark lip, wherever in the tile the step ended.
+				position.y = floorf((position.y + 4.0) / Room.TILE) * Room.TILE + Art.FLOOR_SINK \
+					- Art.tex("plate").get_height() * 0.5 / Art.SCALE
 				Sfx.play("clank")
 		visible = life > 0.5 or fmod(life, 0.12) < 0.06
 		queue_redraw()
 
 	func _draw() -> void:
-		Enemy.draw_plate(self, Vector2(-4.5, -4))
+		Enemy.draw_plate(self, Vector2.ZERO)
 
 
 ## Water shorts out every Repaired body: true while this one lies broken, and
