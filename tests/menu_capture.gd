@@ -12,6 +12,7 @@ func _shot(name: String) -> void:
 
 func _ready() -> void:
 	DirAccess.make_dir_recursive_absolute(DIR)
+	GameState.options_path = "user://menu_capture.cfg"  # never the real options
 	var main: Node = load("res://scenes/main.tscn").instantiate()
 	add_child(main)
 	for i in 150: await get_tree().process_frame
@@ -24,6 +25,11 @@ func _ready() -> void:
 	for i in 10: await get_tree().process_frame
 	_shot("title_options")
 	title._leave_options()
+	title._on_chosen("credits", 0)
+	await get_tree().create_timer(3.0).timeout
+	_shot("title_credits")
+	title.get_child(-1)._leave()
+	await get_tree().process_frame
 	title._start_intro()
 	await get_tree().create_timer(1.0).timeout
 	title._finish()
@@ -57,6 +63,10 @@ func _ready() -> void:
 	pm._on_chosen("help", 0)
 	await get_tree().create_timer(0.3).timeout
 	_shot("pause_help")
+	pm._show_main(3)
+	pm._on_chosen("options", 0)
+	await get_tree().create_timer(0.3).timeout
+	_shot("pause_options")
 	pm.close()
 	print("Menu: ", ProjectSettings.globalize_path(DIR))
 	get_tree().quit()

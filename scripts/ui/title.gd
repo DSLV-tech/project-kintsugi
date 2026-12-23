@@ -1,7 +1,7 @@
 class_name Title
 extends CanvasLayer
 ## Title screen with its logotype (TitleLogo) and menu (Riattiva, Continua,
-## Opzioni, Spegni), then the intro of a new game (IntroCard). Emits `finished`
+## Opzioni, Crediti, Spegni), then the intro of a new game (IntroCard). Emits `finished`
 ## with "new" or "continue" when the screen is black and the game can fade in.
 ## Uses the painted key art ("title") when present, otherwise the lab backdrop.
 
@@ -14,7 +14,7 @@ const LOGO_POS := Vector2(46, 140)  ## top left of the K
 const IDLE_LINE_AFTER := 20.0  ## seconds without input before ECO speaks
 
 var _t := 0.0
-var _phase := "title"  # title / options -> transition -> intro -> done
+var _phase := "title"  # title / options / credits -> transition -> intro -> done
 var _menu: MenuList
 var _confirm_new := false  ## Riattiva over a save asks a second press
 var _idle := 0.0
@@ -149,7 +149,8 @@ func _main_menu(sel := -1) -> void:
 	_phase = "title"
 	var items: Array[Dictionary] = [{"id": "new", "label": "Riattiva"},
 		{"id": "continue", "label": "Continua", "enabled": GameState.has_save()},
-		{"id": "options", "label": "Opzioni"}]
+		{"id": "options", "label": "Opzioni"},
+		{"id": "credits", "label": "Crediti"}]
 	if not OS.has_feature("web"):  # a browser tab is closed, not quit
 		items.append({"id": "quit", "label": "Spegni"})
 	_menu.set_items(items, sel if sel >= 0 else (1 if GameState.has_save() else 0))
@@ -174,6 +175,8 @@ func _on_chosen(id: String, dir: int) -> void:
 			Sfx.play("blip", 0.0)
 			_phase = "options"
 			_menu.set_items(MenuList.options_items())
+		"credits":
+			_show_credits()
 		"quit":
 			get_tree().quit()
 		"back":
@@ -181,9 +184,20 @@ func _on_chosen(id: String, dir: int) -> void:
 
 
 func _leave_options() -> void:
-	GameState.save_options()
 	Sfx.play("blip", 0.0)
 	_main_menu(2)
+
+
+func _show_credits() -> void:
+	Sfx.play("blip", 0.0)
+	_phase = "credits"
+	_menu.active = false
+	var credits := Credits.new()
+	add_child(credits)
+	await credits.done
+	credits.queue_free()
+	_menu.active = true
+	_main_menu(3)
 
 
 func _draw_shade() -> void:

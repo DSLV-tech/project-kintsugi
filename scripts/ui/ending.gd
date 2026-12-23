@@ -2,8 +2,8 @@ class_name Ending
 extends CanvasLayer
 ## The end of the game, started by Valli's last offer (docs/script.md, «Scelta
 ## finale» and «Finali»): final_choice, the two answers, the ending's lines, its
-## painted card with any lines spoken over it, then the ending's name until a key.
-## Main then goes back to the title; the save stays just before the choice.
+## painted card with any lines spoken over it, the ending's name until a key, then
+## the credits until another. Main then goes back to the title; the save stays just before the choice.
 ## It sits under the HUD, whose dialogue box and fades it uses.
 
 signal finished
@@ -17,7 +17,7 @@ const MASH := 0.6  ## s before an answer counts, so skipping lines cannot give o
 var hud: Hud
 var id := ""  ## the ending reached
 var menu: MenuList
-var _named := false  ## the ending's name is up: a key ends the game
+var _named := false  ## the ending's name is up: a key goes on to the credits
 
 
 ## Which ending an answer leads to.
@@ -61,7 +61,9 @@ func _run() -> void:
 func _process(_delta: float) -> void:
 	if _named and MenuList._just(["ui_accept", "jump", "interact", "attack"]):
 		_named = false
-		finished.emit()
+		var credits := Credits.new()
+		credits.done.connect(finished.emit)
+		add_child(credits)
 
 
 ## Plays a dialogue to its end. The game stays paused after it.
@@ -123,7 +125,7 @@ func _show_name() -> void:
 	box.add_child(band)
 	var color := Palette.TEXT if id == "ending_white" else Palette.GOLD
 	for line in [["Finale: %s" % NAMES[id], Fonts.BODY * 2, color, 310],
-			["Grazie per aver giocato.  ·  [E] Torna al titolo", Fonts.BODY, Palette.TEXT_DIM, 336]]:
+			["Grazie per aver giocato.  ·  [E] Crediti", Fonts.BODY, Palette.TEXT_DIM, 336]]:
 		var l := Label.new()
 		l.text = line[0]
 		l.add_theme_font_override("font", Fonts.body())

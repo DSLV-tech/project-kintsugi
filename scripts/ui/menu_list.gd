@@ -69,10 +69,14 @@ func _input(event: InputEvent) -> void:
 		chosen.emit(String(items[i]["id"]), 0)
 
 
+## True when one of the actions was just pressed. A stick counts from halfway: the
+## move_* actions start earlier than ui_*, and one push would move twice.
 static func _just(actions: Array) -> bool:
 	for a in actions:
 		if InputMap.has_action(a) and Input.is_action_just_pressed(a):
-			return true
+			var push := Input.get_action_raw_strength(a)
+			if push == 0.0 or push >= 0.5:  # 0: a tap already released this frame
+				return true
 	return false
 
 
@@ -108,6 +112,12 @@ func label_of(item: Dictionary) -> String:
 	match String(item["id"]):
 		"volume":
 			return "Volume  < %d%% >" % roundi(GameState.volume * 100.0)
+		"music_volume":
+			return "Musica  < %d%% >" % roundi(GameState.music_volume * 100.0)
+		"effects_volume":
+			return "Effetti  < %d%% >" % roundi(GameState.effects_volume * 100.0)
+		"shake":
+			return "Scossa dello schermo  < %s >" % ("sì" if GameState.screen_shake else "no")
 		"fullscreen":
 			return "Schermo intero  < %s >" % ("sì" if GameState.fullscreen else "no")
 	return String(item["label"])
@@ -154,23 +164,30 @@ static func options_items() -> Array[Dictionary]:
 	var mode := DisplayServer.window_get_mode()
 	GameState.fullscreen = mode == DisplayServer.WINDOW_MODE_FULLSCREEN \
 		or mode == DisplayServer.WINDOW_MODE_EXCLUSIVE_FULLSCREEN
-	return [{"id": "volume", "label": "Volume"}, {"id": "fullscreen", "label": "Schermo intero"},
-		{"id": "back", "label": "Indietro"}]
+	var list: Array[Dictionary] = [{"id": "volume"}, {"id": "music_volume"}, {"id": "effects_volume"},
+		{"id": "shake"}, {"id": "back", "label": "Indietro"}]
+	if not OS.has_feature("web"):  # there the browser and itch.io have their own
+		list.insert(3, {"id": "fullscreen"})
+	return list
 
 
-## Applies a choice made on the options page; false if `id` is not an option.
+## Applies and saves a choice made on the options page; false if `id` is not an option.
 static func change_option(id: String, dir: int) -> bool:
 	match id:
-		"volume":
-			var step := 0.1 if dir >= 0 else -0.1
-			if dir == 0 and GameState.volume >= 0.999:
+		"volume", "music_volume", "effects_volume":
+			var now: float = GameState.get(id)
+			var step := GameState.VOLUME_STEP * (1 if dir >= 0 else -1)
+			if dir == 0 and now >= 0.999:
 				step = -1.0  # accept cycles: full volume wraps to silence
-			GameState.volume = clampf(snappedf(GameState.volume + step, 0.1), 0.0, 1.0)
-			GameState.apply_volume()
+			GameState.set(id, clampf(snappedf(now + step, GameState.VOLUME_STEP), 0.0, 1.0))
+			GameState.apply_volumes()
+		"shake":
+			GameState.screen_shake = not GameState.screen_shake
 		"fullscreen":
 			GameState.fullscreen = not GameState.fullscreen
 			GameState.apply_fullscreen()
 		_:
 			return false
+	GameState.save_options()
 	Sfx.play("blip", 0.0)
 	return true

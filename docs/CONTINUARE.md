@@ -19,6 +19,7 @@ G=~/Downloads/Godot-4.7.2-standard/Godot.app/Contents/MacOS/Godot
 $G --headless --import --path .                      # dopo ogni nuova immagine
 $G --headless --path . res://tests/smoke_test.tscn   # deve dare RESULT: PASS
 $G --headless --path . res://tests/flow_test.tscn    # titolo, pausa, Torna al titolo, Continua
+$G --headless --path . res://tests/options_test.tscn # opzioni, crediti, tutti i menu da tastiera e gamepad, grilletti
 $G --headless --path . res://tests/doors_test.tscn   # tutte le porte: collegamenti, punti d'arrivo, e lo scatto all'indietro durante la dissolvenza
 $G --headless --path . res://tests/grapple_test.tscn # Filo d'oro nelle stanze di prova, e le porte fra loro
 $G --headless --path . res://tests/flood_test.tscn   # acqua della Piena, valvole, galleggiante
@@ -398,7 +399,7 @@ Atto I secondo `docs/script.md`:
   - Dopo 20 secondi fermi compare "...c'è qualcuno?".
   - Riattiva sopra un salvataggio chiede una seconda pressione.
   - Spegni non c'è nella build web.
-  - Opzioni: volume e schermo intero, salvati in `user://options.cfg`.
+  - Opzioni e Crediti: vedi «Opzioni, crediti e gamepad» in fondo.
 - **Salvataggio** (`user://save.json`, in `GameState`).
   - Fotografia dello stato a ogni ingresso in una stanza e a ogni riposo nella culla.
   - Continua riparte dalla culla dell'ultima stanza di riposo.
@@ -594,7 +595,6 @@ Dall'Ala di Rianimazione (porta 2, aperta quando si prende il Coro neurale) otto
 - **Condizione della Crepa:** «mai usare la saldatura d'oro» vuol dire mai riparare l'Integrità con [R] (`first_repair` non letto). L'innesto omonimo, lo scatto, è obbligatorio, quindi non poteva essere la condizione.
 - **Salvataggio:** si salva prima della scelta. Continua riporta alla culla dell'Atrio con Valli in ginocchio, e gli altri finali restano raggiungibili.
 - **Immagini Gemini** `ending_gold`, `ending_white`, `ending_crack` (prompt in art-prompts.md); con tutti i colori (`all_colors`), perché con la tavolozza da 64 l'oro diventa marrone.
-- **Non fatti:** titoli di coda. La musica dei finali è in *Audio dell'Atto III-V*.
 - **Test:** `tests/endings_test.tscn`; con finestra e `-- --capture` salva le immagini in `user://endings`.
 
 ## Eco-0 e i nemici nelle stanze che non ne avevano
@@ -697,3 +697,22 @@ Richiesta dell'autore: mettere Chiodo nel gioco (narrativa.md, script.md `dog_me
 - **Peso:** i suoni nuovi aggiungono circa 9 MB al pacchetto web, che non è stato riesportato.
 - **Test:** `tests/audio_test.tscn` (ogni suono nominato negli script esiste, musica e tono di ogni area, finali, voce di FIRMWARE).
 - **Misurati, non ascoltati: decide l'autore ascoltando.** Da controllare soprattutto: `amb_centralino`, `amb_rianimazione` ed `eco_melt` (registrati molto piano, quindi alzati di 20 dB: possibile fruscio), `arch_cone` (si spegne prima del cono) e le tre giunture senza battito (Reparto Bianco, Oro, Crepa).
+
+## Opzioni, crediti e gamepad
+
+- **Opzioni** (`MenuList.options_items`, dal titolo e dalla pausa): Volume (generale, c'era già), Musica, Effetti, Schermo intero, Scossa dello schermo.
+  - I volumi vanno a passi del 20%: a passi del 10% usciva un 70%. Un valore salvato prima viene portato sul passo più vicino.
+  - Due bus audio in `default_bus_layout.tres`, `Musica` ed `Effetti` (anche toni di stanza e suoni posizionali). **Ogni nuovo `AudioStreamPlayer` deve dichiarare il suo `bus`**, altrimenti segue solo il volume generale.
+  - Schermo intero non c'è nella build web: ci pensano il browser e il pulsante di itch.
+  - La scossa si spegne in `GameState.shake`; hitstop e glitch dello schermo restano.
+  - Si salvano a ogni modifica in `user://options.cfg`, separato dal salvataggio: Riattiva non li tocca. I test usano un altro file (`GameState.options_path`).
+- **Crediti** (`scripts/ui/credits.gd`): una pagina, dal titolo e dopo il nome del finale; si chiude con qualunque tasto dei menu o un clic. Ci sono solo i nomi scritti nel repo.
+  - «Un gioco di DSLV-tech» (nome scelto dall'autore, `Credits.AUTHOR`). Eventuali altre persone vanno in `Credits.LINES`.
+  - La licenza MIT di Godot chiede di allegare il suo testo: nella pagina c'è solo il rimando, perché l'avviso di copyright contiene un 7. Va messo un file di testo accanto alla build (`Engine.get_license_text()`). Non fatto.
+- **Gamepad.** Tre difetti trovati con eventi simulati e corretti:
+  - B non tornava indietro in nessun menu: in Godot 4.7 `ui_cancel` ha solo Esc. Ora B è aggiunto in `GameState._setup_input`;
+  - spingendo piano la levetta si scendeva di due righe (`move_*` scatta a 0,2, `ui_*` a 0,5): i menu contano da metà corsa (`MenuList._just`);
+  - rispondeva solo il primo gamepad collegato: ora tutti.
+  - Grilletti: destro = filo d'oro, sinistro = resina, ognuno solo il suo; al 10% della corsa non scattano.
+- **Non provato:** un gamepad vero, la build web. I suggerimenti a schermo (`[E]`, `[Esc]`, Comandi) mostrano solo i tasti della tastiera.
+- **Test:** `tests/options_test.tscn`; `endings_test` passa dai crediti; `menu_capture` salva anche `title_credits` e `pause_options`.

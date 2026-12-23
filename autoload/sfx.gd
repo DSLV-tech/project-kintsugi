@@ -101,6 +101,7 @@ func _ready() -> void:
 	for i in 10:
 		var p := AudioStreamPlayer.new()
 		p.volume_db = -6.0
+		p.bus = &"Effetti"
 		add_child(p)
 		_players.append(p)
 	for key: String in SYNTH.keys() + FILE_ONLY:
@@ -111,9 +112,11 @@ func _ready() -> void:
 			_sounds[key] = _synth.callv(SYNTH[key])
 	_ambient = AudioStreamPlayer.new()
 	_ambient.volume_db = AMBIENT_DB
+	_ambient.bus = &"Effetti"
 	add_child(_ambient)
 	_music = AudioStreamPlayer.new()
 	_music.volume_db = MUSIC_DB
+	_music.bus = &"Musica"
 	add_child(_music)
 	set_area("")
 

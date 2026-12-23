@@ -32,6 +32,7 @@ func setup(room: Room, y: float) -> void:
 	z_index = 1
 	_gurgle = AudioStreamPlayer.new()
 	_gurgle.stream = Sfx.loop("gurgle")
+	_gurgle.bus = &"Effetti"
 	add_child(_gurgle)
 	for r in room.height:
 		var runs: Array[Vector2i] = []
