@@ -105,6 +105,7 @@ Proposta di partenza:
 | Sfioratore | Ingresso dall'Archivio | Riga `flood_enter`. Insegna che l'acqua manda in cortocircuito la resina. Una culla di resina. |
 | Vasca di decantazione | Puzzle | Valvole che alzano e abbassano l'acqua e aprono percorsi diversi. |
 | Sala pompe | Innesto | Altare del Filo d'oro. Primi punti d'aggancio, messi dove non si può sbagliare. |
+| Camera di Calata | Boss | L'Androide Modello 1 (`O`, `ModelloUno`), subito dopo il Filo d'oro. *Fatta*: vedi CONTINUARE.md, «Androide Modello 1». |
 | Galleria dei serbatoi | Prova del Filo | Traversate sopra l'acqua profonda. Memorie 6–7. Nemico nuovo: i Lavandai. |
 | Cisterna | Momento forte | L'acqua sale mentre risali: il ricordo dell'annegamento si gioca, non si racconta. Uscita verso la Serra. |
 

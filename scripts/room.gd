@@ -429,6 +429,9 @@ func _spawn_entities() -> void:
 				"M":
 					if not GameState.memories_read.has("last_model_end"):  # beaten, it is gone for good
 						_place_enemy(UltimoModello.new(), _feet(x, y) - Vector2(0, UltimoModello.HALF_H))
+				"O":
+					if not GameState.memories_read.has("first_android_end"):  # beaten, it is gone for good
+						_place_enemy(ModelloUno.new(), _feet(x, y) - Vector2(0, ModelloUno.HALF_H))
 				"I":
 					var valli := Valli.new()
 					valli.kneeling = GameState.memories_read.has("boss_defeat")  # until the final choice

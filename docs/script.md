@@ -223,11 +223,15 @@ Il primo nemico costruito dopo il crollo: pulito, asciutto, nuovo.
 FIRMWARE: Unità sconosciuta. Costruzione recente. Nessun danno da acqua.
 ECO: Questo non è rimasto qui sotto. L'hanno mandato.
 FIRMWARE: Trasmissione in uscita dall'unità. Qualcuno sta guardando.
+FIRMWARE: In guardia respinge i colpi. Calcola dove si trova l'ospite e non corregge: quando manca il bersaglio, resta scoperta.
 ```
 
-Dopo la sconfitta, `[CARD]` — l'ufficio, il monitor spento a scatti.
+È il boss della Camera di Calata, tra Sala Pompe e Galleria. Dopo la sconfitta (`first_android_end`),
+nel gioco come dialogo; la `[CARD]` con l'ufficio e il monitor spento a scatti non è dipinta.
 
 ```
+FIRMWARE: Unità inattiva. La trasmissione si chiude adesso.
+SISTEMA: Un ufficio, in alto. Un monitor si spegne a scatti.
 MORETTI: Due minuti e quaranta. La 13 ci metteva meno.
 MORETTI: Mandate il modello successivo.
 ```

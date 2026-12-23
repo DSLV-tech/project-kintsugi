@@ -218,6 +218,25 @@ transmitting). Precise and mechanical. Poses: 1: standing guard; 2, 3: a quick l
 cracking, sparks of pale cyan.
 ```
 
+**Secondo foglio**, file `android_b.png`: chat nuova, allegato `android.png` (le sei pose qui sopra).
+
+```text
+Generate an image. The attached picture is the approved sprite sheet of a boss from my 2D pixel-art side-scroller: the AUREA ANDROID, mark one, a slim faceless off-white polymer humanoid with grey joints, one horizontal red-orange (#ff5a3c) optic slit, a small antenna on the back of the head and a steel blade that folds out of its forearm. Paint 6 MORE poses of this SAME character on one new sheet: exactly the same design, size, proportions, colours, pixel density, light from top-left, facing LEFT as in the reference, and the same flat #FF00FF magenta background, so the new poses can be mixed frame by frame with the old ones. 6 poses on one row, evenly spaced, same scale as the reference, feet or lowest point on one shared baseline, each pose fully separated from the next by clear magenta space, no ground, no shadow, no text, no gold. Pose 1: standing guard, a second breathing pose of the reference's first pose. Pose 2: crouched very low like a compressed spring, both hands near the floor, optic flaring, about to leap. Pose 3: in the air, knees tucked, both arms raised over its head with the forearm blade pointing straight down. Pose 4: landed on one knee, the forearm blade driven down vertically at its feet, body bent over it, stuck. Pose 5: the blade arm drawn far back behind its shoulder, body twisted, about to slash. Pose 6: a wide horizontal slash at waist height, blade arm swept forward to the left, a short pale crescent trail right behind the blade.
+```
+
+**Terzo foglio**, file `android_c.png`, stessa chat (la prima richiesta, più lunga, si è persa: ricaricare la pagina e rimandarla più corta).
+
+```text
+Generate an image: a new sheet with 6 MORE poses of this SAME character, same rules, same scale, same style, facing LEFT, flat #FF00FF magenta background, one row, feet on one baseline, clear magenta space between poses, no ground, no shadow, no text, no gold. Pose 1: running, passing step: one straight leg under the body, the other knee lifted. Pose 2: running, opposite stride: the FAR leg stretched forward, the near leg kicked back. Pose 3: overreached after a missed lunge: bent far forward, front knee deep, blade arm low with the blade tip touching the floor in front. Pose 4: pulled off balance to the left, stumbling on one foot, both arms flung back. Pose 5: on both knees, head down, arms limp, chest shell cracked with pale cyan (#9fe8ff) sparks. Pose 6: switched off, lying flat face down, a few shell plates loose beside it, optic dark.
+```
+
+Le due pose di corsa sono venute quasi uguali: la corsa sta in un foglio suo, `android_run.png`, chat
+nuova con allegato `android_c.png`.
+
+```text
+Generate an image. The attached picture is a sprite sheet of a robot character from my 2D pixel-art side-scroller. Paint a new sheet with a 4-frame RUN CYCLE of this SAME robot: exactly the same design, size, proportions, colours, pixel density and light, facing LEFT, flat #FF00FF magenta background, 4 poses on one row, feet on one baseline, clear magenta space between poses, no ground, no shadow, no text, no blade. The four silhouettes must be clearly different. Pose 1: legs together, standing tall on one straight vertical leg, the other knee lifted high in front of the hips. Pose 2: legs split wide like open scissors, front leg reaching far left, back leg reaching far right on its toes. Pose 3: legs together, on one vertical leg, the other foot tucked behind the standing knee. Pose 4: legs split wide, with the arms swapped compared to pose 2.
+```
+
 ### Nemico: gatto da corsia
 
 Chat nuova, allegato `reject.png` come per gli altri nemici.
@@ -516,6 +535,22 @@ Temi:
 - **Deposito degli Scarti:** scaffali di parti di androidi scartate (braccia, mani, maschere bianche
   crepate, cavi), busti appesi a catene e ganci, cassette con una X rossa, una lampada rossastra in
   alto a destra, mattoni a vista dove l'intonaco è caduto. Niente figure umane intere.
+
+### Camera di Calata (fatto)
+
+Arena dell'Androide Modello 1, `bg_calata.png`: chat nuova, allegato `bg_pompe.png`, prompt dei
+Serbatoi. Originale in `raw/kintsugi_gemini_bg_calata.png`. Tema:
+
+```text
+Theme: a lowering shaft in a flooded underground clinic: old stained concrete and riveted grey plates; at the top centre a wide square shaft opening with cold white light falling from above and fading before mid-wall, one new steel cable with a hook hanging from it; fixed to the wall just right of centre, a small clean off-white drop capsule, narrow, open and empty, with loose clamps and one tiny red-orange lamp, clearly brand new against the ruined wall; some water stains, two thin pipes, a caged dead lamp on the left. The lower third of the image is plain darker stained concrete, nothing standing on any floor. No ladders, no rungs, no gold, no water surfaces, no people, no text, no numbers, no labels.
+```
+
+Dal pavimento si vede solo la metà bassa del fondale: la capsula restava fuori. Modifica nella stessa
+chat (versione finale `raw/kintsugi_gemini_bg_calata_low.png`):
+
+```text
+Edit this image: move ONLY the off-white drop capsule and the hanging hook lower on the wall. The capsule's centre must be at 65% of the image height, over the plain lower wall and across the horizontal riveted beam, same size, and the cable longer so its hook hangs at 60% of the image height. Continue the same wall where the capsule was. Keep everything else exactly identical.
+```
 
 ### Atti IV e V (otto fondali, fatti)
 

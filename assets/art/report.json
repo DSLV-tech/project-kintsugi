@@ -759,5 +759,39 @@
    1280,
    720
   ]
+ },
+ "android": {
+  "cell": [
+   112,
+   83
+  ],
+  "frames": 6
+ },
+ "android_b": {
+  "cell": [
+   104,
+   89
+  ],
+  "frames": 6
+ },
+ "android_c": {
+  "cell": [
+   92,
+   80
+  ],
+  "frames": 6
+ },
+ "bg_calata": {
+  "size": [
+   1280,
+   720
+  ]
+ },
+ "android_run": {
+  "cell": [
+   88,
+   87
+  ],
+  "frames": 4
  }
 }

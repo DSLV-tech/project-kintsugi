@@ -161,8 +161,8 @@ func _glow(hue: Color) -> Color:
 	return Color.WHITE
 
 
-## Frame `f` of `sheet` (6 poses, painted facing left), its bottom at `feet`.
-func _draw_pose(sheet: Texture2D, f: int, feet: Vector2, hue: Color) -> void:
+## Frame `f` of `sheet` (`frames` poses, painted facing left), its bottom at `feet`.
+func _draw_pose(sheet: Texture2D, f: int, feet: Vector2, hue: Color, frames := 6) -> void:
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2(-dir, 1.0))
-	Art.draw_frame(self, sheet, 6, f, feet, _tint(_glow(hue)), Art.CHARACTER)
+	Art.draw_frame(self, sheet, frames, f, feet, _tint(_glow(hue)), Art.CHARACTER)
 	draw_set_transform(Vector2.ZERO)

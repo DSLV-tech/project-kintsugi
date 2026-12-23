@@ -21,7 +21,7 @@ func _ready() -> void:
 	add_child(main)
 	await get_tree().create_timer(2.0).timeout
 	p = main.player
-	for id in ["sfioratore", "vasca", "pompe", "galleria", "cisterna"]:
+	for id in ["sfioratore", "vasca", "pompe", "calata", "galleria", "cisterna"]:
 		GameState.visited_rooms[id] = true
 
 	await _room("sfioratore")
@@ -56,6 +56,9 @@ func _ready() -> void:
 	await _view("pompe_altar", Vector2(18, 19))
 	GameState.unlock("grapple")
 	await _view("pompe_pump", Vector2(8, 16))
+
+	await _room("calata")
+	await _whole("calata")
 
 	await _room("galleria")
 	await _whole("galleria")

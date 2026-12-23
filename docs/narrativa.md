@@ -288,6 +288,10 @@ specchio di Elia: un modo sbagliato di essere riparati.
   correnti per «ripulire» le vasche. Si vince col posizionamento (pilastri, paratie per non farsi
   sciogliere) più che col danno. Tema: l'ossessione igienica dell'Istituto, che vuole cancellare i
   corpi invece di capirli.
+- **Androide Modello 1** (Atto II, base). Nella Camera di Calata, tra Sala Pompe e Galleria dei
+  Serbatoi: la prima macchina che Moretti manda giù. In guardia non passa niente; calcola dove sta
+  Elia e non corregge più, quindi ogni affondo a vuoto lo lascia scoperto. Tema: la precisione senza
+  ripensamento, l'opposto di chi ripara provando e sbagliando.
 - **Il Cantore del Coro** (Atto III, nuovo principale: fase 2 del Centralino, subito dopo il
   taglio dei cavi). Un nodo vocale di Coro e cavi strappati che non attacca coi pugni ma con eco,
   latenza e frasi di pazienti: onde sonore che sfasano i comandi o impongono finestre di parata.

@@ -3,6 +3,7 @@ extends Node
 ## stamp, bars, a lit node, beaten), the ultimo modello (stance, punch wind-up, dash,
 ## turrets, beaten), Valli (unfolding, sweep, resin, coiled, lunge, cracked, kneeling) and
 ## Eco-0 (melting, walking Elia's path, the arm drawn back, the blow, the dash and its drops, a puddle).
+## BOSSES_ONLY=_modello_uno: only the Androide Modello 1 (o0-o12), every pose.
 ## Output: user://bosses (path printed at the end). The window must be visible.
 
 const DIR := "user://bosses"
@@ -54,7 +55,7 @@ func _ready() -> void:
 		GameState.unlock(a)
 	for id in RoomsData.DIALOGUES:
 		GameState.memories_read[id] = true  # no dialogue over the fights
-	for id in ["archivista_end", "last_model_end", "boss_defeat", "eco_zero_end", "eco_zero_intro"]:
+	for id in ["first_android_end", "archivista_end", "last_model_end", "boss_defeat", "eco_zero_end", "eco_zero_intro"]:
 		GameState.memories_read.erase(id)
 	main = load("res://scenes/main.tscn").instantiate()
 	main.show_title = false
@@ -64,6 +65,12 @@ func _ready() -> void:
 	await _wait(60)
 	main.hud.visible = false
 
+	if OS.get_environment("BOSSES_ONLY") in ["", "_modello_uno"]:
+		await _modello_uno()
+	if OS.get_environment("BOSSES_ONLY") == "_modello_uno":
+		print("CAPTURES ", ProjectSettings.globalize_path(DIR))
+		get_tree().quit()
+		return
 	var a := await _boss("sala_moduli", Archivista) as Archivista
 	_shot("a0_stand")
 	a._turn = 0
@@ -219,3 +226,45 @@ func _ready() -> void:
 	_shot("e7_puddle")
 	print("CAPTURES ", ProjectSettings.globalize_path(DIR))
 	get_tree().quit()
+
+
+func _modello_uno() -> void:
+	var m := await _boss("calata", ModelloUno) as ModelloUno
+	const S := ModelloUno.State
+	_shot("o00_guard")
+	await _wait(30)
+	_shot("o01_guard_breath")
+	p.global_position = Vector2(m.global_position.x + 130.0, FLOOR)
+	for i in 4:  # the four running steps, 1/9 s each
+		await _wait(7)
+		_shot("o02_run_%d" % i)
+	# [turn, gap, [name, state, frames into it]...]
+	for a: Array in [[0, 90.0, ["o03_wind", S.WIND, 20], ["o04_lunge", S.LUNGE, 8], ["o05_overreached", S.OPEN, 15]],
+			[1, 90.0, ["o06_crouch", S.CROUCH, 20], ["o07_leap", S.LEAP, 22], ["o08_stuck", S.STUCK, 6]],
+			[0, 30.0, ["o09_raise", S.RAISE, 15], ["o10_slash", S.SLASH, 4]]]:
+		await _until(func() -> bool: return m.state == S.GUARD, 200)
+		p.global_position = Vector2(m.global_position.x + (a[1] if m.global_position.x < 400.0 else -a[1]), FLOOR)
+		await _wait(10)
+		m._turn = a[0]
+		m._cool = 0.0
+		for i in range(2, a.size()):
+			await _until(func() -> bool: return m.state == a[i][1], 100)
+			await _wait(a[i][2])
+			_shot(a[i][0])
+	await _until(func() -> bool: return m.state == S.GUARD, 200)
+	m._cool = 99.0
+	p.global_position = Vector2(m.global_position.x + (90.0 if m.global_position.x < 400.0 else -90.0), FLOOR)
+	await _wait(10)
+	p._lash(m)
+	await _wait(6)
+	_shot("o11_wire")
+	await _wait(10)
+	m.hit(1, p.global_position)
+	await _wait(9)
+	_shot("o12_hit")
+	m.state = S.OPEN
+	m.hit(99, p.global_position)
+	await _wait(25)
+	_shot("o13_kneeling")
+	await _wait(80)
+	_shot("o14_collapsed")
