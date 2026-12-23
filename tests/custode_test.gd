@@ -146,7 +146,9 @@ func _run() -> void:
 	_check(absf(c.global_position.y + Custode.ART_FEET - 21 * TILE) < 1.0, "it lies on the floor, dazed")
 
 	print("== Blows while it is dazed")
-	p.invuln_t = 999.0  # contact is not what is checked here
+	await _until(func() -> bool: return not GameState.input_locked(), 60)
+	_heal()
+	hp = GameState.integrity
 	var before := c.hp
 	await _stand(c.global_position.x / TILE + 1.6)
 	Input.action_press("move_left")
@@ -154,10 +156,59 @@ func _run() -> void:
 	Input.action_release("move_left")
 	await _tap("attack", 16)
 	_check(c.hp < before, "a blow lands on it dazed (%d -> %d)" % [before, c.hp])
+	_check(GameState.integrity == hp, "and its body does not hurt, up against it")
+
+	print("== What it picks, and where it drops")
+	const S := Custode.State
+	p.invuln_t = 999.0
+	var next := func(x: float, y: float, turn: int) -> void:
+		await _until(func() -> bool: return c.state == S.HOVER, 400)
+		c._cool = 99.0
+		p.global_position = Vector2(x, y) * TILE
+		p.velocity = Vector2.ZERO
+		await _steps(6)
+		c._turn = turn
+		c._cool = 0.0
+		await _until(func() -> bool: return c.state != S.HOVER, 10)
+	await next.call(6.0, 17.0, 0)
+	_check(c.state == S.RAISE, "Elia on a catwalk: the slam, whatever the turn (%s)" % S.keys()[c.state])
+	await next.call(28.0, 21.0, 1)
+	await _until(func() -> bool: return c._state_t < Custode.LOCK - 0.02, 100)
+	var over := c.global_position.x
+	await _stand(33)
+	await _until(func() -> bool: return c.state == S.DAZED, 100)
+	_check(absf(c.global_position.x - over) < 1.0, "at the end of the tell it no longer follows him")
+	await next.call(17.0, 15.0, 1)
+	for i in 200:
+		p.global_position = Vector2(17.5, 15.0) * TILE  # held over the pit
+		p.velocity = Vector2.ZERO
+		await _steps(1)
+		if c.state == S.DAZED:
+			break
+	var under: Array = [-20.0, 0.0, 20.0].map(func(d: float) -> String:
+		return main.room.tile_at_world(Vector2(c.global_position.x + d, 21.5 * TILE)))
+	_check(c.state == S.DAZED and under == ["#", "#", "#"], "over the pit, it drops beside the spikes (%s)" % [under])
+	await _stand(30)
+	await _until(func() -> bool: return c.state == S.HOVER, 300)
+	c._cool = 99.0
+	c.hit(1, p.global_position)
+	await _steps(2)
+	_check(c.state != S.HOVER, "struck while it hovers, it answers at once")
 
 	print("== Half health, then beaten")
 	c.hit(c.hp - Custode.HP / 2, p.global_position)
 	_check(c._angry, "at half health it turns quicker")
+	await next.call(30.0, 21.0, 0)
+	var swoops := 0
+	var was := c.state
+	for i in 500:
+		await _steps(1)
+		if c.state == S.SWOOP and was != S.SWOOP:
+			swoops += 1
+		was = c.state
+		if was == S.PULLUP:
+			break
+	_check(swoops == 2, "and its swoop comes back once (%d)" % swoops)
 	c.hit(99, p.global_position)
 	await _until(func() -> bool: return get_tree().paused, 120)
 	_check(GameState.memories_read.has("custode_end"), "beaten, custode_end plays")

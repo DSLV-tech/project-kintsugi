@@ -489,10 +489,10 @@ Immagini di riferimento: `docs/stanze_nuove.png`, `docs/officina.png`, `docs/for
 ## Custode Primario (boss dell'Atto I, Archivio Clinico)
 
 - **Dove.** Carattere `U` nel layout dell'Archivio, a destra della pozza. Si arriva all'Archivio solo con lo scatto (la barriera nella Vasca di Risveglio), quindi lo scontro è l'esame della Saldatura d'oro prima dell'Atto II.
-- **Come combatte** (`scripts/entities/custode.gd`). Vola senza fisica (sposta la posizione da sé), resta di lato a Elia sopra l'altezza del salto e alterna due attacchi:
+- **Come combatte** (`scripts/entities/custode.gd`). Vola senza fisica (sposta la posizione da sé), resta di lato a Elia sopra l'altezza del salto e alterna due attacchi (Elia su una passerella: sempre la morsa). Il corpo ferisce solo in picchiata e in caduta, mai da stordito; colpito mentre è in volo attacca subito:
   - **picchiata:** la lente si carica (0,75 s), poi scende all'altezza del petto e attraversa la stanza; troppo bassa da saltare, si passa con lo scatto (intangibile);
-  - **morsa:** braccia alzate sopra Elia (0,7 s), poi cade con le pinze e le scintille corrono a terra per 46 px; dopo resta stordito a terra 1,6 s, ed è lì che si colpisce.
-  - A metà vita (12 punti) tutto è più rapido. Sconfitto cade, resta come relitto, `custode_end`; le porte si riaprono e non torna più.
+  - **morsa:** braccia alzate sopra Elia (0,7 s), poi cade con le pinze e le scintille corrono a terra per 46 px; dopo resta stordito a terra 1,6 s, ed è lì che si colpisce. Negli ultimi 0,2 s del preavviso (`LOCK`) non segue più Elia, e non cade mai sugli spuntoni (`_footing`).
+  - A metà vita (12 punti) tutto è più rapido e la picchiata torna indietro una volta (`_again`). Sconfitto cade, resta come relitto, `custode_end`; le porte si riaprono e non torna più.
 - **Battute.** `custode_intro` (SISTEMA, FIRMWARE spiega picchiata e scatto, ECO) e `custode_end`, in `rooms_data.gd`.
 - **Grafica.** I due fogli Gemini (`custode`, `custode_b`, 12 pose, alti 60 px in volo), base del disegno a `ART_FEET` 33 px sotto il centro.
 - **Test.** `smoke_test`, `serbatoi_test` e `serbatoi_room` segnano `custode_end` come già visto: lo scontro ha il suo test.
