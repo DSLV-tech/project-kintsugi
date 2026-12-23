@@ -52,6 +52,8 @@ func _init() -> void:
 	half_h = HALF_H
 	intro_beat = "first_android"
 	end_beat = "first_android_end"
+	wake_sound = "uno_on"
+	down_sound = "uno_down"
 	spark = Palette.ELECTRIC
 	contact_size = Vector2(12, HALF_H * 2.0)
 	aim_box = Rect2(-12, -24, 24, 42)
@@ -80,7 +82,7 @@ func _fight(dt: float, player: Player) -> void:
 				_attack(absf(dx), quick)
 		State.WIND:
 			if _state_t <= 0.0:
-				_start(State.LUNGE, LUNGE, "dash")
+				_start(State.LUNGE, LUNGE, "uno_lunge")
 		State.LUNGE:
 			velocity.x = dir * LUNGE_SPEED
 			_blade(player)
@@ -89,7 +91,7 @@ func _fight(dt: float, player: Player) -> void:
 				if _again:
 					_again = false
 					_face(player)
-					_go(State.WIND, WIND * 0.8)
+					_start(State.WIND, WIND * 0.8, "uno_blade")
 				else:
 					_go(State.OPEN, OPEN)
 		State.CROUCH:
@@ -106,12 +108,12 @@ func _fight(dt: float, player: Player) -> void:
 			if velocity.y >= 0.0 and is_on_floor():
 				_blade(player, 20.0, 20.0)
 				_go(State.STUCK, STUCK)
-				Sfx.play("pound")
+				Sfx.play("uno_stick")
 				GameState.shake(0.35)
 				Fx.burst(get_parent(), global_position + Vector2(dir * 8.0, HALF_H - 2.0), Palette.CONCRETE_TOP, 10, 90.0)
 		State.RAISE:
 			if _state_t <= 0.0:
-				_start(State.SLASH, SLASH, "slash")
+				_start(State.SLASH, SLASH, "uno_slash")
 		State.SLASH:
 			_blade(player)
 			if _state_t <= 0.0:
@@ -128,16 +130,14 @@ func _fight(dt: float, player: Player) -> void:
 ## Close by it slashes; farther off the lunge and the leap take turns.
 func _attack(gap: float, quick: float) -> void:
 	if gap < CLOSE:
-		_go(State.RAISE, RAISE * quick)
+		_start(State.RAISE, RAISE * quick, "uno_blade")
 		return
 	_turn += 1
 	if _turn % 2 == 1:
 		_again = _angry
-		_go(State.WIND, WIND * quick)
-		Sfx.play("clank")  # the blade snaps out
+		_start(State.WIND, WIND * quick, "uno_blade")
 	else:
-		_go(State.CROUCH, CROUCH * quick)
-		Sfx.play("charge")
+		_start(State.CROUCH, CROUCH * quick, "uno_coil")
 
 
 func _go(s: State, time: float) -> void:

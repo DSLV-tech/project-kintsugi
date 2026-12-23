@@ -27,6 +27,8 @@ const FILE_ONLY := ["wreck", "drip", "creak", "emerge", "swing", "monitor", "fla
 		"model_on", "model_wind", "model_punch", "model_dash", "model_aim", "model_bolt", "model_down",
 		"valli_unfold", "valli_sweep", "valli_aim", "valli_spray", "valli_coil", "valli_lunge",
 		"valli_crack", "valli_down", "eco_rise", "eco_punch", "eco_dash", "eco_melt",
+		# The Androide Modello 1.
+		"uno_on", "uno_blade", "uno_lunge", "uno_coil", "uno_stick", "uno_slash", "uno_down",
 		# Chiodo, a living dog ("growl" and "bark" are the tracking hound's).
 		"dog_growl", "dog_bark", "dog_yelp", "dog_whine",
 		# FIRMWARE's syllables: in command, suspended by the «No.», under the Reparto Bianco.
