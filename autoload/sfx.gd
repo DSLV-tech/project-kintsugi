@@ -12,12 +12,25 @@ const RATE := 22050
 const AMBIENT_DB := -12.0
 const MUSIC_DB := -10.0
 ## A wing's room tone; the others have "amb_ala".
-const AMBIENTS := {"Serbatoi della Piena": "amb_serbatoi", "Serra dei Tessuti": "amb_serra"}
+const AMBIENTS := {"Serbatoi della Piena": "amb_serbatoi", "Serra dei Tessuti": "amb_serra",
+		"Centralino": "amb_centralino", "Ala di Rianimazione": "amb_rianimazione",
+		"Settori di Servizio": "amb_settori", "Reparto Bianco": "amb_bianco"}
 ## A wing's music; the others (and the title) have "music_ala".
-const MUSIC := {"Serbatoi della Piena": "music_serbatoi", "Serra dei Tessuti": "music_serra"}
+const MUSIC := {"Serbatoi della Piena": "music_serbatoi", "Serra dei Tessuti": "music_serra",
+		"Centralino": "music_centralino", "Ala di Rianimazione": "music_rianimazione",
+		"Settori di Servizio": "music_settori", "Reparto Bianco": "music_bianco"}
 ## Sounds that only exist as files: no synthesized stand-in.
 const FILE_ONLY := ["wreck", "drip", "creak", "emerge", "swing", "monitor", "flatline", "power_on",
-		"hiss", "mew", "growl", "bark", "roar", "pound", "chisel_ready", "wall_break"]
+		"hiss", "mew", "growl", "bark", "roar", "pound", "chisel_ready", "wall_break",
+		# The last bosses: Archivista, ultimo modello, Valli, Eco-0.
+		"arch_lens", "arch_cone", "arch_raise", "arch_stamp", "arch_scan", "arch_bar", "arch_down",
+		"model_on", "model_wind", "model_punch", "model_dash", "model_aim", "model_bolt", "model_down",
+		"valli_unfold", "valli_sweep", "valli_aim", "valli_spray", "valli_coil", "valli_lunge",
+		"valli_crack", "valli_down", "eco_rise", "eco_punch", "eco_dash", "eco_melt",
+		# Chiodo, a living dog ("growl" and "bark" are the tracking hound's).
+		"dog_growl", "dog_bark", "dog_yelp", "dog_whine",
+		# FIRMWARE's syllables: in command, suspended by the «No.», under the Reparto Bianco.
+		"firmware", "firmware_off", "firmware_white"]
 ## The wings where drops fall: on the beat of the wing's music, every so many beats.
 const DRIPS := {"Serbatoi della Piena": 4}
 ## A track's beat as measured on its file, s: (period, first beat). music_serbatoi:
@@ -25,7 +38,9 @@ const DRIPS := {"Serbatoi della Piena": 4}
 ## average); with DRIPS 4 a drop falls every bar, on the bar lines the loop is cut on.
 const BEATS := {"music_serbatoi": Vector2(60.0 / 112.0, 1.92)}
 ## Where a track starts again after its end, s: as tools/process_audio.py cut it.
-const MUSIC_LOOPS := {"music_ala": 16.15, "music_serbatoi": 12.64, "music_serra": 21.98}
+const MUSIC_LOOPS := {"music_ala": 16.15, "music_serbatoi": 12.64, "music_serra": 21.98,
+		"music_centralino": 6.71, "music_rianimazione": 44.41, "music_settori": 38.99, "music_bianco": 29.75,
+		"music_ending_gold": 9.25, "music_ending_white": 22.51, "music_ending_crack": 25.5}
 ## Stand-ins for the sounds with no file, by name: [from Hz, to Hz, s, wave,
 ## volume(, swell)] for _synth. The dialogue blip has only this.
 const SYNTH := {
@@ -77,6 +92,7 @@ var _ambient_key := ""
 var _music: AudioStreamPlayer
 var _music_key := ""
 var _area := ""
+var _fades := {}  ## player -> its running crossfade
 var _beat := -1  ## the music's last beat (BEATS) that has passed
 
 
@@ -133,7 +149,17 @@ func set_area(area: String) -> void:
 	if amb != _ambient_key:
 		_ambient_key = amb
 		_crossfade(_ambient, loop(amb), AMBIENT_DB, 0.3, 0.8)
-	var track: String = MUSIC.get(area, "music_ala")
+	_play_track(MUSIC.get(area, "music_ala"))
+
+
+## An ending's own music, alone: the room tone fades out. set_area brings it back.
+func set_ending(track: String) -> void:
+	_ambient_key = ""
+	_crossfade(_ambient, null, AMBIENT_DB, 1.2, 0.0)
+	_play_track(track)
+
+
+func _play_track(track: String) -> void:
 	if track != _music_key:
 		_music_key = track
 		_crossfade(_music, loop(track), MUSIC_DB, 1.2, 2.0)
@@ -160,8 +186,12 @@ func _process(_delta: float) -> void:
 
 
 func _crossfade(player: AudioStreamPlayer, stream: AudioStream, db: float, out_s: float, in_s: float) -> void:
+	if _fades.has(player):  # a fade still running would stop or swap what comes now
+		(_fades[player] as Tween).kill()
 	if stream == null:
-		player.stop()
+		_fades[player] = create_tween()
+		_fades[player].tween_property(player, "volume_db", -40.0, out_s)
+		_fades[player].tween_callback(player.stop)
 		return
 	if not player.playing:
 		player.stream = stream
@@ -169,6 +199,7 @@ func _crossfade(player: AudioStreamPlayer, stream: AudioStream, db: float, out_s
 		player.play()
 		return
 	var tw := create_tween()
+	_fades[player] = tw
 	tw.tween_property(player, "volume_db", -40.0, out_s)
 	tw.tween_callback(func() -> void:
 		player.stream = stream

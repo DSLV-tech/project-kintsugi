@@ -50,6 +50,8 @@ func _init() -> void:
 	intro_beat = "eco_zero_intro"
 	end_beat = "eco_zero_end"
 	spark = Palette.AMBER
+	wake_sound = "eco_rise"
+	down_sound = "eco_melt"
 	contact_size = Vector2(12, HALF_H * 2.0)
 	aim_box = Rect2(-12, -24, 24, 42)
 
@@ -63,7 +65,7 @@ func _setup() -> void:
 
 
 func _on_notice() -> void:
-	Sfx.play("gurgle")
+	super._on_notice()
 	_rise_t = RISE + float(DELAY) / 60.0
 
 
@@ -112,7 +114,7 @@ func _replay(i: int, player: Player) -> void:
 			d.position = get_parent().to_local(s.feet + Vector2(-dir * 6.0, -8.0))
 			get_parent().add_child(d)
 		if _drop_n == 1:
-			Sfx.play("dash")
+			Sfx.play("eco_dash")
 	else:
 		_drop_n = 0
 	global_position = s.feet - Vector2(0, HALF_H)
@@ -121,7 +123,7 @@ func _replay(i: int, player: Player) -> void:
 ## Replays one of his blows: Elia where it lands is hurt.
 func _punch(player: Player) -> void:
 	_punch_t = PUNCH_SHOW
-	Sfx.play("attack")
+	Sfx.play("eco_punch")
 	var ahead := (player.global_position.x - global_position.x) * dir
 	if ahead > -4.0 and ahead < PUNCH_REACH and absf(player.global_position.y - (global_position.y + HALF_H)) < 28.0:
 		_strike(player, "punch", Color(0.85, 0.35, 0.2))

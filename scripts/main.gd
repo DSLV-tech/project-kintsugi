@@ -120,6 +120,7 @@ func _quit_to_title() -> void:
 	pause_menu.visible = false
 	await hud.fade_to(1.0, 0.4)
 	get_tree().paused = false
+	Sfx.set_area("")
 	GameState.reset_run()
 	get_tree().reload_current_scene()
 

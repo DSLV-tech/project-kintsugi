@@ -17,6 +17,7 @@ const SPEAKERS := {
 const MAP_CELL := Vector2(18, 10)
 ## The Reparto Bianco's bleach over the whole HUD (GameState.gold_suppressed).
 const CLINICAL_SHADER := preload("res://shaders/hud_clinical.gdshader")
+const VOICE_STEP := 6  ## characters typed per syllable of FIRMWARE
 const GOLD_FADE := 0.6  ## s for the gold to leave the HUD or come back
 const HELP_TEXT := "A/D o frecce · muovi        Spazio · salta (giù+Spazio scende dalle passerelle)\nJ / X · attacca (in aria, giù+J: pogo)        K / Shift · scatto dorato (dopo l'innesto)\nL / Q · Neural Overdrive        E · interagisci        tieni R · ripara (10 frammenti)\nU · filo d'oro (dopo l'innesto)        Esc / P · pausa        F1 / Tab · chiudi aiuto"
 
@@ -230,8 +231,10 @@ func _update_dialogue(delta: float) -> void:
 	var before := text_label.visible_characters
 	_chars = minf(_chars + delta * 55.0, float(total))
 	text_label.visible_characters = int(_chars)
-	if text_label.visible_characters / 3 != before / 3 and text_label.visible_characters < total:
-		Sfx.play("blip", 0.15)
+	var voice := _voice()
+	var step := 3 if voice == "blip" else VOICE_STEP
+	if text_label.visible_characters / step != before / step and text_label.visible_characters < total:
+		Sfx.play(voice, 0.15 if voice == "blip" else 0.03)
 	if Engine.get_process_frames() == _open_frame:
 		return
 	if Input.is_action_just_pressed("interact") or Input.is_action_just_pressed("jump") \
@@ -244,6 +247,21 @@ func _update_dialogue(delta: float) -> void:
 			_show_line()
 		else:
 			_close_dialogue()
+
+
+## What the typing sounds like: FIRMWARE speaks in syllables of its own, the others
+## in blips. Its voice drops once Elia's «No.» suspends it (the mode changes as the
+## dialogue starts, the voice only after he says it), and thins out in the Reparto Bianco.
+func _voice() -> String:
+	if String(_lines[_line_i][0]) != "FIRMWARE":
+		return "blip"
+	if GameState.gold_suppressed:
+		return "firmware_white"
+	if GameState.firmware_mode == GameState.FirmwareMode.ENFORCED:
+		return "firmware"
+	if _lines == RoomsData.DIALOGUES[GameState.FIRMWARE_RELEASE] and _line_i < _lines.find(["ELIA", "No."]):
+		return "firmware"
+	return "firmware_off"
 
 
 func _close_dialogue() -> void:

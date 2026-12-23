@@ -53,6 +53,8 @@ func _init() -> void:
 	intro_beat = "boss_intro"
 	end_beat = "boss_defeat"
 	spark = RESIN_HI
+	wake_sound = "valli_unfold"
+	down_sound = "valli_down"
 	contact_size = Vector2(16, HALF_H * 2.0)
 	aim_box = Rect2(-14, -28, 28, 50)
 
@@ -67,10 +69,6 @@ func _setup() -> void:
 		remove_from_group("enemy")
 		collision_layer = 0
 		contact.monitoring = false
-
-
-func _on_notice() -> void:
-	Sfx.play("creak")
 
 
 func _physics_process(delta: float) -> void:
@@ -95,18 +93,18 @@ func _fight(dt: float, player: Player) -> void:
 				match _turn % 3:
 					1:
 						_go(State.UNFOLD, UNFOLD * quick)
-						Sfx.play("creak")
+						Sfx.play("valli_unfold")
 					2:
 						_go(State.AIM, AIM * quick)
-						Sfx.play("pressure", 0.0)
+						Sfx.play("valli_aim", 0.0)
 					0:
 						_go(State.COIL, COIL * quick)
-						Sfx.play("growl")
+						Sfx.play("valli_coil")
 		State.UNFOLD:  # her facing is set: behind her, the sweep misses
 			if _state_t <= 0.0:
 				_hit_done = false
 				_go(State.SWEEP, SWEEP)
-				Sfx.play("swing")
+				Sfx.play("valli_sweep")
 		State.SWEEP:
 			_sweep(player)
 			if _state_t <= 0.0:
@@ -125,7 +123,7 @@ func _fight(dt: float, player: Player) -> void:
 				_hit_done = false
 				_lunge_from = position.x
 				_go(State.LUNGE, 1.0)
-				Sfx.play("dash")
+				Sfx.play("valli_lunge")
 		State.LUNGE:
 			velocity.x = dir * LUNGE * (1.15 if _angry else 1.0)
 			var dx := player.global_position.x - global_position.x
@@ -138,7 +136,7 @@ func _fight(dt: float, player: Player) -> void:
 				if _phase_two:  # cracked, she follows the lunge with a sweep
 					_face(player)
 					_go(State.UNFOLD, UNFOLD * 0.6)
-					Sfx.play("creak")
+					Sfx.play("valli_unfold")
 				else:
 					_go(State.RECOVER, RECOVER)
 		State.RECOVER:
@@ -176,7 +174,7 @@ func _sweep(player: Player) -> void:
 
 ## Resin globs lobbed at where Elia stands, a little short and long of him too.
 func _spray(player: Player) -> void:
-	Sfx.play("spray")
+	Sfx.play("valli_spray")
 	var from := global_position + Vector2(NOZZLE.x * dir, NOZZLE.y)
 	var reach := clampf((player.global_position.x - from.x) * dir, 24.0, 220.0)
 	var spread := [0.0, -0.3, 0.3] if not _phase_two else [0.0, -0.3, 0.3, -0.55, 0.55]
@@ -193,7 +191,7 @@ func _spray(player: Player) -> void:
 func _on_angry() -> void:
 	_phase_two = true
 	_go(State.CRACK, CRACK)
-	Sfx.play("wall_break")
+	Sfx.play("valli_crack")
 	GameState.shake(0.7)
 	Fx.burst(get_parent(), global_position + Vector2(0, -12), Palette.TEXT, 14, 90.0)
 	Fx.burst(get_parent(), global_position + Vector2(0, -12), RESIN, 10, 70.0)

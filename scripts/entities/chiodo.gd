@@ -99,7 +99,7 @@ func _act(player: Player, room: Room, delta: float) -> float:
 			_leaping = true
 			_bit = false
 			velocity = Vector2(dir * LEAP.x, LEAP.y)
-			Sfx.play("bark", 0.1)
+			Sfx.play("dog_bark", 0.1)
 		return 0.0
 	var boss := _boss()
 	var afraid := boss != null
@@ -109,7 +109,7 @@ func _act(player: Player, room: Room, delta: float) -> float:
 		if _target and randf() < BITE_CHANCE:
 			_growl = GROWL
 			dir = signf(_target.global_position.x - global_position.x)
-			Sfx.play("growl", 0.1)
+			Sfx.play("dog_growl", 0.1)
 			return 0.0
 		_cool = randf_range(1.5, 3.0)
 	var to := player.global_position

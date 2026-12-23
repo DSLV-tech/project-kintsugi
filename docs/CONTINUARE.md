@@ -116,12 +116,13 @@ zip -qrj build/project-kintsugi-web.zip build/web
 
 ## Pipeline dell'audio
 
-1. **Generare.** Suoni con ElevenLabs `text_to_sound_effects` (fino a 5 s, `loop` per i toni di stanza), musiche con `compose_music`. I prompt usati e quelli scartati sono in `docs/audio-prompts.md`. L'abbonamento ElevenLabs dell'autore è finito il 20 dicembre 2026: ora l'account è a consumo, e l'autore ha detto di usare i crediti rimasti (circa 7800 il 22 dicembre).
+1. **Generare.** Suoni con ElevenLabs `text_to_sound_effects` (fino a 5 s, `loop` per i toni di stanza), musiche con `compose_music`. I prompt usati e quelli scartati sono in `docs/audio-prompts.md`. L'abbonamento ElevenLabs dell'autore è finito il 20 dicembre 2026: ora l'account è a consumo, e l'autore ha detto di usare i crediti rimasti (circa 7800 il 22 dicembre). I suoni del 23 dicembre vengono invece dal connettore ElevenLabs di Claude (abbonamento starter, 5182 crediti usati su 30150; musiche `eleven_music_v2_5`, suoni `eleven_text_to_sound_v3`).
 2. **Archiviare** in `assets/source/elevenlabs/<nome>.mp3` (musiche in `music/`, candidati scartati in `alt/`). Suoni presi altrove vanno in una loro cartella, con la licenza nel MANIFEST (oggi solo `assets/source/freesound/`, CC0).
 3. **Elaborare.** `uv run -q tools/process_audio.py [nome ...]` scrive `assets/audio/<nome>.ogg` secondo il `MANIFEST`:
    - `shot`: mono, tagliato il silenzio iniziale, sfumato in coda, portato a un volume comune;
    - `loop`: stereo, la coda sfumata sulla testa (niente tic alla giuntura);
    - `slices`: più colpi tagliati da una sola registrazione, `<nome>_1.ogg`, `<nome>_2.ogg`…; il gioco ne suona uno a caso (`AudioStreamRandomizer`);
+   - `pitch`, `band` e `soft` (altezza, banda di frequenze, picchi arrotondati) per le voci che ne hanno bisogno: l'export web non applica effetti ai bus, quindi i filtri vanno nel file;
    - `music`: un brano che riparte da `start` (deve coincidere con `Sfx.MUSIC_LOOPS`).
 4. **Importare in Godot.** `Sfx` usa il file se c'è, altrimenti il suono sintetizzato di riserva (`Sfx.SYNTH`). Il blip dei dialoghi resta sintetizzato.
 5. **Controllare senza orecchie.** Da qui non si ascolta: ogni candidato è stato misurato (energia sopra i 250 Hz, cioè quanto si sente da un portatile; salto alla giuntura) e guardato come spettrogramma. **Decide l'autore ascoltando.**
@@ -437,7 +438,7 @@ Provato e scartato: riportare i fondali a una griglia di 320×180 pixel. La peri
 - `GameState.firmware_mode`: `ENFORCED` all'inizio; `SUSPENDED` quando parte il dialogo `reanimation_wing` (il «No.» nell'Ala); `WHITE_WARD` nelle stanze con `"white_ward": true`. Il modo si ricava dalla storia, quindi regge al salvataggio. Il segnale è `firmware_mode_changed`; per ora non lo ascolta nessuno.
 - `GameState.gold_suppressed` vale nelle stanze `white_ward`. L'HUD passa allo shader `shaders/hud_clinical.gdshader` (`suppression` da 0 a 1 in 0,6 s): oro e toni caldi diventano bianco clinico, il resto si desatura. Barre, numeri e comandi non cambiano.
 - Stanza di prova: `prova_bianco`. Cattura: `tests/white_capture.tscn` (prima, durante, dopo).
-- Non ancora fatti: la voce di FIRMWARE (bus, pitch, filtro), la regola nuova dell'Overdrive dopo il «No.», lo spegnimento dei telegraph dorati sul personaggio, la stanza vera dell'Ala.
+- Non ancora fatti: la regola nuova dell'Overdrive dopo il «No.», lo spegnimento dei telegraph dorati sul personaggio, la stanza vera dell'Ala.
 
 Le prime sessioni:
 - Blocchi del livello e passerelle rifatti da Gemini; getto d'acqua e spruzzi migliorati; l'acqua ora esce davanti al tubo.
@@ -515,7 +516,7 @@ Immagini di riferimento: `docs/stanze_nuove.png`, `docs/officina.png`, `docs/for
 - **Coro neurale:** l'Overdrive consuma la metà (10 al secondo invece di 20). Nient'altro, per ora.
 - Il gioco finisce nella Sala Operatoria (vedi «Scelta finale e finali»).
 - **Fondali Gemini** (`bg_varco`, `bg_corsia`, `bg_rianimazione`): finestra della guardiola, monitor di sorveglianza e strisce di pericolo; cinque testate dei letti con tende strappate; il monitor con la linea piatta e la firma cancellata, tra due defibrillatori (dal pavimento resta sopra l'inquadratura: si vede salendo verso la memoria 13). Prompt in art-prompts.md.
-- **Non fatto:** musica dell'Ala, Chiodo sdraiato accanto al primo letto, la voce di FIRMWARE e lo spegnimento dei telegraph dorati dopo il «No.».
+- **Non fatto:** Chiodo sdraiato accanto al primo letto e lo spegnimento dei telegraph dorati dopo il «No.».
 - **Test:** `tests/ala_test.tscn`.
 
 ## Atti IV e V: le stanze (layout)
@@ -535,7 +536,7 @@ Dall'Ala di Rianimazione (porta 2, aperta quando si prende il Coro neurale) otto
 
 - **Fondali Gemini** per tutte e otto (`bg_settori` … `bg_sala_operatoria`, prompt in art-prompts.md), con luci e nebbia. Le piastrelle dei blocchi restano quelle in cemento di sempre, anche nel Reparto Bianco.
 - I dialoghi `MORETTI` e `BRANDO` usano il nome com'è (nessun colore proprio nell'HUD).
-- Non fatti: Chiodo, l'Ascensore come pozzo verticale, la musica delle due aree. I boss sono nella sezione qui sotto.
+- Non fatti: Chiodo, l'Ascensore come pozzo verticale. I boss sono nella sezione qui sotto.
 - Test: `tests/atti_test.tscn`.
 
 ## Boss degli Atti IV e V (Archivista, ultimo modello, Valli)
@@ -548,9 +549,9 @@ Dall'Ala di Rianimazione (porta 2, aperta quando si prende il Coro neurale) otto
   - **sbarre:** una riga a puntini (0,6 s), poi la sbarra dal bisturi al muro. Bassa (6 px) si salta, alta (46 px) passa sopra Elia a terra. Arrabbiato, una bassa e una alta di seguito.
   - Battute nuove `archivista_intro`, `archivista_end` (anche in script.md). Moretti in `brando_meet` dice già che l'Archivista è offline.
 - **Ultimo modello dell'Aurea** (`M`, `collaudo`, 18 punti). Copia Elia senza ritardo: salta quando salta lui; un colpo di fronte trova la guardia e il contropugno arriva subito. Si gira in ritardo (0,45 s): passandogli attraverso con lo scatto gli si arriva alle spalle, e da dietro i colpi entrano; entrano anche durante i suoi preavvisi e dopo pugno e scatto. Mosse sue: pugno (pugno indietro, poi affondo), scatto attraverso la sala, due proiettili (`Bolt`) dalle torrette. A metà vita il **botto di Brando** spegne le torrette per sempre (scossa, avviso «Il botto di Brando: torrette fuori uso»). Battute `last_model_intro` (più una riga di FIRMWARE su come colpirlo) e `last_model_end` da script.md.
-- **Valli, Soggetto Zero** (`I`, `sala_operatoria`, 26 punti). Nel Reparto Bianco niente oro sull'HUD, quindi ogni preavviso ha un suono suo (`creak`, `pressure`, `growl`). Spazzata dei bisturi davanti a lei fino a 62 px (alle spalle manca: durante il preavviso non si gira); resina nera, tre gocce ad arco (`Valli.ResinGlob`), cinque nella seconda fase; affondo a braccia avanti, poi resta ferma 0,9 s. A metà vita la lacca si spacca (`boss_phase2`): barcolla, poi tutto è più rapido e dopo ogni affondo segue una spazzata. Battute `boss_intro`, `boss_phase2`, `boss_defeat` da script.md; finito il dialogo della sconfitta resta in ginocchio per la scelta finale.
+- **Valli, Soggetto Zero** (`I`, `sala_operatoria`, 26 punti). Nel Reparto Bianco niente oro sull'HUD, quindi ogni preavviso ha un suono suo (`valli_unfold`, `valli_aim`, `valli_coil`). Spazzata dei bisturi davanti a lei fino a 62 px (alle spalle manca: durante il preavviso non si gira); resina nera, tre gocce ad arco (`Valli.ResinGlob`), cinque nella seconda fase; affondo a braccia avanti, poi resta ferma 0,9 s. A metà vita la lacca si spacca (`boss_phase2`): barcolla, poi tutto è più rapido e dopo ogni affondo segue una spazzata. Battute `boss_intro`, `boss_phase2`, `boss_defeat` da script.md; finito il dialogo della sconfitta resta in ginocchio per la scelta finale.
 - **Valori da far provare all'autore:** punti vita, tempi di preavviso, portata di cono e spazzata, quanto è severo il contropugno dell'ultimo modello.
-- **Non fatti:** suoni propri dei tre boss, il Sintonizzatore di soglia (parata dei coni) e l'Innesco di trincea.
+- **Non fatti:** il Sintonizzatore di soglia (parata dei coni) e l'Innesco di trincea.
 - **Test:** `tests/bosses_test.tscn` (senza finestra, anche Eco-0) e `tests/bosses_capture.tscn` (con finestra, `user://bosses`). `atti_test` controlla che i tre boss siano nelle loro stanze.
 
 ## Scelta finale e finali
@@ -561,7 +562,7 @@ Dall'Ala di Rianimazione (porta 2, aperta quando si prende il Coro neurale) otto
 - **Condizione della Crepa:** «mai usare la saldatura d'oro» vuol dire mai riparare l'Integrità con [R] (`first_repair` non letto). L'innesto omonimo, lo scatto, è obbligatorio, quindi non poteva essere la condizione.
 - **Salvataggio:** si salva prima della scelta. Continua riporta alla culla dell'Atrio con Valli in ginocchio, e gli altri finali restano raggiungibili.
 - **Immagini Gemini** `ending_gold`, `ending_white`, `ending_crack` (prompt in art-prompts.md); con tutti i colori (`all_colors`), perché con la tavolozza da 64 l'oro diventa marrone.
-- **Non fatti:** musica e suoni propri dei finali, titoli di coda.
+- **Non fatti:** titoli di coda. La musica dei finali è in *Audio dell'Atto III-V*.
 - **Test:** `tests/endings_test.tscn`; con finestra e `-- --capture` salva le immagini in `user://endings`.
 
 ## Eco-0 e i nemici nelle stanze che non ne avevano
@@ -630,9 +631,20 @@ Richiesta dell'autore: mettere Chiodo nel gioco (narrativa.md, script.md `dog_me
 - **Compagno** (`scripts/entities/chiodo.gd`, classe `Chiodo`, gruppo `companion`). Dopo `dog_meet` `main._load_room` lo mette accanto a Elia in ogni stanza, anche dopo la morte; il salvataggio lo ricorda con la battuta.
   - Sta 26 px dietro Elia (davanti, se dietro c'è una porta o il bordo della stanza), trotta (80 px/s) e corre (150, poco più di Elia), si siede quando Elia si ferma. Salta gradini e buchi verso Elia, scende dalle passerelle quando Elia è sotto.
   - Non entra in acqua, nel liquido elettrificato e nelle barriere ad arco. Se resta indietro oltre 240 px, o bloccato per 1,5 s, ricompare dove Elia ha toccato terra asciutta l'ultima volta (`Player.last_safe`).
-  - **Aiuta quando può:** ogni 4-8 s, con un nemico al suo livello entro 90 px, una volta su due ringhia (`growl`, 0,4 s) e salta a mordere (`bark`): 1 di danno.
+  - **Aiuta quando può:** ogni 4-8 s, con un nemico al suo livello entro 90 px, una volta su due ringhia (`dog_growl`, 0,4 s) e salta a mordere (`dog_bark`): 1 di danno.
   - **Paure:** mai contro un boss. Con un boss vivo nella stanza resta a 64 px da Elia, dalla parte opposta al boss, accucciato che ringhia.
   - Nessuno lo ferisce e non blocca nessuno (niente layer di collisione).
-- **Non fatto:** il canile vero (fondale o oggetti), suoni suoi (usa `growl` e `bark` del cane da traccia, robotici), le reazioni dell'Atto IV (abbaia ai vetri blindati, evita il pavimento lucido, va verso Brando), il suo ruolo nella Soglia del Reparto Bianco (i sensi di Chiodo contro il filtro sensoriale), la posa sdraiata dell'Ala di Rianimazione. La posa del guaito non è ancora usata.
+- **Non fatto:** il canile vero (fondale o oggetti), quando far sentire `dog_yelp` e `dog_whine` (i file ci sono), le reazioni dell'Atto IV (abbaia ai vetri blindati, evita il pavimento lucido, va verso Brando), il suo ruolo nella Soglia del Reparto Bianco (i sensi di Chiodo contro il filtro sensoriale), la posa sdraiata dell'Ala di Rianimazione. La posa del guaito non è ancora usata.
 - **Valori da far provare all'autore:** quanto spesso morde (`BITE_COOL`, `BITE_CHANCE`), la distanza a cui sta, la velocità.
 - **Test:** `tests/chiodo_test.tscn` (anche il giro di tutte le stanze da tutte le porte: asciutto, a terra, vicino), `tests/chiodo_capture.tscn`. `beasts_test` toglie Chiodo dallo Sfioratore; `serbatoi_test` fa l'incontro sulla strada per la valvola.
+
+## Audio dell'Atto III-V, dei finali e di FIRMWARE
+
+- **Quattro aree** con musica e tono di stanza propri (`Sfx.MUSIC`, `Sfx.AMBIENTS`): Centralino, Ala di Rianimazione, Settori di Servizio, Reparto Bianco. Il Reparto Bianco è quasi muto: musica e tono circa 10 dB sotto gli altri.
+- **Finali.** `music_ending_gold`, `_white`, `_crack` partono dopo la scelta (`Sfx.set_ending`), da sole: il tono di stanza si spegne. Tornando al titolo, anche dalla pausa, riparte la musica del titolo.
+- **Boss.** Archivista (`arch_*`), ultimo modello (`model_*`), Valli (`valli_*`), Eco-0 (`eco_*`). `Boss.wake_sound` suona quando si accorge di Elia e quando si arrabbia, `Boss.down_sound` alla sconfitta. Il timbro dell'Archivista e il pugno dell'ultimo modello prima non avevano un suono di preavviso; Eco-0 chiamava `gurgle`, che come colpo singolo non esiste, e quindi taceva.
+- **Chiodo** ha voce da cane vivo. `dog_yelp` e `dog_whine` esistono ma nessuno li chiama ancora.
+- **FIRMWARE** non recita: i testi chiedono solo una voce (altezza, filtro), quindi le sue battute scorrono con sillabe sintetiche, una ogni 6 caratteri (`hud._voice`). `firmware` finché comanda, `firmware_off` (più bassa e cupa) dopo il «No.» di Elia, `firmware_white` (sottile) nel Reparto Bianco. Le battute prima del «No.» hanno ancora la voce piena.
+- **Peso:** i suoni nuovi aggiungono circa 9 MB al pacchetto web, che non è stato riesportato.
+- **Test:** `tests/audio_test.tscn` (ogni suono nominato negli script esiste, musica e tono di ogni area, finali, voce di FIRMWARE).
+- **Misurati, non ascoltati: decide l'autore ascoltando.** Da controllare soprattutto: `amb_centralino`, `amb_rianimazione` ed `eco_melt` (registrati molto piano, quindi alzati di 20 dB: possibile fruscio), `arch_cone` (si spegne prima del cono) e le tre giunture senza battito (Reparto Bianco, Oro, Crepa).

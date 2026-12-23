@@ -15,7 +15,7 @@ func _ready() -> void:
 			(sounds[key] as AudioStreamWAV).save_to_wav("%s/%s.wav" % [DIR, key])
 		else:
 			print("%s: file %s" % [key, (sounds[key] as AudioStream).resource_path])
-	for key in ["amb_ala", "amb_serbatoi", "gurgle", "music_ala", "music_serbatoi"]:
+	for key in ["amb_ala", "amb_serbatoi", "gurgle", "music_ala", "music_serbatoi"] + Sfx.AMBIENTS.values() + Sfx.MUSIC.values():
 		Sfx._loops.erase(key)
 		var t0 := Time.get_ticks_usec()
 		var w := Sfx.loop(key)

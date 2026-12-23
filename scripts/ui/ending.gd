@@ -38,6 +38,7 @@ func _ready() -> void:
 func _run() -> void:
 	await _say("final_choice")
 	id = pick(await _choose())
+	Sfx.set_ending("music_" + id)
 	if id != "ending_white":
 		GameState.gold_suppressed = false  # his gold comes back
 	if id == "ending_crack":

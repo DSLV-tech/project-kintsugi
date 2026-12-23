@@ -49,6 +49,8 @@ func _init() -> void:
 	intro_beat = "last_model_intro"
 	end_beat = "last_model_end"
 	spark = Palette.TEXT
+	wake_sound = "model_on"
+	down_sound = "model_down"
 	contact_size = Vector2(12, HALF_H * 2.0)
 	aim_box = Rect2(-12, -24, 24, 42)
 
@@ -86,16 +88,17 @@ func _fight(dt: float, player: Player) -> void:
 				_turn += 1
 				if absf(dx) < 70.0:
 					_go(State.WIND, WIND * quick)
+					Sfx.play("model_wind")
 				elif turrets and _turn % 2 == 0:
 					_go(State.AIM, AIM * quick)
-					Sfx.play("charge")
+					Sfx.play("model_aim")
 				else:
 					_go(State.DASH_TELL, DASH_TELL * quick)
 		State.WIND:
 			if _state_t <= 0.0:
 				_hit_done = false
 				_go(State.PUNCH, PUNCH)
-				Sfx.play("attack")
+				Sfx.play("model_punch")
 		State.PUNCH, State.COUNTER:
 			if state == State.PUNCH:
 				velocity.x = dir * LUNGE
@@ -110,7 +113,7 @@ func _fight(dt: float, player: Player) -> void:
 				_hit_done = false
 				_dash_from = position.x
 				_go(State.DASH, DASH_TIME)
-				Sfx.play("dash")
+				Sfx.play("model_dash")
 		State.DASH:
 			velocity.x = dir * DASH * (1.15 if _angry else 1.0)
 			if not _hit_done and not player.dashing and absf(dx) < 14.0 \
@@ -158,7 +161,7 @@ func _punch(player: Player) -> void:
 
 ## Two bolts from the shoulder pods, at Elia's chest.
 func _fire(player: Player) -> void:
-	Sfx.play("shoot")
+	Sfx.play("model_bolt")
 	for i in 2:
 		var b := Bolt.new()
 		var from := global_position + Vector2(TURRETS.x * dir + (i * 2 - 1) * 5.0, TURRETS.y)
@@ -177,7 +180,7 @@ func _takes_blow(from: Vector2) -> bool:
 	if front and state == State.STALK and is_on_floor():
 		_hit_done = false
 		_go(State.COUNTER, COUNTER)
-		Sfx.play("attack")
+		Sfx.play("model_punch")
 	return not front
 
 

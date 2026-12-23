@@ -55,6 +55,8 @@ func _init() -> void:
 	intro_beat = "archivista_intro"
 	end_beat = "archivista_end"
 	spark = Palette.ELECTRIC
+	wake_sound = "arch_lens"
+	down_sound = "arch_down"
 	contact_size = Vector2(20, HALF_H * 2.0)
 	aim_box = Rect2(-16, -34, 32, 62)
 
@@ -98,20 +100,21 @@ func _fight(dt: float, player: Player) -> void:
 				match _turn % 3:
 					1:
 						_go(State.WARM, WARM * quick)
-						Sfx.play("charge")
+						Sfx.play("arch_lens", 0.0)
 					2:
 						_go(State.RAISE, RAISE * quick)
+						Sfx.play("arch_raise", 0.0)
 					0:
 						_bars.assign([BAR_LOW, BAR_HIGH] if _angry else ([BAR_LOW] if _turn % 2 == 0 else [BAR_HIGH]))
 						_go(State.SCAN, SCAN * quick)
-						Sfx.play("wire")
+						Sfx.play("arch_scan")
 		State.WARM:
 			_face(player)
 			_cone_aim = _aim_at(player)
 			if _state_t <= 0.0:
 				_cone_done = false
 				_go(State.CONE, CONE)
-				Sfx.play("power_on")
+				Sfx.play("arch_cone", 0.0)
 		State.CONE:
 			_cone(player)
 			if _state_t <= 0.0:
@@ -133,7 +136,7 @@ func _fight(dt: float, player: Player) -> void:
 			_bar_end = _bar_reach()
 			if _state_t <= 0.0:
 				_go(State.BAR, BAR)
-				Sfx.play("zap")
+				Sfx.play("arch_bar")
 		State.BAR:
 			_bar(player)
 			if _state_t <= 0.0:
@@ -142,7 +145,7 @@ func _fight(dt: float, player: Player) -> void:
 					_back(quick)
 				else:
 					_go(State.SCAN, SCAN * 0.6)
-					Sfx.play("wire")
+					Sfx.play("arch_scan")
 
 
 func _go(s: State, time: float) -> void:
@@ -205,7 +208,7 @@ func relay_broken() -> void:
 ## The stamp comes down in front of it: Elia there, on the floor, is hurt.
 func _stamp(player: Player) -> void:
 	var feet := global_position + Vector2(dir * STAMP_REACH * 0.6, HALF_H)
-	Sfx.play("pound", 0.06)
+	Sfx.play("arch_stamp", 0.06)
 	GameState.shake(0.6)
 	GameState.hitstop(0.05)
 	Fx.burst(get_parent(), feet + Vector2(0, -2), Palette.TEXT, 12, 90.0)

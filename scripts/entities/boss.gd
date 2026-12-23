@@ -17,6 +17,8 @@ var half_h := 30.0
 var intro_beat := ""
 var end_beat := ""
 var spark := Palette.HOSTILE  ## its sparks when hit
+var wake_sound := "charge"  ## as it notices Elia, and as it turns angry
+var down_sound := "kill"
 var dir := -1.0
 var _t := 0.0
 var _state_t := 0.0
@@ -76,12 +78,12 @@ func _move() -> void:
 
 
 func _on_notice() -> void:
-	Sfx.play("charge")
+	Sfx.play(wake_sound)
 
 
 ## Half health: quicker from now on.
 func _on_angry() -> void:
-	Sfx.play("charge")
+	Sfx.play(wake_sound)
 	GameState.shake(0.5)
 
 
@@ -141,7 +143,7 @@ func _die() -> void:
 	collision_layer = 0
 	contact.monitoring = false
 	GameState.add_fragments(drop)
-	Sfx.play("kill")
+	Sfx.play(down_sound)
 	GameState.shake(0.8)
 	Fx.burst(get_parent(), global_position, spark, 16, 110.0)
 	_on_beaten()
