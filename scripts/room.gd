@@ -339,6 +339,14 @@ func _raise(digit: String) -> void:
 	_shutters.erase(digit)
 
 
+## Whether a shutter stands at `at`, room px.
+func shut_at(at: Vector2) -> bool:
+	for sh: Shutter in _shutters.values():
+		if Rect2(sh.position, sh.size).has_point(at):
+			return true
+	return false
+
+
 ## A shutter one tile inside door `digit`; `already` puts it down without the drop.
 func _shut(digit: String, already: bool) -> void:
 	var px: Rect2 = door_rects[digit]

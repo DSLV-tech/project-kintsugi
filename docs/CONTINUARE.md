@@ -78,6 +78,7 @@ Catture per controllare il risultato visivo. Finiscono in `~/Library/Application
 |---|---|
 | `tests/room_capture.tscn` | ogni stanza da tre posizioni (`rooms/`) |
 | `tests/water_capture.tscn` | 90 fotogrammi dell'acqua nei Condotti (`water/`) |
+| `tests/fx_capture.tscn` | ogni effetto disegnato dal codice in cinque istanti (`fx/`) |
 | `tests/fire_capture.tscn` | 12 fotogrammi della forgia dell'officina (`fire/`) |
 | `tests/anim_capture.tscn` | animazioni del personaggio e delle stanze (`anim/`) |
 | `tests/menu_capture.tscn` | menu del titolo, opzioni, riga di ECO, le cinque memorie e le pagine di pausa (`menu/`) |
@@ -111,7 +112,7 @@ tools/export_web.sh      # build/web (da provare) e build/project-kintsugi-web.z
 - Per provarlo in locale c'è la configurazione `web-build` in `.claude/launch.json`: un server Python su `localhost:8765`.
 - **Musiche sul web.** Il browser decodifica un brano intero la prima volta che parte: 285–391 ms di gioco fermo, 1,2 s dopo l'ingresso in ogni ala nuova. Ora `Sfx.loop` lo fa subito (`AudioServer.register_stream_as_sample`), mentre `main` carica la stanza dietro il nero: quel nero dura circa 0,3 s in più, una volta per ala, e nel gioco restano punte di 39–86 ms.
 - **Provato il 23/12/2026** nel browser integrato (Chromium, WebGL 2): titolo, opzioni, intro, dialoghi, culla, cambio di un tasto, ricarica della pagina, Continua con il tasto cambiato; tutte le stanze caricate una per una, senza errori in console. Fluidità in `docs/prestazioni.md`. Non provati: Safari, Firefox, un gamepad, lo zip caricato su itch.io.
-- **Riprovato il 24/12/2026**, stesso browser: partita nuova, Continua al Montacarichi, messaggio 214 di Nora, rete delle culle, pausa, ingresso e primo scontro con Moretti, senza errori in console. La scena dei tre colpi è provata solo in nativo. Sulla build delle 17:10: Continua al Centralino, la porta chiusa e le sue due battute.
+- **Riprovato il 24/12/2026**, stesso browser: partita nuova, Continua al Montacarichi, messaggio 214 di Nora, rete delle culle, pausa, ingresso e primo scontro con Moretti, senza errori in console. Sulla build delle 17:10: Continua al Centralino, la porta chiusa e le sue due battute. La sera, su una copia di prova con Elia invulnerabile e i primi due corpi di Moretti a un punto vita: la scena dei tre colpi fino al terzo corpo, e l'acqua nuova allo Sfioratore, senza errori di shader in console.
 
 ## Regole di lavoro (richieste dall'autore)
 
@@ -472,7 +473,7 @@ Immagini di riferimento: `docs/stanze_nuove.png`, `docs/officina.png`, `docs/for
 Aggiornati il 24 dicembre 2026. I cinque atti, i boss, i finali e la revisione della storia sono nel gioco.
 
 1. **Giocarlo a mano dall'inizio alla fine.** La logica è provata (vedi «Partita intera»), le mani no. Da guardare soprattutto la difficoltà, il ritmo della scena dei tre colpi (vedi «La risposta»), la durata dello scontro con Moretti e i suoni, che da qui sono stati solo misurati.
-2. **Caricare la versione web su itch.io** (lo fa l'autore): `build/project-kintsugi-web.zip`, rifatto il 24 dicembre alle 17:10 con tutta la revisione della storia e la porta del Centralino.
+2. **Caricare la versione web su itch.io** (lo fa l'autore): `build/project-kintsugi-web.zip`, rifatto il 24 dicembre alle 18:43 con la revisione della storia, i quadri dell'ufficio, gli effetti e l'acqua nuovi.
 3. **Una scelta sui testi, dell'autore:** l'ultimo messaggio di Nora mette una scadenza alla storia. Consiglio: tenerla (dà un motivo all'«Arrivo.» di ECO e prepara «Sei lento.» / «Lo so.» del finale Oro).
 4. **Scala dei fondali.** La visuale mostra 320×180 px di mondo; Elia è alto circa 42 px. Vasche, finestre a sbarre, oblò e forgia sono grandi ma credibili come impianti.
    - Ancora fuori scala: interruttori e cassette elettriche, alti circa 1 m in quasi tutti i fondali.
@@ -526,7 +527,7 @@ Gioca dal titolo ai crediti in una sola sessione, a velocità 4, senza regalare 
 - **Test:** `tests/bosses_test.tscn` e `tests/bosses_capture.tscn`; `BOSSES_ONLY=_modello_uno` prova o cattura solo lui. `serbatoi_test` ci passa in mezzo.
 - **Da far provare all'autore:** 12 punti vita, i tempi di preavviso, i 6 s del Filo.
 - **Suoni propri** (23 dicembre, connettore ElevenLabs): `uno_on`, `uno_blade` (lama che scatta: affondo, secondo affondo e colpo da vicino), `uno_lunge`, `uno_coil`, `uno_stick`, `uno_slash`, `uno_down`. Misurati, non ascoltati.
-- **L'ufficio di Moretti** dopo la sconfitta: una riga di dialogo può avere un terzo elemento (e un quarto, `"steady"`: immagine ferma, senza sfarfallio), l'immagine a tutto schermo che resta fino alla fine del dialogo (`Hud.card`). Il monitor di Elia si spegne a scatti (`CARD_FLICKER`) passando da `owner_office` a `owner_office_off`: il secondo è lo stesso dipinto con solo lo schermo preso dal ritocco di Gemini (`raw/owner_office_off.png`). La scena `owner_watch`, che userebbe la stessa immagine, non è nel gioco.
+- **L'ufficio di Moretti** dopo la sconfitta: una riga di dialogo può avere un terzo elemento (e un quarto, `"steady"`: immagine ferma, senza sfarfallio), l'immagine a tutto schermo che resta fino alla fine del dialogo (`Hud.card`). Il monitor di Elia si spegne a scatti (`CARD_FLICKER`) passando da `owner_office` a `owner_office_off`: il secondo è lo stesso dipinto con solo lo schermo preso dal ritocco di Gemini (`raw/owner_office_off.png`). Dal 24 dicembre sono quadri `"card"` ed `"empty_card"` come `past_*`, 640×360, ma con 96 colori e `"hue"` 2.3: con i 64 di serie le crepe d'oro diventavano color salmone. La scena `owner_watch`, che userebbe la stessa immagine, non è nel gioco.
 
 ## Lavandaio Capo (boss opzionale dell'Atto II, Vasca di Bonifica)
 
@@ -585,9 +586,9 @@ Dall'Ala di Rianimazione (porta 2, aperta quando si prende il Coro neurale) otto
 - **Base comune** `Boss` (`scripts/entities/boss.gd`): sta a terra con la gravità; quando Elia arriva a 200 px partono le battute (`intro_beat`) e scendono le serrande; a metà vita `_angry` (tutto più rapido, `_on_angry`); sconfitto cade, `end_beat`, porte riaperte, e la stanza non lo rimette più (`room.gd` controlla la battuta di fine). `HP` e `TITLE` sono variabili con i nomi delle costanti degli altri boss, perché la barra dell'HUD li legge così. Ogni boss scrive `_fight`, `_takes_blow` e `_draw`.
 - **Grafica.** I sei fogli Gemini già generati, ora elaborati (`archivista`, `archivista_b` a 62 px; `ultimo_modello`, `ultimo_modello_b` a 41 px come Elia; `valli_boss`, `valli_boss_b` a 46 px). Le luci dei boss stanno sulla testa (lente, visore): al centro del corpo arrossavano il bacino.
 - **Archivista del Consenso** (`S`, `sala_moduli`, 24 punti). Tre attacchi a turno:
-  - **cono:** la lente si scalda e segue Elia (0,85 s), poi il cono si blocca e resta acceso 0,8 s. Tutto dipinto con Gemini (foglio `fx_archivista`), su un figlio additivo (`Archivista.Light`) sotto le piastrelle, così pavimento e muri tagliano la luce: mentre la lente si scalda, il laser a puntini (`arch_laser`) dalla lente a dove guarda, lampeggiante negli ultimi 0,35 s; il cono acceso è uno shader sulla griglia dei texel (`shaders/light_cone.gdshader`, vedi **Raggi** sotto; la pittura `arch_cone_a`/`_b` ingrandita e ruotata aveva pixel grandi il doppio degli altri), con il punto caldo (`arch_spot_a`/`_b`) dove il suo centro tocca pavimento o muro. Preso dentro, Elia perde un punto e l'**Overdrive viene timbrato** (`GameState.overdrive_stamped`): non parte più finché non spezza i due **nodi di trasmissione** (`Archivista.Relay`, disegnati in codice sui texel) ai capi dell'arena, che si accendono col timbro. Mentre si scalda tiene la posa B2, durante il cono la C2: la luce nasce dalla lente dipinta di ciascuna (`LENS_WARM`, `LENS`). La posa col cono dipinto (A2) ne avrebbe due sovrapposti;
+  - **cono:** la lente si scalda e segue Elia (0,85 s), poi il cono si blocca e resta acceso 0,8 s. Tutto dipinto con Gemini (foglio `fx_archivista`), con raggi additivi davanti alle passerelle (prima ci sparivano dietro), tagliati su pavimento, muri e soffitto (`_hall`): mentre la lente si scalda, un raggio rosso di un texel dalla lente a dove guarda, più forte man mano e lampeggiante negli ultimi 0,35 s (`light_bar.gdshader` con `scan` e `red`; il dipinto `arch_laser` era a puntini e ruotato fuori griglia, non si usa più); il cono acceso è uno shader sulla griglia dei texel (`shaders/light_cone.gdshader`, vedi **Raggi** sotto; la pittura `arch_cone_a`/`_b` ingrandita e ruotata aveva pixel grandi il doppio degli altri), con il punto caldo (`arch_spot_a`/`_b`) dove il suo centro tocca pavimento o muro. Preso dentro, Elia perde un punto e l'**Overdrive viene timbrato** (`GameState.overdrive_stamped`): non parte più finché non spezza i due **nodi di trasmissione** (`Archivista.Relay`, disegnati in codice sui texel) ai capi dell'arena, che si accendono col timbro. Mentre si scalda tiene la posa B2, durante il cono la C2: la luce nasce dalla lente dipinta di ciascuna (`LENS_WARM`, `LENS`). La posa col cono dipinto (A2) ne avrebbe due sovrapposti;
   - **timbro:** braccio alzato mentre scivola verso Elia (0,7 s), poi giù davanti a sé; resta chinato 1,1 s: il momento per colpirlo;
-  - **sbarre:** una riga a puntini (0,6 s), poi la sbarra dal bisturi al muro (`shaders/light_bar.gdshader`), alimentata da una scarica dalla punta della lama: fendente (A4, `TIP_LOW`) per quella bassa, braccio teso (C4, `TIP_HIGH`) per quella alta. Bassa (6 px) si salta, alta (46 px) passa sopra Elia a terra. Arrabbiato, una bassa e una alta di seguito.
+  - **sbarre:** un filo di luce fino al muro con un punto che corre avanti (0,6 s), poi la sbarra dal bisturi al muro (`shaders/light_bar.gdshader`), alimentata da una scarica dalla punta della lama: fendente (A4, `TIP_LOW`) per quella bassa, braccio teso (C4, `TIP_HIGH`) per quella alta. Bassa (6 px) si salta, alta (46 px) passa sopra Elia a terra. Arrabbiato, una bassa e una alta di seguito.
   - **distanza:** cono e sbarre partono davanti a lui: se Elia gli è addosso (44 px) prima si allontana (`RETREAT`), o col muro alle spalle usa il timbro. Si allontana anche dopo cinque colpi di fila (`Boss.poise`). Se Elia sta su una passerella usa sempre il cono, anche verso l'alto.
   - Battute nuove `archivista_intro`, `archivista_end` (anche in script.md). Moretti in `brando_meet` dice già che l'Archivista è offline.
 - **Ultimo modello dell'Aurea** (`M`, `collaudo`, 18 punti). Copia Elia senza ritardo: salta quando salta lui; un colpo di fronte trova la guardia e il contropugno arriva subito. Si gira in ritardo (0,45 s): passandogli attraverso con lo scatto gli si arriva alle spalle, e da dietro i colpi entrano; entrano anche durante i suoi preavvisi e dopo pugno e scatto, ma dopo tre di fila (`Boss.poise`) si gira verso Elia e torna in guardia: prima, in Overdrive, una sola apertura valeva quasi tutto lo scontro. Mosse sue: pugno (pugno indietro, poi affondo), scatto attraverso la sala, due proiettili (`Bolt`) dalle torrette. Se Elia sta su una passerella, i proiettili o un salto col pugno (`LEAP`), da cui ricade aperto. A metà vita il **botto di Brando** spegne le torrette per sempre (scossa, avviso «Il botto di Brando: torrette fuori uso»). Battute `last_model_intro` (più una riga di FIRMWARE su come colpirlo) e `last_model_end` da script.md.
@@ -654,7 +655,7 @@ Dall'Ala di Rianimazione (porta 2, aperta quando si prende il Coro neurale) otto
 - **`Ending`** (`scripts/ui/ending.gd`, avviato da `main.gd`): `final_choice`, le due risposte (sorde per 0,6 s, per non rispondere saltando le battute), battute del finale, due immagini a tutto schermo con le loro battute, ringraziamento, crediti, poi il titolo. Il nome del finale (Oro, Bianco, Crepa) non si mostra mai: serve solo nei documenti e nel codice.
 - **Il passato** (`PastCards`, `scripts/ui/past_cards.gd`, avviato da `Ending._remember` tra la scelta e le battute): sei quadri `past_*` da 6,2 s con una riga di ECO (`RoomsData.DIALOGUES["past"]`), circa 40 s. `[E]` passa al successivo, `[Esc]` salta tutto. Il trattamento è lo shader `shaders/shards.gdshader`, tutto sui texel del quadro: schegge attorno ai punti di `CARDS` (scelti perché nessuna crepa tagli un volto), che si uniscono con l'oro (Oro) o restano staccate e cadono (Crepa); nel Bianco niente crepe, le persone si sgretolano verso `past_*_empty` e poi sbiancano i colori. Oro e Crepa chiudono con i sei quadri come schegge di un pezzo solo (`WHOLE`).
 - **Quadri** `past_*`: 640×360 e 64 colori (`"card"` in `process_gemini.py`); `past_*_empty` prende dal dipinto senza persone solo i punti dove stavano, con la tavolozza del primo (`"empty_card"`: va elaborato dopo il suo quadro).
-- **Immagini conclusive**: due per finale, `ending_*_out` (battute `ending_*_out`) e poi `ending_*` nella bottega (battute `ending_*_card`), `"card"` anche loro. **Da fare:** `owner_office*` nello stesso stile: oggi sono illustrazioni lisce.
+- **Immagini conclusive**: due per finale, `ending_*_out` (battute `ending_*_out`) e poi `ending_*` nella bottega (battute `ending_*_card`), `"card"` anche loro.
 - **Quale finale** (`Ending.pick`): `Ripristino` → Bianco. `Tenere le crepe` → Crepa se Elia non si è mai riparato, altrimenti Oro con almeno 12 memorie, altrimenti Bianco. Il numero di memorie non si mostra mai.
 - **Condizione della Crepa:** «mai usare la saldatura d'oro» vuol dire mai riparare l'Integrità con [R] (`first_repair` non letto). L'innesto omonimo, lo scatto, è obbligatorio, quindi non poteva essere la condizione.
 - **Salvataggio:** si salva prima della scelta. Continua riporta all'ultima culla (il Montacarichi) con Moretti già battuto, e gli altri finali restano raggiungibili.
@@ -709,7 +710,35 @@ Richiesta dell'autore: «vorrei una musica più d'azione». Chiesto se intendess
   - `slash`: mezzaluna, la spazzata di Valli;
   - `ram`: scie di velocità e stella, lo scatto dell'ultimo modello e l'affondo di Valli.
   Ognuno ha il suo suono (`grab`, `claw`, `punch`, `slash`), da ElevenLabs (prompt in `audio-prompts.md`, misurati e non ascoltati); il tono sintetizzato in `Sfx.SYNTH` resta di riserva.
+  Dal 24 dicembre i segni si assottigliano alle punte, seguono il verso del colpo e si disfano a retino, senza mai diventare trasparenti.
 - Per usarlo: `Player.hurt` ora restituisce `true` se il colpo è andato a segno. `Enemy._strike(player, tipo, colore)` colpisce e mette il segno solo in quel caso. Un nemico che fa male al contatto dichiara `impact` e `impact_color`.
+
+## Schegge, polvere, gocce e luci (`SpeckFx`)
+
+Fino al 24 dicembre 2026 tutto quello che volava via da qualcosa era lo stesso `Fx.burst`: quadratini di 2×2 texel di un colore solo, che cadevano attraverso il pavimento e sparivano di colpo. Ora ogni materiale ha il suo (`scripts/speck_fx.gd`), sempre sulla griglia dei texel:
+
+- `Fx.burst`: **scintille**, per metallo, corrente e colpi a segno. Scie lunghe quanto sono veloci, prima bianche, poi del loro colore, poi brace; rimbalzano su pavimento e muri. Un lampo all'inizio e, da 12 scintille in su, una luce breve sulla stanza. L'ultimo argomento (`toward`) è il verso del colpo.
+- `Fx.dust`: **polvere** e calcinacci. Sbuffi che si gonfiano e si aprono a retino, un terzo sono schegge che cadono.
+- `Fx.drops`: **gocce** di acqua, acido e resina; a terra diventano una macchia sottile che si asciuga.
+- `Fx.motes`: **luci** che salgono, per ciò che cura o dona (riparazione, culle, innesti, memorie, frammenti) e per le braci della fornace.
+
+Regole:
+
+- Niente svanisce in trasparenza: si perdono texel, con lo stesso retino delle luci (`Fx.bayer`).
+- Le collisioni guardano le caselle della stanza (`Room.tile_at_world`), non la fisica: il nodo padre deve essere la `Room`. Altrove le schegge volano libere.
+- Ciò che è luce (scintille, luci, `HitFx`) usa `Fx.unlit()`, così il buio della stanza non lo spegne. Polvere e gocce prendono la luce.
+- `Fx.star` è il lampo a raggi affusolati, usato da scintille, pugno di Elia, osteotomo e `HitFx`.
+
+Rifatti insieme: il pugno di Elia, la lama dell'osteotomo in carica, l'anello della riparazione (ora attorno a tutta la figura), la scia dello scatto (`shaders/ghost.gdshader`: tre ori che si disfano); nelle stanze il vapore, le bolle della vasca, il pulviscolo e le braci (`Backdrop`).
+
+- **Bolle della capsula** (Ala di Risveglio): `TankFx` (`scripts/tank_fx.gd`). `"rect"` è il liquido visto dal vetro, misurato sul fondale: le bolle nascono sul fondo, oscillano, scoppiano al pelo e non escono mai da lì.
+- **Allagamento** (`Flood`): non è più un rettangolo piatto con una riga sopra. Due shader sulla griglia dei texel:
+  - `flood_body`: ciò che sta sott'acqua ondeggia di un texel intero e diventa più scuro e freddo a fasce, a retino. Legge lo schermo già illuminato, quindi è `unshaded`;
+  - `flood_skin`: il pelo dell'acqua, le onde, i raggi di luce che scendono e qualche bolla. Prende le luci della stanza.
+  - `Flood.disturb(x, altezza)` increspa la superficie: lo usano il tuffo di Elia e i suoi passi a mezz'acqua. È solo disegno: livello, velocità e corto circuito non sono cambiati.
+- I getti e i gocciolatoi dei tubi (`WaterFx`) restano dipinti.
+- **Vedere tutto:** `tests/fx_capture.tscn`, una riga per effetto in cinque istanti (`user://fx`). Un pixel del foglio è un texel: va ingrandito a multipli interi.
+- **Preavvisi: mai righe a puntini o a trattini.** Sembrano linee di mira provvisorie. Fulmine (`Cantore.Column`, anche di Moretti), laser e sbarre dell'Archivista sono ora fili di luce o di corrente. Tempi e zone colpite non sono cambiati.
 
 ## Pedane posate sui fondali
 

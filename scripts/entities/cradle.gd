@@ -42,7 +42,7 @@ func interact(_player: Player) -> void:
 		return
 	GameState.rest_at(room.id)
 	Sfx.play("repair", 0.0)
-	Fx.burst(get_parent(), global_position + Vector2(0, -8), Palette.GOLD, 20, 70)
+	Fx.motes(get_parent(), global_position + Vector2(0, -8), Palette.GOLD, 20, 70)
 	GameState.toast("Resina assorbita · Integrità ripristinata · checkpoint")
 	for beat in _beats(room):
 		GameState.story_beat(beat)

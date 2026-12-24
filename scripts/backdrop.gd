@@ -6,6 +6,7 @@ extends Node2D
 ## plate UV (0..1 across the painting), so they stay glued to what is painted.
 
 const PARALLAX := 0.6  # 0 = fixed to the screen, 1 = moves with the world
+const EMBER := Color("ff9a3c")
 const DIM := Color(0.82, 0.85, 0.84)  # pushes the plate behind gameplay
 const FOG_SHADER := preload("res://shaders/fog.gdshader")
 const CAUSTICS_SHADER := preload("res://shaders/caustics.gdshader")
@@ -16,6 +17,7 @@ var _view := Vector2(640, 360)
 var _room_size := Vector2.ZERO
 var _lights: Array = []  # [PointLight2D, Sprite2D glow, kind, base energy, phase]
 var _arcs: Array = []  # [Line2D, PointLight2D, origin, length, timer]
+var _hearths: Array = []  # [origin, s to the next embers]
 var _t := 0.0
 
 
@@ -65,10 +67,20 @@ func _process(delta: float) -> void:
 		_animate_light(l)
 	for a in _arcs:
 		_animate_arc(a, delta)
+	for hearth in _hearths:
+		hearth[1] -= delta
+		if hearth[1] <= 0.0:
+			hearth[1] = randf_range(0.2, 0.8)
+			Fx.motes(self, hearth[0], EMBER, randi_range(1, 3), 70.0)
 
 
 func _uv(uv: Array) -> Vector2:
 	return Vector2(float(uv[0]), float(uv[1])) * plate_size
+
+
+## [x, y, width, height] in plate UV, in px.
+func _uv_rect(r: Array) -> Rect2:
+	return Rect2(_uv([r[0], r[1]]), _uv([r[2], r[3]]))
 
 
 # --- Effects ------------------------------------------------------------------
@@ -84,9 +96,9 @@ func _add_effect(e: Dictionary) -> void:
 			water.modulate = DIM  # same dimming as the painted plate it falls on
 			add_child(water)
 		"sparks":
-			_add_particles(e, "sparks")
+			_hearths.append([_uv(e["at"]), randf()])
 		"bubbles":
-			_add_particles(e, "bubbles")
+			add_child(TankFx.new().setup(_uv_rect(e["rect"]), e["color"]))
 		"dust":
 			_add_particles(e, "dust")
 		"arc":
@@ -157,81 +169,46 @@ func _animate_light(l: Array) -> void:
 func _add_particles(e: Dictionary, kind: String) -> void:
 	var p := CPUParticles2D.new()
 	p.local_coords = false
+	p.scale_amount_min = 1.0 / Art.SCALE  # one of its texels on one of the room's
+	p.scale_amount_max = p.scale_amount_min
 	match kind:
-		"drip":
-			p.position = _uv(e["at"])
-			p.amount = 3
-			p.lifetime = 1.6
-			p.gravity = Vector2(0, 260)
-			p.initial_velocity_min = 0.0
-			p.initial_velocity_max = 4.0
-			p.direction = Vector2.DOWN
-			p.scale_amount_min = 1.0
-			p.scale_amount_max = 1.0
-			p.color = Color(0.62, 0.85, 0.9, 0.7)
-			p.randomness = 0.6
-		"stream":
-			p.position = _uv(e["at"])
-			p.amount = 40
-			p.lifetime = 0.9
-			p.gravity = Vector2(0, 300)
-			p.direction = Vector2.DOWN
-			p.spread = 2.0
-			p.initial_velocity_min = 10.0
-			p.initial_velocity_max = 20.0
-			p.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
-			p.emission_rect_extents = Vector2(1.0, 0.5)
-			p.color = Color(0.6, 0.82, 0.88, 0.45)
-		"sparks":
-			p.position = _uv(e["at"])
-			p.amount = 14
-			p.lifetime = 0.9
-			p.gravity = Vector2(0, 120)
-			p.direction = Vector2.UP
-			p.spread = 50.0
-			p.initial_velocity_min = 20.0
-			p.initial_velocity_max = 50.0
-			p.scale_amount_min = 1.0
-			p.scale_amount_max = 1.0
-			p.color = Palette.GOLD_HOT
-			p.explosiveness = 0.2
-		"steam":  # a leaking joint: "dir" is where it blows, [x, y]
+		"steam":  # a leaking joint: "dir" is where it blows, [x, y]. SpeckFx's puffs, swelling
 			var d: Array = e.get("dir", [0, -1])
 			p.position = _uv(e["at"])
-			p.amount = 16
-			p.lifetime = 1.8
-			p.gravity = Vector2(0, -10)
+			p.texture = SpeckFx.puff_strip()
+			var m := CanvasItemMaterial.new()
+			m.particles_animation = true
+			m.particles_anim_h_frames = SpeckFx.PUFF_STEPS
+			m.particles_anim_v_frames = 1
+			p.material = m
+			p.anim_speed_min = 1.0
+			p.anim_speed_max = 1.0
+			p.amount = 12
+			p.lifetime = 1.6
+			p.gravity = Vector2(0, -14)
 			p.direction = Vector2(d[0], d[1])
 			p.spread = 14.0
-			p.initial_velocity_min = 8.0
-			p.initial_velocity_max = 20.0
+			p.initial_velocity_min = 14.0
+			p.initial_velocity_max = 28.0
 			p.damping_min = 6.0
 			p.damping_max = 10.0
-			p.scale_amount_min = 1.0
-			p.scale_amount_max = 3.0
-			p.color = e.get("color", Color(0.7, 0.8, 0.8, 0.16))
-		"bubbles", "dust":
-			var r: Array = e["rect"]
-			var a := _uv([r[0], r[1]])
-			var b := _uv([float(r[0]) + float(r[2]), float(r[1]) + float(r[3])])
-			p.position = (a + b) * 0.5
+			var c: Color = e.get("color", Color(0.7, 0.8, 0.8, 0.16))
+			p.color = Color(c, c.a * 2.6)
+		"dust":
+			var r := _uv_rect(e["rect"])
+			p.position = r.get_center()
 			p.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
-			p.emission_rect_extents = (b - a) * 0.5
-			if kind == "bubbles":
-				p.amount = 18
-				p.lifetime = 2.5
-				p.gravity = Vector2(0, -14)
-				p.initial_velocity_max = 3.0
-				p.color = e.get("color", Color(0.75, 0.8, 0.35, 0.6))
-			else:
-				p.amount = 30
-				p.lifetime = 6.0
-				p.gravity = Vector2(1.5, -0.6)
-				p.initial_velocity_max = 2.0
-				p.spread = 180.0
-				p.color = Color(0.85, 0.9, 0.85, 0.35)
-			p.scale_amount_min = 1.0
-			p.scale_amount_max = 1.0
+			p.emission_rect_extents = r.size * 0.5
+			p.amount = 40
+			p.lifetime = 6.0
+			p.gravity = Vector2(1.5, -0.6)
+			p.initial_velocity_max = 2.0
+			p.spread = 180.0
+			p.scale_amount_max = 1.0  # a texel or two
+			p.color = Color(0.85, 0.9, 0.85, 0.45)
+			p.color_ramp = Gradient.new()  # they come and go, instead of popping
+			p.color_ramp.offsets = PackedFloat32Array([0.0, 0.25, 0.75, 1.0])
+			p.color_ramp.colors = PackedColorArray([Color(1, 1, 1, 0), Color.WHITE, Color.WHITE, Color(1, 1, 1, 0)])
 	add_child(p)
 
 

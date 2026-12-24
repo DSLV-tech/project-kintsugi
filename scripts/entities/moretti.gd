@@ -384,7 +384,7 @@ func _waves() -> void:
 	var feet := global_position + Vector2(0, half_h)
 	Sfx.play("pound", 0.06)
 	GameState.shake(0.5)
-	Fx.burst(get_parent(), feet + Vector2(dir * 16.0, -2), Palette.CONCRETE_TOP, 12, 90.0)
+	Fx.dust(get_parent(), feet + Vector2(dir * 16.0, -2), 12, 90.0)
 	for side in [-1.0, 1.0]:
 		var w := Gorilla.Shockwave.new()
 		w.position = get_parent().to_local(feet + Vector2(side * 20.0, 0))
@@ -415,7 +415,7 @@ func _on_angry() -> void:
 	Sfx.play("wall_break")
 	GameState.shake(1.0)
 	GameState.toast("La carica di Brando: tre colpi")
-	Fx.burst(get_parent(), global_position + Vector2(0, half_h - 2.0), Palette.CONCRETE_TOP, 24, 140.0)
+	Fx.dust(get_parent(), global_position + Vector2(0, half_h - 2.0), 24, 140.0)
 	_count = BLOWS
 	_pause(PAUSE_BLAST)
 

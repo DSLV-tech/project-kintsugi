@@ -186,14 +186,14 @@ func _open(player: Player, quick: float, time := RECOVER) -> void:
 ## One step of the charge: it hurts once, and ends past Elia or against a wall.
 func _charge(player: Player, quick: float) -> void:
 	if fmod(_t, 0.12) < 0.02:
-		Fx.burst(get_parent(), global_position + Vector2(-dir * 16.0, HALF_H - 2.0), Palette.CONCRETE_TOP, 4, 50.0)
+		Fx.dust(get_parent(), global_position + Vector2(-dir * 16.0, HALF_H - 2.0), 4, 50.0)
 	if player and not _charge_hit and player.global_position.y > global_position.y + HALF_H - CHARGE_TALL \
 			and absf(player.global_position.x - global_position.x) < contact_size.x * 0.5 + 6.0:
 		_charge_hit = _strike(player, impact, impact_color)
 	if is_on_wall() and get_wall_normal().x * dir < 0.0:
 		Sfx.play("pound", 0.06)
 		GameState.shake(0.8)
-		Fx.burst(get_parent(), global_position + Vector2(dir * 20.0, -6), Palette.CONCRETE_TOP, 16, 110.0)
+		Fx.dust(get_parent(), global_position + Vector2(dir * 20.0, -6), 16, 110.0)
 		_again = false
 		_enter(State.RECOVER, STUN)
 	elif (global_position.x - _charge_to) * dir >= 0.0 or _state_t <= 0.0:
@@ -213,7 +213,7 @@ func _pound() -> void:
 	Sfx.play("pound", 0.06)
 	GameState.shake(0.6)
 	Fx.burst(get_parent(), feet + Vector2(dir * 18.0, -2), Palette.ELECTRIC, 8, 80.0)
-	Fx.burst(get_parent(), feet + Vector2(dir * 18.0, -2), Palette.CONCRETE_TOP, 12, 90.0)
+	Fx.dust(get_parent(), feet + Vector2(dir * 18.0, -2), 12, 90.0)
 	if Art.tex("fx_gorilla"):  # painted impact, growing (fx_gorilla 0-2)
 		# +4: the sheet's lowest rows are only stray grit, the dust mass starts above them.
 		SheetFx.play(get_parent(), feet + Vector2(dir * 18.0, 4), "fx_gorilla", 6, 0, 2, 14.0, dir < 0.0)
@@ -245,7 +245,7 @@ func boss_active() -> bool:
 ## The resin holds only fists already on the floor; anywhere else it drips off.
 func glue() -> void:
 	if state != State.RECOVER or _dead:
-		Fx.burst(get_parent(), global_position, Palette.AMBER, 4, 40.0)
+		Fx.drops(get_parent(), global_position, Palette.AMBER, 4, 40.0)
 		return
 	_glue_t = GLUE * (0.5 if _angry else 1.0)
 	velocity = Vector2.ZERO

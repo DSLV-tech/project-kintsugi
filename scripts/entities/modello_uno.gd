@@ -111,7 +111,7 @@ func _fight(dt: float, player: Player) -> void:
 				_go(State.STUCK, STUCK)
 				Sfx.play("uno_stick")
 				GameState.shake(0.35)
-				Fx.burst(get_parent(), global_position + Vector2(dir * 8.0, HALF_H - 2.0), Palette.CONCRETE_TOP, 10, 90.0)
+				Fx.dust(get_parent(), global_position + Vector2(dir * 8.0, HALF_H - 2.0), 10, 90.0)
 		State.RAISE:
 			if _state_t <= 0.0:
 				_start(State.SLASH, SLASH, "uno_slash")

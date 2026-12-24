@@ -33,7 +33,7 @@ func _on_body(body: Node2D) -> void:
 	GameState.collected[key] = true
 	GameState.add_fragments(VALUE)
 	Sfx.play("pickup")
-	Fx.burst(get_parent(), global_position, Palette.GOLD, 10, 60)
+	Fx.motes(get_parent(), global_position, Palette.GOLD, 10, 60)
 	queue_free()
 
 

@@ -55,7 +55,7 @@ func _blocked(at: Vector2) -> bool:
 
 
 func _splat() -> void:
-	Fx.burst(get_parent(), global_position, Palette.AMBER, 5, 50.0)
+	Fx.drops(get_parent(), global_position, Palette.AMBER, 5, 50.0)
 	Sfx.play("stick")
 	queue_free()
 
@@ -93,12 +93,12 @@ class Foothold extends StaticBody2D:
 		cs.position = Vector2(0, SIZE.y * 0.5)
 		cs.one_way_collision = true
 		add_child(cs)
-		Fx.burst(get_parent(), position, Palette.AMBER, 6, 40.0)
+		Fx.drops(get_parent(), position, Palette.AMBER, 6, 40.0)
 
 	func _physics_process(delta: float) -> void:
 		life -= delta
 		if life <= 0.0:
-			Fx.burst(get_parent(), position, Palette.AMBER, 4, 30.0)
+			Fx.drops(get_parent(), position, Palette.AMBER, 4, 30.0)
 			queue_free()
 			return
 		visible = life > 1.0 or fmod(life, 0.16) < 0.1

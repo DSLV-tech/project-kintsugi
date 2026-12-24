@@ -125,7 +125,7 @@ func _physics_process(delta: float) -> void:
 				Sfx.play("sizzle")
 		State.VENT:
 			if fmod(_t, 0.3) < dt:
-				Fx.burst(get_parent(), global_position + Vector2(-dir * 10.0, -HALF_H), Color(0.9, 0.92, 0.9, 0.6), 3, 30.0)
+				Fx.dust(get_parent(), global_position + Vector2(-dir * 10.0, -HALF_H), 3, 30.0, Color("8f9a94"))
 			if _state_t <= 0.0:
 				_back_to_walk(quick)
 		State.RAISE:
@@ -191,7 +191,7 @@ func _stomp() -> void:
 	var feet := global_position + Vector2(0, HALF_H)
 	Sfx.play("pound", 0.06)
 	GameState.shake(0.5)
-	Fx.burst(get_parent(), feet + Vector2(dir * 10.0, -2), Washer.ACID, 14, 90.0)
+	Fx.drops(get_parent(), feet + Vector2(dir * 10.0, -2), Washer.ACID, 14, 90.0)
 	for side in [-1.0, 1.0]:
 		var w := AcidWave.new()
 		w.position = get_parent().to_local(feet + Vector2(side * 22.0, 0))
@@ -216,12 +216,12 @@ func hit(dmg: int, from: Vector2) -> bool:
 		# Rubber and steel: the blow glances off.
 		Sfx.play("clank")
 		_clank_t = 0.2
-		Fx.burst(get_parent(), global_position + Vector2(signf(from.x - global_position.x) * 14.0, -10), Washer.ACID_HI, 4, 50.0)
+		Fx.drops(get_parent(), global_position + Vector2(signf(from.x - global_position.x) * 14.0, -10), Washer.ACID_HI, 4, 50.0)
 		return false
 	hp -= dmg
 	_flash = 0.12
 	Sfx.play("hit")
-	Fx.burst(get_parent(), global_position, Washer.ACID, 6, 70.0)
+	Fx.drops(get_parent(), global_position, Washer.ACID, 6, 70.0)
 	if hp <= 0:
 		_die()
 	elif not _angry and hp <= HP / 2:
@@ -243,7 +243,7 @@ func _die() -> void:
 	GameState.add_fragments(drop)
 	Sfx.play("kill")
 	GameState.shake(0.8)
-	Fx.burst(get_parent(), global_position, Washer.ACID, 16, 110.0)
+	Fx.drops(get_parent(), global_position, Washer.ACID, 16, 110.0)
 	GameState.story_beat.call_deferred("lavandaio_end")
 	_flash = 0.0
 	queue_redraw()

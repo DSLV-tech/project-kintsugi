@@ -261,7 +261,7 @@ func _on_angry() -> void:
 	Sfx.play("valli_crack")
 	GameState.shake(0.7)
 	Fx.burst(get_parent(), global_position + Vector2(0, -12), Palette.TEXT, 14, 90.0)
-	Fx.burst(get_parent(), global_position + Vector2(0, -12), RESIN, 10, 70.0)
+	Fx.drops(get_parent(), global_position + Vector2(0, -12), RESIN, 10, 70.0)
 	GameState.story_beat.call_deferred("boss_phase2")
 
 
@@ -379,7 +379,7 @@ class ResinGlob extends Area2D:
 			return
 		if vel.y > 0.0 and room.is_ground_at(position):
 			Sfx.play("stick", 0.1)
-			Fx.burst(room, position + Vector2(0, -2), Valli.RESIN, 6, 40.0)
+			Fx.drops(room, position + Vector2(0, -2), Valli.RESIN, 6, 40.0)
 			if puddle:
 				var d := EcoZero.Drop.new()
 				d.position = position
@@ -394,7 +394,7 @@ class ResinGlob extends Area2D:
 	func _on_body(body: Node2D) -> void:
 		if body is Player:
 			body.corrode(1, global_position)
-			Fx.burst(get_parent(), global_position, Valli.RESIN, 6, 40.0)
+			Fx.drops(get_parent(), global_position, Valli.RESIN, 6, 40.0)
 			queue_free()
 
 	## A dark drop on the texel grid, a lighter glint on top, stretched along its flight.

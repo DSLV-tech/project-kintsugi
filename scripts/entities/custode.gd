@@ -208,7 +208,7 @@ func _slam() -> void:
 	GameState.hitstop(0.05)
 	var feet := Vector2(global_position.x, _floor_y)
 	Fx.burst(get_parent(), feet + Vector2(0, -2), Palette.ELECTRIC, 14, 120.0)
-	Fx.burst(get_parent(), feet + Vector2(0, -2), Palette.CONCRETE_TOP, 8, 80.0)
+	Fx.dust(get_parent(), feet + Vector2(0, -2), 8, 80.0)
 	var player := get_tree().get_first_node_in_group("player") as Player
 	if player and absf(player.global_position.x - feet.x) < SPARK_REACH \
 			and player.global_position.y > _floor_y - 10.0:
@@ -272,7 +272,7 @@ func _beaten(dt: float) -> void:
 		position.y = rest
 		Sfx.play("land")
 		GameState.shake(0.5)
-		Fx.burst(get_parent(), Vector2(global_position.x, _floor_y - 4.0), Palette.CONCRETE_TOP, 12, 90.0)
+		Fx.dust(get_parent(), Vector2(global_position.x, _floor_y - 4.0), 12, 90.0)
 
 
 func _draw() -> void:

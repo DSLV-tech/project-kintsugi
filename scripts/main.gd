@@ -102,7 +102,7 @@ func _ready() -> void:
 		return
 	await _load_room("lab", "P", false)
 	GameState.lock_input(1.4)
-	Fx.burst(room, player.global_position + Vector2(0, -12), Palette.GOLD, 30, 60.0)
+	Fx.motes(room, player.global_position + Vector2(0, -12), Palette.GOLD, 30, 60.0)
 	Sfx.play("overdrive_off", 0.0)
 	await hud.fade_to(0.0, 1.6)
 	hud.toast("Riattivazione completata")
@@ -232,13 +232,13 @@ func _travel(id: String) -> void:
 	GameState.lock_input(0.6)
 	player.velocity = Vector2.ZERO
 	player.invuln_t = Player.INVULN  # nothing in this room can still reach him
-	Fx.burst(room, player.global_position + Vector2(0, -12), Palette.AMBER, 30, 60.0)
+	Fx.motes(room, player.global_position + Vector2(0, -12), Palette.AMBER, 30, 60.0)
 	Sfx.play("resin", 0.0)
 	await hud.fade_to(1.0, 0.5)
 	await _load_room(id, "K", false)
 	GameState.lock_input(0.6)
 	player.rise()
-	Fx.burst(room, player.global_position + Vector2(0, -12), Palette.GOLD, 30, 60.0)
+	Fx.motes(room, player.global_position + Vector2(0, -12), Palette.GOLD, 30, 60.0)
 	Sfx.play("repair", 0.0)
 	hud.show_room_name(String(RoomsData.info(id)["name"]), "")
 	await hud.fade_to(0.0, 0.5)

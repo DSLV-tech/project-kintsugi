@@ -92,6 +92,12 @@ motore per fotogramma in tutte le stanze, Elia allo spawn.
   insieme. Spostata nel nero del caricamento (`Sfx.loop`): ora 39–86 ms.
 - Attenzione: il pannello non guardato sospende `requestAnimationFrame`, e il gioco sembra fermo.
 
+**Nativo, dopo il rifacimento di effetti e acqua** (24 dicembre 2026, `perf_test` a finestra visibile):
+
+- Tutte le stanze fra 3,5 e 9 ms di media, 44–72 chiamate di disegno; Cisterna 5,7 ms, mentre si riempie 5,5.
+- Costo CPU degli effetti brevi (headless): colpo a segno 0,15 ms, morte di un nemico circa 1 ms, segni dei colpi 1–1,7 ms per 0,2 s, laser dell'Archivista circa 0,2 ms.
+- Nel browser i tempi con l'acqua nuova non sono stati misurati in modo affidabile (altri processi al lavoro): da rifare.
+
 ## Ottimizzazioni, dalla più utile
 
 1. **Fatto: piastrelle in pochi lotti** (`room.gd`, `_draw`). Ombre e giunti degli angoli si

@@ -87,13 +87,13 @@ func hit(dmg: int, from: Vector2) -> bool:
 	if armored:
 		_kb = signf(global_position.x - from.x) * 60.0
 		Sfx.play("clank")
-		Fx.burst(get_parent(), global_position + Vector2(0, -8), PLATE_SPARK, 5, 60.0)
+		Fx.burst(get_parent(), global_position + Vector2(0, -8), PLATE_SPARK, 5, 60.0, Vector2(-signf(_kb), -0.5))
 		return false
 	hp -= dmg
 	_flash = 0.12
 	_kb = signf(global_position.x - from.x) * 140.0
 	Sfx.play("hit")
-	Fx.burst(get_parent(), global_position, Palette.HOSTILE, 6, 70.0)
+	Fx.burst(get_parent(), global_position, Palette.HOSTILE, 6, 70.0, Vector2(signf(_kb), -0.4))
 	if hp <= 0:
 		_die()
 	return true

@@ -153,7 +153,7 @@ class Glob extends Area2D:
 			return
 		if room.is_water_at(position):
 			Sfx.play("splash")
-			Fx.burst(room, position, Washer.ACID, 5, 40.0)
+			Fx.drops(room, position, Washer.ACID, 5, 40.0)
 			queue_free()
 		elif vel.y > 0.0 and room.is_ground_at(position):
 			var p := Puddle.new()
@@ -167,7 +167,7 @@ class Glob extends Area2D:
 	func _on_body(body: Node2D) -> void:
 		if body is Player:
 			body.corrode(1, global_position)
-			Fx.burst(get_parent(), global_position, Washer.ACID, 6, 40.0)
+			Fx.drops(get_parent(), global_position, Washer.ACID, 6, 40.0)
 			queue_free()
 
 	func _draw() -> void:

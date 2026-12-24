@@ -1200,7 +1200,7 @@ const ROOMS := {
 		"fx": [
 			{"type": "lamp", "at": [0.19, 0.2], "color": Palette.GOLD_HOT, "radius": 100.0, "energy": 0.6},
 			{"type": "alarm", "at": [0.875, 0.18], "color": Palette.HOSTILE, "radius": 70.0},
-			{"type": "bubbles", "rect": [0.46, 0.34, 0.08, 0.3], "color": Color(0.95, 0.8, 0.3, 0.55)},
+			{"type": "bubbles", "rect": [600.0 / 1280, 297.0 / 720, 82.0 / 1280, 144.0 / 720], "color": Color("c99b78")},  # the liquid behind the glass
 			{"type": "anim", "tex": "anim_risveglio_pelo", "at": [642.0 / 1280, 290.0 / 720], "frames": 8, "fps": 5},
 			{"type": "anim", "tex": "anim_risveglio_cavo", "at": [926.0 / 1280, 92.0 / 720], "frames": 8, "fps": 5, "rest": [2, 6]},
 			{"type": "anim", "tex": "anim_risveglio_falene", "at": [252.0 / 1280, 150.0 / 720], "frames": 14, "fps": 8},
