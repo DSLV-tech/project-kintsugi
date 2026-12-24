@@ -621,7 +621,10 @@ Dall'Ala di Rianimazione (porta 2, aperta quando si prende il Coro neurale) otto
 - **Valli resta in ginocchio** dopo `boss_defeat`, anche quando la stanza si ricarica (`Valli.kneeling`): vicino a lei `[E] Ascolta Valli` apre la porta 2 (`"gate"` con `"gate_holds"`: resta chiusa quando il boss battuto riapre le altre).
 - **La scelta** parte dall'interfono nell'ufficio di Moretti, dopo `moretti_end`. Prima si può ancora tornare indietro per le memorie o Eco-0.
 - **Tenere le crepe con meno di 12 memorie** porta a Bianco, ma prima `ending_faded` dice perché.
-- **`Ending`** (`scripts/ui/ending.gd`, avviato da `main.gd`): `final_choice`, le due risposte (sorde per 0,6 s, per non rispondere saltando le battute), battute del finale, immagine a tutto schermo, nome del finale, poi il titolo.
+- **`Ending`** (`scripts/ui/ending.gd`, avviato da `main.gd`): `final_choice`, le due risposte (sorde per 0,6 s, per non rispondere saltando le battute), battute del finale, due immagini a tutto schermo con le loro battute, ringraziamento, crediti, poi il titolo. Il nome del finale (Oro, Bianco, Crepa) non si mostra mai: serve solo nei documenti e nel codice.
+- **Il passato** (`PastCards`, `scripts/ui/past_cards.gd`, avviato da `Ending._remember` tra la scelta e le battute): sei quadri `past_*` da 6,2 s con una riga di ECO (`RoomsData.DIALOGUES["past"]`), circa 40 s. `[E]` passa al successivo, `[Esc]` salta tutto. Il trattamento è lo shader `shaders/shards.gdshader`, tutto sui texel del quadro: schegge attorno ai punti di `CARDS` (scelti perché nessuna crepa tagli un volto), che si uniscono con l'oro (Oro) o restano staccate e cadono (Crepa); nel Bianco niente crepe, le persone si sgretolano verso `past_*_empty` e poi sbiancano i colori. Oro e Crepa chiudono con i sei quadri come schegge di un pezzo solo (`WHOLE`).
+- **Quadri** `past_*`: 640×360 e 64 colori (`"card"` in `process_gemini.py`); `past_*_empty` prende dal dipinto senza persone solo i punti dove stavano, con la tavolozza del primo (`"empty_card"`: va elaborato dopo il suo quadro).
+- **Immagini conclusive**: due per finale, `ending_*_out` (battute `ending_*_out`) e poi `ending_*` nella bottega (battute `ending_*_card`), `"card"` anche loro. **Da fare:** `owner_office*` nello stesso stile: oggi sono illustrazioni lisce.
 - **Quale finale** (`Ending.pick`): `Ripristino` → Bianco. `Tenere le crepe` → Crepa se Elia non si è mai riparato, altrimenti Oro con almeno 12 memorie, altrimenti Bianco. Il numero di memorie non si mostra mai.
 - **Condizione della Crepa:** «mai usare la saldatura d'oro» vuol dire mai riparare l'Integrità con [R] (`first_repair` non letto). L'innesto omonimo, lo scatto, è obbligatorio, quindi non poteva essere la condizione.
 - **Salvataggio:** si salva prima della scelta. Continua riporta all'ultima culla (il Montacarichi) con Moretti già battuto, e gli altri finali restano raggiungibili.
@@ -737,7 +740,7 @@ Richiesta dell'autore: mettere Chiodo nel gioco (narrativa.md, script.md `dog_me
   - Schermo intero non c'è nella build web: ci pensano il browser e il pulsante di itch.
   - La scossa si spegne in `GameState.shake`; hitstop e glitch dello schermo restano.
   - Si salvano a ogni modifica in `user://options.cfg`, separato dal salvataggio: Riattiva non li tocca. I test usano un altro file (`GameState.options_path`).
-- **Crediti** (`scripts/ui/credits.gd`): una pagina, dal titolo e dopo il nome del finale; si chiude con qualunque tasto dei menu o un clic. Ci sono solo i nomi scritti nel repo.
+- **Crediti** (`scripts/ui/credits.gd`): una pagina, dal titolo e dopo il ringraziamento alla fine; si chiude con qualunque tasto dei menu o un clic. Ci sono solo i nomi scritti nel repo.
   - «Un gioco di DSLV-tech» (nome scelto dall'autore, `Credits.AUTHOR`). Eventuali altre persone vanno in `Credits.LINES`.
   - La licenza MIT di Godot chiede di allegare il suo testo: nella pagina c'è solo il rimando, perché l'avviso di copyright contiene un 7. Il file accanto alla build lo scrive `tools/export_web.sh` (`LICENZE.txt`).
 - **Gamepad.** Tre difetti trovati con eventi simulati e corretti:

@@ -417,7 +417,7 @@ specchio di Elia: un modo sbagliato di essere riparati.
 ### Finali
 
 - **Oro (finale vero, ≥ 12 memorie di ECO):** Elia rifiuta. FIRMWARE, per la prima volta, dice
-  "io" e chiede il permesso di restare. In superficie c'è la bottega, mezza allagata. Nora sul
+  "io" e chiede il permesso di restare. In superficie l'acqua si è ritirata da anni e la bottega ha riaperto. Nora sul
   terzo gradino delle scale.
 - **Bianco (ripristino, oppure < 12 memorie):** Elia torna intero. Esce perfetto, silenzioso, obbediente.
   Supera Nora sulle scale senza riconoscerla. FIRMWARE: "Obiettivo primario completato.

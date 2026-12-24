@@ -21,7 +21,7 @@ Testi del gioco, in ordine di apparizione. Personaggi e regole di scrittura in
 - Titolo: **PROJECT KINTSUGI**
 - Sotto il titolo, a schermo: *Istituto Ricostruttivo Aurea · Ala di Risveglio*. Il motto
   (*Riparare la frattura rendendola visibile.*) resta nei documenti: a schermo l'autore non lo vuole.
-- Menu: `Riattiva` · `Continua` · `Opzioni` · `Spegni`
+- Menu: `Riattiva` · `Continua` · `Opzioni` · `Spegni` (con un file danneggiato: `Continua: salvataggio illeggibile`, spento)
 - Riga in basso a schermata ferma per 20 secondi: `ECO: ...c'è qualcuno?`
 
 ## Atto I — Risveglio
@@ -759,6 +759,26 @@ Scelte: `Ripristino` · `Tenere le crepe`
 
 ## Finali ✅
 
+### Il passato (`past`)
+
+Dopo la scelta, prima delle battute di ogni finale: sei quadri, una riga di ECO sotto ciascuno. Nell'Oro
+le schegge si saldano, nel Bianco le persone svaniscono e poi i colori, nella Crepa i pezzi restano
+staccati e cadono.
+
+```
+ECO: Me l'hai regalata già rotta. «Così hai qualcosa da fare.»
+ECO: Due giorni prima dell'acqua, le nostre firme c'erano già.
+ECO: Gli avevano detto che non ci abitava nessuno.
+ECO: Ero già in salvo. Sono tornato giù per una tazza.
+ECO: Undici notti. Tre colpi, una pausa. Io sentivo.
+ECO: Scapparono tutti. Lei rimase, con la mano sul vetro.
+```
+
+1. La bottega nuova: Nora porge a Elia una tazza crepata. 2. Moretti firma i consensi falsi, Valli capisce
+e tace. 3. Brando ha fatto saltare la chiusa e vede le finestre accese. 4. Elia torna giù per la tazza,
+Nora grida dalle scale. 5. Le vasche 13 e 12: Brando batte sul vetro. 6. Il crollo: tutti scappano,
+Valli resta alla vasca di Elia, Chiodo è fuori dalle gabbie.
+
 ### Oro — `Tenere le crepe` con almeno 12 memorie (`ending_gold`)
 
 ```
@@ -770,8 +790,15 @@ ELIA: Il terzo gradino scricchiola. Saltalo.
 SISTEMA: Obiettivo secondario definito: tornare a casa.
 ```
 
-`[CARD]` — Esterno, alba, la bottega mezza allagata. Nora seduta sul terzo gradino. La campanella
-della porta.
+`[CARD]` — La chiusa rotta, alba. Chiodo ed Elia vanno verso le case, Brando si è fermato a guardarla.
+
+```
+BRANDO: È qui che l'ho aperta.
+ELIA: Lo so. Cammina.
+```
+
+`[CARD]` — La bottega riaperta, alba. L'acqua si è ritirata da anni: resta il segno sui muri. Nora seduta sul
+terzo gradino, Elia davanti a lei, Brando fermo fuori dalla porta.
 
 ```
 NORA: Sei lento.
@@ -793,11 +820,21 @@ Poi, in ogni caso:
 
 ```
 SISTEMA: Memoria residua: 0%. Ospite stabile.
-BRANDO: Ragazzo. Tre colpi, dai. ...Rispondi.
 FIRMWARE: Obiettivo primario completato. Obiettivo secondario: non definito.
 ```
 
-`[CARD]` — Elia, pelle bianca e liscia, supera una donna seduta sulle scale senza voltarsi.
+`[CARD]` — Reparto Bianco. Brando batte sul vetro, Elia guarda davanti a sé.
+
+```
+BRANDO: Ragazzo. Tre colpi, dai. ...Rispondi.
+```
+
+`[CARD]` — La bottega, mattina bianca. Elia esce dalla porta senza voltarsi, Nora lo chiama dalle scale.
+
+```
+NORA: Elia?
+SISTEMA: Voce non in archivio. Proseguire.
+```
 
 ### Crepa — segreto (`ending_crack`)
 
@@ -810,7 +847,19 @@ ECO: Va bene. Raccoglieteli tutti.
 BRANDO: Tutti. So a chi portarli.
 ```
 
-`[CARD]` — La bottega. Le mani di Nora saldano con l'oro una tazza in tanti pezzi. Una crepa a X.
+`[CARD]` — La bottega, notte di pioggia. Brando porta i pezzi avvolti nella giacca di Elia, Nora la riconosce.
+
+```
+BRANDO: Non ne manca nessuno. Li ho contati.
+```
+
+`[CARD]` — Nora sola al banco, la tazza intera fra le mani, una saldatura d'oro a X. Sullo sgabello la giacca.
+
+```
+NORA: ...Così ho qualcosa da fare.
+```
+
+È la risposta alla prima riga del passato («Così hai qualcosa da fare»).
 
 ## Testi di sistema ✅
 

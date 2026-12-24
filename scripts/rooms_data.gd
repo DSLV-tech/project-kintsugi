@@ -2274,6 +2274,15 @@ const DIALOGUES := {
 		["VALLI", "Il ripristino è pronto. Stavolta te lo chiedo. Esci intero. Esci senza ricordare l'acqua."],
 		["FIRMWARE", "Decisione fuori dai miei parametri. Per la prima volta, chiedo: cosa vuoi fare?"],
 	],
+	# One line under each picture of PastCards, in order.
+	"past": [
+		["ECO", "Me l'hai regalata già rotta. «Così hai qualcosa da fare.»"],
+		["ECO", "Due giorni prima dell'acqua, le nostre firme c'erano già."],
+		["ECO", "Gli avevano detto che non ci abitava nessuno."],
+		["ECO", "Ero già in salvo. Sono tornato giù per una tazza."],
+		["ECO", "Undici notti. Tre colpi, una pausa. Io sentivo."],
+		["ECO", "Scapparono tutti. Lei rimase, con la mano sul vetro."],
+	],
 	"ending_faded": [
 		["FIRMWARE", "Memoria residua insufficiente. Mancano troppi pezzi: le saldature non tengono."],
 		["ECO", "...chi era, che mi chiamava dalle scale?"],
@@ -2287,19 +2296,35 @@ const DIALOGUES := {
 		["ELIA", "Il terzo gradino scricchiola. Saltalo."],
 		["SISTEMA", "Obiettivo secondario definito: tornare a casa."],
 	],
+	"ending_gold_out": [
+		["BRANDO", "È qui che l'ho aperta."],
+		["ELIA", "Lo so. Cammina."],
+	],
 	"ending_gold_card": [
 		["NORA", "Sei lento."],
 		["ELIA", "Lo so."],
 	],
 	"ending_white": [
 		["SISTEMA", "Memoria residua: 0%. Ospite stabile."],
-		["BRANDO", "Ragazzo. Tre colpi, dai. ...Rispondi."],
 		["FIRMWARE", "Obiettivo primario completato. Obiettivo secondario: non definito."],
+	],
+	"ending_white_out": [
+		["BRANDO", "Ragazzo. Tre colpi, dai. ...Rispondi."],
+	],
+	"ending_white_card": [
+		["NORA", "Elia?"],
+		["SISTEMA", "Voce non in archivio. Proseguire."],
 	],
 	"ending_crack": [
 		["FIRMWARE", "Integrità: zero. Impossibile preservare l'ospite."],
 		["ECO", "Va bene. Raccoglieteli tutti."],
 		["BRANDO", "Tutti. So a chi portarli."],
+	],
+	"ending_crack_out": [
+		["BRANDO", "Non ne manca nessuno. Li ho contati."],
+	],
+	"ending_crack_card": [
+		["NORA", "...Così ho qualcosa da fare."],
 	],
 	"memory_14": [
 		["ECO", "Avevo paura di uscire. Anche prima."],

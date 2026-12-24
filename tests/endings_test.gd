@@ -1,8 +1,9 @@
 extends Node
 ## The final choice and the endings, from Moretti already beaten (direzione):
 ## the heap lies there with no boss bar; [E] at the intercom plays final_choice, then the two answers;
-## each answer leads to the right ending (memories, gold welds), its lines, its card
-## and its name, then the credits; the save made before the choice leads back to the lift.
+## each answer leads to the right ending (memories, gold welds), the pictures of the past (gone
+## through with a key, left to run, or skipped), its lines, its card
+## and the thanks (never the ending's name), then the credits; the save made before the choice leads back to the lift.
 ## With "--capture" (after --) and a window it saves frames to user://endings.
 ## Run: godot --headless --audio-driver Dummy --path . res://tests/endings_test.tscn
 
@@ -60,7 +61,54 @@ func _read() -> Array:
 	return lines
 
 
-## One ending from the intercom to its name. `down` presses reach the answer.
+## The pictures of the past: Oro with a key from each to the next, Bianco accepted on its own (at
+## eight times the speed), the others skipped with pause.
+func _past(ending: Ending, want: String, down: int) -> void:
+	var found: Array[PastCards] = []
+	await _until(func() -> bool:
+		for n in ending.get_children():
+			if n is PastCards:
+				found.append(n)
+		return not found.is_empty(), 4.0)
+	_check(found.size() == 1 and found[0].ending == want, "the past goes by")
+	if found.is_empty():
+		return
+	var past := found[0]
+	var over := [false]
+	past.done.connect(func() -> void: over[0] = true)
+	_check(not main.hud.root.visible, "no HUD over it")
+	if want == "ending_gold":
+		var lines := []
+		for i in PastCards.CARDS.size():
+			await _until(func() -> bool: return past._i == i and past._life > PastCards.DEAF, 3.0)
+			lines.append(past._caption.text)
+			if _capture:
+				await get_tree().create_timer(3.0).timeout
+				await _shot("%s_past_%d" % [want, i])
+			await _tap("interact")
+		_check(lines == RoomsData.DIALOGUES["past"].map(func(l: Array) -> String: return l[1]), "six pictures, a line each")
+		await _until(func() -> bool: return past._i == PastCards.CARDS.size(), 3.0)
+		_check(past._pieces.size() == PastCards.CARDS.size(), "then the six are shards of one")
+		if _capture:
+			await get_tree().create_timer(3.0).timeout
+			await _shot(want + "_past_6")
+		await _tap("interact")
+	elif down == 0:
+		Engine.time_scale = 8.0
+		await _until(func() -> bool: return over[0], 12.0)
+		Engine.time_scale = 1.0
+		_check(past._i == PastCards.CARDS.size(), "left alone it goes through them all")
+	else:
+		await _until(func() -> bool: return past._life > PastCards.DEAF, 3.0)
+		await _tap("pause")
+		_check(over[0] and past._i == 0, "pause skips it")
+	await _until(func() -> bool: return over[0], 3.0)
+	_check(over[0], "the past is over")
+	await _until(func() -> bool: return main.hud.root.visible, 3.0)
+	_check(main.hud.root.visible, "the room is back")
+
+
+## One ending from the intercom to the credits. `down` presses reach the answer.
 func _play(label: String, memories: int, repaired: bool, down: int, want: String) -> void:
 	print("== " + label)
 	GameState.reset_run()
@@ -107,24 +155,30 @@ func _play(label: String, memories: int, repaired: bool, down: int, want: String
 	for i in down:
 		await _tap("move_down")
 	await _tap("interact")
-	await _until(func() -> bool: return main.hud._dialog_open, 3.0)
+	await _until(func() -> bool: return ending.id != "", 3.0)
 	_check(ending.id == want, "%d memories, repaired %s, answer %d: %s (got %s)" % [memories, repaired, down, want, ending.id])
 	_check(GameState.gold_suppressed == (want == "ending_white"), "the gold is %s" % ("gone" if want == "ending_white" else "back"))
-	await get_tree().create_timer(1.2).timeout
-	await _shot(want + "_2_lines")
 	if want == "ending_white" and down == 1:
 		_check(await _read() == RoomsData.DIALOGUES["ending_faded"], "too little of him to hold the cracks: it is said")
-		await _until(func() -> bool: return main.hud._dialog_open, 8.0)
+	await _past(ending, want, down)
+	await _until(func() -> bool: return main.hud._dialog_open, 8.0)
+	await get_tree().create_timer(1.2).timeout
+	await _shot(want + "_2_lines")
 	var said := await _read()
 	_check(said == RoomsData.DIALOGUES[want], "its lines play")
-	if RoomsData.DIALOGUES.has(want + "_card"):
+	for lines: String in [want + "_out", want + "_card"]:
 		await _until(func() -> bool: return main.hud._dialog_open, 8.0)
 		await get_tree().create_timer(0.5).timeout
-		await _shot(want + "_3_card")
-		_check(await _read() == RoomsData.DIALOGUES[want + "_card"], "lines over its card play")
-	_check(await _until(func() -> bool: return ending._named, 10.0), "its name is up")
-	_check(Art.tex(want) != null, "its card is painted")
-	await _shot(want + "_4_name")
+		await _shot(want + "_3" + lines.trim_prefix(want))
+		_check(await _read() == RoomsData.DIALOGUES[lines], "%s: its lines play over it" % lines)
+	_check(await _until(func() -> bool: return ending._thanked, 10.0), "the thanks are up")
+	var words := " ".join(ending.find_children("*", "Label", true, false).map(func(l: Label) -> String: return l.text))
+	_check(words.contains("Grazie") and not ["Finale", "Oro", "Bianco", "Crepa"].any(func(w: String) -> bool: return words.contains(w)),
+		"the screen does not say which ending it is")
+	_check(Art.tex(want) != null and Art.tex(want + "_out") != null, "its two cards are painted")
+	for c in PastCards.CARDS:
+		_check(Art.tex("past_" + c[0]) != null and Art.tex("past_%s_empty" % c[0]) != null, "past_%s is painted, and empty" % c[0])
+	await _shot(want + "_4_thanks")
 	# main reloads the current scene when it is over (here this test): only listen.
 	for c in ending.finished.get_connections():
 		ending.finished.disconnect(c["callable"])
