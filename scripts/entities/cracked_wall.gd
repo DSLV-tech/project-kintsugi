@@ -39,7 +39,7 @@ func open() -> void:
 	GameState.shake(0.6)
 	GameState.hitstop(0.06)
 	var mid := global_position + size * 0.5
-	Fx.burst(get_parent(), mid, Palette.CONCRETE_TOP, 24, 130.0)
+	Fx.dust(get_parent(), mid, 24, 130.0)
 	Fx.burst(get_parent(), mid, Palette.GOLD_HOT, 10, 100.0)
 	queue_free()
 

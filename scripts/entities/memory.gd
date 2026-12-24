@@ -30,7 +30,7 @@ func _on_body(body: Node2D) -> void:
 	if not body is Player:
 		return
 	Sfx.play("unlock", 0.0)
-	Fx.burst(get_parent(), global_position, Palette.GOLD_HOT, 16, 50)
+	Fx.motes(get_parent(), global_position, Palette.GOLD_HOT, 16, 50)
 	GameState.collect_memory(index)
 	queue_free()
 

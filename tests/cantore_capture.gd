@@ -47,7 +47,7 @@ func _ready() -> void:
 	await _wait(80)
 	_shot("1_cables")
 	var warned := false
-	for i in 240:  # an arc of current: the dotted warning, then the strike
+	for i in 240:  # an arc of current: the warning, then the strike
 		await _wait(1)
 		var cols := get_tree().get_nodes_in_group("cantore_column")
 		if not warned and cols.any(func(n: Node) -> bool: return n._t > 0.5):

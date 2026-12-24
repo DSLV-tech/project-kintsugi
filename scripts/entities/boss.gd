@@ -150,7 +150,7 @@ func hit(dmg: int, from: Vector2) -> bool:
 	if not _takes_blow(from):
 		Sfx.play("clank")
 		_clank_t = 0.2
-		Fx.burst(get_parent(), global_position + Vector2(signf(from.x - global_position.x) * 10.0, -10), Palette.TEXT, 4, 50.0)
+		Fx.burst(get_parent(), global_position + Vector2(signf(from.x - global_position.x) * 10.0, -10), Palette.TEXT, 4, 50.0, Vector2(signf(from.x - global_position.x), -0.5))
 		return false
 	if not _is_open() and _glue_t <= 0.0:
 		_blows += 1
@@ -159,7 +159,7 @@ func hit(dmg: int, from: Vector2) -> bool:
 	_flash = 0.12
 	_hit_t = 0.25
 	Sfx.play("hit")
-	Fx.burst(get_parent(), global_position, spark, 6, 70.0)
+	Fx.burst(get_parent(), global_position, spark, 6, 70.0, Vector2(signf(global_position.x - from.x), -0.4))
 	if hp <= 0:
 		_die()
 	elif not _angry and hp <= HP / 2:

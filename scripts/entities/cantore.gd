@@ -180,7 +180,7 @@ func can_yank() -> bool:
 
 
 func glue() -> void:
-	Fx.burst(get_parent(), global_position, Palette.AMBER, 4, 40.0)  # it hums; the resin slides off
+	Fx.drops(get_parent(), global_position, Palette.AMBER, 4, 40.0)  # it hums; the resin slides off
 
 
 func hit(dmg: int, from: Vector2) -> bool:
@@ -369,7 +369,7 @@ class Cable extends Node2D:
 		boss._cable_cut()
 
 
-## Phase 1: a lit mark on the floor under Elia, a dotted line from the drum to it,
+## Phase 1: a mark on the floor under Elia and a thread of current feeling its way down to it,
 ## then an arc of current jumps from the drum down that line and strikes the mark.
 ## Only its foot hurts, HALF_W either side of the mark. The arc is the barriers'
 ## painted bolt (ShockFx), turned along the line; the flares at its ends are texels.
@@ -436,17 +436,7 @@ class Column extends Node2D:
 	func _draw() -> void:
 		var src := from - global_position  # the drum's edge, local
 		if _t < WARN:
-			var a := 0.3 + 0.5 * _t / WARN
-			draw_rect(Rect2(-HALF_W, -2, HALF_W * 2.0, 2), Color(Palette.HOSTILE, a))
-			draw_rect(Rect2(-HALF_W, -0.5 - 1.5, HALF_W * 2.0, 0.5), Color(Palette.HOSTILE.lerp(Color.WHITE, 0.4), a))
-			# The path it will take: dots from the drum to the mark, sliding down it.
-			var dist := src.length()
-			var d := fmod(_t * 30.0, 4.0)
-			while d < dist:
-				var at := ((src * (1.0 - d / dist)) * Art.SCALE).round()
-				for o: Vector2i in [Vector2i.ZERO, Vector2i(1, 0), Vector2i(0, 1), Vector2i(1, 1)]:  # 2x2 texels
-					Art.texel(self, Vector2i(at) + o, Color(Palette.HOSTILE, a))
-				d += 4.0
+			_draw_warning(src, _t / WARN)
 			return
 		var k := int(_t * FLICKER)
 		var fade := 1.0 - clampf((_t - WARN) / LIVE, 0.0, 1.0) * 0.5
@@ -456,6 +446,38 @@ class Column extends Node2D:
 		draw_rect(Rect2(-HALF_W * 0.5, -1.5, HALF_W, 1), Color(1, 1, 1, fade))
 		_flare(Vector2(0, -2), 9 + k % 3, fade)
 		_flare(src, 6 + k % 3, fade)
+
+	## The charge feeling its way down, `k` 0 to 1: a thin broken thread that jumps about, a
+	## spark at its tip, on the line the arc will take. On the floor the mark that will be
+	## struck, dark from the start and lit from its middle outwards as the time runs out.
+	func _draw_warning(src: Vector2, k: float) -> void:
+		var half := int(HALF_W * Art.SCALE)
+		var lit := int(half * k)
+		for x in range(-half, half):
+			var on := absi(x) <= lit
+			for y in range(-4, 0):
+				var top := y == -4 and on
+				Art.texel(self, Vector2i(x, y), Color(Palette.HOSTILE.lerp(Color.WHITE, 0.4 if top else 0.0), 1.0 if on else 0.4))
+		for end in [-half, half - 1]:  # its ends turn up: a mark, not a stain
+			for y in range(-8, -4):
+				Art.texel(self, Vector2i(end, y), Color(Palette.HOSTILE, 0.8))
+		var beat := int(_t * 14.0)
+		var from_t := src * Art.SCALE
+		var reach := from_t.length() * minf(k * 1.25, 1.0)
+		var way := -from_t.normalized()
+		var side := way.orthogonal()
+		var last := Vector2i(from_t.round())
+		var run := 0.0
+		while run < reach:
+			run = minf(run + 11.0, reach)
+			var bend := float(hash(Vector2i(int(run), beat)) % 9 - 4) if run < reach else 0.0
+			var next := Vector2i((from_t + way * run + side * bend).round())
+			if hash(Vector2i(beat, int(run))) % 10 > 2 or run >= reach:  # broken here and there
+				for at in Art.texel_line(last, next):
+					Art.texel(self, at, Color(Palette.ELECTRIC, 0.25 + 0.35 * k))
+			last = next
+		Fx.star(self, last, 2 + beat % 2, 0, Color.WHITE, Palette.ELECTRIC)
+		Fx.star(self, Vector2i(from_t.round()), 2 + int(k * 3.0) + beat % 2, 0, Color.WHITE, Palette.ELECTRIC)
 
 
 ## Phase 2: a mouth of the choir, one of the patients who said yes, wailing with no

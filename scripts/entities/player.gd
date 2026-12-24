@@ -238,7 +238,7 @@ func _physics_process(delta: float) -> void:
 			_squash = Vector2(1.25, 0.8)
 			_land_t = 0.16 if _fall_speed > 260.0 else 0.09
 			Sfx.play("land")
-			Fx.burst(get_parent(), global_position, Palette.CONCRETE_TOP, 5, 40.0)
+			Fx.dust(get_parent(), global_position, 5, 40.0)
 
 	if not locked:
 		if Input.is_action_just_pressed("jump"):
@@ -541,7 +541,8 @@ func _water(delta: float) -> void:
 		_flung = false
 		_emerge_t = 0.0
 		Sfx.play("splash")
-		Fx.burst(get_parent(), Vector2(global_position.x, room.flood.level), Flood.SURFACE, 8, 60.0)
+		Fx.drops(get_parent(), Vector2(global_position.x, room.flood.level - 3.0), Flood.GLINT, 14, 130.0)
+		room.flood.disturb(global_position.x, 4.0)
 	elif in_water and not wet:
 		_emerge_t = EMERGE_TIME
 	in_water = wet
@@ -733,7 +734,7 @@ func parries(from: Vector2) -> bool:
 	Sfx.play("power_on")
 	GameState.hitstop(0.09)
 	GameState.shake(0.5)
-	Fx.burst(get_parent(), global_position + Vector2(FIST.x * facing, FIST.y), Palette.GOLD_HOT, 20, 130.0)
+	Fx.burst(get_parent(), global_position + Vector2(FIST.x * facing, FIST.y), Palette.GOLD_HOT, 20, 130.0, Vector2(facing, -0.3))
 	return true
 
 
@@ -783,7 +784,7 @@ func _landed(foe: Enemy) -> void:
 	var cracks := GameState.open_cracks()
 	if cracks == 0 or GameState.overdrive:
 		return
-	Fx.burst(get_parent(), global_position + Vector2(0, -28), Palette.GOLD_HOT, cracks * 2, 60.0)  # the crack on his chest
+	Fx.drops(get_parent(), global_position + Vector2(0, -28), Palette.GOLD, cracks * 2, 60.0)  # the crack on his chest
 	var boss := get_tree().get_first_node_in_group("boss")
 	if foe.hp > 0 and (boss == null or not boss.boss_active()):
 		GameState.story_beat.call_deferred("open_cracks")
@@ -837,7 +838,7 @@ func hurt(amount: int, from: Vector2) -> bool:
 	Sfx.play("hurt")
 	GameState.hitstop(0.08)
 	GameState.shake(0.5)
-	Fx.burst(get_parent(), global_position + Vector2(0, -12), Palette.GOLD, 12, 90.0)
+	Fx.burst(get_parent(), global_position + Vector2(0, -12), Palette.GOLD, 12, 90.0, Vector2(away, -0.5))
 	if GameState.integrity <= 0:
 		_die()
 	return true
@@ -928,7 +929,7 @@ func revive() -> void:
 func knock() -> void:
 	_knock_t = KNOCK
 	flare()
-	Fx.burst(get_parent(), global_position + Vector2(facing * 4.0, -1), Palette.CONCRETE_TOP, 4, 35.0)
+	Fx.dust(get_parent(), global_position + Vector2(facing * 4.0, -1), 4, 35.0)
 
 
 ## A knock, his or Brando's, lights his cracks for a moment.
@@ -956,7 +957,7 @@ func _repair(delta: float, on_floor: bool, dir: float) -> void:
 			GameState.repair()
 			GameState.story_beat("first_repair")
 			Sfx.play("repair", 0.0)
-			Fx.burst(get_parent(), global_position + Vector2(0, -12), Palette.GOLD, 24, 80.0)
+			Fx.motes(get_parent(), global_position + Vector2(0, -22), Palette.GOLD, 24, 80.0)
 			_squash = Vector2(0.85, 1.15)
 			GameState.toast("Frattura saldata · Integrità +1")
 	else:
@@ -1008,13 +1009,18 @@ func _draw_visual() -> void:
 		_draw_charge(v, crack)
 
 	if repair_t > 0.0:
-		# Progress ring as single pixels, filled clockwise from the top.
-		var n := int(40.0 * repair_t / REPAIR_HOLD)
-		for i in n:
-			var p := (Vector2(0, -15) + Vector2.from_angle(-PI * 0.5 + TAU * i / 40.0) * 16.0).round()
-			if facing < 0:
-				p.x = -p.x - 1.0  # `v` is mirrored: still clockwise on screen
-			v.draw_rect(Rect2(p, Vector2.ONE), Palette.GOLD)
+		# A ring round him: dim marks all the way, gold as it fills clockwise from the top.
+		const MARKS := 48
+		var n := int(MARKS * repair_t / REPAIR_HOLD)
+		for i in MARKS:
+			var way := Vector2.from_angle(-PI * 0.5 + TAU * i / MARKS)
+			var at := Vector2i((Vector2(0, -44) + Vector2(way.x * facing, way.y) * 50.0).round())  # `v` is mirrored
+			if i == n:
+				Fx.star(v, at, 3, 0, Color.WHITE, Palette.GOLD_HOT)
+			elif i < n:
+				v.draw_rect(Rect2(Vector2(at) / Art.SCALE, Vector2.ONE), Palette.GOLD_HOT if n - i < 5 else Palette.GOLD)
+			elif i % 2 == 0:
+				Art.texel(v, at, Palette.AMBER.darkened(0.3))
 
 
 ## Painted hero. "hero": on guard, at ease, jump, fall, punch, down strike, dash, hurt.
@@ -1135,44 +1141,43 @@ func _on_guard() -> bool:
 	return false
 
 
-## Pixel-art hit spark in three beats: a hot core, a four-point star with
-## diagonal glints, then loose pixels flying out. Every rect is on whole pixels.
-## The osteotomo while it charges: a blade of light growing out of the fist,
-## white-hot and steady once the strike is ready.
+## The osteotomo while it charges: a blade of light growing out of the fist, a glint
+## running up it, white-hot and steady once the strike is ready.
 func _draw_charge(v: CanvasItem, tint: Color) -> void:
 	var k := clampf(charge_t / CHARGE_TIME, 0.0, 1.0)
-	var len := roundf(3.0 + 9.0 * k)
-	var at := Vector2(12, -27)
 	var ready := k >= 1.0
-	var col := Color.WHITE if ready and fmod(_anim_t, 0.16) < 0.08 else Palette.GOLD_HOT
-	v.draw_rect(Rect2(at, Vector2(len, 1)), col)
-	v.draw_rect(Rect2(at + Vector2(0, 1), Vector2(len - 2.0, 1)), Color(tint, 0.9))
+	var length := 6 + int(20.0 * k)
+	var root := Vector2i(24, -53)
+	var glint := int(_anim_t * 70.0) % (length + 8)
+	for x in length:
+		var half := mini((length - x) / 5, 2)  # it tapers to its point
+		for y in range(-half, half + 1):
+			var c := Color(tint, 1.0) if absi(y) == half and half > 0 else Palette.GOLD_HOT
+			if absi(x - glint) < 2 or (ready and absi(y) < half):
+				c = Color.WHITE
+			Art.texel(v, root + Vector2i(x, y), c)
 	if ready:
-		v.draw_rect(Rect2(at + Vector2(len, -1), Vector2(1, 3)), Color(Palette.GOLD_HOT, 0.6))
+		Fx.star(v, root + Vector2i(length, 0), 5 if fmod(_anim_t, 0.16) < 0.08 else 3, 0, Color.WHITE, Palette.GOLD_HOT)
 
 
+## His own blow in three beats: a hot flash at the fist, the flash opening forward, then
+## loose texels running out. `k` 0 to 1, `at` px; bigger for the heavy strike.
 func _draw_impact(v: CanvasItem, at: Vector2, k: float, tint: Color) -> void:
-	var hot := Palette.GOLD_HOT
-	var c := at.round()
-	var px := func(o: Vector2, col: Color, sz := 1.0) -> void:
-		v.draw_rect(Rect2(c + o - Vector2.ONE * floorf(sz * 0.5), Vector2.ONE * sz), col)
+	var c := Vector2i((at * Art.SCALE).round())
+	var big := 5 if heavy or counter else 0
+	var gold := Color(tint, 1.0)
 	if k < 0.3:
-		px.call(Vector2.ZERO, Color.WHITE, 3.0)
-		for d in [Vector2(2, 0), Vector2(-2, 0), Vector2(0, 2), Vector2(0, -2)]:
-			px.call(d, hot)
+		Fx.star(v, c, 6 + big, 0, Color.WHITE, Palette.GOLD_HOT)
 	elif k < 0.65:
-		px.call(Vector2.ZERO, hot, 2.0)
-		for i in range(2, 6):
-			var a := Color(hot if i < 4 else tint, 1.0)
-			for d in [Vector2(1, 0), Vector2(-1, 0), Vector2(0, 1), Vector2(0, -1)]:
-				px.call(d * i, a)
-		for d in [Vector2(1, 1), Vector2(-1, 1), Vector2(1, -1), Vector2(-1, -1)]:
-			px.call(d * 3, tint)
+		Fx.star(v, c, 10 + big, 3 + big / 2, Palette.GOLD_HOT, gold, 0 if attack_down else 5)
 	else:
-		var r := 5.0 + (k - 0.65) * 14.0
-		for d in [Vector2(1, 0), Vector2(0.7, 0.7), Vector2(0, 1), Vector2(-0.7, 0.7),
-				Vector2(-1, 0), Vector2(-0.7, -0.7), Vector2(0, -1), Vector2(0.7, -0.7)]:
-			px.call((d * r).round(), Color(tint, 1.0 - (k - 0.65) / 0.35))
+		var r := 11.0 + big + (k - 0.65) * 26.0
+		for i in 8:
+			var d := Vector2.from_angle(i * TAU / 8.0)
+			var p := c + Vector2i((d * r * (1.25 if d.x > 0.5 else 1.0)).round())
+			Art.texel(v, p, gold)
+			if k < 0.85:
+				Art.texel(v, p - Vector2i(d.round()), gold)
 
 
 func _player_frame() -> int:
@@ -1189,20 +1194,25 @@ func _player_frame() -> int:
 	return Sprites.PlayerFrame.IDLE + int(_anim_t * 1.6) % 2
 
 
-## A gold copy of the dash pose left where he passed, fading.
+## A gold copy of the dash pose left where he passed, coming apart (ghost.gdshader).
 class Ghost extends Node2D:
+	const LIFE := 0.25
+	static var _mat: ShaderMaterial
+	var _t := 0.0
+
 	func _ready() -> void:
-		var tw := create_tween()
-		tw.tween_property(self, "modulate:a", 0.0, 0.25)
-		tw.tween_callback(queue_free)
+		if _mat == null:
+			_mat = ShaderMaterial.new()
+			_mat.shader = preload("res://shaders/ghost.gdshader")
+		material = _mat
+
+	func _process(delta: float) -> void:
+		_t += delta
+		if _t >= LIFE:
+			queue_free()
+		queue_redraw()
 
 	func _draw() -> void:
-		var c := Color(Palette.GOLD, 0.45)
 		var hero := Art.tex("hero")
 		if hero:
-			# His clothes are dark: overdriven, or the gold would sink into them.
-			Art.draw_frame(self, hero, 8, 6, Vector2(0, Art.FLOOR_SINK), Color(Palette.GOLD * 3.5, 0.5))
-			return
-		draw_rect(Rect2(-3, -26, 6, 6), c)
-		draw_rect(Rect2(-4, -19, 8, 10), c)
-		draw_rect(Rect2(-3, -9, 6, 9), c)
+			Art.draw_frame(self, hero, 8, 6, Vector2(0, Art.FLOOR_SINK), Color(1, 1, 1, 0.75 * (1.0 - _t / LIFE)))

@@ -5,9 +5,9 @@ extends Node2D
 ## Lavandai have theirs). Drawn on the texel grid like the code-drawn placeholders, a
 ## few frames long; during the hitstop it holds, so it reads as the frame of impact.
 ## Kinds:
-##   "grab"  a Rigetto's fingers: four short rays and a cross, rust and hot white
-##   "claw"  three diagonal rakes (hound, cat), drawn in and fading
-##   "punch" a star flash and a ring of texels running out
+##   "grab"  a Rigetto's fingers: four hooked fingers closing, rust and hot white
+##   "claw"  three bowed rakes (hound, cat), drawn in and coming apart
+##   "punch" a flash leaning with the blow and an arc running out ahead of it
 ##   "slash" a crescent swept in front of the attacker (Valli's arms)
 ##   "ram"   speed lines trailing the charge, then the star (dashes, lunges)
 ## `side` is the way the blow travels (+1 to the right). Each kind has its sound.
@@ -32,11 +32,12 @@ static func play(parent: Node, at: Vector2, what: String, dir: float, tint: Colo
 	fx.kind = what
 	fx.side = 1.0 if dir >= 0.0 else -1.0
 	fx.color = tint
+	fx.material = Fx.unlit()
 	fx.z_index = 5  # over Elia and the attacker
 	parent.add_child(fx)
 	fx.global_position = (at * Art.SCALE).round() / Art.SCALE
 	Sfx.play(SOUND[what], 0.1)
-	Fx.burst(parent, at, tint, 6, 70.0)
+	Fx.burst(parent, at, tint, 6, 70.0, Vector2(fx.side, -0.3))
 
 
 func _process(delta: float) -> void:
@@ -47,65 +48,82 @@ func _process(delta: float) -> void:
 	queue_redraw()
 
 
-## One texel at texel coordinates (x mirrored by `side`).
+## One texel at texel coordinates (x mirrored by `side`). Past half its life the mark comes
+## apart by ordered dither: it is never see-through.
 func _px(x: int, y: int, c: Color) -> void:
-	Art.texel(self, Vector2i(int(x * side), y), c)
+	if Fx.bayer(x, y) >= (_t / float(LIFE[kind]) - 0.5) * 2.0:
+		Art.texel(self, Vector2i(int(x * side), y), c)
 
 
-func _line(a: Vector2i, b: Vector2i, c: Color) -> void:
-	for p in Art.texel_line(a, b):
-		_px(p.x, p.y, c)
+## Half the width of a circle at row `y`, so that a ring is not looked for in its hole.
+static func _across(radius: float, y: int) -> int:
+	return int(sqrt(maxf(radius * radius - y * y, 0.0)))
 
 
 func _draw() -> void:
 	var k: float = _t / float(LIFE[kind])  # 0 → 1 over its life
-	var fade := Color(1, 1, 1, 1.0 - k * k)
-	var hot := HOT * fade
-	var tint := color * fade
 	match kind:
 		"grab":
-			var r := 6 + int(k * 10.0)
-			for d in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
-				_line(d * 4, d * r, tint)
-				_line(d * 4 + Vector2i(d.y, d.x), d * r + Vector2i(d.y, d.x), tint)
+			# Two hands of hooked fingers closing on him, a small flash between them.
+			var r := lerpf(15.0, 9.0, minf(k / 0.4, 1.0))
+			for y in range(-16, 17):
+				for x in range(-16, 17):
+					var d := Vector2(x, y).length()
+					if d > r or d <= r - 4.0:
+						continue
+					var off := absf(atan2(y, absf(x))) / 1.05  # 0 at the palms, 1 at the tips
+					if off < 1.0 and d <= r and d > r - 4.0 * (1.0 - off * off):
+						_px(x, y, HOT if d > r - 1.5 else color)
 			if k < 0.5:
-				for o in [0, 1]:
-					_line(Vector2i(-5 + o, -5), Vector2i(5 + o, 5), hot)
-					_line(Vector2i(-5 + o, 5), Vector2i(5 + o, -5), hot)
+				Fx.star(self, Vector2i.ZERO, 5, 0 if k < 0.25 else 2, HOT, color)
 		"claw":
-			# Already most of the way in at the impact (the hitstop holds that frame), then fade.
+			# Three bowed rakes, wide in the middle and thin at the ends. Already most of the
+			# way in at the impact (the hitstop holds that frame).
 			var drawn := 0.65 + 0.35 * minf(k / 0.3, 1.0)
 			for i in 3:
-				var a := Vector2i(-12 + i * 8, -18)
-				var b := a + Vector2i(roundi(18 * drawn), roundi(32 * drawn))
-				_line(a + Vector2i(2, 0), b + Vector2i(2, 0), tint)
-				_line(a, b, hot if k < 0.6 else tint)
-				_line(a + Vector2i(1, 0), b + Vector2i(1, 0), hot if k < 0.6 else tint)
+				var length := 34 - absi(i - 1) * 6
+				for y in int(length * drawn):
+					var u := float(y) / length
+					var belly := sin(u * PI)
+					var x := -13 + i * 9 + roundi(u * 15.0 + belly * 3.0)
+					var wide := 1 + roundi(belly * 2.0)
+					for w in wide:
+						_px(x + w, y - length / 2, HOT if w < wide - 1 and k < 0.6 else color)
 		"punch", "ram":
 			if kind == "ram":
-				for i in 4:  # the charge's trail, behind the point of impact
-					var y := -12 + i * 8
-					var run := 16 + (i % 2) * 12
-					var back := 10 + int(k * 20.0)
-					_line(Vector2i(-back - run, y), Vector2i(-back, y), tint)
-			var star := 12 if k < 0.35 else 6
-			for d in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
-				_line(Vector2i.ZERO, d * star, hot)
-				_line(Vector2i(d.y, d.x), d * star + Vector2i(d.y, d.x), hot)
-			for d in [Vector2i(1, 1), Vector2i(-1, 1), Vector2i(1, -1), Vector2i(-1, -1)]:
-				_line(d * 2, d * (int(star / 2.0) + 2), hot)
-			var ring: float = 8.0 + k * 22.0  # a ring of texels running out
-			for i in 28:
-				var p: Vector2 = Vector2.from_angle(i * TAU / 28.0) * ring
-				_px(roundi(p.x), roundi(p.y), tint)
+				for i in 5:  # the charge's trail, behind the point of impact, thinning out
+					var y := -14 + i * 7
+					var run := 18 + (i * 7) % 5 * 5
+					var back := 8 + int(k * 20.0)
+					for x in run:
+						_px(-back - x, y, HOT if x < run / 4 else color)
+						if x < run / 2:
+							_px(-back - x, y + 1, color)
+			if k < 0.7:
+				Fx.star(self, Vector2i.ZERO, 12 if k < 0.35 else 15, 0 if k < 0.35 else 7, HOT, color, int(side) * (8 if kind == "ram" else 4))
+			# The push of it: an arc running out the way the blow goes, thinner and thinner.
+			var ring := 17.0 + k * 20.0
+			for y in range(-26, 27):
+				for x in range(maxi(8, _across(ring - 4.0, y)), _across(ring, y) + 1):
+					var r := Vector2(x, y).length()
+					if r > ring or r <= ring - 4.0:
+						continue
+					var off := absf(atan2(y, x)) / 0.65
+					if off < 1.0 and r <= ring and r > ring - 4.0 * (1.0 - off * off) * (1.0 - k * 0.6):
+						_px(x, y, color)
 		"slash":
-			var reach := 0.6 + 0.4 * minf(k / 0.4, 1.0)  # the arc, most of it there at the impact, sweeps on through
-			# Every texel between the two radii, once: no gaps along the arc.
-			for y in range(-30, 31):
-				for x in range(-10, 31):
-					var r := roundi(Vector2(x, y).length())
-					if r < 27 or r > 30:
+			# A crescent, thick where the arm passed last: most of it there at the impact, then
+			# its tail follows.
+			var to := lerpf(-1.9, 0.9, 0.6 + 0.4 * minf(k / 0.4, 1.0))
+			var from := lerpf(-1.9, 0.5, maxf(k - 0.3, 0.0) / 0.7)
+			for y in range(-31, 32):
+				for x in range(-12 if absi(y) > 21 else _across(24.5, y), _across(30.5, y) + 1):
+					var r := Vector2(x, y).length()
+					if r > 30.5 or r <= 24.5:
 						continue
 					var ang := atan2(y, x)
-					if ang >= -1.9 and ang <= lerpf(-1.9, 0.9, reach):
-						_px(x - 18, y, hot if (r == 28 or r == 29) and k < 0.6 else tint)
+					if ang < from or ang > to:
+						continue
+					var thick := 6.0 * sin(clampf((ang - from) / (to - from), 0.0, 1.0) * PI * 0.8)
+					if r <= 30.5 and r > 30.5 - thick:
+						_px(x - 18, y, HOT if r > 30.5 - thick * 0.6 and k < 0.6 else color)

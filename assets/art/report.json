@@ -867,15 +867,16 @@
  },
  "owner_office": {
   "size": [
-   1280,
-   720
+   640,
+   360
   ]
  },
  "owner_office_off": {
   "size": [
-   1280,
-   720
-  ]
+   640,
+   360
+  ],
+  "changed": 0.016
  },
  "moretti_uomo": {
   "cell": [

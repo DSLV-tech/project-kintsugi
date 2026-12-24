@@ -10,7 +10,7 @@ extends Boss
 ##   Archivista (GLARE_DAMAGE) and leaves it DAZZLED, open to blows;
 ## - the stamp: stamp arm up while it glides at him (tell), then down in front of
 ##   it; it stays bent over the stamp for STUCK, the best time to hit it;
-## - the bars: a dotted scan line ahead of it (tell), then a laser bar from the
+## - the bars: a thread of light runs ahead of it to the wall (tell), then a laser bar from the
 ##   scalpel to the wall: the low one is jumped, the high one passes over Elia on
 ##   the floor. Angry, a low and a high one follow each other.
 ## Beaten, it staggers and collapses; archivista_end plays and it is gone for good.
@@ -54,7 +54,7 @@ var _turn := 0  ## 1: cone, 2: stamp, 0: bars (mod 3)
 var _made_room := false  ## it has already stepped back for this move
 var _cone_aim := 0.4  ## the cone's angle below the horizontal, rad
 var _lamp: PointLight2D
-var _light: Light  ## the painted laser
+var _laser: Beam  ## the lens looking for Elia
 var _burn: Beam  ## the cone, and the parried one going back
 var _ray: Beam  ## the bar and its scan line
 var _spot: Light  ## the hot spot where the burning cone lands
@@ -84,15 +84,14 @@ func _setup() -> void:
 	_lamp = Fx.make_light(Palette.HOSTILE, 0.4, 0.45)
 	_lamp.position = Vector2(0, LENS_WARM.y)  # on the projector head, not the hips
 	add_child(_lamp)
-	_light = Light.new()
-	_light.paint = _draw_light
-	_light.z_index = -1  # under the room's tiles: the floor and walls stop the light
-	add_child(_light)
+	_laser = Beam.new(preload("res://shaders/light_bar.gdshader"))
+	_laser.show_behind_parent = true
+	add_child(_laser)
 	_spot = Light.new()  # over them: it lies on the surface
 	_spot.paint = _draw_spot
 	add_child(_spot)
 	_burn = Beam.new(preload("res://shaders/light_cone.gdshader"))
-	_burn.z_index = -1  # under the tiles too
+	_burn.show_behind_parent = true  # over the catwalks, it burns through them: _show_cone cuts it at the walls
 	add_child(_burn)
 	_ray = Beam.new(preload("res://shaders/light_bar.gdshader"))
 	_ray.show_behind_parent = true
@@ -274,7 +273,7 @@ func _stamp(player: Player) -> void:
 	Sfx.play("arch_stamp", 0.06)
 	GameState.shake(0.6)
 	GameState.hitstop(0.05)
-	Fx.burst(get_parent(), feet + Vector2(0, -2), Palette.TEXT, 12, 90.0)
+	Fx.dust(get_parent(), feet + Vector2(0, -2), 12, 90.0, Palette.TEXT)
 	Fx.burst(get_parent(), feet + Vector2(0, -2), Palette.HOSTILE, 6, 60.0)
 	var dx := (player.global_position.x - global_position.x) * dir
 	if dx > -6.0 and dx < STAMP_REACH + 6.0 and player.global_position.y > global_position.y + HALF_H - 20.0:
@@ -283,14 +282,10 @@ func _stamp(player: Player) -> void:
 
 ## From the scalpel to the first wall ahead, at the bar's height.
 func _bar_reach() -> float:
-	var room := get_parent() as Room
 	var x := BAR_FROM
 	if _bars.is_empty():
 		return x
-	while x < 640.0:
-		var at := global_position + Vector2(dir * (x + 2.0), HALF_H - _bars[0])
-		if room and room.tile_at_world(room.to_local(at)) == "#":
-			break
+	while x < 640.0 and not _blocked(Vector2(dir * (x + 2.0), HALF_H - _bars[0])):
 		x += 2.0
 	return x
 
@@ -314,7 +309,7 @@ func _on_beaten() -> void:
 
 
 func _draw() -> void:
-	if _light:
+	if _laser:
 		_draw_lights()
 	var a := Art.tex("archivista")
 	var b := Art.tex("archivista_b")
@@ -376,16 +371,26 @@ func _draw() -> void:
 
 
 func _draw_lights() -> void:
-	_light.queue_redraw()
 	_spot.queue_redraw()
+	_show_laser()
 	_show_cone()
 	_show_bar()
 
 
-## Warming: the painted dotted laser along where it looks.
-func _draw_light(on: CanvasItem) -> void:
-	if _beaten_t < 0.0 and state == State.WARM:
-		_draw_laser(on)
+## Warming: a thin red ray along where it looks, up to the floor or the first wall,
+## stronger as the cone comes near and blinking in the last 0.35 s.
+func _show_laser() -> void:
+	_laser.visible = _beaten_t < 0.0 and state == State.WARM and (_state_t >= 0.35 or fmod(_t, 0.12) < 0.06)
+	if not _laser.visible:
+		return
+	var from := _lens()
+	var reach := CONE_REACH * (1.15 if _angry else 1.0)
+	var to := _first_solid(from, reach)
+	if to == Vector2.INF:
+		to = from + Vector2(dir * cos(_cone_aim), sin(_cone_aim)) * reach
+	_laser.box = Rect2(from, Vector2.ZERO).expand(to).grow(10.0)
+	_laser.put({"from": from, "to": to, "t": _t, "scan": true, "red": true,
+		"power": lerpf(1.25, 0.7, clampf(_state_t / WARM, 0.0, 1.0))})
 
 
 ## The cone from the lens: burning; faint and blinking in the last 0.35 s of the
@@ -411,7 +416,7 @@ func _show_cone() -> void:
 	if not _burn.visible:
 		return
 	var side := way.orthogonal() * tan(CONE_HALF)
-	_burn.box = Rect2(from, Vector2.ZERO).expand(from + way + side).expand(from + way - side).grow(3.0)
+	_burn.box = Rect2(from, Vector2.ZERO).expand(from + way + side).expand(from + way - side).grow(3.0).intersection(_hall())
 	_burn.put({"apex": from, "axis": way.normalized(), "reach": way.length(), "half_angle": CONE_HALF,
 		"power": power, "t": _t})
 
@@ -428,48 +433,36 @@ func _draw_spot(on: CanvasItem) -> void:
 		on.draw_texture_rect(t, Rect2(at - size * 0.5, size), false)
 
 
+## The open air of its arena, local: the floor it stands on, the walls and the ceiling.
+func _hall() -> Rect2:
+	var room := get_parent() as Room
+	if room == null:
+		return Rect2(-1000, -1000, 2000, 1000 + HALF_H)
+	var top_left := to_local(room.to_global(Vector2(Room.TILE, Room.TILE * 2.0)))
+	return Rect2(top_left, Vector2((room.width - 2) * Room.TILE, HALF_H - top_left.y))
+
+
 ## Where the middle of the light first meets the floor or a wall, local; INF if nowhere.
 func _first_solid(lens: Vector2, reach: float) -> Vector2:
-	var room := get_parent() as Room
 	var u := 0.0
 	while u < reach:
 		var p := lens + Vector2(dir, tan(_cone_aim)) * u
-		if p.y >= HALF_H or (room and room.tile_at_world(room.to_local(to_global(p))) == "#"):
+		if _blocked(p):
 			return Vector2(p.x, minf(p.y, HALF_H))
 		u += 2.0
 	return Vector2.INF
 
 
-## The painted dotted laser, repeated from the lens along where it looks.
-func _draw_laser(on: CanvasItem) -> void:
-	var laser := Art.tex("arch_laser")
-	if laser == null or (_state_t < 0.35 and fmod(_t, 0.12) >= 0.06):
-		return
-	var seg := Vector2(laser.get_size()) / Art.SCALE
-	var lens := _lens()
-	var reach := CONE_REACH * (1.15 if _angry else 1.0)
+## Whether light stops at `p`, local: floor, wall, or a shutter down over a door.
+func _blocked(p: Vector2) -> bool:
 	var room := get_parent() as Room
-	var length := 0.0
-	while length < reach:  # up to the floor or the first wall
-		var p := lens + Vector2(dir, tan(_cone_aim)) * length
-		if p.y > HALF_H or (room and room.tile_at_world(room.to_local(to_global(p))) == "#"):
-			break
-		length += 2.0
-	length /= cos(_cone_aim)
-	on.draw_set_transform(lens, dir * _cone_aim, Vector2(dir, 1.0))
-	var scroll := fmod(_t * 60.0, seg.x)
-	var at := -scroll
-	while at < length:
-		var a := maxf(at, 0.0)
-		var b := minf(at + seg.x, length)
-		if b > a:
-			on.draw_texture_rect_region(laser, Rect2(Vector2(a, -seg.y * 0.5), Vector2(b - a, seg.y)),
-				Rect2((a - at) * Art.SCALE, 0, (b - a) * Art.SCALE, laser.get_height()))
-		at += seg.x
-	on.draw_set_transform(Vector2.ZERO)
+	if p.y >= HALF_H or room == null:
+		return p.y >= HALF_H
+	var at := room.to_local(to_global(p))
+	return room.tile_at_world(at) == "#" or room.shut_at(at)
 
 
-## Draws the Archivista's painted laser and hot spot additively, so its black ground vanishes.
+## Draws the Archivista's painted hot spot additively, so its black ground vanishes.
 class Light extends Node2D:
 	var paint: Callable  ## draws on the node it is given
 
@@ -486,7 +479,7 @@ func _high_bar() -> bool:
 	return not _bars.is_empty() and _bars[0] == BAR_HIGH
 
 
-## The bar from the scalpel to the wall: a sliding scan line, then the laser itself,
+## The bar from the scalpel to the wall: a thread of light running ahead, then the laser itself,
 ## thinning out as it dies.
 func _show_bar() -> void:
 	_ray.visible = _beaten_t < 0.0 and state in [State.SCAN, State.BAR] and not _bars.is_empty()
@@ -499,6 +492,7 @@ func _show_bar() -> void:
 	tip.x *= dir
 	_ray.box = Rect2(from, Vector2.ZERO).expand(to).expand(tip).grow(18.0)
 	_ray.put({"from": from, "to": to, "tip": tip, "t": _t, "scan": state == State.SCAN,
+		"grown": clampf((1.0 - _state_t / SCAN) * 1.4, 0.0, 1.0),
 		"power": 1.0 if state == State.SCAN else clampf(_state_t / BAR * 1.6, 0.0, 1.0)})
 
 

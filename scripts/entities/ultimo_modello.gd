@@ -82,7 +82,7 @@ func _fight(dt: float, player: Player) -> void:
 		velocity.y = JUMP
 	_was_air = air
 	if not turrets and fmod(_t, 0.9) < dt:  # the dead pods smoke now and then
-		Fx.burst(get_parent(), global_position + Vector2(TURRETS.x * dir, TURRETS.y), Color(0.6, 0.6, 0.6, 0.5), 2, 20.0)
+		Fx.dust(get_parent(), global_position + Vector2(TURRETS.x * dir, TURRETS.y), 2, 20.0, Color("6b7072"))
 	if state in [State.STALK, State.DASH_TELL, State.AIM, State.RECOVER] and _pressed():
 		_face(player)
 		_back(quick)
@@ -233,7 +233,7 @@ func _on_angry() -> void:
 	var at := global_position + Vector2(TURRETS.x * dir, TURRETS.y)
 	Fx.burst(get_parent(), at, Palette.HOSTILE, 12, 80.0)
 	if room:
-		Fx.burst(room, Vector2(room.width * Room.TILE * 0.5, global_position.y + HALF_H - 2.0), Palette.CONCRETE_TOP, 16, 120.0)
+		Fx.dust(room, Vector2(room.width * Room.TILE * 0.5, global_position.y + HALF_H - 2.0), 16, 120.0)
 
 
 func _on_beaten() -> void:

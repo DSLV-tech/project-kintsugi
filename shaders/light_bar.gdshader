@@ -2,7 +2,9 @@ shader_type canvas_item;
 render_mode blend_add, unshaded;
 // A laser bar between two points (the Archivista's scalpel to the wall): a white
 // core in a cyan sheath, two filaments winding round it, pulses running along it
-// fed by a spark from the blade's tip, and a flare where it lands. `scan`: only the tell, dashes sliding to a lit point.
+// fed by a spark from the blade's tip, and a flare where it lands. `scan`: only the tell, a
+// thread of light one texel thin with dust glinting in it, faint along its whole way from
+// the start and brighter up to a glint that runs ahead to `grown`. Red, it is the lens's.
 
 #include "res://shaders/beam.gdshaderinc"
 
@@ -13,6 +15,8 @@ uniform vec2 tip;  // the blade, above or below the bar
 uniform float power = 1.0;  // 1 as it fires, falling to 0 as it goes out: it thins
 uniform float t = 0.0;
 uniform bool scan = false;
+uniform float grown = 1.0;  // scan only: how far the glint has come, 0..1
+uniform bool red = false;
 
 varying vec2 at;
 
@@ -21,6 +25,12 @@ void vertex() {
 }
 
 vec3 ramp(float v) {
+	if (red) {
+		vec3 r = mix(vec3(0.0), vec3(0.36, 0.05, 0.05), smoothstep(0.0, 0.25, v));
+		r = mix(r, vec3(0.85, 0.2, 0.16), smoothstep(0.25, 0.5, v));
+		r = mix(r, vec3(1.0, 0.6, 0.45), smoothstep(0.5, 0.75, v));
+		return mix(r, vec3(1.0), smoothstep(0.75, 1.0, v));
+	}
 	vec3 c = mix(vec3(0.0), vec3(0.03, 0.16, 0.42), smoothstep(0.0, 0.25, v));
 	c = mix(c, vec3(0.1, 0.5, 0.9), smoothstep(0.25, 0.5, v));
 	c = mix(c, vec3(0.5, 0.88, 1.0), smoothstep(0.5, 0.75, v));
@@ -44,11 +54,18 @@ void fragment() {
 	float tick = floor(t * 30.0) / 30.0;
 	float v = 0.0;
 	if (scan) {
+		float head = len * grown;
 		if (u > 0.0 && u < len) {
-			float dash = step(fract(u / 8.0 - tick * 5.0), 0.5);
-			v = step(abs(s), 0.5) * (0.3 + 0.4 * dash) + exp(-abs(s) * 1.1) * 0.12;
+			float line = step(abs(s), 0.5 * max(abs(axis.x), abs(axis.y)) / texels);
+			float lit = u < head ? 0.42 + 0.35 * exp((u - head) / 24.0) : 0.24;
+			float dust = step(0.8, noise(vec2(u * 0.45, floor(t * 14.0) * 5.0)));
+			v = line * (lit + 0.3 * dust) + exp(-abs(s) * 1.1) * 0.13 * step(u, head);
+			v *= smoothstep(-1.0, 6.0, u);
 		}
-		v += flare(p - to, 4.0 + 1.5 * sin(tick * 30.0)) * 0.55;
+		if (grown < 1.0) {
+			v += flare(p - from - axis * head, 3.5 + sin(tick * 30.0)) * 0.7;
+		}
+		v += flare(p - to, 3.0 + 2.5 * grown + sin(tick * 30.0)) * 0.6 * grown;
 		v *= power;
 	} else {
 		if (u > 0.0 && u < len) {

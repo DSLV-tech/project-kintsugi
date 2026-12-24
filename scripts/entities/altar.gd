@@ -34,7 +34,8 @@ func interact(_player: Player) -> void:
 	GameState.unlock(ability)
 	Sfx.play("unlock", 0.0)
 	GameState.shake(0.5)
-	Fx.burst(get_parent(), global_position + Vector2(0, -22), Palette.GOLD_HOT, 48, 160)
+	Fx.burst(get_parent(), global_position + Vector2(0, -22), Palette.GOLD_HOT, 20, 160)
+	Fx.motes(get_parent(), global_position + Vector2(0, -22), Palette.GOLD, 28, 120)
 	GameState.request_dialogue(String(GRAFTS[ability][1]))
 
 

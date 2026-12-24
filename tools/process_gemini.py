@@ -271,9 +271,9 @@ MANIFEST = {
     "bg_quadro": ("bg_quadro.png", "background", {}),
     "title": ("title.png", "background", {}),
     "intro": ("intro.png", "background", {}),
-    # Moretti's office, after the Modello 1: the "_off" one has Elia's monitor dead. All colours.
-    "owner_office": ("owner_office.png", "background", {"all_colors": True}),
-    "owner_office_off": ("owner_office_off.png", "background", {"all_colors": True}),
+    # Moretti's office, after the Modello 1: the "_off" one has Elia's monitor dead. After its card.
+    "owner_office": ("owner_office.png", "card", {"colors": 96, "hue": 2.3}),  # the gold cracks, the green terminal, skin
+    "owner_office_off": ("owner_office_off.png", "empty_card", {"of": "owner_office"}),
     # What the endings remember, in order: the gift, the false signatures, the sluice, the cup,
     # the knocks on the glass, the collapse.
     "past_shop": ("past_shop.png", "card", {}),
