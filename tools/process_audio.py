@@ -104,6 +104,13 @@ MANIFEST = {
     "lament": ("slices", -19, {"src": "elevenlabs/lament.mp3", "at": [0.03, 1.63, 3.23], "len": 1.55}),
     "gurgle": ("loop", -18, {}),
     "forge": ("loop", -20, {}),
+    # Knuckles: Elia's on the floor, then Brando's on his charge, the same ones lower and dull,
+    # from the far end of the room (Answer).
+    "knock": ("slices", -17, {"src": "elevenlabs/knock.mp3",
+                              "at": [0.185, 1.172, 2.110, 2.529, 3.532], "len": 0.35}),
+    "knock_far": ("slices", -24, {"src": "elevenlabs/knock.mp3",
+                                  "at": [0.185, 1.172, 2.110, 2.529, 3.532], "len": 0.35,
+                                  "pitch": 0.82, "band": (180, 1600)}),
     # The intro: the monitor's beep (the file has two, one is taken), the flatline
     # before it, the CRT coming on (from 0.36 s: before it, a thump under 50 Hz).
     "monitor": ("shot", -21, {"at": 0.0, "len": 0.22}),

@@ -1946,7 +1946,7 @@ const ROOMS := {
 		"name": "Ufficio di Moretti",
 		"map": [-14.2, 0.0],
 		"layout": DIREZIONE,
-		# Moretti ('W'): moretti_intro, moretti_form2, moretti_form3, moretti_end; then the
+		# Moretti ('W'): moretti_intro, moretti_form2, moretti_form3, moretti_answer, moretti_end; then the
 		# intercom on his desk gives final_choice, and the Ending.
 		"terminal": "final_choice",
 		"doors": {"1": ["montacarichi", "2"]},
@@ -2263,6 +2263,7 @@ const DIALOGUES := {
 		["C4", "Da che vasca vieni?"],
 		["ELIA", "Dodici."],
 		["C4", "...Undici notti ho battuto su quel vetro. Non ha mai risposto nessuno."],
+		["ECO", "Io sentivo. Diglielo."],
 		["C4", "Nei fascicoli ero C4. Fuori da qui, Brando."],
 		["MORETTI", "Soggetto 12, arresta la risalita. L'Archivista è offline, ma il tuo modulo è valido. Porta la mia—"],
 		["VALLI", "Non chiudere la cabina, Ettore. Non ha ancora finito di essere riparato."],
@@ -2487,9 +2488,10 @@ const DIALOGUES := {
 	"moretti_form2": [
 		["MORETTI", "Questa versione è esaurita. Passiamo alla successiva."],
 		["ECO", "Sotto la faccia ce n'era un'altra. Non è sua nemmeno quella."],
-		["MORETTI", "Chiedi al tuo amico chi ha aperto la chiusa del quartiere basso. Chiedigli quanto l'ho pagato."],
 		["FIRMWARE", "Modello da combattimento. Dove atterra manda un'onda sul pavimento: saltala. Poi la lama resta piantata."],
+		["MORETTI", "Chiedi al tuo amico chi ha aperto la chiusa del quartiere basso. Chiedigli quanto l'ho pagato."],
 	],
+	# Answer.gd acts on the 2nd, 4th, 6th and last line; then the player knocks, and moretti_answer.
 	"moretti_form3": [
 		["MORETTI", "Versione successiva. Successiva. Successiva."],
 		["MORETTI", "Firmware Aurea, protocollo del proprietario: consegna la memoria residua."],
@@ -2498,7 +2500,8 @@ const DIALOGUES := {
 		["FIRMWARE", "...Annotato."],
 		["BRANDO", "È vero, ragazzo. La chiusa l'ho aperta io. Mi avevano detto che il quartiere era vuoto."],
 		["BRANDO", "Poi ho battuto undici notti su un vetro, e dietro c'eri tu."],
-		["SISTEMA", "Elia batte le nocche sul pavimento. Tre colpi, una pausa."],
+	],
+	"moretti_answer": [
 		["BRANDO", "...Eri sveglio."],
 		["ECO", "Tre colpi, una pausa. Anche lui fa così, guardalo. Nella pausa si apre l'oro."],
 	],

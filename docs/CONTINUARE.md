@@ -467,19 +467,18 @@ Immagini di riferimento: `docs/stanze_nuove.png`, `docs/officina.png`, `docs/for
 
 ## Prossimi passi suggeriti
 
-1. **Scala dei fondali: archivio e officina fatti.** La visuale mostra 320×180 px di mondo; Elia è alto circa 42 px.
-   - Vasche, finestre a sbarre, oblò e forgia sono grandi ma credibili come impianti.
+Aggiornati il 24 dicembre 2026. I cinque atti, i boss, i finali e la revisione della storia sono nel gioco.
+
+1. **Giocarlo dall'inizio alla fine.** Con i test non è mai stato fatto: provano le stanze una per una e i boss uno per uno. Da guardare soprattutto il ritmo della scena dei tre colpi (vedi «La risposta»), la durata dello scontro con Moretti e i suoni, che da qui sono stati solo misurati.
+2. **Rifare la versione web.** L'ultima è del 24 dicembre, ore 02:08: non ha le voci di Valli, i messaggi di Nora, il Centralino obbligatorio e la scena dei tre colpi. Vedi «Export web»; il caricamento su itch.io lo fa l'autore.
+3. **Tre scelte sui testi, dell'autore:**
+   - l'ultimo messaggio di Nora mette una scadenza alla storia: va bene, o l'attesa resta senza tempo?
+   - nessuna riga spiega perché la porta del Centralino è chiusa finché non si usa il terminale;
+   - la memoria 10 si può prendere prima di quel terminale.
+4. **Scala dei fondali.** La visuale mostra 320×180 px di mondo; Elia è alto circa 42 px. Vasche, finestre a sbarre, oblò e forgia sono grandi ma credibili come impianti.
    - Ancora fuori scala: interruttori e cassette elettriche, alti circa 1 m in quasi tutti i fondali.
-   - Resta una scelta di stile comune a tutti i fondali: le piastrelle del muro misurano circa 1 m rispetto a Elia. Per cambiarla andrebbero rifatti tutti i muri, non solo gli oggetti.
+   - Resta una scelta di stile comune: le piastrelle del muro misurano circa 1 m rispetto a Elia. Per cambiarla andrebbero rifatti tutti i muri, non solo gli oggetti.
    - Gemini rimpicciolisce bene uno o due oggetti per volta, ma a ogni passaggio fa circa due terzi anche se chiedi metà. Funziona meglio un riferimento concreto preso dall'immagine: "ogni foglio deve stare in UNA piastrella", "largo quanto la bocca della forgia", "due terzi del pannello".
-2. **Provare in gioco.** Finora il risultato è stato verificato su fotogrammi fermi. Vanno ancora provati parallasse, ritmo del fuoco e suono dell'acqua.
-3. **Primo livello**: i testi dell'Atto I sono tutti nel gioco.
-   - Menu di pausa ed elenco delle memorie fatti.
-   - Le memorie 6–16 vanno nelle stanze degli Atti II e III, che non esistono ancora.
-   - **Atto II:** il piano è in `docs/atto-ii.md`. Prevede di costruire prima i Serbatoi della Piena e di partire dal Filo d'oro in una stanza di prova.
-     - Le armi sono attrezzi e innesti con doppio uso: Filo d'oro, pistola a resina, osteotomo.
-     - In fondo al file ci sono tre incoerenze dei testi da far decidere all'autore.
-4. **Export HTML5 per itch.io: fatto**, vedi «Export web». Resta il caricamento, che fa l'autore.
 
 ## Piedi sul pavimento (regola per ogni nuovo personaggio od oggetto a terra)
 
@@ -589,10 +588,24 @@ Dall'Ala di Rianimazione (porta 2, aperta quando si prende il Coro neurale) otto
   - **Modello** (12): scatto attraverso la sala (due quando è arrabbiato), oppure salto con onda sul pavimento (`Gorilla.Shockwave`) e lame piantate 1,2 s, aperto.
   - **Tutte le versioni** (14): i colpi rimbalzano. Pugni, pugni, braccio lungo raso terra (si salta), poi la pausa di 2,2 s: il petto si apre sulla saldatura d'oro e lì si colpisce. A metà vita la carica di Brando apre una pausa di 3,2 s.
   - Battuto resta a terra anche quando la stanza si ricarica (`fallen`); l'interfono (`Moretti.Interphone`) si accende con `moretti_end`.
-  - Suoni e musica: tutti già esistenti, nessuno nuovo. La Direzione usa ambiente e musica dei Settori.
-- **Brando in scena** (`b`, `scripts/entities/brando.gd`): nell'Ascensore finché `brando_meet` non è finita, poi se ne va; nell'ufficio lo mette Moretti al terzo corpo. Non è un nemico e non prende colpi.
+  - Suoni e musica: tutti già esistenti, tranne le nocche (`knock`, `knock_far`). La Direzione usa ambiente e musica dei Settori.
+- **Brando in scena** (`b`, `scripts/entities/brando.gd`): nell'Ascensore finché `brando_meet` non è finita, poi se ne va; nell'ufficio lo mette Moretti quando cade il secondo corpo. È il primo figlio della stanza, così sta sopra il pavimento e dietro a tutti gli altri (prima il pavimento gli copriva piedi e carica). Non è un nemico e non prende colpi.
 - **Valori da far provare all'autore:** punti vita, tempi di preavviso, portata di cono e spazzata, `Boss.poise`, i tre corpi di Moretti (`BODIES`, `PAUSE`, durata totale dello scontro), quanto è severo il contropugno dell'ultimo modello.
 - **Test:** `tests/bosses_test.tscn` (senza finestra, anche Eco-0) e `tests/bosses_capture.tscn` (con finestra, `user://bosses`). `atti_test` controlla che i tre boss siano nelle loro stanze.
+
+### La risposta (i tre colpi, fra il secondo e il terzo corpo di Moretti)
+
+`Answer` in `scripts/entities/answer.gd`, creata da `Moretti._die()` e figlia della stanza. Storyboard in `docs/revisione-storia.md`, parte C.
+
+- **Passi** (`Answer.Step`): le righe di `moretti_form3`, 1,5 s di vuoto, i colpi del giocatore, la pausa della Soglia (`PurityFilter.PAUSE`), i tre colpi di Brando (`PurityFilter.BEAT`), `moretti_answer`. Intanto Moretti resta in `MORPH`.
+- **Non si può sbagliare né restare fermi:** contano tre pressioni qualsiasi di attacco, salto o interagisci. Non contano i tasti già premuti e quello che chiude il menù di pausa. Dopo 4 s parla ECO, dopo 8 s compare il tasto.
+- **Conta come fatta solo alla fine** (`moretti_answer` in `memories_read`): chi esce a metà la rigioca, chi l'ha finita non la rivede.
+- **Cosa succede a ogni riga** lo decide `Answer._on_line`, dal segnale `GameState.line_shown(id, riga)`. Se cambi l'ordine di `moretti_form3`, aggiorna `DIM`, `LIT`, `CONFESSION`, `AWAY`.
+- **Silenzio:** `GameState.hushed` nasconde gli indicatori, `Sfx.hush()` spegne solo la musica; `Sfx.set_area` la riporta.
+- **Inquadratura:** la scena ha una sua `Camera2D`, che segue Elia e si sposta su Brando quanto basta; si muove anche a dialogo aperto.
+- **Overdrive** spento all'inizio: finirebbe mentre Elia è in ginocchio, e gli toglierebbe integrità.
+- **Da far provare all'autore:** `VOID` (1,5 s), `NUDGE` (4 s), `PROMPT` (8 s), `AFTER` (0,6 s) e i due suoni `knock` e `knock_far`, misurati e non ascoltati.
+- **Test:** `BOSSES_ONLY=_answer` in `bosses_test` prova solo questa scena.
 
 ## Innesti degli Atti II e IV
 

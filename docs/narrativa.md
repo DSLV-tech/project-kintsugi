@@ -169,8 +169,9 @@ essere fatto anche delle sue crepe.
   1. **La radio** (`brando_radio`, Montacarichi): ha minato l'ufficio di Moretti e vuole tenere premuto
      lui, restando dentro. Prova a confessare, il segnale cade.
   2. **La confessione** (`moretti_form3`): Moretti lo tradisce («chiedi al tuo amico chi ha aperto la
-     chiusa»), Brando arriva e lo dice. Elia non lo assolve a parole: batte sul pavimento tre colpi e
-     una pausa. «...Eri sveglio.» La sua carica apre la guardia di Moretti.
+     chiusa»), Brando arriva e lo dice. Elia non lo assolve a parole: è il giocatore a battere tre colpi
+     sul pavimento. Una pausa, e Brando ne batte tre a sua volta. «...Eri sveglio.» (`moretti_answer`) La
+     sua carica apre la guardia di Moretti.
   3. **Il detonatore** (`moretti_end`): «Giù ci sono tornato io. Vieni via.» Brando stacca il filo.
   4. **I finali:** in Oro va alla bottega con Elia; in Bianco batte tre colpi e nessuno risponde; in
      Crepa è lui a portare i pezzi a Nora.
@@ -425,7 +426,7 @@ state annaffiate ieri: qui sotto c'è qualcuno. Al Centralino quella voce telefo
    Sconfitta, dice di chi è la firma e apre la via verso l'alto (`valli_truth`).
 12. **Montacarichi della Direzione** — L'oro torna sull'HUD. Brando alla radio (`brando_radio`).
 13. **Ufficio di Moretti** — Tre corpi, la confessione di Brando, i tre colpi di Elia
-   (`moretti_intro`, `moretti_form2`, `moretti_form3`, `moretti_end`).
+   battuti dal giocatore (`moretti_intro`, `moretti_form2`, `moretti_form3`, `moretti_answer`, `moretti_end`).
 14. **Scelta** — Dall'interfono Valli chiede, stavolta: ripristino, o tenere le crepe. Il finale dipende
    da quante memorie di ECO il giocatore ha recuperato.
 

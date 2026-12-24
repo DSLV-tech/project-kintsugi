@@ -115,7 +115,7 @@ func _play(label: String, memories: int, repaired: bool, down: int, want: String
 	GameState.autosave = true
 	GameState.checkpoint_room = "montacarichi"
 	for beat in ["intro", "white_ward", "boss_intro", "boss_phase2", "boss_defeat", "valli_truth", "brando_radio",
-			"moretti_intro", "moretti_form2", "moretti_form3", "moretti_end", "dog_meet"]:
+			"moretti_intro", "moretti_form2", "moretti_form3", "moretti_answer", "moretti_end", "dog_meet"]:
 		GameState.memories_read[beat] = true
 	if repaired:
 		GameState.memories_read["first_repair"] = true

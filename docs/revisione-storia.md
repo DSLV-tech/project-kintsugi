@@ -1,7 +1,7 @@
 # Project Kintsugi — Revisione della storia (proposta)
 
-Proposta del 24/12/2026. **Nel gioco:** parte A, B1, B2, B3 e B4 (approvate dall'autore). **Ancora da fare:** B5 e
-lo storyboard C.
+Proposta del 24/12/2026. **Nel gioco:** tutto, cioè parte A, B1–B5 e lo storyboard C (approvati dall'autore).
+**Da provare:** il ritmo della scena dei tre colpi.
 Riferimenti: [narrativa.md](narrativa.md), [script.md](script.md), `DIALOGUES` in
 `scripts/rooms_data.gd`. Le righe con ➕ sono nuove, quelle con ✏️ cambiano, le altre restano.
 
@@ -245,21 +245,32 @@ Due ritocchi di testo lo preparano:
 
 **Tagliato:** la riga di SISTEMA «Elia batte le nocche sul pavimento», perché ora si vede e si fa.
 
-**Cosa serve**
+**Com'è nel gioco** (`scripts/entities/answer.gd`, dettagli in [CONTINUARE.md](CONTINUARE.md), «La risposta»).
+Differenze dallo storyboard:
+
+- Quadro 2: Moretti non tende il braccio, perché nei suoi fogli non c'è quella posa.
+- Quadri 4, 5, 9 e 10: Brando può essere in fondo alla sala, quindi l'inquadratura si sposta su di lui quanto
+  basta. I suoi primi colpi si sentono prima di vederlo.
+- Quadro 7: Elia è in ginocchio, con due pose che c'erano già. «Adesso le mani le hai.» è un avviso, non un
+  riquadro: il gioco non si ferma.
+- Quadri 10 e 11: la musica torna in dissolvenza dopo i colpi di Brando, non a tempo con loro.
+- Se si esce a metà scena, al ritorno si rigioca. Finita, non torna più.
+
+**Cosa serviva**
 
 | Elemento | Stato |
 |---|---|
 | Pose di Brando (carica, in piedi, voltato) | Ci sono (`brando.png`) |
-| Posa di Elia che batte | Da provare con quella del pugno. Se non si legge, serve un fotogramma nuovo |
-| Suono delle nocche, vicino e lontano | Da fare: uno solo, il secondo si ottiene abbassandolo |
-| Codice | Un'attesa in `Moretti`, tra `moretti_form3` e il terzo corpo; il dialogo si divide in due |
-| Rischio principale | Il ritmo dei quadri 6–9. Va provato in gioco prima di rifinire l'immagine |
+| Posa di Elia che batte | Fatta con `hero_hurt.png`: in ginocchio (6), mano a terra (3). Nessun disegno nuovo |
+| Suono delle nocche, vicino e lontano | Fatti: `knock` e `knock_far`, dalla stessa registrazione |
+| Codice | Fatto: `Answer`, tra `moretti_form3` e il terzo corpo; il dialogo è diviso in due |
+| Rischio principale | Il ritmo dei quadri 6–9: controllato nei tempi, da provare con le mani |
 
 ## Ordine consigliato
 
 1. **A + B1 + B2 + B3:** testi, etichette e una condizione. Cambia di più la storia con il minor rischio.
 2. **B4:** sette scene brevi, agganciate a stanze e culle che esistono già.
-3. **B5:** la scena giocata, per ultima, perché vive di ritmo e va provata.
+3. **B5:** la scena giocata, per ultima, perché vive di ritmo e va provata. *(Nel gioco dal 24/12.)*
 
 ## Da decidere con l'autore
 

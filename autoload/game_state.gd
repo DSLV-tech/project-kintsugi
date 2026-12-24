@@ -12,6 +12,7 @@ signal ability_unlocked(id: String)
 signal room_entered(id: String)
 signal toast_requested(text: String)
 signal dialogue_requested(id: String)
+signal line_shown(id: String, index: int)  ## the HUD starts typing that line of a dialogue
 signal memory_collected(n: int)
 signal cradle_network_opened  ## Elia asks a cradle for the others: main opens the page
 signal final_choice_reached  ## Elia answers Valli's last offer, on the intercom: main plays the Ending
@@ -85,6 +86,8 @@ var gold_suppressed := false:
 		if gold_suppressed != value:
 			gold_suppressed = value
 			gold_suppression_changed.emit(value)
+
+var hushed := false  ## no gauges on the HUD: a scene that wants silence (Answer)
 
 var _hitstop: SceneTreeTimer = null  ## runs while the game is frozen
 

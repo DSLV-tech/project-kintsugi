@@ -56,6 +56,7 @@ var speaker_label: Label
 var text_label: Label
 
 var _font: Font
+var _id := ""  ## the open dialogue
 var _lines: Array = []
 var _line_i := 0
 var _dialog_open := false
@@ -225,6 +226,7 @@ func open_dialogue(id: String) -> void:
 	if _dialog_open:
 		_queue.append(id)
 		return
+	_id = id
 	_lines = RoomsData.DIALOGUES[id]
 	_line_i = 0
 	_dialog_open = true
@@ -237,6 +239,7 @@ func open_dialogue(id: String) -> void:
 
 
 func _show_line() -> void:
+	GameState.line_shown.emit(_id, _line_i)
 	var line: Array = _lines[_line_i]
 	var sp: Array = SPEAKERS.get(String(line[0]), [String(line[0]), Palette.TEXT])
 	speaker_label.text = String(sp[0])
@@ -324,6 +327,8 @@ func _close_dialogue() -> void:
 # --- Drawing --------------------------------------------------------------------
 
 func _draw_hud() -> void:
+	if GameState.hushed:
+		return
 	var c := root
 	_draw_status(c)
 	MapView.draw_mini(c, player, _t)
@@ -493,16 +498,20 @@ func _draw_boss(c: Control) -> void:
 	c.draw_line(Vector2(bar.position.x + bar.size.x * 0.5, bar.position.y), Vector2(bar.position.x + bar.size.x * 0.5, bar.end.y), Color(0, 0, 0, 0.9), 1.0)
 
 
+## A key and what it does, bottom middle.
+static func draw_prompt(c: Control, txt: String) -> void:
+	var w := Fonts.pixel().get_string_size(txt.to_upper(), HORIZONTAL_ALIGNMENT_LEFT, -1, Fonts.PIXEL_SIZE).x
+	c.draw_rect(Rect2(320 - w * 0.5 - 6, 337, w + 12, 15), Color(0, 0, 0, 0.6))
+	_ptext(c, Vector2(320, 348), txt, Palette.GOLD_HOT, 1)
+
+
 ## Bottom: the interaction prompt in the middle; the keys for pause and help until Elia
 ## leaves his first room.
 func _draw_bottom(c: Control) -> void:
 	if _dialog_open:
 		return
 	if player and player.interactable and not player.dead:
-		var txt := "[%s] %s" % [Keys.cap("interact"), player.interactable.prompt_text]
-		var w := Fonts.pixel().get_string_size(txt.to_upper(), HORIZONTAL_ALIGNMENT_LEFT, -1, Fonts.PIXEL_SIZE).x
-		c.draw_rect(Rect2(320 - w * 0.5 - 6, 337, w + 12, 15), Color(0, 0, 0, 0.6))
-		_ptext(c, Vector2(320, 348), txt, Palette.GOLD_HOT, 1)
+		draw_prompt(c, "[%s] %s" % [Keys.cap("interact"), player.interactable.prompt_text])
 
 	if GameState.visited_rooms.size() <= 1:
 		_ptext(c, Vector2(634, 348), "[%s] Pausa   [%s] Aiuto" % [Keys.cap("pause"), Keys.cap("help")], Palette.TEXT, 2)

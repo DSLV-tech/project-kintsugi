@@ -126,6 +126,9 @@ var _zap_t := 0.0  ## the electrocuted pose, s left
 var _down_t := -1.0  ## since he fell for good (on the floor), s; < 0: not down
 var _rise_t := 0.0  ## the getting-up pose after a revive, s left
 var drop_t := 0.0
+var kneeling := false  ## on his knees, about to knock on the floor (Answer)
+var _knock_t := 0.0  ## the fist is down, s left
+var _flare_t := 0.0  ## his cracks lit by a knock, s left
 var hazard_cd := 0.0
 
 var visual: Node2D
@@ -153,6 +156,8 @@ const LAG_FRAMES := 18
 var lag_t := 0.0
 var _dir_past: Array[float] = []
 const GUARD_TIME := 2.5
+const KNOCK := 0.16
+const FLARE := 0.35
 const GUARD_RANGE := Vector2(110, 48)
 ## "hero_hurt" (hit reactions): flinch, knocked up, falling back, landed on a knee, getting up,
 ## electrocuted, collapsing, lying. A blow plays flinch -> air -> knee -> up within HURT_SHOW.
@@ -329,6 +334,8 @@ func _process(delta: float) -> void:
 	_guard_t -= delta
 	_zap_t -= delta
 	_rise_t -= delta
+	_knock_t -= delta
+	_flare_t = maxf(_flare_t - delta, 0.0)
 	if _down_t >= 0.0:
 		_down_t += delta
 	if _hurt_t >= 0.0:
@@ -343,7 +350,7 @@ func _process(delta: float) -> void:
 	# Pixel art is never stretched: only the procedural fallback squashes.
 	visual.scale = Vector2(facing, 1.0) if Art.tex("hero") else Vector2(_squash.x * facing, _squash.y)
 	visual.modulate.a = 0.35 if invuln_t > 0.0 and not dead and fmod(_anim_t, 0.12) < 0.06 else 1.0
-	light.energy = (1.25 if GameState.overdrive else 0.8 + 0.08 * GameState.open_cracks()) + 0.08 * sin(_anim_t * 3.0)
+	light.energy = (1.25 if GameState.overdrive else 0.8 + 0.08 * GameState.open_cracks()) + 0.08 * sin(_anim_t * 3.0) + 1.6 * _flare_t / FLARE
 	if dashing:
 		_ghost_t -= delta
 		if _ghost_t <= 0.0:
@@ -917,8 +924,21 @@ func revive() -> void:
 	rise()
 
 
-## Getting up from a cradle.
+## Kneeling, his knuckles on the floor: once.
+func knock() -> void:
+	_knock_t = KNOCK
+	flare()
+	Fx.burst(get_parent(), global_position + Vector2(facing * 4.0, -1), Palette.CONCRETE_TOP, 4, 35.0)
+
+
+## A knock, his or Brando's, lights his cracks for a moment.
+func flare() -> void:
+	_flare_t = FLARE
+
+
+## Getting up from a cradle, or off his knees.
 func rise() -> void:
+	kneeling = false
 	_rise_t = 0.4
 	invuln_t = INVULN
 	velocity = Vector2.ZERO
@@ -1001,7 +1021,7 @@ func _draw_visual() -> void:
 ## "hero_run": 8-frame run cycle.
 func _draw_hero(v: CanvasItem, hero: Texture2D, crack: Color) -> void:
 	var feet := Vector2(0, Art.FLOOR_SINK)  # on the floor tiles' dark lip, like everyone else
-	var glow := Color(1, 1, 1).lerp(crack, 0.35 if GameState.overdrive else 0.0)
+	var glow := Color(1, 1, 1).lerp(crack, 0.35 if GameState.overdrive else 0.45 * _flare_t / FLARE)
 	var run := Art.tex("hero_run")
 	var jump := Art.tex("hero_jump")
 	var f := _player_frame()
@@ -1049,6 +1069,8 @@ func _hurt_pose() -> int:
 		return 6 if _down_t < 0.35 else 7
 	if dead:
 		return -1
+	if kneeling:
+		return 3 if _knock_t > 0.0 else 6
 	if _zap_t > 0.0:
 		return 5
 	if _hurt_t >= 0.0:

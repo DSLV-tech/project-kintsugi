@@ -21,7 +21,7 @@ const MUSIC := {"Serbatoi della Piena": "music_serbatoi", "Serra dei Tessuti": "
 		"Settori di Servizio": "music_settori", "Reparto Bianco": "music_bianco",
 		"Direzione": "music_settori"}
 ## Sounds that only exist as files: no synthesized stand-in.
-const FILE_ONLY := ["wreck", "drip", "creak", "emerge", "swing", "monitor", "flatline", "power_on",
+const FILE_ONLY := ["wreck", "drip", "creak", "emerge", "swing", "knock", "knock_far", "monitor", "flatline", "power_on",
 		"hiss", "mew", "growl", "bark", "roar", "pound", "chisel_ready", "wall_break",
 		# The last bosses: Archivista, ultimo modello, Valli, Eco-0.
 		"arch_lens", "arch_cone", "arch_raise", "arch_stamp", "arch_scan", "arch_bar", "arch_down",
@@ -163,6 +163,12 @@ func set_ending(track: String) -> void:
 	_ambient_key = ""
 	_crossfade(_ambient, null, AMBIENT_DB, 1.2, 0.0)
 	_play_track(track)
+
+
+## The music fades out and the room tone is left alone. set_area brings it back.
+func hush() -> void:
+	_music_key = ""
+	_crossfade(_music, null, MUSIC_DB, 1.2, 0.0)
 
 
 func _play_track(track: String) -> void:
