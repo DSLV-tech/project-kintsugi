@@ -354,7 +354,7 @@ func _run() -> void:
 	# As at the end of Act I: the weld taken, its lines heard.
 	GameState.unlock("dash")
 	# first_hounds too: the pack in the Sfioratore's basin is checked by its own lines below.
-	for beat in ["intro", "first_reject", "first_cradle", "first_repair", "dash_unlock", "archive_file", "lab_log", "first_hounds"]:
+	for beat in ["intro", "open_cracks", "first_reject", "first_cradle", "first_repair", "dash_unlock", "archive_file", "lab_log", "first_hounds"]:
 		GameState.memories_read[beat] = true
 
 	print("== Archive -> Sfioratore")

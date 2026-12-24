@@ -95,6 +95,15 @@ ECO: Non nasconderla. Seguila con l'oro.
 FIRMWARE: Istruzione non standard. ...Eseguita.
 ```
 
+### Primo colpo a segno da ferito (`open_cracks`) ✅
+
+```
+FIRMWARE: Fratture aperte: il segnale incontra meno resistenza. Ogni colpo a segno carica più overclock.
+ECO: Dalle crepe passa di più. Lo sento nelle mani.
+FIRMWARE: Rischio di perdita dell'ospite in aumento. Saldatura consigliata.
+ECO: Non ancora.
+```
+
 ### Culla di resina, primo riposo (`first_cradle`) ✅
 
 ```

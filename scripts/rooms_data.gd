@@ -2016,6 +2016,12 @@ const DIALOGUES := {
 		["ECO", "Non nasconderla. Seguila con l'oro."],
 		["FIRMWARE", "Istruzione non standard. ...Eseguita."],
 	],
+	"open_cracks": [
+		["FIRMWARE", "Fratture aperte: il segnale incontra meno resistenza. Ogni colpo a segno carica più overclock."],
+		["ECO", "Dalle crepe passa di più. Lo sento nelle mani."],
+		["FIRMWARE", "Rischio di perdita dell'ospite in aumento. Saldatura consigliata."],
+		["ECO", "Non ancora."],
+	],
 	"first_cradle": [
 		["FIRMWARE", "Resina assorbita. Integrità ripristinata. Punto di riattivazione registrato."],
 		["ECO", "Odora di colla calda. Di bottega."],

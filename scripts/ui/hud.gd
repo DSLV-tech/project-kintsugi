@@ -22,6 +22,8 @@ const SHARD := Vector2(18, 9)  ## one Integrity point
 const SEAM := 2.0  ## between two shards
 ## The seam's shift, row by row: a crack, not a straight cut.
 const CRACK := [2, 2, 1, 0, 0, 1, 0, -1, -1]
+## The gold left in a missing shard's place, its row at each column: what charges the blows.
+const VEIN := [4, 4, 3, 3, 4, 5, 5, 6, 5, 4, 4, 3, 2, 3, 4, 4, 5, 4]
 ## The graft slots, in the order the grafts are met: ability, icon, action, brightness (the
 ## glove and the fist are painted in black rubber: lifted to read on the dark slot).
 const GRAFTS := [["dash", "ui_dash", "dash", 1.0], ["grapple", "ui_grapple", "grapple", 1.0],
@@ -385,6 +387,11 @@ func _draw_integrity(c: Control, at: Vector2, alarm: float) -> void:
 				col = col.lerp(Palette.HOSTILE, alarm * 0.9)
 			c.draw_rect(Rect2(bar.position + Vector2(3 + i * (SHARD.x + SEAM) + left, 2 + row),
 				Vector2(SHARD.x + right - left, 1)), col)
+		if i >= GameState.integrity:
+			for x in VEIN.size():  # current runs along it, still in the Overdrive
+				var lit := not GameState.overdrive and posmod(x + i * VEIN.size() - int(_t * 30.0), 24) < 5
+				c.draw_rect(Rect2(bar.position + Vector2(3 + i * (SHARD.x + SEAM) + x, 2 + VEIN[x]), Vector2.ONE),
+					Palette.GOLD_HOT if lit else Color(Palette.GOLD, 0.45))
 	var x := bar.end.x + 7
 	x += _ptext(c, Vector2(x, at.y + 10), "Integrità", Palette.TEXT) + 10
 	if not _icon(c, "ui_fragment", Rect2(x, at.y + 2, 7, 9)):
@@ -407,6 +414,9 @@ func _draw_overclock(c: Control, at: Vector2) -> void:
 		col = Palette.GOLD_HOT if fmod(_t, 0.25) < 0.15 else Palette.GOLD
 	c.draw_rect(fill, col)
 	c.draw_rect(Rect2(fill.position, Vector2(fill.size.x, 1)), col.lightened(0.35))
+	var gained := roundf(GameState.overclock) - fill.size.x
+	if gained > 0.0:  # what a blow just gave, hot until the bar catches up
+		c.draw_rect(Rect2(fill.end - Vector2(0, fill.size.y), Vector2(gained, fill.size.y)), Palette.GOLD_HOT)
 	c.draw_rect(Rect2(at + Vector2(2 + GameState.OVERDRIVE_MIN, 0), Vector2(1, bar.size.y)), Palette.TEXT)
 	_ptext(c, Vector2(bar.end.x + 7, at.y + 8), "Overclock", Palette.TEXT)
 

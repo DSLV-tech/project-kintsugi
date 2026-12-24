@@ -343,7 +343,7 @@ func _process(delta: float) -> void:
 	# Pixel art is never stretched: only the procedural fallback squashes.
 	visual.scale = Vector2(facing, 1.0) if Art.tex("hero") else Vector2(_squash.x * facing, _squash.y)
 	visual.modulate.a = 0.35 if invuln_t > 0.0 and not dead and fmod(_anim_t, 0.12) < 0.06 else 1.0
-	light.energy = (1.25 if GameState.overdrive else 0.8) + 0.08 * sin(_anim_t * 3.0)
+	light.energy = (1.25 if GameState.overdrive else 0.8 + 0.08 * GameState.open_cracks()) + 0.08 * sin(_anim_t * 3.0)
 	if dashing:
 		_ghost_t -= delta
 		if _ghost_t <= 0.0:
@@ -758,7 +758,7 @@ func _attack_update() -> void:
 		_hit_ids[b.get_instance_id()] = true
 		var dmg := HEAVY_DAMAGE if heavy else (TRENCH_DAMAGE if counter else 1)
 		if b.hit(dmg * 2 if GameState.overdrive else dmg, global_position):
-			GameState.add_overclock(6.0)
+			_landed(b)
 		GameState.hitstop(0.09 if heavy else 0.045)
 		GameState.shake(0.5 if heavy else 0.25)
 		if attack_down:
@@ -766,6 +766,20 @@ func _attack_update() -> void:
 			can_air_dash = true
 		else:
 			velocity.x = -facing * (40.0 if heavy else 80.0)
+
+
+## The blow landed on `foe`: Overclock, more of it through open cracks, and gold runs
+## out of them. The first time FIRMWARE explains it, never in the middle of a boss fight
+## nor on a last blow, which has lines of its own.
+func _landed(foe: Enemy) -> void:
+	GameState.charge_from_blow()
+	var cracks := GameState.open_cracks()
+	if cracks == 0 or GameState.overdrive:
+		return
+	Fx.burst(get_parent(), global_position + Vector2(0, -28), Palette.GOLD_HOT, cracks * 2, 60.0)  # the crack on his chest
+	var boss := get_tree().get_first_node_in_group("boss")
+	if foe.hp > 0 and (boss == null or not boss.boss_active()):
+		GameState.story_beat.call_deferred("open_cracks")
 
 
 ## Touched by the Cantore's latency wave: the controls come late for LAG_TIME.

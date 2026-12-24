@@ -5,7 +5,9 @@ extends Boss
 ## It copies him with no delay: it jumps when he jumps, and a blow from the front
 ## meets its guard and its counter-punch at once. It does not know why he moves,
 ## though: it turns round late (TURN), so a dash through it opens its back, and it
-## leaves itself open after its own punch and dash (RECOVER).
+## leaves itself open after its own punch and dash (RECOVER). Never for more than POISE
+## blows, though, or one opening in the Overdrive would be the whole fight: then it
+## faces him, on guard again.
 ## Its own moves: the punch (fist drawn back, then a lunge), the dash across the
 ## room, the leap (a punch thrown up at him when he stands on a catwalk), and while its shoulder turrets work, two bolts at Elia. At half health
 ## Brando's blast from below shuts the turrets off for good, and it turns quicker.
@@ -29,6 +31,7 @@ const DASH := 330.0
 const DASH_TIME := 0.5
 const AIM := 0.5
 const RECOVER := 0.75
+const POISE := 3
 const JUMP := -330.0
 const BOLT_SPEED := 170.0
 const TURRETS := Vector2(4, -14)  ## the shoulder pods, from the origin, facing right
@@ -52,6 +55,7 @@ func _init() -> void:
 	half_h = HALF_H
 	intro_beat = "last_model_intro"
 	end_beat = "last_model_end"
+	poise = POISE
 	spark = Palette.TEXT
 	wake_sound = "model_on"
 	down_sound = "model_down"
@@ -79,6 +83,9 @@ func _fight(dt: float, player: Player) -> void:
 	_was_air = air
 	if not turrets and fmod(_t, 0.9) < dt:  # the dead pods smoke now and then
 		Fx.burst(get_parent(), global_position + Vector2(TURRETS.x * dir, TURRETS.y), Color(0.6, 0.6, 0.6, 0.5), 2, 20.0)
+	if state in [State.STALK, State.DASH_TELL, State.AIM, State.RECOVER] and _pressed():
+		_face(player)
+		_back(quick)
 	match state:
 		State.STALK:
 			_behind_t = _behind_t + dt if behind else 0.0
@@ -165,6 +172,8 @@ func _leap(player: Player) -> void:
 
 func _go(s: State, time: float) -> void:
 	state = s
+	if s == State.RECOVER:
+		_blows = 0  # each opening is worth the same, whatever he landed before it
 	_enter_state(time)
 
 

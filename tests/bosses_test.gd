@@ -379,7 +379,19 @@ func _ultimo_modello() -> void:
 	landed = await _strike_at(m, m.global_position.x)
 	_check(landed, "from behind, a blow lands")
 
+	print("== Struck over and over")
+	m._go(UltimoModello.State.RECOVER, 9.0)
+	await _stand(m.global_position.x - m.dir * 18.0)
+	var full := m.hp
+	for i in 8:
+		m.hit(1, p.global_position)
+		await _steps(4)
+	_check(full - m.hp == UltimoModello.POISE and m.state != UltimoModello.State.RECOVER,
+		"open, it takes %d blows, then it is on guard again (%d)" % [UltimoModello.POISE, full - m.hp])
+	_check(signf(p.global_position.x - m.global_position.x) == m.dir, "and faces him")
+
 	print("== Beaten")
+	m._go(UltimoModello.State.RECOVER, 9.0)  # open, or its guard would take the last blows
 	m.hit(m.hp - m.HP / 2, p.global_position)
 	_check(not m.turrets, "at half health Brando's blast shuts its turrets off")
 	await _beat_it(m, "collaudo")

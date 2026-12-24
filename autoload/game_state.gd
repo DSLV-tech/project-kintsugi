@@ -32,6 +32,8 @@ const OVERDRIVE_DRAIN := 20.0
 const PASSIVE_REGEN := 4.0
 const PASSIVE_CAP := 30.0
 const REPAIR_COST := 10
+const BLOW_CHARGE := 6.0  ## overclock from a blow that lands
+const CRACK_CHARGE := 2.0  ## and more for each shard of Integrity missing
 const OVERDRIVE_TIME_SCALE := 0.4
 const MEMORY_TOTAL := 16
 ## The volume options, each on its own bus (default_bus_layout.tres).
@@ -140,6 +142,17 @@ func add_overclock(amount: float) -> void:
 	overclock = clampf(overclock + amount, 0.0, MAX_OVERCLOCK)
 	if not is_equal_approx(before, overclock):
 		overclock_changed.emit()
+
+
+## Shards of Integrity Elia is without: his open cracks.
+func open_cracks() -> int:
+	return max_integrity - integrity
+
+
+## A blow landed. The more he is broken the faster the signal runs, so mending is a
+## choice. Not in the Overdrive, which open cracks would keep going for good.
+func charge_from_blow() -> void:
+	add_overclock(BLOW_CHARGE + (0.0 if overdrive else CRACK_CHARGE * open_cracks()))
 
 
 func toggle_overdrive() -> void:
