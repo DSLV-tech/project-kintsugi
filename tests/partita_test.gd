@@ -260,6 +260,12 @@ func _room() -> void:
 		if full or a.ability in REQUIRED:
 			await _use(a, a.ability)
 			_check(GameState.has_ability(a.ability), "%s granted in %s" % [a.ability, id])
+	if full and main.room.info.has("gate_lines"):  # up to the shut door before the terminal
+		_check(_nodes(Memory).is_empty() == main.room.info.has("memory_after"), "%s: the memory waits" % id)
+		var way: Rect2 = main.room.door_rects[String(gate[0])]
+		_put(Vector2(way.end.x + 28.0, way.end.y))
+		_check(await _until(func() -> bool: return GameState.memories_read.has(main.room.info["gate_lines"]), 3.0), "%s: the shut door says why" % id)
+		await _settle()
 	for t: Terminal in _nodes(Terminal):
 		if not t is Moretti.Interphone and (full or gate and gate[1] is String and gate[1] == t.terminal_id):
 			await _use(t, t.terminal_id)

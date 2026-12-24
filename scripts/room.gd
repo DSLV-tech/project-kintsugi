@@ -6,6 +6,7 @@ extends Node2D
 signal door_entered(target_room: String, target_door: String)
 
 const TILE := 16
+const GATE_NEAR := 48.0  # px from a shut gate at which its "gate_lines" play
 const LEAK_FLUID_SURFACE := 5  # px from the top of a '^' tile to the painted water
 
 var id := ""
@@ -17,6 +18,7 @@ var spawns := {}
 var door_rects := {}  ## digit -> the doorway, room px
 var _shutters := {}  ## door digit -> its Shutter, while one is down
 var _gated := false  ## the "gate" door is still shut
+var _memory_at := Vector2.INF  ## where the memory will be, while it waits for "memory_after"
 var _door_areas := {}  ## Area2D -> [target room, target door]
 
 var backdrop: Backdrop  # painted, animated background (null: procedural one)
@@ -301,9 +303,16 @@ func _physics_process(_delta: float) -> void:
 	if _gated and _gate_open(info["gate"]):  # just now, in here: the way on opens at once
 		_gated = false
 		_raise(String(info["gate"][0]))
+	if _memory_at.is_finite() and GameState.memories_read.has(String(info["memory_after"])):
+		_place_memory(_memory_at)
+		_memory_at = Vector2.INF
 	var player := get_tree().get_first_node_in_group("player") as Player
 	if player == null:
 		return
+	if _gated and info.has("gate_lines") and not player.dead:
+		var way: Rect2 = door_rects[String(info["gate"][0])]
+		if way.grow_individual(GATE_NEAR, 0, GATE_NEAR, 0).has_point(player.global_position - Vector2(0, 8)):
+			GameState.story_beat(String(info["gate_lines"]))
 	for area: Area2D in _door_areas:
 		if area.overlaps_body(player):
 			var link: Array = _door_areas[area]
@@ -485,9 +494,10 @@ func _spawn_entities() -> void:
 				"m":
 					var n := int(info.get("memory", 0))
 					if n > 0 and not GameState.memories.has(n):
-						var m := Memory.new()
-						m.index = n
-						_place(m, _center(x, y))
+						if info.has("memory_after") and not GameState.memories_read.has(String(info["memory_after"])):
+							_memory_at = _center(x, y)
+						else:
+							_place_memory(_center(x, y))
 				"f":
 					var key := "%s:%d:%d" % [id, x, y]
 					if not GameState.collected.has(key):
@@ -513,6 +523,12 @@ func _place_leak(kind: String, x: int, y: int) -> void:
 	leak.reach = (y + 1 - top) * TILE
 	leak.land = (ty - top) * TILE + (LEAK_FLUID_SURFACE if tile_at(Vector2i(fx, ty)) == "^" else 0)
 	_place(leak, origin)
+
+
+func _place_memory(pos: Vector2) -> void:
+	var m := Memory.new()
+	m.index = int(info["memory"])
+	_place(m, pos)
 
 
 func _place(node: Node2D, pos: Vector2) -> void:

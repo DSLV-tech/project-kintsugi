@@ -29,6 +29,8 @@ class_name RoomsData
 ## "gate": [door digit, beat id] keeps that door shut until the beat has played, or
 ## [door digit, n] until n memories are found. Never when the room beyond was already seen.
 ## "gate_holds": that gate stays shut when a beaten boss opens the other doors.
+## "gate_lines": the beat that says why, the first time Elia comes up to it still shut.
+## "memory_after": the room's memory is not there until this beat has played.
 ## "props": painted scenery on the blocks, [texture, x, y of its foot] each, px.
 ## "dog": what draws Chiodo there: "at" x and "near" px (while Elia is within it),
 ## "do" (bark, sniff, lie, sit), "look" -1/1, "scene" a beat he moves through.
@@ -1612,6 +1614,8 @@ const ROOMS := {
 		"memory": 10,
 		"doors": {"1": ["studio_valli", "2"], "2": ["linee", "1"]},
 		"gate": ["2", "switchboard"],  # Nora's messages and Valli's call come before the rest
+		"gate_lines": "switchboard_wait",
+		"memory_after": "switchboard",  # it speaks of her voice on the phone
 		"tip": "",
 	},
 	"linee": {
@@ -2150,6 +2154,10 @@ const DIALOGUES := {
 	"centralino_enter": [
 		["FIRMWARE", "Sezione comunicazioni. Linee esterne in sola ricezione da nove anni. Nessuno ha mai risposto."],
 		["ECO", "Da qualche parte suona un telefono. Non smette."],
+	],
+	"switchboard_wait": [
+		["FIRMWARE", "Uscita bloccata. Messaggi in attesa di ascolto."],
+		["ECO", "Il telefono. Suona ancora."],
 	],
 	"switchboard": [
 		["SISTEMA", "CENTRALINO — 214 MESSAGGI NON ASCOLTATI — CLASSIFICATI COME SPAM"],

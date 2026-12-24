@@ -168,7 +168,7 @@ con la memoria 11.
 | Dorsale dei Cavi | Ingresso dal Recinto | `centralino_enter`, una culla, un gatto calmo che fa strada. Un'alcova chiusa da un muro incrinato con un frammento: si torna con l'osteotomo. Passerelle fino alla porta in alto. |
 | Sala di Smistamento | Combattimento | Due Rigetti e una coppia di cani da traccia sul pavimento; un frammento sulla passerella. |
 | Studio di Valli | Strumento | L'osteotomo sulla scrivania (altare). Subito dopo, l'uscita chiusa da un muro incrinato: dove non si può sbagliare. |
-| Il Centralino | Midpoint | Il terminale `switchboard` (Nora, Valli all'interno 0): finché non lo si ascolta l'uscita è chiusa. Passerelle fino a una sporgenza con un muro incrinato, e dietro la memoria 10. |
+| Il Centralino | Midpoint | Il terminale `switchboard` (Nora, Valli all'interno 0): finché non lo si ascolta l'uscita è chiusa. Passerelle fino a una sporgenza con un muro incrinato, e dietro la porta e la memoria 10, che compare solo dopo il terminale. Chi arriva alla porta prima sente perché è chiusa (`switchboard_wait`). |
 | Sala delle Linee | Prova dell'osteotomo | Due tramezzi incrinati da sfondare, un Rigetto e un gatto dal firmware rotto in mezzo. Memoria 11 in fondo. |
 
 Il boss del Centralino è nel **Quadro Generale**, a sinistra della Sala delle Linee (`Q`,

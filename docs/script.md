@@ -402,7 +402,7 @@ ECO: Uno scalpello. Si batte piano sulla crepa, finché non decide lei dove apri
 
 ### Centralino — punto di non ritorno (`switchboard`)
 
-Terminale nella stanza «Il Centralino». L'uscita resta chiusa finché non lo si ascolta. Le memorie 10 e 11 vengono *dopo* i messaggi: la 11
+Terminale nella stanza «Il Centralino». L'uscita resta chiusa finché non lo si ascolta. Le memorie 10 e 11 vengono *dopo* i messaggi (la 10 nel gioco compare solo allora): la 11
 («Non ha firmato niente…») è la risposta di ECO a Nora, non un doppione. Per ora la vertical
 slice finisce con la memoria 11 (riga di SISTEMA in coda), non più con `gorilla_end`.
 
@@ -420,6 +420,15 @@ VALLI: Vieni al Reparto Bianco. Possiamo finalmente toglierti il dolore.
 FIRMWARE: Obiettivo secondario aggiornato da remoto: Rimozione ECO — programmata.
 ECO: Cosa vuol dire?
 FIRMWARE: ...Accesso negato.
+```
+
+### Centralino — la porta chiusa (`switchboard_wait`)
+
+Una volta sola, a chi arriva alla porta in alto senza aver ascoltato il terminale. Riprende il telefono di `centralino_enter`.
+
+```
+FIRMWARE: Uscita bloccata. Messaggi in attesa di ascolto.
+ECO: Il telefono. Suona ancora.
 ```
 
 ### Rapporto sul crollo (`incident_report`)

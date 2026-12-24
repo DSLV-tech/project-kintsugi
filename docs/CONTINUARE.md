@@ -111,7 +111,7 @@ tools/export_web.sh      # build/web (da provare) e build/project-kintsugi-web.z
 - Per provarlo in locale c'è la configurazione `web-build` in `.claude/launch.json`: un server Python su `localhost:8765`.
 - **Musiche sul web.** Il browser decodifica un brano intero la prima volta che parte: 285–391 ms di gioco fermo, 1,2 s dopo l'ingresso in ogni ala nuova. Ora `Sfx.loop` lo fa subito (`AudioServer.register_stream_as_sample`), mentre `main` carica la stanza dietro il nero: quel nero dura circa 0,3 s in più, una volta per ala, e nel gioco restano punte di 39–86 ms.
 - **Provato il 23/12/2026** nel browser integrato (Chromium, WebGL 2): titolo, opzioni, intro, dialoghi, culla, cambio di un tasto, ricarica della pagina, Continua con il tasto cambiato; tutte le stanze caricate una per una, senza errori in console. Fluidità in `docs/prestazioni.md`. Non provati: Safari, Firefox, un gamepad, lo zip caricato su itch.io.
-- **Riprovato il 24/12/2026**, stesso browser: partita nuova, Continua al Montacarichi, messaggio 214 di Nora, rete delle culle, pausa, ingresso e primo scontro con Moretti, senza errori in console. La scena dei tre colpi è provata solo in nativo.
+- **Riprovato il 24/12/2026**, stesso browser: partita nuova, Continua al Montacarichi, messaggio 214 di Nora, rete delle culle, pausa, ingresso e primo scontro con Moretti, senza errori in console. La scena dei tre colpi è provata solo in nativo. Sulla build delle 17:10: Continua al Centralino, la porta chiusa e le sue due battute.
 
 ## Regole di lavoro (richieste dall'autore)
 
@@ -472,11 +472,8 @@ Immagini di riferimento: `docs/stanze_nuove.png`, `docs/officina.png`, `docs/for
 Aggiornati il 24 dicembre 2026. I cinque atti, i boss, i finali e la revisione della storia sono nel gioco.
 
 1. **Giocarlo a mano dall'inizio alla fine.** La logica è provata (vedi «Partita intera»), le mani no. Da guardare soprattutto la difficoltà, il ritmo della scena dei tre colpi (vedi «La risposta»), la durata dello scontro con Moretti e i suoni, che da qui sono stati solo misurati.
-2. **Caricare la versione web su itch.io** (lo fa l'autore): `build/project-kintsugi-web.zip`, rifatto il 24 dicembre alle 08:23 con tutta la revisione della storia.
-3. **Tre scelte sui testi, dell'autore:**
-   - l'ultimo messaggio di Nora mette una scadenza alla storia: va bene, o l'attesa resta senza tempo?
-   - nessuna riga spiega perché la porta del Centralino è chiusa finché non si usa il terminale;
-   - la memoria 10 si può prendere prima di quel terminale.
+2. **Caricare la versione web su itch.io** (lo fa l'autore): `build/project-kintsugi-web.zip`, rifatto il 24 dicembre alle 17:10 con tutta la revisione della storia e la porta del Centralino.
+3. **Una scelta sui testi, dell'autore:** l'ultimo messaggio di Nora mette una scadenza alla storia. Consiglio: tenerla (dà un motivo all'«Arrivo.» di ECO e prepara «Sei lento.» / «Lo so.» del finale Oro).
 4. **Scala dei fondali.** La visuale mostra 320×180 px di mondo; Elia è alto circa 42 px. Vasche, finestre a sbarre, oblò e forgia sono grandi ma credibili come impianti.
    - Ancora fuori scala: interruttori e cassette elettriche, alti circa 1 m in quasi tutti i fondali.
    - Resta una scelta di stile comune: le piastrelle del muro misurano circa 1 m rispetto a Elia. Per cambiarla andrebbero rifatti tutti i muri, non solo gli oggetti.
@@ -651,7 +648,7 @@ Dall'Ala di Rianimazione (porta 2, aperta quando si prende il Coro neurale) otto
 
 - **Valli resta in ginocchio** dopo `boss_defeat`, anche quando la stanza si ricarica (`Valli.kneeling`): vicino a lei `[E] Ascolta Valli` apre la porta 2 (`"gate"` con `"gate_holds"`: resta chiusa quando il boss battuto riapre le altre).
 - **Un cancello si apre da solo** appena la sua condizione è soddisfatta, anche con Elia nella stanza (`Room._physics_process`, dopo il dialogo). Prima lo si vedeva aperto solo rientrando: succedeva nell'Ala, preso il Coro neurale. Non si chiude mai se la stanza oltre è già stata visitata: un salvataggio più vecchio del cancello non resta bloccato.
-- **Centralino obbligatorio:** `centralino` ha `"gate": ["2", "switchboard"]`. L'uscita verso la Sala delle Linee si apre solo dopo il terminale, così i messaggi di Nora alle culle hanno sempre il loro inizio.
+- **Centralino obbligatorio:** `centralino` ha `"gate": ["2", "switchboard"]`. L'uscita verso la Sala delle Linee si apre solo dopo il terminale, così i messaggi di Nora alle culle hanno sempre il loro inizio. Chi arriva alla porta prima di averlo ascoltato sente perché è chiusa, una volta sola (`"gate_lines": "switchboard_wait"`, a meno di `Room.GATE_NEAR` px), e la memoria 10 accanto compare solo dopo (`"memory_after": "switchboard"`): parla della voce di Nora al telefono.
 - **La scelta** parte dall'interfono nell'ufficio di Moretti, dopo `moretti_end`. Prima si può ancora tornare indietro per le memorie o Eco-0.
 - **Tenere le crepe con meno di 12 memorie** porta a Bianco, ma prima `ending_faded` dice perché. L'ultima culla (`"last_cradle"`, Montacarichi) avvisa una volta sola (`missing_pieces`) quando `Ending.pick(true)` darebbe Bianco; dice che i pezzi mancano, mai quanti. Test in `culle_test`.
 - **`Ending`** (`scripts/ui/ending.gd`, avviato da `main.gd`): `final_choice`, le due risposte (sorde per 0,6 s, per non rispondere saltando le battute), battute del finale, due immagini a tutto schermo con le loro battute, ringraziamento, crediti, poi il titolo. Il nome del finale (Oro, Bianco, Crepa) non si mostra mai: serve solo nei documenti e nel codice.
