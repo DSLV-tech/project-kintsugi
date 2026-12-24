@@ -230,6 +230,7 @@ func request_dialogue(id: String) -> void:
 		firmware_mode = FirmwareMode.SUSPENDED
 	if BEAT_GRAFTS.has(id):
 		unlock(String(BEAT_GRAFTS[id]))
+	save_game()  # a beaten boss, a graft, a memory: kept even if the game is closed right here
 	dialogue_requested.emit(id)
 
 
@@ -297,12 +298,27 @@ func reset_run() -> void:
 
 
 # --- Save file ------------------------------------------------------------------
-# A snapshot taken on entering a room and on resting in a cradle. Continua puts the
+# A snapshot taken on entering a room, on resting in a cradle and whenever the story
+# moves on (request_dialogue: bosses, grafts and memories too). Continua puts the
 # player back in the last cradle's room. Pickups made after the last snapshot are
 # back in place and their fragments are not counted, so the two never disagree.
 
 func has_save() -> bool:
-	return FileAccess.file_exists(save_path)
+	return not _read_save().is_empty()
+
+
+## There is a save file, but nothing can be read from it.
+func save_damaged() -> bool:
+	return FileAccess.file_exists(save_path) and not has_save()
+
+
+## The save file's data; empty if it is missing or damaged.
+func _read_save() -> Dictionary:
+	var json := JSON.new()  # parse_string would log an error for a damaged file
+	if json.parse(FileAccess.get_file_as_string(save_path)) != OK or not json.data is Dictionary \
+			or not RoomsData.ROOMS.has(json.data.get("checkpoint", "")):
+		return {}
+	return json.data
 
 
 func save_game() -> void:
@@ -320,17 +336,23 @@ func save_game() -> void:
 		"checkpoint": checkpoint_room,
 		"cradles": cradles.keys(),
 	}
-	var file := FileAccess.open(save_path, FileAccess.WRITE)
-	if file:
-		file.store_string(JSON.stringify(data))
+	# Written apart, then put in place: cut short, it leaves the last good save alone.
+	var fresh := save_path + ".tmp"
+	var file := FileAccess.open(fresh, FileAccess.WRITE)
+	if file == null or not file.store_string(JSON.stringify(data)):
+		push_warning("Save not written: %s" % error_string(FileAccess.get_open_error() if file == null else file.get_error()))
+		return
+	file.close()
+	if save_damaged():  # set aside, never written over
+		DirAccess.rename_absolute(save_path, save_path + ".damaged")
+	var err := DirAccess.rename_absolute(fresh, save_path)
+	if err != OK:
+		push_warning("Save not put in place: %s" % error_string(err))
 
 
 func load_game() -> bool:
-	var file := FileAccess.open(save_path, FileAccess.READ)
-	if not file:
-		return false
-	var data: Variant = JSON.parse_string(file.get_as_text())
-	if not data is Dictionary or not RoomsData.ROOMS.has(data.get("checkpoint", "")):
+	var data := _read_save()
+	if data.is_empty():
 		return false
 	fragments = int(data.get("fragments", 0))
 	abilities = _set_of(data.get("abilities", []))

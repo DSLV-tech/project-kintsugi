@@ -757,8 +757,8 @@ func _attack_update() -> void:
 			continue
 		_hit_ids[b.get_instance_id()] = true
 		var dmg := HEAVY_DAMAGE if heavy else (TRENCH_DAMAGE if counter else 1)
-		b.hit(dmg * 2 if GameState.overdrive else dmg, global_position)
-		GameState.add_overclock(6.0)
+		if b.hit(dmg * 2 if GameState.overdrive else dmg, global_position):
+			GameState.add_overclock(6.0)
 		GameState.hitstop(0.09 if heavy else 0.045)
 		GameState.shake(0.5 if heavy else 0.25)
 		if attack_down:

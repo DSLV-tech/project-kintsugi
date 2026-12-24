@@ -226,13 +226,13 @@ func boss_active() -> bool:
 	return _noticed and not _dead
 
 
-func hit(dmg: int, from: Vector2) -> void:
+func hit(dmg: int, from: Vector2) -> bool:
 	if _dead:
-		return
-	super.hit(dmg, from)
+		return false
+	var landed := super.hit(dmg, from)
 	_kb = 0.0  # it flies on its own: no knockback
 	if _dead:
-		return
+		return landed
 	_hit_t = 0.25
 	if state == State.HOVER:
 		_cool = 0.0
@@ -240,6 +240,7 @@ func hit(dmg: int, from: Vector2) -> void:
 		_angry = true
 		Sfx.play("charge")
 		GameState.shake(0.5)
+	return landed
 
 
 func _die() -> void:

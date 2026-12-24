@@ -183,13 +183,13 @@ func glue() -> void:
 	Fx.burst(get_parent(), global_position, Palette.AMBER, 4, 40.0)  # it hums; the resin slides off
 
 
-func hit(dmg: int, from: Vector2) -> void:
+func hit(dmg: int, from: Vector2) -> bool:
 	if _dead:
-		return
+		return false
 	if state != State.SING:
 		Sfx.play("clank")  # hung on its cables, it takes no blow
 		Fx.burst(get_parent(), global_position, Palette.ELECTRIC, 4, 60.0)
-		return
+		return false
 	hp -= dmg
 	_flash = 0.12
 	_hit_t = 0.3  # outlasts the white flash (0.12 s), so the pose reads
@@ -200,6 +200,7 @@ func hit(dmg: int, from: Vector2) -> void:
 	elif not _angry and hp <= HP / 2:
 		_angry = true
 		GameState.shake(0.6)
+	return true
 
 
 func _die() -> void:

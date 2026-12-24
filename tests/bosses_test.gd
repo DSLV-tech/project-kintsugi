@@ -453,8 +453,14 @@ func _valli() -> void:
 	v._cool = 99.0
 	p.invuln_t = 999.0
 	await _stand(v.global_position.x + 24.0)
+	v._go(S.UNFOLD, 9.0)  # busy with a move, she cannot break away yet
 	for i in Valli.POISE:
 		v.hit(1, p.global_position)
+	var left := v.hp
+	GameState.overclock = 50.0
+	_check(not await _strike_at(v, v.global_position.x) and v.hp == left and v._clank_t > 0.0 and GameState.overclock == 50.0,
+		"then her arms close: his blow glances off, and charges nothing")
+	v._go(S.WALK, 0.0)
 	await _steps(2)
 	_check(v.state == S.SLIP, "after %d blows in a row she breaks away" % Valli.POISE)
 	await _until(func() -> bool: return v.state != S.SLIP, 60)
@@ -466,6 +472,11 @@ func _valli() -> void:
 	await _until(func() -> bool: return get_tree().paused, 60)
 	_check(GameState.memories_read.has("boss_phase2") and v._phase_two, "at half health boss_phase2 plays")
 	await _close_dialogue()
+	v._go(S.CRACK, 1.0)
+	left = v.hp
+	for i in 8:
+		v.hit(1, p.global_position)
+	_check(left - v.hp <= Valli.POISE, "staggered, she takes a few blows and no more (%d)" % (left - v.hp))
 	await _until(func() -> bool: return v.state == S.WALK, 200)
 	await _stand(v.global_position.x + 120.0)
 	v._go(S.AIM, 0.0)

@@ -112,9 +112,13 @@ func _run() -> void:
 	p.global_position = g.global_position + Vector2(26, Gorilla.HALF_H)
 	await _steps(4)
 	await _face_gorilla()
+	GameState.overclock = 100.0
+	GameState.set_overdrive(true)
 	for i in 3:
 		await _tap("attack", 16)
 	_check(g.hp == Gorilla.HP, "blows glance off the gold seams (hp %d)" % g.hp)
+	_check(GameState.overclock < 90.0, "and do not feed the Overdrive (%.0f)" % GameState.overclock)
+	GameState.set_overdrive(false)
 	GameState.overclock = 30.0
 	p.resin_cd = 0.0
 	await _tap("resin", 12)

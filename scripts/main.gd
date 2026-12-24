@@ -88,7 +88,10 @@ func _ready() -> void:
 		var mode: String = await title.finished
 		get_tree().paused = false
 		GameState.autosave = is_game
-		if mode == "continue" and GameState.load_game():
+		if mode == "continue":
+			if not GameState.load_game():  # never a new game over a save that would not load
+				_quit_to_title()
+				return
 			await _continue_game()
 			_started = true
 			return
@@ -136,6 +139,7 @@ func _on_final_choice() -> void:
 		return
 	_busy = true
 	GameState.save_game()
+	GameState.autosave = false  # the ending's lines are not part of that save
 	var ending := Ending.new()
 	ending.hud = hud
 	add_child(ending)

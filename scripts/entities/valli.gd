@@ -10,7 +10,8 @@ extends Boss
 ##   then slides past where he was. After it she stands open for RECOVER;
 ## - on a catwalk, over her blades, always the resin: nowhere is out of its reach.
 ## Every third move against someone who stays close is a lunge. Struck POISE times in a
-## row outside her openings, she slides back out of reach and answers at once.
+## row outside her openings, her arms close (blows glance off) until she slides back out
+## of reach and answers at once.
 ## At half health the white lacquer cracks (boss_phase2): she staggers, then
 ## everything is quicker, more globs, and they leave puddles that hurt for a while;
 ## a lunge is followed by a sweep, or by resin if he got away, and only then she is open.
@@ -38,7 +39,7 @@ const LUNGE := 260.0
 const LUNGE_RUN := 170.0
 const RECOVER := 0.9
 const CRACK := 1.0
-const POISE := 5
+const POISE := 3
 const SLIP := 0.3
 const SLIP_SPEED := 260.0
 const KNEEL := 1.4  ## after the last blow she is down, s
@@ -203,7 +204,14 @@ func _done(quick: float) -> void:
 
 
 func _is_open() -> bool:
-	return state in [State.RECOVER, State.CRACK]
+	return state == State.RECOVER
+
+
+## POISE blows in a row outside her opening and her arms close: the rest glances off
+## until she has broken away, or he lets go of her for a moment. Staggered as she
+## cracks she is no opening: Overdriven, he would take the whole second half there.
+func _takes_blow(_from: Vector2) -> bool:
+	return _is_open() or _glue_t > 0.0 or (_blows < poise and state != State.SLIP)
 
 
 func _back(quick: float) -> void:

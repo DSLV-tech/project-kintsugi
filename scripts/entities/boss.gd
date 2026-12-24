@@ -144,14 +144,14 @@ func _face(player: Player) -> void:
 		dir = signf(dx)
 
 
-func hit(dmg: int, from: Vector2) -> void:
+func hit(dmg: int, from: Vector2) -> bool:
 	if _dead:
-		return
+		return false
 	if not _takes_blow(from):
 		Sfx.play("clank")
 		_clank_t = 0.2
 		Fx.burst(get_parent(), global_position + Vector2(signf(from.x - global_position.x) * 10.0, -10), Palette.TEXT, 4, 50.0)
-		return
+		return false
 	if not _is_open() and _glue_t <= 0.0:
 		_blows += 1
 		_blows_t = 1.5
@@ -165,6 +165,7 @@ func hit(dmg: int, from: Vector2) -> void:
 	elif not _angry and hp <= HP / 2:
 		_angry = true
 		_on_angry()
+	return true
 
 
 func _die() -> void:

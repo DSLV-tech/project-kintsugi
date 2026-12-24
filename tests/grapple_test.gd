@@ -198,13 +198,16 @@ func _fight() -> void:
 	await _place(r.global_position + Vector2(-22, Crawler.HALF_H))
 	p.facing = 1
 	await _steps(2)
+	GameState.overclock = 50.0  # over PASSIVE_CAP: only blows can raise it
 	await _tap("attack")
 	_check(r.hp == 3, "a blow glances off the plate (hp %d)" % r.hp)
+	_check(GameState.overclock == 50.0, "and gives no Overclock (%.0f)" % GameState.overclock)
 	_check(p._target == r, "the wire aims at the armoured reject")
 	await _tap("grapple")
 	_check(not r.armored, "the wire tears the plate off")
 	await _tap("attack")
 	_check(r.hp == 2, "without the plate a blow lands (hp %d)" % r.hp)
+	_check(GameState.overclock > 50.0, "and charges the Overclock (%.0f)" % GameState.overclock)
 	_check(p._target != r, "a reject without its plate is no target")
 
 	var d := drones[0]
