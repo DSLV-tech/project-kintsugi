@@ -1,6 +1,6 @@
 # Project Kintsugi: come continuare
 
-Note di passaggio per chi (persona o modello) riprende il lavoro. Aggiornate al 18/12/2026.
+Note di passaggio per chi (persona o modello) riprende il lavoro. Aggiornate al 24/12/2026.
 
 ## Il progetto in breve
 
@@ -9,7 +9,7 @@ Note di passaggio per chi (persona o modello) riprende il lavoro. Aggiornate al 
 - Trama e testi: `docs/narrativa.md` e `docs/script.md`. Prompt d'arte: `docs/art-prompts.md`.
 - **Non usare mai il numero 7**: l'autore ha già un progetto "Interno 7". Si usano Soggetto 12, Vasca 12, "nove anni".
 - Obiettivo dei test: build HTML5 su una pagina privata di itch.io, caricata dall'autore. L'export è pronto: vedi "Export web" sotto.
-- Il repo **non ha commit**: non committare finché l'autore non lo chiede.
+- Si committa solo quando l’autore lo chiede.
 
 ## Avvio e test
 
@@ -19,7 +19,10 @@ G=~/Downloads/Godot-4.7.2-standard/Godot.app/Contents/MacOS/Godot
 $G --headless --import --path .                      # dopo ogni nuova immagine
 $G --headless --path . res://tests/smoke_test.tscn   # deve dare RESULT: PASS
 $G --headless --path . res://tests/flow_test.tscn    # titolo, pausa, Torna al titolo, Continua
+$G --headless --path . res://tests/partita_test.tscn # tutta la partita dal titolo ai crediti, due volte (minima e completa): vedi «Partita intera»
 $G --headless --path . res://tests/options_test.tscn # opzioni, crediti, tutti i menu da tastiera e gamepad, grilletti
+$G --headless --path . res://tests/cracks_test.tscn  # le crepe caricano i colpi: quanto, quando no, la spiegazione, dopo la saldatura
+$G --headless --path . res://tests/save_test.tscn    # salvataggio: boss, innesti e memorie subito, file danneggiato mai sovrascritto
 $G --headless --path . res://tests/doors_test.tscn   # tutte le porte: collegamenti, punti d'arrivo, e lo scatto all'indietro durante la dissolvenza
 $G --headless --path . res://tests/grapple_test.tscn # Filo d'oro nelle stanze di prova, e le porte fra loro
 $G --headless --path . res://tests/flood_test.tscn   # acqua della Piena, valvole, galleggiante
@@ -57,6 +60,8 @@ $G --path . res://tests/grapple_room.tscn            # gioca le tre stanze di pr
 $G --path . res://tests/serbatoi_room.tscn           # gioca i Serbatoi dallo Sfioratore, come a fine Atto I
 $G --headless --path . res://tests/sfx_dump.tscn     # elenca i suoni da file; i soli sintetizzati li scrive in WAV (user://sfx)
 $G --path . res://tests/fire_capture.tscn            # 12 fotogrammi della forgia (user://fire); la finestra deve essere visibile
+$G --headless --path . res://tests/culle_test.tscn   # rete delle culle: riposo, pagina, viaggio, salvataggi vecchi; con finestra e -- --capture salva in user://culle
+$G --headless --path . res://tests/comandi_test.tscn # tasti riassegnati (tastiera e gamepad), colpo e scatto anticipati, spigoli; con -- --capture salva in user://comandi
 $G --path . res://tests/perf_test.tscn               # prestazioni stanza per stanza (user://perf.txt); vedi docs/prestazioni.md
 ```
 
@@ -90,20 +95,23 @@ Se una cattura non termina, quasi sempre c'è un errore di parsing: rilancia sen
 ### Export web (itch.io)
 
 ```bash
-rm -f build/project-kintsugi-web.zip     # zip aggiunge a un archivio esistente: i file vecchi resterebbero dentro
-$G --headless --path . --export-release "Web" build/web/index.html
-zip -qrj build/project-kintsugi-web.zip build/web
+tools/export_web.sh      # build/web (da provare) e build/project-kintsugi-web.zip (da caricare)
 ```
 
+- Lo script rifà tutto da zero, si ferma se l'export dà errori e mette accanto al gioco `LICENZE.txt` (Godot e i suoi componenti: la licenza MIT lo chiede, e la pagina Crediti vi rimanda).
 - `build/` ha un `.gdignore`: senza, Godot importava ciò che c'era dentro (WAV di prova, le icone dell'export) e i `.import` finivano nello zip.
-
 - `export_presets.cfg` è in `.gitignore`. Se manca, ricrealo con queste impostazioni:
   - preset "Web";
   - senza thread, così itch non deve attivare SharedArrayBuffer;
+  - `html/custom_html_shell="res://tools/web/shell.html"`;
   - esclusi `tests/*`, `tools/*`, `docs/*` e `assets/source/*` (i sorgenti Gemini pesano 214 MB).
-- Il risultato pesa 47 MB, 17,4 MB zippato. Quasi tutto è il motore: `index.wasm` fa 39,5 MB, il gioco (`index.pck`) 7,5 MB, di cui circa 3,7 MB di suoni e musiche.
+- **Copertina di caricamento** (`tools/web/shell.template.html`): nero, il logotipo del titolo spaccato, e l'oro che riempie la crepa mentre il gioco si scarica. Niente percentuali: mostrerebbero un 7. Si modifica il template; `shell.html` è generato dallo script (`shell_images.tscn` vi mette le immagini) e non va in git. Il logo di Godot all'avvio è spento (`boot_splash/show_image`), anche in nativo.
+- Il risultato pesa 72 MB, 40 MB zippato: il motore (`index.wasm`) 39,5 MB, il gioco (`index.pck`) 32 MB, metà musiche e suoni e metà disegni.
 - Su itch: tipo HTML, "This file will be played in the browser", dimensione 1280×720, pulsante schermo intero attivo.
 - Per provarlo in locale c'è la configurazione `web-build` in `.claude/launch.json`: un server Python su `localhost:8765`.
+- **Musiche sul web.** Il browser decodifica un brano intero la prima volta che parte: 285–391 ms di gioco fermo, 1,2 s dopo l'ingresso in ogni ala nuova. Ora `Sfx.loop` lo fa subito (`AudioServer.register_stream_as_sample`), mentre `main` carica la stanza dietro il nero: quel nero dura circa 0,3 s in più, una volta per ala, e nel gioco restano punte di 39–86 ms.
+- **Provato il 23/12/2026** nel browser integrato (Chromium, WebGL 2): titolo, opzioni, intro, dialoghi, culla, cambio di un tasto, ricarica della pagina, Continua con il tasto cambiato; tutte le stanze caricate una per una, senza errori in console. Fluidità in `docs/prestazioni.md`. Non provati: Safari, Firefox, un gamepad, lo zip caricato su itch.io.
+- **Riprovato il 24/12/2026**, stesso browser: partita nuova, Continua al Montacarichi, messaggio 214 di Nora, rete delle culle, pausa, ingresso e primo scontro con Moretti, senza errori in console. La scena dei tre colpi è provata solo in nativo. Sulla build delle 17:10: Continua al Centralino, la porta chiusa e le sue due battute.
 
 ## Regole di lavoro (richieste dall'autore)
 
@@ -220,7 +228,7 @@ Sessione precedente (il Lavandaio):
 
 Centralino, le cinque stanze (vedi atto-ii.md, «Centralino: cinque stanze»):
 - **Cancello del Recinto.** Nuova chiave `"gate": [porta, beat]` di una stanza: quella porta ha una saracinesca già chiusa (`Shutter.shut`) finché il beat non è letto. Il Recinto ha `"gate": ["2", "gorilla_end"]`; battuto il gorilla, `seal_doors(false)` la alza insieme alle altre. `Room._shutters` tiene una saracinesca per porta, così chiudere le porte non ne raddoppia una.
-- Area `"Centralino"`: Dorsale dei Cavi, Sala di Smistamento, Studio di Valli, Il Centralino, Sala delle Linee, Quadro Generale. Fondali Gemini per tutte e sei (`bg_dorsale`, `bg_smistamento`, `bg_studio_valli`, `bg_centralino`, `bg_linee`, `bg_quadro`; prompt in art-prompts.md), con lampade, spie e allarmi in `fx`. Suono provvisorio (quello dell'Ala).
+- Area `"Centralino"`: Dorsale dei Cavi, Sala di Smistamento, Studio di Valli (a schermo «Studio I.V.»), Il Centralino, Sala delle Linee, Quadro Generale. Fondali Gemini per tutte e sei (`bg_dorsale`, `bg_smistamento`, `bg_studio_valli`, `bg_centralino`, `bg_linee`, `bg_quadro`; prompt in art-prompts.md), con lampade, spie e allarmi in `fx`. Suono provvisorio (quello dell'Ala).
 - La riga «Fine della vertical slice» è passata da `gorilla_end` alla memoria 11. Memorie rinumerate: Centralino 10–11, Ala 12–13.
 - `tests/gorilla_test` ora si aspetta due saracinesche durante lo scontro (porta 1 e cancello).
 - Non fatto: il boss del Centralino, i fondali, il suono.
@@ -408,7 +416,9 @@ Atto I secondo `docs/script.md`:
   - Spegni non c'è nella build web.
   - Opzioni e Crediti: vedi «Opzioni, crediti e gamepad» in fondo.
 - **Salvataggio** (`user://save.json`, in `GameState`).
-  - Fotografia dello stato a ogni ingresso in una stanza e a ogni riposo nella culla.
+  - Fotografia dello stato a ogni ingresso in una stanza, a ogni riposo nella culla e a ogni passo della storia (`request_dialogue`: boss battuti, innesti, memorie), anche se si chiude il gioco subito dopo.
+  - Si scrive a parte (`.tmp`) e poi si mette al posto del vecchio: una scrittura interrotta non rovina l'ultimo buono.
+  - Un file danneggiato non viene mai sovrascritto: nel titolo si legge «Continua: salvataggio illeggibile», e la prima partita nuova lo mette da parte come `save.json.damaged`. Test: `tests/save_test.tscn`.
   - Continua riparte dalla culla dell'ultima stanza di riposo.
   - Si salva solo quando `main` è la scena principale. Test e catture non toccano mai il salvataggio vero, né lo schermo intero.
 - **Testi di sistema** come nello script: "SOVRACCARICO · Integrità −1", "Overclock insufficiente", "Servono 10 frammenti conduttivi".
@@ -459,21 +469,25 @@ Immagini di riferimento: `docs/stanze_nuove.png`, `docs/officina.png`, `docs/for
 
 ## Prossimi passi suggeriti
 
-1. **Scala dei fondali: archivio e officina fatti.** La visuale mostra 320×180 px di mondo; Elia è alto circa 42 px.
-   - Vasche, finestre a sbarre, oblò e forgia sono grandi ma credibili come impianti.
+Aggiornati il 24 dicembre 2026. I cinque atti, i boss, i finali e la revisione della storia sono nel gioco.
+
+1. **Giocarlo a mano dall'inizio alla fine.** La logica è provata (vedi «Partita intera»), le mani no. Da guardare soprattutto la difficoltà, il ritmo della scena dei tre colpi (vedi «La risposta»), la durata dello scontro con Moretti e i suoni, che da qui sono stati solo misurati.
+2. **Caricare la versione web su itch.io** (lo fa l'autore): `build/project-kintsugi-web.zip`, rifatto il 24 dicembre alle 17:10 con tutta la revisione della storia e la porta del Centralino.
+3. **Una scelta sui testi, dell'autore:** l'ultimo messaggio di Nora mette una scadenza alla storia. Consiglio: tenerla (dà un motivo all'«Arrivo.» di ECO e prepara «Sei lento.» / «Lo so.» del finale Oro).
+4. **Scala dei fondali.** La visuale mostra 320×180 px di mondo; Elia è alto circa 42 px. Vasche, finestre a sbarre, oblò e forgia sono grandi ma credibili come impianti.
    - Ancora fuori scala: interruttori e cassette elettriche, alti circa 1 m in quasi tutti i fondali.
-   - Resta una scelta di stile comune a tutti i fondali: le piastrelle del muro misurano circa 1 m rispetto a Elia. Per cambiarla andrebbero rifatti tutti i muri, non solo gli oggetti.
+   - Resta una scelta di stile comune: le piastrelle del muro misurano circa 1 m rispetto a Elia. Per cambiarla andrebbero rifatti tutti i muri, non solo gli oggetti.
    - Gemini rimpicciolisce bene uno o due oggetti per volta, ma a ogni passaggio fa circa due terzi anche se chiedi metà. Funziona meglio un riferimento concreto preso dall'immagine: "ogni foglio deve stare in UNA piastrella", "largo quanto la bocca della forgia", "due terzi del pannello".
-2. **Provare in gioco.** Finora il risultato è stato verificato su fotogrammi fermi. Vanno ancora provati parallasse, ritmo del fuoco e suono dell'acqua.
-3. **Primo livello**: i testi dell'Atto I sono tutti nel gioco.
-   - Menu di pausa ed elenco delle memorie fatti.
-   - Le memorie 6–16 vanno nelle stanze degli Atti II e III, che non esistono ancora.
-   - **Atto II:** il piano è in `docs/atto-ii.md`. Prevede di costruire prima i Serbatoi della Piena e di partire dal Filo d'oro in una stanza di prova.
-     - Le armi sono attrezzi e innesti con doppio uso: Filo d'oro, pistola a resina, osteotomo.
-     - In fondo al file ci sono tre incoerenze dei testi da far decidere all'autore.
-4. **Export HTML5 per itch.io: fatto.** Lo zip è `build/project-kintsugi-web.zip`; resta il caricamento, che fa l'autore.
-   - Provato nel browser integrato (Chromium, WebGL 2): menu, opzioni, riga di ECO, nuova partita, passaggio ai Condotti, ricarica della pagina e Continua. Nessun errore in console.
-   - Non provato: Safari e Firefox, gamepad, schermo intero dal menu Opzioni sul web.
+
+## Partita intera (`tests/partita_test.tscn`)
+
+Gioca dal titolo ai crediti in una sola sessione, a velocità 4, senza regalare niente a Elia. Dura circa 4 minuti.
+
+- **Breve:** solo quello che serve per salire. Finale Crepa; poi Continua, una riparazione, e le crepe non reggono più (Bianco, con `missing_pieces` ed `ending_faded`).
+- **Completa:** ogni memoria, innesto, culla e terminale, il Lavandaio, gli Scarti ed Eco-0. Finale Oro; poi Continua e il Ripristino.
+- **Cosa controlla:** gli innesti che i test degli atti danno per presi ci sono davvero (`IN_HAND`); nessun cancello aperto troppo presto o chiuso troppo a lungo; sei volte Torna al titolo e Continua, con la partita identica e la strada del ritorno aperta; nessuna battuta che suona due volte; nessuna battuta di `DIALOGUES` che non si sente mai.
+- **Cosa non controlla:** i salti (test degli atti) e gli scontri (un test per boss). Elia viene messo accanto a ogni cosa che usa, e nemici e boss cadono subito. **Difficoltà e ritmo vanno provati con le mani.**
+- **Se aggiungi** una stanza sulla via principale, mettila in `WAY`; un innesto obbligatorio, in `REQUIRED`; un boss, in `BOSSES`. Una battuta nuova che nessuno fa partire lo fa fallire.
 
 ## Piedi sul pavimento (regola per ogni nuovo personaggio od oggetto a terra)
 
@@ -551,7 +565,7 @@ Dall'Ala di Rianimazione (porta 2, aperta quando si prende il Coro neurale) otto
 | Stanza | id | Cosa c'è |
 |---|---|---|
 | Settori di Servizio | `settori` | `moretti_live` (Moretti in diretta), un Rigetto corazzato, un Rigetto, due Custodi, frammento |
-| Avamposto di Brando | `avamposto` | culla, terminale `brando_note`, frammento, un Rigetto |
+| Avamposto di Brando (a schermo «Avamposto») | `avamposto` | culla, terminale `brando_note`, frammento, un Rigetto |
 | Sala dei Moduli | `sala_moduli` | arena dell'Archivista del Consenso (`S`), due Rigetti e un Custode, frammento |
 | Ascensore di Servizio | `ascensore` | `brando_meet` (Brando, Moretti, «...Irene.»), memoria 14; fuori dalla cabina gli androidi dell'Aurea: due cani e un Rigetto corazzato |
 | Sala di Collaudo | `collaudo` | arena dell'ultimo modello dell'Aurea (`M`), due cani e un Rigetto corazzato, frammento |
@@ -576,17 +590,31 @@ Dall'Ala di Rianimazione (porta 2, aperta quando si prende il Coro neurale) otto
   - **sbarre:** una riga a puntini (0,6 s), poi la sbarra dal bisturi al muro (`shaders/light_bar.gdshader`), alimentata da una scarica dalla punta della lama: fendente (A4, `TIP_LOW`) per quella bassa, braccio teso (C4, `TIP_HIGH`) per quella alta. Bassa (6 px) si salta, alta (46 px) passa sopra Elia a terra. Arrabbiato, una bassa e una alta di seguito.
   - **distanza:** cono e sbarre partono davanti a lui: se Elia gli è addosso (44 px) prima si allontana (`RETREAT`), o col muro alle spalle usa il timbro. Si allontana anche dopo cinque colpi di fila (`Boss.poise`). Se Elia sta su una passerella usa sempre il cono, anche verso l'alto.
   - Battute nuove `archivista_intro`, `archivista_end` (anche in script.md). Moretti in `brando_meet` dice già che l'Archivista è offline.
-- **Ultimo modello dell'Aurea** (`M`, `collaudo`, 18 punti). Copia Elia senza ritardo: salta quando salta lui; un colpo di fronte trova la guardia e il contropugno arriva subito. Si gira in ritardo (0,45 s): passandogli attraverso con lo scatto gli si arriva alle spalle, e da dietro i colpi entrano; entrano anche durante i suoi preavvisi e dopo pugno e scatto. Mosse sue: pugno (pugno indietro, poi affondo), scatto attraverso la sala, due proiettili (`Bolt`) dalle torrette. Se Elia sta su una passerella, i proiettili o un salto col pugno (`LEAP`), da cui ricade aperto. A metà vita il **botto di Brando** spegne le torrette per sempre (scossa, avviso «Il botto di Brando: torrette fuori uso»). Battute `last_model_intro` (più una riga di FIRMWARE su come colpirlo) e `last_model_end` da script.md.
-- **Valli, Soggetto Zero** (`I`, `sala_operatoria`, 26 punti). Nel Reparto Bianco niente oro sull'HUD, quindi ogni preavviso ha un suono suo (`valli_unfold`, `valli_aim`, `valli_coil`). Sceglie la mossa da dove sta Elia (`_choose`): vicino (74 px) la spazzata, con un passo avanti e l'arco delle lame disegnato dove feriscono (alle spalle manca: durante il preavviso non si gira), e ogni terza mossa un affondo; lontano, a turno, resina e affondo (gli ultimi 0,15 s della carica non si gira più, poi resta ferma 0,9 s); su una passerella sempre la resina, che arriva a qualunque altezza. Resina nera: tre gocce ad arco (`Valli.ResinGlob`), cinque nella seconda fase, dove lasciano pozze che feriscono per 2,5 s (`EcoZero.Drop` in nero). Cinque colpi di fila fuori dalle sue aperture (`Boss.poise`) e scivola indietro (`SLIP`), poi risponde subito; con il muro alle spalle passa attraverso Elia con l'affondo. A metà vita la lacca si spacca (`boss_phase2`): barcolla, poi tutto è più rapido e all'affondo segue una spazzata, o la resina se Elia si è allontanato, e solo dopo resta aperta. Battute `boss_intro`, `boss_phase2`, `boss_defeat` da script.md; finito il dialogo della sconfitta resta in ginocchio per `valli_truth`.
+- **Ultimo modello dell'Aurea** (`M`, `collaudo`, 18 punti). Copia Elia senza ritardo: salta quando salta lui; un colpo di fronte trova la guardia e il contropugno arriva subito. Si gira in ritardo (0,45 s): passandogli attraverso con lo scatto gli si arriva alle spalle, e da dietro i colpi entrano; entrano anche durante i suoi preavvisi e dopo pugno e scatto, ma dopo tre di fila (`Boss.poise`) si gira verso Elia e torna in guardia: prima, in Overdrive, una sola apertura valeva quasi tutto lo scontro. Mosse sue: pugno (pugno indietro, poi affondo), scatto attraverso la sala, due proiettili (`Bolt`) dalle torrette. Se Elia sta su una passerella, i proiettili o un salto col pugno (`LEAP`), da cui ricade aperto. A metà vita il **botto di Brando** spegne le torrette per sempre (scossa, avviso «Il botto di Brando: torrette fuori uso»). Battute `last_model_intro` (più una riga di FIRMWARE su come colpirlo) e `last_model_end` da script.md.
+- **Valli, Soggetto Zero** (`I`, `sala_operatoria`, 26 punti). Nel Reparto Bianco niente oro sull'HUD, quindi ogni preavviso ha un suono suo (`valli_unfold`, `valli_aim`, `valli_coil`). Sceglie la mossa da dove sta Elia (`_choose`): vicino (74 px) la spazzata, con un passo avanti e l'arco delle lame disegnato dove feriscono (alle spalle manca: durante il preavviso non si gira), e ogni terza mossa un affondo; lontano, a turno, resina e affondo (gli ultimi 0,15 s della carica non si gira più, poi resta ferma 0,9 s); su una passerella sempre la resina, che arriva a qualunque altezza. Resina nera: tre gocce ad arco (`Valli.ResinGlob`), cinque nella seconda fase, dove lasciano pozze che feriscono per 2,5 s (`EcoZero.Drop` in nero). Tre colpi di fila fuori dalla sua apertura (`Boss.poise`) e chiude le braccia: gli altri rimbalzano (`_takes_blow`) finché non scivola indietro (`SLIP`, dove non si ferisce), poi risponde subito; anche quando barcolla a metà vita prende al massimo quei colpi, altrimenti in Overdrive cedeva lì tutta la seconda metà; con il muro alle spalle passa attraverso Elia con l'affondo. A metà vita la lacca si spacca (`boss_phase2`): barcolla, poi tutto è più rapido e all'affondo segue una spazzata, o la resina se Elia si è allontanato, e solo dopo resta aperta. Battute `boss_intro`, `boss_phase2`, `boss_defeat` da script.md; finito il dialogo della sconfitta resta in ginocchio per `valli_truth`.
 - **Ettore Moretti, boss finale** (`W`, `direzione`, `scripts/entities/moretti.gd`). Tre corpi (`Moretti.Form`, numeri in `BODIES`), una barra ciascuno: `_die` dei primi due non lo batte, lo manda in `MORPH` (1,5 s, intoccabile) e `_wear` gli mette il corpo dopo.
   - **Uomo** (10 punti): lama tirata indietro, poi affondo dritto, aperto dopo; ogni terza mossa, o se Elia è su una passerella, indica e gli schermi scaricano tre volte dove sta Elia (`Cantore.Column`).
   - **Modello** (12): scatto attraverso la sala (due quando è arrabbiato), oppure salto con onda sul pavimento (`Gorilla.Shockwave`) e lame piantate 1,2 s, aperto.
   - **Tutte le versioni** (14): i colpi rimbalzano. Pugni, pugni, braccio lungo raso terra (si salta), poi la pausa di 2,2 s: il petto si apre sulla saldatura d'oro e lì si colpisce. A metà vita la carica di Brando apre una pausa di 3,2 s.
   - Battuto resta a terra anche quando la stanza si ricarica (`fallen`); l'interfono (`Moretti.Interphone`) si accende con `moretti_end`.
-  - Suoni e musica: tutti già esistenti, nessuno nuovo. La Direzione usa ambiente e musica dei Settori.
-- **Brando in scena** (`b`, `scripts/entities/brando.gd`): nell'Ascensore finché `brando_meet` non è finita, poi se ne va; nell'ufficio lo mette Moretti al terzo corpo. Non è un nemico e non prende colpi.
+  - Suoni e musica: tutti già esistenti, tranne le nocche (`knock`, `knock_far`). La Direzione usa ambiente e musica dei Settori.
+- **Brando in scena** (`b`, `scripts/entities/brando.gd`): nell'Ascensore finché `brando_meet` non è finita, poi se ne va; nell'ufficio lo mette Moretti quando cade il secondo corpo. È il primo figlio della stanza, così sta sopra il pavimento e dietro a tutti gli altri (prima il pavimento gli copriva piedi e carica). Non è un nemico e non prende colpi.
 - **Valori da far provare all'autore:** punti vita, tempi di preavviso, portata di cono e spazzata, `Boss.poise`, i tre corpi di Moretti (`BODIES`, `PAUSE`, durata totale dello scontro), quanto è severo il contropugno dell'ultimo modello.
 - **Test:** `tests/bosses_test.tscn` (senza finestra, anche Eco-0) e `tests/bosses_capture.tscn` (con finestra, `user://bosses`). `atti_test` controlla che i tre boss siano nelle loro stanze.
+
+### La risposta (i tre colpi, fra il secondo e il terzo corpo di Moretti)
+
+`Answer` in `scripts/entities/answer.gd`, creata da `Moretti._die()` e figlia della stanza. Storyboard in `docs/revisione-storia.md`, parte C.
+
+- **Passi** (`Answer.Step`): le righe di `moretti_form3`, 1,5 s di vuoto, i colpi del giocatore, la pausa della Soglia (`PurityFilter.PAUSE`), i tre colpi di Brando (`PurityFilter.BEAT`), `moretti_answer`. Intanto Moretti resta in `MORPH`.
+- **Non si può sbagliare né restare fermi:** contano tre pressioni qualsiasi di attacco, salto o interagisci. Non contano i tasti già premuti e quello che chiude il menù di pausa. Dopo 4 s parla ECO, dopo 8 s compare il tasto.
+- **Conta come fatta solo alla fine** (`moretti_answer` in `memories_read`): chi esce a metà la rigioca, chi l'ha finita non la rivede.
+- **Cosa succede a ogni riga** lo decide `Answer._on_line`, dal segnale `GameState.line_shown(id, riga)`. Se cambi l'ordine di `moretti_form3`, aggiorna `DIM`, `LIT`, `CONFESSION`, `AWAY`.
+- **Silenzio:** `GameState.hushed` nasconde gli indicatori, `Sfx.hush()` spegne solo la musica; `Sfx.set_area` la riporta.
+- **Inquadratura:** la scena ha una sua `Camera2D`, che segue Elia e si sposta su Brando quanto basta; si muove anche a dialogo aperto.
+- **Overdrive** spento all'inizio: finirebbe mentre Elia è in ginocchio, e gli toglierebbe integrità.
+- **Da far provare all'autore:** `VOID` (1,5 s), `NUDGE` (4 s), `PROMPT` (8 s), `AFTER` (0,6 s) e i due suoni `knock` e `knock_far`, misurati e non ascoltati.
+- **Test:** `BOSSES_ONLY=_answer` in `bosses_test` prova solo questa scena.
 
 ## Innesti degli Atti II e IV
 
@@ -605,7 +633,9 @@ Dall'Ala di Rianimazione (porta 2, aperta quando si prende il Coro neurale) otto
 - **Parata.** Chi proietta un cono chiede `player.parries(da_dove)` quando prende Elia: se è vero non ferisce, e decide lui l'effetto. L'Archivista perde 2 punti, non timbra e resta accecato 1,8 s (`DAZZLED`). Elia deve guardare verso la luce. Altri attacchi non si parano.
 - **HUD** (`scripts/ui/hud.gd`), in alto a sinistra su tre righe:
   - Integrità: una scheggia per punto, divise da crepe; la Saldatura completa ne aggiunge una. Accanto i frammenti, e `[R] Ripara` fisso quando si può riparare.
-  - Overclock: un pixel per punto, con la tacca a 25 dove l'Overdrive può partire; sotto la tacca la barra è spenta.
+  - Overclock: lo ricaricano solo i colpi a segno (+6): `hit()` dice se il colpo è entrato, e uno che rimbalza (piastra, cuciture del Gorilla, guardie dei boss) non dà niente, altrimenti l'Overdrive non finiva mai.
+  - **Le crepe caricano i colpi** (`GameState.charge_from_blow`): +6 da intero (`BLOW_CHARGE`), +2 in più per ogni scheggia persa (`CRACK_CHARGE`), quindi +14 sull'ultima di cinque. Non in Overdrive, che altrimenti si terrebbe acceso da solo. Ripararsi diventa una scelta: sicuro e lento, o rotto e veloce. Sull'HUD al posto della scheggia persa c'è una vena d'oro percorsa da corrente (`Hud.VEIN`), e quello che un colpo ha dato resta chiaro finché la barra lo raggiunge; dal petto di Elia escono scintille. FIRMWARE lo spiega una volta (`open_cracks`), al primo colpo a segno da ferito, mai durante lo scontro con un boss né sull'ultimo colpo. Test: `tests/cracks_test.tscn`.
+  - La sua barra: un pixel per punto, con la tacca a 25 dove l'Overdrive può partire; sotto la tacca la barra è spenta.
   - Innesti: l'Overdrive c'è sempre, gli altri (`Hud.GRAFTS`) compaiono solo quando si possiedono. Uno slot è scuro finché l'innesto non si può usare (resina senza overclock, Guanto che si ricarica, Overdrive timbrato). Icone Gemini `ui_glove`, `ui_tuner`, `ui_trench`.
   - Tutti i testi dell'HUD hanno un contorno scuro (`_ptext`), per leggersi anche nel Reparto Bianco e sul fuoco.
   - Il riquadro dei dialoghi sta sotto i piedi di Elia e tiene due righe: una battuta più lunga lo allarga verso l'alto e copre Elia.
@@ -617,9 +647,14 @@ Dall'Ala di Rianimazione (porta 2, aperta quando si prende il Coro neurale) otto
 ## Scelta finale e finali
 
 - **Valli resta in ginocchio** dopo `boss_defeat`, anche quando la stanza si ricarica (`Valli.kneeling`): vicino a lei `[E] Ascolta Valli` apre la porta 2 (`"gate"` con `"gate_holds"`: resta chiusa quando il boss battuto riapre le altre).
+- **Un cancello si apre da solo** appena la sua condizione è soddisfatta, anche con Elia nella stanza (`Room._physics_process`, dopo il dialogo). Prima lo si vedeva aperto solo rientrando: succedeva nell'Ala, preso il Coro neurale. Non si chiude mai se la stanza oltre è già stata visitata: un salvataggio più vecchio del cancello non resta bloccato.
+- **Centralino obbligatorio:** `centralino` ha `"gate": ["2", "switchboard"]`. L'uscita verso la Sala delle Linee si apre solo dopo il terminale, così i messaggi di Nora alle culle hanno sempre il loro inizio. Chi arriva alla porta prima di averlo ascoltato sente perché è chiusa, una volta sola (`"gate_lines": "switchboard_wait"`, a meno di `Room.GATE_NEAR` px), e la memoria 10 accanto compare solo dopo (`"memory_after": "switchboard"`): parla della voce di Nora al telefono.
 - **La scelta** parte dall'interfono nell'ufficio di Moretti, dopo `moretti_end`. Prima si può ancora tornare indietro per le memorie o Eco-0.
-- **Tenere le crepe con meno di 12 memorie** porta a Bianco, ma prima `ending_faded` dice perché.
-- **`Ending`** (`scripts/ui/ending.gd`, avviato da `main.gd`): `final_choice`, le due risposte (sorde per 0,6 s, per non rispondere saltando le battute), battute del finale, immagine a tutto schermo, nome del finale, poi il titolo.
+- **Tenere le crepe con meno di 12 memorie** porta a Bianco, ma prima `ending_faded` dice perché. L'ultima culla (`"last_cradle"`, Montacarichi) avvisa una volta sola (`missing_pieces`) quando `Ending.pick(true)` darebbe Bianco; dice che i pezzi mancano, mai quanti. Test in `culle_test`.
+- **`Ending`** (`scripts/ui/ending.gd`, avviato da `main.gd`): `final_choice`, le due risposte (sorde per 0,6 s, per non rispondere saltando le battute), battute del finale, due immagini a tutto schermo con le loro battute, ringraziamento, crediti, poi il titolo. Il nome del finale (Oro, Bianco, Crepa) non si mostra mai: serve solo nei documenti e nel codice.
+- **Il passato** (`PastCards`, `scripts/ui/past_cards.gd`, avviato da `Ending._remember` tra la scelta e le battute): sei quadri `past_*` da 6,2 s con una riga di ECO (`RoomsData.DIALOGUES["past"]`), circa 40 s. `[E]` passa al successivo, `[Esc]` salta tutto. Il trattamento è lo shader `shaders/shards.gdshader`, tutto sui texel del quadro: schegge attorno ai punti di `CARDS` (scelti perché nessuna crepa tagli un volto), che si uniscono con l'oro (Oro) o restano staccate e cadono (Crepa); nel Bianco niente crepe, le persone si sgretolano verso `past_*_empty` e poi sbiancano i colori. Oro e Crepa chiudono con i sei quadri come schegge di un pezzo solo (`WHOLE`).
+- **Quadri** `past_*`: 640×360 e 64 colori (`"card"` in `process_gemini.py`); `past_*_empty` prende dal dipinto senza persone solo i punti dove stavano, con la tavolozza del primo (`"empty_card"`: va elaborato dopo il suo quadro).
+- **Immagini conclusive**: due per finale, `ending_*_out` (battute `ending_*_out`) e poi `ending_*` nella bottega (battute `ending_*_card`), `"card"` anche loro. **Da fare:** `owner_office*` nello stesso stile: oggi sono illustrazioni lisce.
 - **Quale finale** (`Ending.pick`): `Ripristino` → Bianco. `Tenere le crepe` → Crepa se Elia non si è mai riparato, altrimenti Oro con almeno 12 memorie, altrimenti Bianco. Il numero di memorie non si mostra mai.
 - **Condizione della Crepa:** «mai usare la saldatura d'oro» vuol dire mai riparare l'Integrità con [R] (`first_repair` non letto). L'innesto omonimo, lo scatto, è obbligatorio, quindi non poteva essere la condizione.
 - **Salvataggio:** si salva prima della scelta. Continua riporta all'ultima culla (il Montacarichi) con Moretti già battuto, e gli altri finali restano raggiungibili.
@@ -735,13 +770,36 @@ Richiesta dell'autore: mettere Chiodo nel gioco (narrativa.md, script.md `dog_me
   - Schermo intero non c'è nella build web: ci pensano il browser e il pulsante di itch.
   - La scossa si spegne in `GameState.shake`; hitstop e glitch dello schermo restano.
   - Si salvano a ogni modifica in `user://options.cfg`, separato dal salvataggio: Riattiva non li tocca. I test usano un altro file (`GameState.options_path`).
-- **Crediti** (`scripts/ui/credits.gd`): una pagina, dal titolo e dopo il nome del finale; si chiude con qualunque tasto dei menu o un clic. Ci sono solo i nomi scritti nel repo.
+- **Crediti** (`scripts/ui/credits.gd`): una pagina, dal titolo e dopo il ringraziamento alla fine; si chiude con qualunque tasto dei menu o un clic. Ci sono solo i nomi scritti nel repo.
   - «Un gioco di DSLV-tech» (nome scelto dall'autore, `Credits.AUTHOR`). Eventuali altre persone vanno in `Credits.LINES`.
-  - La licenza MIT di Godot chiede di allegare il suo testo: nella pagina c'è solo il rimando, perché l'avviso di copyright contiene un 7. Va messo un file di testo accanto alla build (`Engine.get_license_text()`). Non fatto.
+  - La licenza MIT di Godot chiede di allegare il suo testo: nella pagina c'è solo il rimando, perché l'avviso di copyright contiene un 7. Il file accanto alla build lo scrive `tools/export_web.sh` (`LICENZE.txt`).
 - **Gamepad.** Tre difetti trovati con eventi simulati e corretti:
   - B non tornava indietro in nessun menu: in Godot 4.7 `ui_cancel` ha solo Esc. Ora B è aggiunto in `GameState._setup_input`;
   - spingendo piano la levetta si scendeva di due righe (`move_*` scatta a 0,2, `ui_*` a 0,5): i menu contano da metà corsa (`MenuList._just`);
   - rispondeva solo il primo gamepad collegato: ora tutti.
   - Grilletti: destro = filo d'oro, sinistro = resina, ognuno solo il suo; al 10% della corsa non scattano.
-- **Non provato:** un gamepad vero, la build web. I suggerimenti a schermo (`[E]`, `[Esc]`, Comandi) mostrano solo i tasti della tastiera.
+- **Non provato:** un gamepad vero. I suggerimenti a schermo (`[E]`, `[Esc]`, Comandi) mostrano solo i tasti della tastiera.
 - **Test:** `tests/options_test.tscn`; `endings_test` passa dai crediti; `menu_capture` salva anche `title_credits` e `pause_options`.
+
+## Rete delle culle
+
+Il mondo è una fila di stanze senza scorciatoie: il Deposito degli Scarti si apre con l'ultima memoria, quasi alla fine, e per tornarci bisognava rifare a piedi tutto il gioco.
+
+- **Come funziona.** La prima pressione alla culla riposa, come sempre. Quando la culla non ha più niente da dare (Integrità e Overclock pieni, checkpoint già lì) e Elia ha riposato in almeno un'altra, il suggerimento diventa «Raggiungi un'altra culla» e la stessa pressione apre la pagina `"travel"` di `PauseMenu`: la mappa, dove si scelgono solo le culle già usate.
+- **Codice.** `GameState.cradles`, `rest_at`, `can_travel_from`; `main._travel`. Elia è invulnerabile durante la dissolvenza (un nemico vicino alla culla di partenza lo colpiva).
+- **Salvataggi vecchi:** senza `"cradles"`, valgono le culle delle stanze visitate.
+- **Battuta nuova** `cradle_network`, al riposo nella seconda culla. Testo mio, da far approvare all'autore.
+- **Due culle in più**, perché dopo la morte si riattraversavano troppe stanze: **Sala delle Linee** (prima del Cantore, erano quattro stanze) e **Ascensore di Servizio**, sulla passerella dove i cani non arrivano (prima dell'ultimo modello, erano due).
+- Su e giù nella mappa ora non saltano mai un'ala (`MapView.step`).
+- **Cosa dice un riposo** (`Cradle._beats`), in ordine: prima culla, rete, messaggio di Nora della stanza (chiave `"message"`: `varco`, `avamposto`, `atrio_bianco`, `montacarichi`; solo dopo `switchboard`), avviso delle memorie nell'ultima (`"last_cradle"`). Finché resta qualcosa da dire la culla fa riposare di nuovo invece di aprire la rete.
+- **Dialoghi in coda** (`Hud._queue`): una battuta chiesta mentre un'altra è aperta la segue. Prima la cancellava, e risultava già letta.
+- **Suggerimento della stanza:** se all'ingresso parte un dialogo, il testo con i comandi (`tip`) aspetta che finisca, poi resta i suoi 5 secondi.
+- **Registrazioni di Valli** (`voce_1`, `voce_2`, `voce_3`): sono i `"beat"` di `contain`, `vasca` e `colture`.
+
+## Comandi: tasti propri, colpi anticipati, vibrazione
+
+- **Tasti riassegnabili** (`scripts/ui/key_binds.gd`, pagina Comandi). Si sceglie una riga, si conferma, si preme il nuovo tasto. Un tasto per azione e per dispositivo; se era di un'altra azione le due si scambiano. Direzioni e pausa sono fisse, perché muovono i menu. Si salvano in `user://options.cfg`, solo quelli cambiati; «Tasti di partenza» compare quando serve.
+  - Un'azione nuova va aggiunta a `KeyBinds.ACTIONS`, oltre che a `ControlsPage`.
+- **Colpo e scatto anticipati:** chiesti fino a 0,12 s prima di essere pronti (`Player.BUFFER`, come il salto) partono da soli. Prima si perdevano.
+- **Spigoli:** un salto che tocca un blocco con al massimo 5 px di testa (`Player.CORNER`) scivola di lato e continua.
+- **Vibrazione del gamepad**, forte quanto la scossa dello schermo ma indipendente (`GameState.shake`), con la sua voce nelle Opzioni. **Non provata con un gamepad vero.**

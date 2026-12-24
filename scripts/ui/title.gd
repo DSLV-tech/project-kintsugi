@@ -148,7 +148,8 @@ func _input(event: InputEvent) -> void:
 func _main_menu(sel := -1) -> void:
 	_phase = "title"
 	var items: Array[Dictionary] = [{"id": "new", "label": "Riattiva"},
-		{"id": "continue", "label": "Continua", "enabled": GameState.has_save()},
+		{"id": "continue", "label": "Continua: salvataggio illeggibile" if GameState.save_damaged() else "Continua",
+			"enabled": GameState.has_save()},
 		{"id": "options", "label": "Opzioni"},
 		{"id": "credits", "label": "Crediti"}]
 	if not OS.has_feature("web"):  # a browser tab is closed, not quit

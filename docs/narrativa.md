@@ -29,7 +29,8 @@ essere fatto anche delle sue crepe.
   la Piena: Ettore Moretti.
 - **Finché** nell'ufficio in cima affronta Moretti, che le crepe le butta via e si sostituisce una
   versione dopo l'altra, e sceglie cosa tenere di sé.
-- **Da allora** Elia esce in superficie con un nome, due voci e le cicatrici in vista.
+- **Da allora** Elia esce in superficie con un nome, due voci (la sua, che ha ripreso dentro quella di ECO,
+  e quella di FIRMWARE) e le cicatrici in vista.
 
 ## Temi
 
@@ -97,7 +98,10 @@ essere fatto anche delle sue crepe.
 ### FIRMWARE (l'IA medica)
 
 - Voce clinica, frasi brevi, numeri, nessun "io" all'inizio.
-- **Obiettivo primario:** preservare l'ospite. **Secondario:** "non definito".
+- **Obiettivo primario:** preservare l'ospite. **Secondario:** "non definito"; dal Centralino, per ordine
+  di Valli, "Rimozione ECO"; nel finale Oro "tornare a casa".
+- **Il conto con ECO:** al Centralino ECO chiede cosa vuol dire «Rimozione ECO», e lui nega l'accesso.
+  Dopo il «No.» risponde. Nel Reparto Bianco l'ordine arriva davvero, e lo rifiuta.
 - **Arco:** dalla manutenzione alla scelta. Impara la parola *kintsugi* da ECO, poi il concetto
   di consenso. Nel finale usa "io" per la prima volta e chiede il permesso.
 - **Regola di scrittura:** non mente mai; quando non vuole rispondere dice "Accesso negato".
@@ -107,7 +111,10 @@ essere fatto anche delle sue crepe.
 
 - Frammenti sensoriali, presente indicativo o imperfetto, mai spiegazioni. Odori, mani, freddo.
 - **Arco:** da rumore (ricordi senza senso) a voce (un nome, una scelta). Ogni memoria
-  raccolta la rende più nitida.
+  raccolta la rende più nitida. Nel finale Oro non è più una voce separata: «Segnale ECO: non rilevato.»
+  «Sono io.»
+- **La tentazione:** dimenticare le farebbe comodo. Lo chiede dopo la Cisterna, e all'interfono non dice di
+  no a Valli: «Se non so chi è, non le devo delle scuse.»
 - **Regola di scrittura:** ECO non sa le cose, le sente. Non usa mai nomi propri prima della
   metà del gioco tranne uno: il suo.
 
@@ -162,8 +169,9 @@ essere fatto anche delle sue crepe.
   1. **La radio** (`brando_radio`, Montacarichi): ha minato l'ufficio di Moretti e vuole tenere premuto
      lui, restando dentro. Prova a confessare, il segnale cade.
   2. **La confessione** (`moretti_form3`): Moretti lo tradisce («chiedi al tuo amico chi ha aperto la
-     chiusa»), Brando arriva e lo dice. Elia non lo assolve a parole: batte sul pavimento tre colpi e
-     una pausa. «...Eri sveglio.» La sua carica apre la guardia di Moretti.
+     chiusa»), Brando arriva e lo dice. Elia non lo assolve a parole: è il giocatore a battere tre colpi
+     sul pavimento. Una pausa, e Brando ne batte tre a sua volta. «...Eri sveglio.» (`moretti_answer`) La
+     sua carica apre la guardia di Moretti.
   3. **Il detonatore** (`moretti_end`): «Giù ci sono tornato io. Vieni via.» Brando stacca il filo.
   4. **I finali:** in Oro va alla bottega con Elia; in Bianco batte tre colpi e nessuno risponde; in
      Crepa è lui a portare i pezzi a Nora.
@@ -211,6 +219,8 @@ essere fatto anche delle sue crepe.
 
 - Mai vista fino al finale. Presente in messaggi vocali lasciati per anni al centralino
   dell'Istituto, che FIRMWARE archivia come "spam".
+- **Arco:** cerca (Centralino), scherza sul ritardo (messaggio 19), ammette il litigio («allora vattene», 88),
+  smette di chiedere (160), mette fretta (214). FIRMWARE li fa sentire alle culle dal Varco in su.
 - È lei che ha urlato il nome dalle scale. È lei che non ha mai firmato nulla. È lei che ha sentito i
   tre botti prima dell'acqua, e l'ha detto a un centralino che non ascoltava.
 
@@ -381,6 +391,10 @@ specchio di Elia: un modo sbagliato di essere riparati.
 2. **Officina** — Prima saldatura d'oro. ECO: la tazza rotta. FIRMWARE: "kintsugi".
 3. **Archivio** — Il nome: Elia. FIRMWARE lo concede per la prima volta.
 
+**Registrazioni di Valli** (Contenimento, Decantazione, Laboratorio delle Colture) — Una voce senza nome,
+registrata da «personale deceduto» quattro mesi fa, parla alla vasca di Elia. Nella Serra le piante sono
+state annaffiate ieri: qui sotto c'è qualcuno. Al Centralino quella voce telefona.
+
 **Atto II**
 4. **Serbatoi della Piena** — Il livello d'acqua sale a ogni ritorno: ECO ricorda l'annegamento
    a pezzi, una stanza alla volta.
@@ -392,7 +406,9 @@ specchio di Elia: un modo sbagliato di essere riparati.
 7. **Ala di Rianimazione** — Il luogo della copertina: i letti vuoti degli altri Soggetti. Sul
    monitor la firma di Elia, sovrascritta, con una data precedente alla Piena. «Non ho firmato.»
    FIRMWARE difende il consenso come parametro di sistema; Elia: «No.» La gerarchia si sospende e
-   l'Overdrive smette di spingere (`reanimation_wing`); subito dopo, il Coro neurale.
+   l'Overdrive smette di spingere (`reanimation_wing`). La firma di Elia e quella del familiare sono della
+   stessa mano, e l'originale è nel Reparto Bianco: da qui Elia sale per sapere di chi è. Subito dopo, il
+   Coro neurale.
 
 **Atto IV**
 8. **Settori di servizio** — Moretti parla in diretta dagli schermi (`moretti_live`). L'avamposto
@@ -403,25 +419,25 @@ specchio di Elia: un modo sbagliato di essere riparati.
    (`brando_meet`). L'ultimo modello dell'Aurea, con il botto di Brando che spegne le torrette.
 
 **Atto V**
-10. **Reparto Bianco** — Tutto è liscio, laccato, senza crepe. Il colore oro sparisce dall'HUD:
-   FIRMWARE viene forzato in modalità "ripristino".
+10. **Reparto Bianco** — Tutto è liscio, laccato, senza crepe. Il colore oro sparisce dall'HUD: lo spegne
+   la sala. FIRMWARE riceve l'ordine «Rimozione ECO» e lo rifiuta.
 11. **Sala Operatoria** — Soggetto Zero. Durante lo scontro la lacca di Valli si spacca e sotto
    c'è resina nera: non oro.
    Sconfitta, dice di chi è la firma e apre la via verso l'alto (`valli_truth`).
 12. **Montacarichi della Direzione** — L'oro torna sull'HUD. Brando alla radio (`brando_radio`).
 13. **Ufficio di Moretti** — Tre corpi, la confessione di Brando, i tre colpi di Elia
-   (`moretti_intro`, `moretti_form2`, `moretti_form3`, `moretti_end`).
+   battuti dal giocatore (`moretti_intro`, `moretti_form2`, `moretti_form3`, `moretti_answer`, `moretti_end`).
 14. **Scelta** — Dall'interfono Valli chiede, stavolta: ripristino, o tenere le crepe. Il finale dipende
    da quante memorie di ECO il giocatore ha recuperato.
 
 ### Finali
 
 - **Oro (finale vero, ≥ 12 memorie di ECO):** Elia rifiuta. FIRMWARE, per la prima volta, dice
-  "io" e chiede il permesso di restare. In superficie c'è la bottega, mezza allagata. Nora sul
+  "io" e chiede il permesso di restare. In superficie l'acqua si è ritirata da anni e la bottega ha riaperto. Nora sul
   terzo gradino delle scale.
 - **Bianco (ripristino, oppure < 12 memorie):** Elia torna intero. Esce perfetto, silenzioso, obbediente.
   Supera Nora sulle scale senza riconoscerla. FIRMWARE: "Obiettivo primario completato.
-  Obiettivo secondario: non definito." Se il giocatore aveva scelto di tenere le crepe, `ending_faded`
+  Obiettivo secondario: completato.", cioè la Rimozione ECO. Se il giocatore aveva scelto di tenere le crepe, `ending_faded`
   dice perché non bastava: troppi pezzi persi, le saldature non tengono.
 - **Crepa (segreto, tenere le crepe senza essersi mai riparato con l'oro):** Elia si rompe del tutto e i
   frammenti, raccolti e portati da Brando, li salda Nora nella bottega. Ultimo frame: una tazza con
@@ -434,6 +450,8 @@ specchio di Elia: un modo sbagliato di essere riparati.
 - **Sottotesto:** ECO non dice mai "mi manca mia sorella". Dice "Il terzo gradino scricchiolava".
 - **FIRMWARE non ha emozioni, ha anomalie.** Le sue "emozioni" sono pause ("...") e concessioni.
 - **Valli non è mai crudele in modo esplicito.** È gentile e sbagliata.
-- **I nomi propri sono ricompense:** "Elia", "Nora" e "Valli" compaiono la prima volta come
-  momenti, non come informazioni.
+- **I nomi propri sono ricompense:** "Elia", "Nora", "Valli" e "Brando" compaiono la prima volta come
+  momenti, non come informazioni. Vale anche per le etichette del riquadro e i nomi delle stanze:
+  `VOCE REGISTRATA`, `MESSAGGIO`, `C4`, «Studio I.V.», «Avamposto».
+- **FIRMWARE non dice mai «io» o «mio»** prima di «Io resto.» nel finale Oro.
 - **Niente testi in inglese nel gioco**, salvo le scritte di sistema già stampate dall'Istituto.

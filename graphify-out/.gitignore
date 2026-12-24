@@ -1,0 +1,6 @@
+# Rebuilt by build_graph.py
+cache/
+graph.json
+graph.html
+GRAPH_REPORT.md
+.graphify_*

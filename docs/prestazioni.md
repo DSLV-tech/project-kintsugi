@@ -83,6 +83,15 @@ Tre trappole, scoperte facendolo:
 - **Condotti, stima:** con 1300 chiamate di disegno sarebbero peggio dell'Officina. Non misurato:
   per arrivarci nel pannello bisogna giocare.
 
+**Web, rimisurato il 23 dicembre 2026** (gioco completo, pannello browser di Claude): lavoro del
+motore per fotogramma in tutte le stanze, Elia allo spawn.
+- **Mediana fra 5,6 e 7,7 ms**, sotto i 16,7 ms dei 60 Hz. L'Officina è passata
+  da 15,1 a 6,8 ms, i Condotti stanno a 7,0 (punti 1 e 2 qui sotto).
+- 95° percentile sotto i 13 ms, salvo Sala Pompe (15,8) e Atrio del Reparto Bianco (16,9, appena entrati). Chiamate di disegno fra 42 e 73.
+- **Punte di 285–391 ms** nella prima stanza di ogni ala: era la musica nuova, decodificata tutta
+  insieme. Spostata nel nero del caricamento (`Sfx.loop`): ora 39–86 ms.
+- Attenzione: il pannello non guardato sospende `requestAnimationFrame`, e il gioco sembra fermo.
+
 ## Ottimizzazioni, dalla più utile
 
 1. **Fatto: piastrelle in pochi lotti** (`room.gd`, `_draw`). Ombre e giunti degli angoli si
@@ -129,7 +138,7 @@ Tre trappole, scoperte facendolo:
 4. **Motore web più leggero.** `index.wasm` pesa 39,5 dei 47 MB. Un template di export compilato
    con `disable_3d=yes` e senza i moduli non usati è molto più piccolo; il guadagno esatto va
    misurato. Serve compilare Godot per il web (SCons ed Emscripten): un lavoro di setup a sé.
-5. **Rimisurare il web in Chrome vero**, dopo il punto 1, a finestra in primo piano.
+5. **Rimisurare il web in Chrome vero**, a finestra in primo piano: finora solo nel pannello di Claude.
 6. **Già fatto in questa sessione:** il logotipo del titolo si costruiva in 241 ms (uno scatto
    all'apertura, peggiore sul web); ora 25 ms, senza lambda per pixel.
 7. **Picchi di fisica all'ingresso di una stanza** (fino a 40 ms nella Vasca: i primi passi dopo
@@ -143,14 +152,8 @@ Tre trappole, scoperte facendolo:
   - percorso intero dei Serbatoi e camera verso gli anelli alti;
   - titolo e intro nuovi;
   - grilletto del gamepad per il filo.
-- **Opzioni:** oggi solo Volume e Schermo intero. Utili:
-  - volumi separati per musica ed effetti;
-  - tremolio dello schermo spegnibile;
-  - tasti rimappabili.
 - **Intro:** si salta con qualunque tasto, anche per sbaglio. Valutare "tieni premuto per
   saltare".
-- **Web:** la schermata di caricamento è quella standard di Godot. Una `custom_html_shell` col
-  logotipo e il nero del titolo farebbe da copertina mentre scaricano 17 MB.
 - **Mira del filo:** decidere se anelli e nemici vicini confondono (ora vince il più vicino).
 - **Storia:** l'uscita vera dei Serbatoi verso la Serra, poi Serra, Centralino e Ala
   (`atto-ii.md`, punto 6).

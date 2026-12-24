@@ -2,7 +2,8 @@ extends Node
 ## Plays the Centralino from the Recinto's gate to memory 11 with simulated input, hop
 ## by hop: the gate shut until the gorilla is beaten, the catwalks of the Dorsale,
 ## the Smistamento, the osteotomo on Valli's desk and the cracked wall right after
-## it, the switchboard, the climb to memory 10 past a second cracked wall, the two
+## it, the climb past a second cracked wall to a door still shut (it says why, and memory
+## 10 is not there yet), back down to the switchboard, up again to memory 10, the two
 ## partitions of the Linee and memory 11. Foes are taken out of each room on arrival.
 ## Run: godot --headless --audio-driver Dummy --path . res://tests/centralino_test.tscn
 
@@ -135,6 +136,18 @@ func _strike(facing: int) -> void:
 	await _steps(12)
 
 
+## From the floor of the Centralino up its catwalks to the ledge of the way on.
+func _climb() -> void:
+	await _walk_to(30 * TILE)
+	await _jump_to("up through the first catwalk", "", Vector2(27, 33) * TILE, 18 * TILE)
+	await _walk_to(27.3 * TILE)
+	await _jump_to("second catwalk", "move_left", Vector2(20, 26) * TILE, 15 * TILE)
+	await _walk_to(20.3 * TILE)
+	await _jump_to("third catwalk", "move_left", Vector2(13, 19) * TILE, 12 * TILE)
+	await _walk_to(13.3 * TILE)
+	await _jump_to("top ledge", "move_left", Vector2(8, 12) * TILE, 9 * TILE)
+
+
 func _run() -> void:
 	GameState.save_path = SAVE
 	GameState.unlock("dash")
@@ -197,25 +210,37 @@ func _run() -> void:
 	foes = await _enter("move_left", "centralino")
 	print("== Il Centralino")
 	_check(foes.get("Crawler", 0) == 1 and foes.get("Drone", 0) == 1, "a Rigetto and a Custode (%s)" % foes)
+	var exit := _nodes(Shutter)
+	_check(exit.size() == 1 and exit[0].position.x == TILE, "the way on is shut until the switchboard is heard")
+	await _climb()
+	await _walk_to(8.4 * TILE)
+	_check(not GameState.memories_read.has("switchboard_wait"), "on this side of the wall nothing is said yet")
+	await _strike(-1)
+	_check(_nodes(CrackedWall).is_empty(), "the cracked wall on the ledge opens")
+	await _walk_to(3 * TILE)
+	_check(get_tree().paused and main.hud._lines == RoomsData.DIALOGUES["switchboard_wait"], "at the shut door: why, and the telephone")
+	await _close_dialogue()
+	await _walk_to(3 * TILE)
+	await _steps(30)
+	_check(not get_tree().paused, "said only once")
+	_check(_nodes(Memory).is_empty() and not GameState.memories.has(10), "memory 10 is not there before the messages")
+	main._load_room("centralino", "1", false)
+	await _steps(10)
+	for e in _nodes(Enemy):
+		e.queue_free()
+	_check(_nodes(Memory).is_empty(), "nor on coming back in")
 	var term: Terminal = _nodes(Terminal)[0]
 	await _walk_to(term.global_position.x)
 	await _tap("interact", 4)
 	_check(GameState.memories_read.has("switchboard"), "the switchboard: Nora's messages, Valli on line 0")
 	await _close_dialogue()
-	await _walk_to(30 * TILE)
-	await _jump_to("up through the first catwalk", "", Vector2(27, 33) * TILE, 18 * TILE)
-	await _walk_to(27.3 * TILE)
-	await _jump_to("second catwalk", "move_left", Vector2(20, 26) * TILE, 15 * TILE)
-	await _walk_to(20.3 * TILE)
-	await _jump_to("third catwalk", "move_left", Vector2(13, 19) * TILE, 12 * TILE)
-	await _walk_to(13.3 * TILE)
-	await _jump_to("top ledge", "move_left", Vector2(8, 12) * TILE, 9 * TILE)
-	await _walk_to(8.4 * TILE)
-	await _strike(-1)
-	_check(_nodes(CrackedWall).is_empty(), "the cracked wall on the ledge opens")
+	await _steps(60)
+	_check(_nodes(Shutter).is_empty(), "heard, the way on opens at once")
+	_check(_nodes(Memory).size() == 1, "and memory 10 is there now")
+	await _climb()
 	await _walk_to(3 * TILE)
 	await _steps(10)
-	_check(GameState.memories.has(10) and GameState.memories_read.has("memory_10"), "memory 10 behind it")
+	_check(GameState.memories.has(10) and GameState.memories_read.has("memory_10"), "memory 10, by the door")
 	await _close_dialogue()
 
 	foes = await _enter("move_left", "linee")
@@ -233,6 +258,12 @@ func _run() -> void:
 	await _steps(10)
 	_check(GameState.memories.has(11) and GameState.memories_read.has("memory_11"), "memory 11 at the end of the Linee")
 	await _close_dialogue()
+
+	print("== A save from before the gate")
+	GameState.memories_read.erase("switchboard")
+	main._load_room("centralino", "2", false)
+	await _steps(10)
+	_check(_nodes(Shutter).is_empty(), "already past it, he comes back to an open door")
 
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(SAVE))
 	print("\nRESULT: %s (%d failures)" % ["PASS" if fails == 0 else "FAIL", fails])

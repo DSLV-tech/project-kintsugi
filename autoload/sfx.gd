@@ -21,7 +21,7 @@ const MUSIC := {"Serbatoi della Piena": "music_serbatoi", "Serra dei Tessuti": "
 		"Settori di Servizio": "music_settori", "Reparto Bianco": "music_bianco",
 		"Direzione": "music_settori"}
 ## Sounds that only exist as files: no synthesized stand-in.
-const FILE_ONLY := ["wreck", "drip", "creak", "emerge", "swing", "monitor", "flatline", "power_on",
+const FILE_ONLY := ["wreck", "drip", "creak", "emerge", "swing", "knock", "knock_far", "monitor", "flatline", "power_on",
 		"hiss", "mew", "growl", "bark", "roar", "pound", "chisel_ready", "wall_break",
 		# The last bosses: Archivista, ultimo modello, Valli, Eco-0.
 		"arch_lens", "arch_cone", "arch_raise", "arch_stamp", "arch_scan", "arch_bar", "arch_down",
@@ -165,6 +165,12 @@ func set_ending(track: String) -> void:
 	_play_track(track)
 
 
+## The music fades out and the room tone is left alone. set_area brings it back.
+func hush() -> void:
+	_music_key = ""
+	_crossfade(_music, null, MUSIC_DB, 1.2, 0.0)
+
+
 func _play_track(track: String) -> void:
 	if track != _music_key:
 		_music_key = track
@@ -222,6 +228,11 @@ func loop(key: String) -> AudioStream:
 			return null
 		file.set("loop", true)
 		file.set("loop_offset", MUSIC_LOOPS.get(key, 0.0))
+		# A browser decodes a whole track the first time it plays: up to 0.4 s with the
+		# game frozen, and a crossfade starts it 1.2 s into the room. Done here instead,
+		# while main is still loading the room behind the black.
+		if OS.has_feature("web"):
+			AudioServer.register_stream_as_sample(file)
 		_loops[key] = file
 	return _loops[key]
 

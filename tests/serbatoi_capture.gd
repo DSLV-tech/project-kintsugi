@@ -13,7 +13,7 @@ var p: Player
 func _ready() -> void:
 	DirAccess.make_dir_recursive_absolute(DIR)
 	GameState.unlock("dash")
-	for beat in ["intro", "first_reject", "first_cradle", "first_repair", "dash_unlock", "flood_enter"]:
+	for beat in ["intro", "first_reject", "first_cradle", "first_repair", "dash_unlock", "flood_enter", "voce_2"]:
 		GameState.memories_read[beat] = true
 	main = load("res://scenes/main.tscn").instantiate()
 	main.show_title = false

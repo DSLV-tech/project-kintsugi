@@ -22,7 +22,7 @@ func _wait(n: int) -> void:
 func _ready() -> void:
 	DirAccess.make_dir_recursive_absolute(DIR)
 	GameState.save_path = "user://beasts_capture_save.json"
-	for beat in ["intro", "first_cat", "first_hounds", "flood_enter"]:
+	for beat in ["intro", "first_cat", "first_hounds", "flood_enter", "voce_1"]:
 		GameState.memories_read[beat] = true
 	main = load("res://scenes/main.tscn").instantiate()
 	main.show_title = false

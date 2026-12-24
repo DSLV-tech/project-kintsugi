@@ -11,9 +11,12 @@ const SPEAKERS := {
 	"DOC": ["CARTELLA CLINICA", Palette.TEXT_DIM],
 	"SISTEMA": ["SISTEMA", Palette.TEXT],
 	"VALLI": ["DOTT.SSA VALLI", Palette.TEXT],
+	"VOCE": ["VOCE REGISTRATA", Palette.TEXT],  # Valli, before she calls
+	"MESSAGGIO": ["MESSAGGIO", Palette.ECO],  # Nora, before ECO knows her voice
 	"NORA": ["NORA", Palette.ECO],
 	"ELIA": ["ELIA", Palette.GOLD_HOT],
 	"MORETTI": ["MORETTI", Palette.HOSTILE],
+	"C4": ["C4", Color("a9b18a")],  # Brando, before he gives his name
 	"BRANDO": ["BRANDO", Color("a9b18a")],  # his harness's olive drab
 	"SICUREZZA": ["SICUREZZA", Palette.TEXT_DIM],
 }
@@ -22,6 +25,8 @@ const SHARD := Vector2(18, 9)  ## one Integrity point
 const SEAM := 2.0  ## between two shards
 ## The seam's shift, row by row: a crack, not a straight cut.
 const CRACK := [2, 2, 1, 0, 0, 1, 0, -1, -1]
+## The gold left in a missing shard's place, its row at each column: what charges the blows.
+const VEIN := [4, 4, 3, 3, 4, 5, 5, 6, 5, 4, 4, 3, 2, 3, 4, 4, 5, 4]
 ## The graft slots, in the order the grafts are met: ability, icon, action, brightness (the
 ## glove and the fist are painted in black rubber: lifted to read on the dark slot).
 const GRAFTS := [["dash", "ui_dash", "dash", 1.0], ["grapple", "ui_grapple", "grapple", 1.0],
@@ -51,9 +56,11 @@ var speaker_label: Label
 var text_label: Label
 
 var _font: Font
+var _id := ""  ## the open dialogue
 var _lines: Array = []
 var _line_i := 0
 var _dialog_open := false
+var _queue: Array[String] = []  ## asked for while another was open: they follow it
 var _open_frame := 0
 var _chars := 0.0
 var _card := ""  ## its art: <name>, and <name>_off as its screen dies
@@ -65,6 +72,7 @@ var _boss_hit := 0.0  ## flash after a blow lands, s
 var _boss_hp := -1
 var _t := 0.0
 var _name_tween: Tween
+var _tip_held := false  ## a dialogue has paused _name_tween
 var _toast_tween: Tween
 var _gold_k := 1.0  ## 1 = the HUD is gold, 0 = all of it clinical white
 var _gold_tween: Tween
@@ -193,6 +201,7 @@ func show_room_name(room_name: String, tip: String) -> void:
 	tip_label.text = Keys.fill(tip)
 	if _name_tween:
 		_name_tween.kill()
+	_tip_held = false
 	_name_tween = create_tween()
 	_name_tween.tween_property(name_label, "modulate:a", 1.0, 0.4)
 	_name_tween.parallel().tween_property(tip_label, "modulate:a", 1.0 if tip != "" else 0.0, 0.4)
@@ -216,9 +225,16 @@ func toast(text: String) -> void:
 func open_dialogue(id: String) -> void:
 	if not RoomsData.DIALOGUES.has(id):
 		return
+	if _dialog_open:
+		_queue.append(id)
+		return
+	_id = id
 	_lines = RoomsData.DIALOGUES[id]
 	_line_i = 0
 	_dialog_open = true
+	if _name_tween and _name_tween.is_running() and tip_label.text != "":
+		_name_tween.pause()  # the room's tip waits for the lines to end
+		_tip_held = true
 	_open_frame = Engine.get_process_frames()
 	dialog_box.visible = true
 	get_tree().paused = true
@@ -226,6 +242,7 @@ func open_dialogue(id: String) -> void:
 
 
 func _show_line() -> void:
+	GameState.line_shown.emit(_id, _line_i)
 	var line: Array = _lines[_line_i]
 	var sp: Array = SPEAKERS.get(String(line[0]), [String(line[0]), Palette.TEXT])
 	speaker_label.text = String(sp[0])
@@ -298,8 +315,14 @@ func _voice() -> String:
 
 func _close_dialogue() -> void:
 	_dialog_open = false
-	dialog_box.visible = false
 	card.visible = false
+	if not _queue.is_empty():
+		open_dialogue(_queue.pop_front())
+		return
+	dialog_box.visible = false
+	if _tip_held:
+		_tip_held = false
+		_name_tween.play()
 	get_tree().paused = false
 	GameState.lock_input(0.15)
 	dialogue_closed.emit()
@@ -308,6 +331,8 @@ func _close_dialogue() -> void:
 # --- Drawing --------------------------------------------------------------------
 
 func _draw_hud() -> void:
+	if GameState.hushed:
+		return
 	var c := root
 	_draw_status(c)
 	MapView.draw_mini(c, player, _t)
@@ -385,6 +410,11 @@ func _draw_integrity(c: Control, at: Vector2, alarm: float) -> void:
 				col = col.lerp(Palette.HOSTILE, alarm * 0.9)
 			c.draw_rect(Rect2(bar.position + Vector2(3 + i * (SHARD.x + SEAM) + left, 2 + row),
 				Vector2(SHARD.x + right - left, 1)), col)
+		if i >= GameState.integrity:
+			for x in VEIN.size():  # current runs along it, still in the Overdrive
+				var lit := not GameState.overdrive and posmod(x + i * VEIN.size() - int(_t * 30.0), 24) < 5
+				c.draw_rect(Rect2(bar.position + Vector2(3 + i * (SHARD.x + SEAM) + x, 2 + VEIN[x]), Vector2.ONE),
+					Palette.GOLD_HOT if lit else Color(Palette.GOLD, 0.45))
 	var x := bar.end.x + 7
 	x += _ptext(c, Vector2(x, at.y + 10), "Integrità", Palette.TEXT) + 10
 	if not _icon(c, "ui_fragment", Rect2(x, at.y + 2, 7, 9)):
@@ -407,6 +437,9 @@ func _draw_overclock(c: Control, at: Vector2) -> void:
 		col = Palette.GOLD_HOT if fmod(_t, 0.25) < 0.15 else Palette.GOLD
 	c.draw_rect(fill, col)
 	c.draw_rect(Rect2(fill.position, Vector2(fill.size.x, 1)), col.lightened(0.35))
+	var gained := roundf(GameState.overclock) - fill.size.x
+	if gained > 0.0:  # what a blow just gave, hot until the bar catches up
+		c.draw_rect(Rect2(fill.end - Vector2(0, fill.size.y), Vector2(gained, fill.size.y)), Palette.GOLD_HOT)
 	c.draw_rect(Rect2(at + Vector2(2 + GameState.OVERDRIVE_MIN, 0), Vector2(1, bar.size.y)), Palette.TEXT)
 	_ptext(c, Vector2(bar.end.x + 7, at.y + 8), "Overclock", Palette.TEXT)
 
@@ -469,16 +502,20 @@ func _draw_boss(c: Control) -> void:
 	c.draw_line(Vector2(bar.position.x + bar.size.x * 0.5, bar.position.y), Vector2(bar.position.x + bar.size.x * 0.5, bar.end.y), Color(0, 0, 0, 0.9), 1.0)
 
 
+## A key and what it does, bottom middle.
+static func draw_prompt(c: Control, txt: String) -> void:
+	var w := Fonts.pixel().get_string_size(txt.to_upper(), HORIZONTAL_ALIGNMENT_LEFT, -1, Fonts.PIXEL_SIZE).x
+	c.draw_rect(Rect2(320 - w * 0.5 - 6, 337, w + 12, 15), Color(0, 0, 0, 0.6))
+	_ptext(c, Vector2(320, 348), txt, Palette.GOLD_HOT, 1)
+
+
 ## Bottom: the interaction prompt in the middle; the keys for pause and help until Elia
 ## leaves his first room.
 func _draw_bottom(c: Control) -> void:
 	if _dialog_open:
 		return
 	if player and player.interactable and not player.dead:
-		var txt := "[%s] %s" % [Keys.cap("interact"), player.interactable.prompt_text]
-		var w := Fonts.pixel().get_string_size(txt.to_upper(), HORIZONTAL_ALIGNMENT_LEFT, -1, Fonts.PIXEL_SIZE).x
-		c.draw_rect(Rect2(320 - w * 0.5 - 6, 337, w + 12, 15), Color(0, 0, 0, 0.6))
-		_ptext(c, Vector2(320, 348), txt, Palette.GOLD_HOT, 1)
+		draw_prompt(c, "[%s] %s" % [Keys.cap("interact"), player.interactable.prompt_text])
 
 	if GameState.visited_rooms.size() <= 1:
 		_ptext(c, Vector2(634, 348), "[%s] Pausa   [%s] Aiuto" % [Keys.cap("pause"), Keys.cap("help")], Palette.TEXT, 2)

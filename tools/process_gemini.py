@@ -28,7 +28,7 @@ from collections import deque
 from pathlib import Path
 
 import numpy as np
-from PIL import Image, ImageOps
+from PIL import Image, ImageColor, ImageFilter, ImageOps
 from scipy import ndimage
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -271,14 +271,31 @@ MANIFEST = {
     "bg_quadro": ("bg_quadro.png", "background", {}),
     "title": ("title.png", "background", {}),
     "intro": ("intro.png", "background", {}),
-    # The endings' cards (Ending), full screen like the intro. Warm walls and wood
-    # everywhere: in a limited palette the gold seams turn brown, so they keep all colours.
-    # Moretti's office, after the Modello 1: the "_off" one has Elia's monitor dead.
+    # Moretti's office, after the Modello 1: the "_off" one has Elia's monitor dead. All colours.
     "owner_office": ("owner_office.png", "background", {"all_colors": True}),
     "owner_office_off": ("owner_office_off.png", "background", {"all_colors": True}),
-    "ending_gold": ("ending_gold.png", "background", {"all_colors": True}),
-    "ending_white": ("ending_white.png", "background", {"all_colors": True}),
-    "ending_crack": ("ending_crack.png", "background", {"all_colors": True}),
+    # What the endings remember, in order: the gift, the false signatures, the sluice, the cup,
+    # the knocks on the glass, the collapse.
+    "past_shop": ("past_shop.png", "card", {}),
+    "past_signatures": ("past_signatures.png", "card", {}),
+    "past_sluice": ("past_sluice.png", "card", {}),
+    "past_cup": ("past_cup.png", "card", {}),
+    "past_tanks": ("past_tanks.png", "card", {}),
+    "past_collapse": ("past_collapse.png", "card", {}),
+    # The same places with nobody left in them (the white ending). After their cards.
+    "past_shop_empty": ("past_shop_empty.png", "empty_card", {"of": "past_shop"}),
+    "past_signatures_empty": ("past_signatures_empty.png", "empty_card", {"of": "past_signatures"}),
+    "past_sluice_empty": ("past_sluice_empty.png", "empty_card", {"of": "past_sluice"}),
+    "past_cup_empty": ("past_cup_empty.png", "empty_card", {"of": "past_cup"}),
+    "past_tanks_empty": ("past_tanks_empty.png", "empty_card", {"of": "past_tanks"}),
+    "past_collapse_empty": ("past_collapse_empty.png", "empty_card", {"of": "past_collapse"}),
+    # The endings' two cards (Ending): out of the Aurea, then the shop.
+    "ending_gold_out": ("ending_gold_out.png", "card", {"hue": 3.0}),
+    "ending_gold": ("ending_gold.png", "card", {"hue": 3.0}),
+    "ending_white_out": ("ending_white_out.png", "card", {"hue": 3.0}),
+    "ending_white": ("ending_white.png", "card", {"hue": 3.0}),
+    "ending_crack_out": ("ending_crack_out.png", "card", {"hue": 3.0, "keep": ["#656946", "#56593b", "#474b2d", "#373a1d"]}),
+    "ending_crack": ("ending_crack.png", "card", {"hue": 3.0, "keep": ["#5e6446", "#565b3e", "#494f35", "#373d27"]}),
 }
 
 
@@ -786,6 +803,93 @@ def make_background(name: str, src: Image.Image, opts: dict) -> dict:
     return {"size": [w, h]}
 
 
+CARD = (640, 360)  # one texel per view pixel: on screen as big as the sprites' texels
+
+
+def oklab(rgb: np.ndarray) -> np.ndarray:
+    """Colours (N, 3) where equal distances look equally different."""
+    c = rgb.astype(np.float64) / 255
+    c = np.where(c <= 0.04045, c / 12.92, ((c + 0.055) / 1.055) ** 2.4)
+    lms = np.cbrt(c @ np.array([[0.41222147, 0.21190350, 0.08830246], [0.53633254, 0.68069955, 0.28171884],
+                                [0.05144599, 0.10739696, 0.62997870]]))
+    return lms @ np.array([[0.21045426, 1.97799850, 0.02590404], [0.79361779, -2.42859221, 0.78277177],
+                           [-0.00407205, 0.45059371, -0.80867577]])
+
+
+def nearest(points: np.ndarray, palette: np.ndarray) -> np.ndarray:
+    out = np.empty(len(points), int)
+    for i in range(0, len(points), 20000):
+        out[i:i + 20000] = ((points[i:i + 20000, None] - palette[None]) ** 2).sum(2).argmin(1)
+    return out
+
+
+def card_rgb(src: Image.Image) -> np.ndarray:
+    return np.asarray(ImageOps.fit(src.convert("RGB"), CARD, Image.BOX).filter(ImageFilter.UnsharpMask(1, 60, 0)))
+
+
+def make_empty_card(name: str, src: Image.Image, opts: dict) -> dict:
+    """The same card once its people are gone (the white ending). Only the places where they stood
+    are taken from the new painting, in the first card's own colours: the rest cannot flicker."""
+    full = np.asarray(Image.open(OUT / f"{opts['of']}.png").convert("RGB"))
+    before = card_rgb(Image.open(SRC / MANIFEST[opts["of"]][0])).astype(np.float64)
+    after = card_rgb(src)
+    diff = np.abs(before - after).mean(2)
+    gone = ndimage.gaussian_filter(diff, 2.0) > opts.get("least", 9.0)
+    blobs, n = ndimage.label(ndimage.binary_closing(gone, iterations=3))
+    sizes = ndimage.sum(np.ones_like(diff), blobs, range(1, n + 1))
+    keep = np.isin(blobs, 1 + np.flatnonzero(sizes >= opts.get("blob", 60)))
+    keep = ndimage.binary_dilation(ndimage.binary_fill_holes(keep), iterations=2)
+    pal = np.unique(full.reshape(-1, 3), axis=0)
+    idx = nearest(oklab(after.reshape(-1, 3)), oklab(pal)).reshape(diff.shape)
+    Image.fromarray(np.where(keep[..., None], pal[idx], full)).save(OUT / f"{name}.png")
+    return {"size": list(CARD), "changed": round(float(keep.mean()), 3)}
+
+
+def make_card(name: str, src: Image.Image, opts: dict) -> dict:
+    """A full-screen story card with people in it. The backgrounds' median cut turns skin and
+    plaster to grey-green blotches; here the palette is picked by how different colours look
+    (k-means in OKLab, hue counting more than light, saturated texels weighing more, so gold and
+    skin keep entries of their own; a higher `hue` where a small coloured thing counts, as Elia's
+    green jacket in the brown shop, and `keep` for colours too few to win an entry). Then the lone specks it leaves go to the colour around them."""
+    w, h = CARD
+    n = opts.get("colors", 64)
+    rgb = card_rgb(src).reshape(-1, 3)
+    lab = oklab(rgb)
+    lab[:, 1:] *= opts.get("hue", 1.6)
+    chroma = np.hypot(lab[:, 1], lab[:, 2])
+    weight = 1 + 0.6 * chroma / max(chroma.mean(), 1e-9)
+    rng = np.random.default_rng(1)  # the same card every time
+    pal = lab[rng.choice(len(lab), 1)]
+    dist = ((lab - pal[0]) ** 2).sum(1)
+    for _ in range(n - 1):
+        p = dist * weight
+        pick = lab[rng.choice(len(lab), p=p / p.sum())]
+        pal = np.vstack([pal, pick])
+        dist = np.minimum(dist, ((lab - pick) ** 2).sum(1))
+    for _ in range(14):
+        idx = nearest(lab, pal)
+        total = np.maximum(np.bincount(idx, weight, n), 1e-9)
+        pal = np.stack([np.bincount(idx, weight * lab[:, c], n) / total for c in range(3)], 1)
+    keep = np.array([ImageColor.getrgb(c) for c in opts.get("keep", [])], np.uint8).reshape(-1, 3)
+    if len(keep):  # in place of the least used
+        kept = oklab(keep)
+        kept[:, 1:] *= opts.get("hue", 1.6)
+        pal[np.argsort(np.bincount(nearest(lab, pal), minlength=n))[:len(keep)]] = kept
+    idx = nearest(lab, pal)
+    count = np.maximum(np.bincount(idx, minlength=n), 1)
+    colors = np.stack([np.bincount(idx, rgb[:, c], n) / count for c in range(3)], 1).round().astype(np.uint8)
+    grid = idx.reshape(h, w)
+    for _ in range(2):
+        pad = np.pad(grid, 1, mode="edge")
+        around = np.stack([pad[y:y + h, x:x + w] for y in range(3) for x in range(3) if (y, x) != (1, 1)])
+        votes = np.stack([(around == a).sum(0) for a in around])
+        best = np.take_along_axis(around, votes.argmax(0)[None], 0)[0]
+        close = np.sqrt(((pal[grid] - pal[best]) ** 2).sum(2)) < 0.09  # a spark or a glint stays
+        grid = np.where(((around == grid).sum(0) <= 1) & (votes.max(0) >= 3) & close, best, grid)
+    Image.fromarray(colors[grid]).save(OUT / f"{name}.png")
+    return {"size": [w, h]}
+
+
 def make_translucent(path: Path, alphas) -> None:
     """Water: by brightness rank of its opaque texels, the darkest part (the
     painted outline and deep body) lets the wall show through, the highlights
@@ -823,6 +927,10 @@ def main() -> None:
             report[name] = make_bands(name, src, opts)
         elif kind == "single":
             report[name] = make_single(name, src, opts)
+        elif kind == "card":
+            report[name] = make_card(name, src, opts)
+        elif kind == "empty_card":
+            report[name] = make_empty_card(name, src, opts)
         else:
             report[name] = make_background(name, src, opts)
         if opts.get("translucent"):

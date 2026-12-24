@@ -583,12 +583,12 @@ class Relay extends Enemy:
 	func go_dark() -> void:
 		live = false
 
-	func hit(_dmg: int, from: Vector2) -> void:
+	func hit(_dmg: int, from: Vector2) -> bool:
 		if _dead:
-			return
+			return false
 		if not live:
 			Sfx.play("clank")
-			return
+			return false
 		live = false
 		_flash = 0.12
 		_broken_t = 0.6
@@ -599,6 +599,7 @@ class Relay extends Enemy:
 		for b in get_tree().get_nodes_in_group("boss"):
 			if b is Archivista:
 				b.relay_broken()
+		return true
 
 	func _physics_process(delta: float) -> void:
 		_glued(delta)  # it only stands there, but the resin on it still wears off

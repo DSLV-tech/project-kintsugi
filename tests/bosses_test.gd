@@ -16,6 +16,8 @@ extends Node
 ## - Moretti (direzione): three bodies, a bar each: the man's thrust and monitors; the
 ##   model's dash and leap; every version, armoured but for the pause after three blows;
 ##   moretti_end, the heap stays and the intercom rings (the endings: endings_test);
+## - between his last two bodies the player answers Brando with three knocks (Answer): any
+##   three presses, no held key, no clock; hints; never twice once done;
 ## - Eco-0 (scarti): the Officina's door stays shut until all the memories are found;
 ##   the echo melts, then walks Elia's own path a second late; his blow comes back and
 ##   hurts him where he stood; his dash comes back with resin drops on the floor.
@@ -166,7 +168,7 @@ func _run() -> void:
 	p = main.player
 	await get_tree().create_timer(1.0).timeout
 	var only := OS.get_environment("BOSSES_ONLY")
-	for fight: Callable in [_modello_uno, _archivista, _ultimo_modello, _valli, _moretti, _eco_zero, _rules]:
+	for fight: Callable in [_modello_uno, _archivista, _ultimo_modello, _valli, _moretti, _answer, _eco_zero, _rules]:
 		if only == "" or fight.get_method() in only.split(","):
 			await fight.call()
 	_finish()
@@ -379,7 +381,19 @@ func _ultimo_modello() -> void:
 	landed = await _strike_at(m, m.global_position.x)
 	_check(landed, "from behind, a blow lands")
 
+	print("== Struck over and over")
+	m._go(UltimoModello.State.RECOVER, 9.0)
+	await _stand(m.global_position.x - m.dir * 18.0)
+	var full := m.hp
+	for i in 8:
+		m.hit(1, p.global_position)
+		await _steps(4)
+	_check(full - m.hp == UltimoModello.POISE and m.state != UltimoModello.State.RECOVER,
+		"open, it takes %d blows, then it is on guard again (%d)" % [UltimoModello.POISE, full - m.hp])
+	_check(signf(p.global_position.x - m.global_position.x) == m.dir, "and faces him")
+
 	print("== Beaten")
+	m._go(UltimoModello.State.RECOVER, 9.0)  # open, or its guard would take the last blows
 	m.hit(m.hp - m.HP / 2, p.global_position)
 	_check(not m.turrets, "at half health Brando's blast shuts its turrets off")
 	await _beat_it(m, "collaudo")
@@ -453,8 +467,14 @@ func _valli() -> void:
 	v._cool = 99.0
 	p.invuln_t = 999.0
 	await _stand(v.global_position.x + 24.0)
+	v._go(S.UNFOLD, 9.0)  # busy with a move, she cannot break away yet
 	for i in Valli.POISE:
 		v.hit(1, p.global_position)
+	var left := v.hp
+	GameState.overclock = 50.0
+	_check(not await _strike_at(v, v.global_position.x) and v.hp == left and v._clank_t > 0.0 and GameState.overclock == 50.0,
+		"then her arms close: his blow glances off, and charges nothing")
+	v._go(S.WALK, 0.0)
 	await _steps(2)
 	_check(v.state == S.SLIP, "after %d blows in a row she breaks away" % Valli.POISE)
 	await _until(func() -> bool: return v.state != S.SLIP, 60)
@@ -466,6 +486,11 @@ func _valli() -> void:
 	await _until(func() -> bool: return get_tree().paused, 60)
 	_check(GameState.memories_read.has("boss_phase2") and v._phase_two, "at half health boss_phase2 plays")
 	await _close_dialogue()
+	v._go(S.CRACK, 1.0)
+	left = v.hp
+	for i in 8:
+		v.hit(1, p.global_position)
+	_check(left - v.hp <= Valli.POISE, "staggered, she takes a few blows and no more (%d)" % (left - v.hp))
 	await _until(func() -> bool: return v.state == S.WALK, 200)
 	await _stand(v.global_position.x + 120.0)
 	v._go(S.AIM, 0.0)
@@ -573,7 +598,7 @@ func _moretti() -> void:
 	m.hit(99, p.global_position)
 	await _until(func() -> bool: return get_tree().paused, 60)
 	_check(GameState.memories_read.has("moretti_form3") and _of(Brando).size() == 1, "beaten, Brando is at the door")
-	await _close_dialogue()
+	await _knock_three()
 	await _until(func() -> bool: return m.form == F.VERSIONI, 150)
 	await _steps(20)
 
@@ -625,6 +650,139 @@ func _moretti() -> void:
 	await _steps(10)
 	_check(_of(Moretti).size() == 1 and not _of(Moretti)[0].boss_active() and _of(Moretti)[0].is_on_floor(),
 		"when the room reloads the heap is still there")
+
+
+## Through the scene between Moretti's last two bodies as a player in a hurry would go.
+func _knock_three() -> void:
+	await _close_dialogue_only()
+	for i in 200:
+		if get_tree().paused:
+			break
+		await _tap("attack", 3)
+	await _close_dialogue()
+
+
+## The dialogue closed, without waiting for the keys to be his again: in Answer they are not.
+func _close_dialogue_only() -> void:
+	for i in 60:
+		if not get_tree().paused:
+			break
+		await _tap("interact", 3)
+
+
+## The answer Elia owes Brando (Answer): the player knocks, and nothing else may happen.
+func _answer() -> void:
+	print("== Three knocks")
+	const S := Answer.Step
+	for id in ["moretti_intro", "moretti_form2"]:
+		GameState.memories_read[id] = true
+	for id in ["moretti_form3", "moretti_answer", "moretti_end"]:
+		GameState.memories_read.erase(id)
+	var m := await _arena("direzione", Moretti) as Moretti
+	if m == null:
+		return
+	await _stand(m.global_position.x + 120.0)
+	await _until(func() -> bool: return m._noticed, 60)
+	m._wear(Moretti.Form.MODELLO)
+	await _stand(m.global_position.x + 10.0)  # against him: he must not hurt who kneels there
+	_heal()
+	GameState.overclock = GameState.MAX_OVERCLOCK
+	GameState.set_overdrive(true)
+	await _steps(2)
+	var hp := GameState.integrity
+	var lines: Array[String] = []
+	var on_line := func(id: String, i: int) -> void: lines.append("%s %d" % [id, i])
+	GameState.line_shown.connect(on_line)
+	var nudges: Array[String] = []
+	var on_toast := func(text: String) -> void: nudges.append(text)
+	GameState.toast_requested.connect(on_toast)
+	m.hit(99, p.global_position)
+	await _until(func() -> bool: return get_tree().paused, 60)
+	var a: Answer = m.answer
+	_check(a != null and a.step == S.LINES and not GameState.overdrive, "beaten a second time, Brando's lines start and the Overdrive is off")
+	var hush := false
+	var back := -1
+	for i in 200:  # one line at a time, to its last
+		if not get_tree().paused:
+			break
+		if not lines.is_empty() and lines[-1] == "moretti_form3 %d" % Answer.AWAY:
+			hush = Sfx._music_key == ""
+			back = a.brando.pose
+		await _tap("interact", 1)
+	_check(hush and back == Brando.Pose.LOOK_BACK, "at the confession the music goes and Brando looks away")
+	var x := p.global_position.x
+	Input.action_press("attack")  # held since the last line
+	Input.action_press("move_left")
+	await _until(func() -> bool: return a.step == S.KNOCK, 150)
+	await _steps(30)
+	_check(a.step == S.KNOCK and a.given == 0, "a key held since the dialogue is no knock")
+	_check(GameState.hushed and p.kneeling and is_equal_approx(p.global_position.x, x), "no gauges, Elia on his knees, and he cannot walk away")
+	_release_all()
+	var prompted_early: bool = a._prompt.visible
+	await _steps(int(Answer.PROMPT * 60.0))
+	_check(nudges.size() == 1 and not prompted_early and a._prompt.visible, "nobody knocks: ECO speaks up once, then the key shows")
+	_check(a.step == S.KNOCK and a.given == 0, "and nothing goes on without him")
+	await _tap("dash", 20)
+	_check(a.given == 0, "a dash is no knock")
+	await _tap("jump", 4)
+	_check(a.given == 1 and p.is_on_floor(), "a jump is one, and he stays down")
+	main.pause_menu.open()
+	await _steps(4)
+	_check(get_tree().paused, "the game can be paused in the middle")
+	main.pause_menu.close()
+	await _steps(2)
+	await _tap("attack", 20)
+	_check(a.given == 1, "the press that closes the menu is no knock")
+	await _tap("attack", 60)
+	await _steps(120)
+	_check(a.given == 2 and a.step == S.KNOCK, "two knocks wait for the third, however long")
+	await _tap("interact", 1)
+	_check(a.given == 3 and a.step == S.PAUSE and not a._prompt.visible, "the third is the last")
+	var t0 := Time.get_ticks_msec()
+	var waited := 0
+	while a.step == S.PAUSE and waited < 300:
+		await _steps(1)
+		waited += 1
+	_check(absf(waited / 60.0 - PurityFilter.PAUSE) < 0.1, "then the Soglia's pause (%.2f s, %d ms real)" % [waited / 60.0, Time.get_ticks_msec() - t0])
+	_check(a.step == S.REPLY and m.form == Moretti.Form.MODELLO and m.state == Moretti.State.MORPH, "Moretti waits")
+	await _tap("attack", 1)
+	await _until(func() -> bool: return get_tree().paused, 200)
+	_check(a.replied == 3 and a.given == 3, "Brando knocks three times back")
+	_check(lines[-1] == "moretti_answer 0" and Sfx._music_key == "music_settori", "he says so, and the music is back")
+	var seen := a._own_camera.get_screen_center_position().x
+	_check(absf(a.brando.global_position.x - seen) < 160.0, "with him in the picture")
+	await _close_dialogue()
+	var ended: bool = await _until(func() -> bool: return _of(Answer).is_empty(), 200)
+	_check(ended and not GameState.hushed and not p.kneeling and get_viewport().get_camera_2d() == main.camera, "it ends: gauges, legs and camera are back")
+	_check(GameState.integrity == hp, "nothing hurt him (%d of %d)" % [GameState.integrity, hp])
+	var last: bool = await _until(func() -> bool: return m.form == Moretti.Form.VERSIONI, 150)
+	_check(last, "then the last body")
+	GameState.line_shown.disconnect(on_line)
+	GameState.toast_requested.disconnect(on_toast)
+
+	print("== Again")
+	for done: bool in [false, true]:
+		if not done:
+			GameState.memories_read.erase("moretti_answer")
+		m = await _arena("direzione", Moretti) as Moretti
+		await _stand(m.global_position.x + 120.0)
+		await _until(func() -> bool: return m._noticed, 60)
+		m._wear(Moretti.Form.MODELLO)
+		await _steps(4)
+		p.invuln_t = 999.0
+		m.hit(99, p.global_position)
+		if done:
+			_check(m.answer == null and _of(Brando).size() == 1, "answered once, it never comes back: Brando is there")
+			_check(await _until(func() -> bool: return m.form == Moretti.Form.VERSIONI, 200), "and the last body follows by itself")
+		else:
+			await _until(func() -> bool: return get_tree().paused, 60)
+			await _close_dialogue_only()
+			_check(is_instance_valid(m.answer), "left half way, it plays again")
+			main._load_room("montacarichi", "P", false)
+			await _steps(20)
+			_check(not GameState.hushed and not p.kneeling and get_viewport().get_camera_2d() == main.camera, "and leaves nothing behind")
+			GameState.memories_read["moretti_answer"] = true
+			await _close_dialogue()
 
 
 func _eco_zero() -> void:

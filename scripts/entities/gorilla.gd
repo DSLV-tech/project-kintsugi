@@ -252,9 +252,9 @@ func glue() -> void:
 	Sfx.play("stick")
 
 
-func hit(dmg: int, from: Vector2) -> void:
+func hit(dmg: int, from: Vector2) -> bool:
 	if _dead or state == State.ROAR:
-		return
+		return false
 	if _glue_t <= 0.0:
 		# The gold seams take the blow.
 		Sfx.play("clank")
@@ -265,7 +265,7 @@ func hit(dmg: int, from: Vector2) -> void:
 			SheetFx.play(get_parent(), at + Vector2(0, 18), "fx_gorilla", 6, 5, 5, 5.0, false, true)
 		else:
 			Ring.spawn(get_parent(), at, Palette.GOLD_HOT, 18.0, 1.0, true)
-		return
+		return false
 	hp -= dmg
 	_flash = 0.12
 	Sfx.play("hit")
@@ -278,6 +278,7 @@ func hit(dmg: int, from: Vector2) -> void:
 		_enter(State.ROAR, ROAR)
 		Sfx.play("roar", 0.0)
 		GameState.shake(0.8)
+	return true
 
 
 func _die() -> void:

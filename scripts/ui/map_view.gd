@@ -144,19 +144,22 @@ static func first() -> String:
 
 
 ## The room next to `from` on the page, towards `dir`: left and right stay in the wing.
-## `from` itself when there is none.
-static func step(from: String, dir: Vector2) -> String:
+## `from` itself when there is none. `only`, if given, are the rooms it may stop at.
+static func step(from: String, dir: Vector2, only: Array = []) -> String:
 	var placed := page_rooms()
+	var order := wings()
 	var best := from
 	var least := INF
 	for id: String in placed:
-		if not placed.has(from) or (dir.x != 0.0 and area(id) != area(from)):
+		if not placed.has(from) or (dir.x != 0.0 and area(id) != area(from)) or not (only.is_empty() or id in only):
 			continue
 		var d: Vector2 = placed[id].get_center() - placed[from].get_center()
 		var along := d.dot(dir)
 		if along <= 0.5:
 			continue
-		var cost := along * 3.0 + (d - dir * along).length() if dir.x == 0.0 else along + (d - dir * along).length()
+		var cost := along + (d - dir * along).length()
+		if dir.x == 0.0:  # up and down never skip a wing
+			cost += along * 2.0 + absi(order.find(area(id)) - order.find(area(from))) * PAGE.size.x * 2.0
 		if cost < least:
 			least = cost
 			best = id
@@ -177,8 +180,9 @@ static func draw_mini(c: Control, player: Player, t: float) -> void:
 	_draw_rooms(c, _place(wing, panel.position + PAD, MINI_CELL), player, t, false)
 
 
-## The Mappa page; `sel` is the highlighted room.
-static func draw_page(c: Control, player: Player, sel: String, t: float) -> void:
+## The Mappa page; `sel` is the highlighted room. With `to`, the page of the cradles: those
+## rooms are framed, and the notes and the legend give way to what the choice does.
+static func draw_page(c: Control, player: Player, sel: String, t: float, to: Array = []) -> void:
 	var here := area(GameState.current_room) if RoomsData.ROOMS.has(GameState.current_room) else ""
 	var panels := _panels(_page_cell())
 	for wing: String in panels:
@@ -189,13 +193,20 @@ static func draw_page(c: Control, player: Player, sel: String, t: float) -> void
 		PauseMenu._text(c, Vector2(r.position.x + 12, roundf(r.get_center().y) + 4), wing,
 			Palette.GOLD if wing == here else Palette.TEXT, false)
 	var placed := page_rooms()
+	for id: String in to.filter(func(r: String) -> bool: return placed.has(r)):
+		_frame(c, placed[id].grow(1.0), Palette.AMBER.darkened(0.2))
 	if placed.has(sel):
-		_frame(c, placed[sel].grow(2.0), Color(Palette.GOLD_HOT, 0.7 + 0.3 * sin(t * 3.0)))
+		var glow := 0.7 + 0.3 * sin(t * 3.0)
+		_frame(c, placed[sel].grow(2.0), Color(Palette.GOLD_HOT if to.is_empty() else Color.WHITE, glow))
+		if not to.is_empty():
+			_frame(c, placed[sel].grow(1.0), Color.WHITE)  # over its own frame
 	_draw_rooms(c, placed, player, t, true)
 	if placed.has(sel):
 		PauseMenu._text(c, Vector2(320, 296), String(RoomsData.ROOMS[sel]["name"]), Palette.GOLD)
-		PauseMenu._text(c, Vector2(320, 308), "  ·  ".join(notes(sel)), Palette.TEXT)
-	_draw_legend(c)
+		PauseMenu._text(c, Vector2(320, 308), "  ·  ".join(notes(sel)) if to.is_empty() \
+			else ("Elia è qui" if sel == GameState.current_room else "[%s] Raggiungi questa culla" % Keys.cap("interact")), Palette.TEXT)
+	if to.is_empty():
+		_draw_legend(c)
 
 
 ## What the page says of a room, under its name.

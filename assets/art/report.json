@@ -744,20 +744,20 @@
  },
  "ending_gold": {
   "size": [
-   1280,
-   720
+   640,
+   360
   ]
  },
  "ending_white": {
   "size": [
-   1280,
-   720
+   640,
+   360
   ]
  },
  "ending_crack": {
   "size": [
-   1280,
-   720
+   640,
+   360
   ]
  },
  "dog_b": {
@@ -909,6 +909,102 @@
   "size": [
    1280,
    720
+  ]
+ },
+ "past_cup": {
+  "size": [
+   640,
+   360
+  ]
+ },
+ "past_shop": {
+  "size": [
+   640,
+   360
+  ]
+ },
+ "past_signatures": {
+  "size": [
+   640,
+   360
+  ]
+ },
+ "past_sluice": {
+  "size": [
+   640,
+   360
+  ]
+ },
+ "past_tanks": {
+  "size": [
+   640,
+   360
+  ]
+ },
+ "past_collapse": {
+  "size": [
+   640,
+   360
+  ]
+ },
+ "past_shop_empty": {
+  "size": [
+   640,
+   360
+  ],
+  "changed": 0.208
+ },
+ "past_signatures_empty": {
+  "size": [
+   640,
+   360
+  ],
+  "changed": 0.26
+ },
+ "past_sluice_empty": {
+  "size": [
+   640,
+   360
+  ],
+  "changed": 0.37
+ },
+ "past_cup_empty": {
+  "size": [
+   640,
+   360
+  ],
+  "changed": 0.146
+ },
+ "past_tanks_empty": {
+  "size": [
+   640,
+   360
+  ],
+  "changed": 0.203
+ },
+ "past_collapse_empty": {
+  "size": [
+   640,
+   360
+  ],
+  "changed": 0.147
+ },
+ "ending_crack_out": {
+  "size": [
+   640,
+   360
+  ]
+ },
+ "ending_gold_out": {
+  "size": [
+   640,
+   360
+  ]
+ },
+ "ending_white_out": {
+  "size": [
+   640,
+   360
   ]
  }
 }

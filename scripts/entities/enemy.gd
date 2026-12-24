@@ -80,14 +80,15 @@ func _process(delta: float) -> void:
 	_aim.queue_redraw()
 
 
-func hit(dmg: int, from: Vector2) -> void:
+## True if the blow lands, false if it glances off: only a landed one gives overclock back.
+func hit(dmg: int, from: Vector2) -> bool:
 	if _dead:
-		return
+		return false
 	if armored:
 		_kb = signf(global_position.x - from.x) * 60.0
 		Sfx.play("clank")
 		Fx.burst(get_parent(), global_position + Vector2(0, -8), PLATE_SPARK, 5, 60.0)
-		return
+		return false
 	hp -= dmg
 	_flash = 0.12
 	_kb = signf(global_position.x - from.x) * 140.0
@@ -95,6 +96,7 @@ func hit(dmg: int, from: Vector2) -> void:
 	Fx.burst(get_parent(), global_position, Palette.HOSTILE, 6, 70.0)
 	if hp <= 0:
 		_die()
+	return true
 
 
 func _die() -> void:

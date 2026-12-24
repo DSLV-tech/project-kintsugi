@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<!-- The page around the web build. Edit shell.template.html, then run tools/export_web.sh:
+     shell.html is written from it with the logotype inside (tools/web/shell_images.gd). -->
+<html lang="it">
+	<head>
+		<meta charset="utf-8">
+		<meta name="viewport" content="width=device-width, user-scalable=no, initial-scale=1.0">
+		<title>$GODOT_PROJECT_NAME</title>
+		<style>
+html, body, #canvas { margin: 0; padding: 0; border: 0; }
+body { background: #000; color: #c9d1cb; overflow: hidden; touch-action: none; }
+#canvas { display: block; }
+#canvas:focus { outline: none; }
+#status {
+	position: absolute; inset: 0; background: #000;
+	display: flex; flex-direction: column; justify-content: center; align-items: center;
+}
+/* The logotype at whole multiples of its pixels: --k is set by the script. */
+#logo { position: relative; width: calc(%W%px * var(--k, 1)); height: calc(%H%px * var(--k, 1)); }
+#logo img { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; }
+#seam { clip-path: inset(0 calc(100% - var(--gold, 0%)) 0 0); }
+#status.starting #seam { animation: glow 1.2s steps(6) infinite alternate; }
+@keyframes glow { from { filter: brightness(0.8); } to { filter: brightness(1.35); } }
+#notice {
+	display: none; max-width: 34rem; margin: 2rem; text-align: center;
+	font: 16px/1.5 ui-monospace, Menlo, Consolas, monospace;
+}
+@media (prefers-reduced-motion: reduce) {
+	#status.starting #seam { animation: none; }
+}
+		</style>
+		$GODOT_HEAD_INCLUDE
+	</head>
+	<body>
+		<canvas id="canvas">Questo browser non può mostrare il gioco.</canvas>
+		<div id="status">
+			<div id="logo" role="progressbar" aria-label="Caricamento di $GODOT_PROJECT_NAME" aria-valuemin="0" aria-valuemax="100">
+				<img src="%LETTERS%" alt="">
+				<img id="seam" src="%SEAM%" alt="">
+			</div>
+			<div id="notice" role="alert"></div>
+		</div>
+		<noscript>Per giocare serve JavaScript.</noscript>
+		<script src="$GODOT_URL"></script>
+		<script>
+const GODOT_CONFIG = $GODOT_CONFIG;
+const GODOT_THREADS_ENABLED = $GODOT_THREADS_ENABLED;
+(function () {
+	const status = document.getElementById('status');
+	const logo = document.getElementById('logo');
+	const notice = document.getElementById('notice');
+
+	// As big as the title draws it, in whole device pixels per texel.
+	function fit() {
+		const dpr = window.devicePixelRatio || 1;
+		const view = Math.min(window.innerWidth / 640, window.innerHeight / 360);
+		logo.style.setProperty('--k', Math.max(1, Math.round(view * dpr)) / dpr);
+	}
+	fit();
+	window.addEventListener('resize', fit);
+
+	function gold(part) {
+		logo.style.setProperty('--gold', (part * 100) + '%');
+		logo.setAttribute('aria-valuenow', Math.round(part * 100));
+	}
+
+	function fail(text, err) {
+		console.error(err || text);
+		notice.textContent = text;
+		notice.style.display = 'block';
+	}
+
+	const missing = Engine.getMissingFeatures({ threads: GODOT_THREADS_ENABLED });
+	if (missing.length !== 0) {
+		fail('Questo browser non può avviare il gioco. Manca: ' + missing.join(', '));
+		return;
+	}
+	let whole = false;
+	new Engine(GODOT_CONFIG).startGame({
+		onProgress: function (current, total) {
+			if (whole || !(current > 0 && total > 0)) {
+				return;
+			}
+			gold(Math.min(1, current / total));
+			if (current >= total) { // all here: the engine is starting, which takes a while too
+				whole = true;
+				status.classList.add('starting');
+			}
+		},
+	}).then(function () {
+		window.removeEventListener('resize', fit);
+		status.remove(); // at once: the title comes out of black with its own logotype
+	}, function (err) {
+		fail('Il gioco non è riuscito a partire. Ricarica la pagina; se succede ancora, prova un altro browser.', err);
+	});
+}());
+		</script>
+	</body>
+</html>

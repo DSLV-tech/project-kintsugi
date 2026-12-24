@@ -15,6 +15,7 @@ extends Boss
 ##   opens on the only thing he never replaced, Valli's gold weld: there it is hurt.
 ##   At half health Brando's charge goes off under the floor: a longer pause.
 ## The first two forms break away after POISE blows in a row outside their openings.
+## Between the last two Elia answers Brando (Answer).
 ## Beaten, moretti_end plays and he stays there as a heap, also when the room reloads
 ## (`fallen`); the Interphone then gives the last choice.
 
@@ -60,6 +61,7 @@ var form := Form.UOMO
 var state := State.WALK
 var fallen := false  ## beaten on an earlier visit: set before he enters the room
 var brando: Brando
+var answer: Answer  ## while it goes on, he waits between two bodies
 var _cool := 1.0
 var _turn := 0
 var _count := 0  ## blows struck since the last pause
@@ -135,9 +137,17 @@ func _die() -> void:
 	GameState.shake(0.7)
 	GameState.hitstop(0.08)
 	Fx.burst(get_parent(), global_position, Palette.TEXT, 18, 110.0)
-	if form == Form.MODELLO:
-		_call_brando()
-	GameState.story_beat.call_deferred("moretti_form2" if form == Form.UOMO else "moretti_form3")
+	if form == Form.UOMO:
+		GameState.story_beat.call_deferred("moretti_form2")
+		return
+	_drop_shots(Cantore.Column)  # nothing of his may reach Elia while he kneels
+	_drop_shots(Gorilla.Shockwave)
+	_call_brando()
+	if not GameState.memories_read.has("moretti_answer"):
+		answer = Answer.new()
+		answer.player = get_tree().get_first_node_in_group("player")
+		answer.brando = brando
+		get_parent().add_child(answer)
 
 
 ## Brando comes up by the lift and kneels over his charge, by the door.
@@ -178,11 +188,15 @@ func _fight(dt: float, player: Player) -> void:
 			if _state_t <= 0.0:
 				_choose(player, quick)
 		State.MORPH:
-			if _state_t <= 0.0:
+			if is_instance_valid(answer):
+				_state_t = MORPH
+			elif _state_t <= 0.0:
 				_wear(Form.MODELLO if form == Form.UOMO else Form.VERSIONI)
 				_flash = 0.2
 				Sfx.play("model_on" if form == Form.MODELLO else "roar")
 				GameState.shake(0.5 if form == Form.MODELLO else 1.0)
+				if form == Form.VERSIONI:
+					_weld.energy = 2.0  # the gold ECO has just told of, for a moment
 				Fx.burst(get_parent(), global_position, Palette.TEXT, 20, 130.0)
 				_rest(1.0)
 		_:

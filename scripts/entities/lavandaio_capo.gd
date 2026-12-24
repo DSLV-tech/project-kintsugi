@@ -209,15 +209,15 @@ func boss_active() -> bool:
 	return _noticed and not _dead
 
 
-func hit(dmg: int, from: Vector2) -> void:
+func hit(dmg: int, from: Vector2) -> bool:
 	if _dead:
-		return
+		return false
 	if state != State.VENT:
 		# Rubber and steel: the blow glances off.
 		Sfx.play("clank")
 		_clank_t = 0.2
 		Fx.burst(get_parent(), global_position + Vector2(signf(from.x - global_position.x) * 14.0, -10), Washer.ACID_HI, 4, 50.0)
-		return
+		return false
 	hp -= dmg
 	_flash = 0.12
 	Sfx.play("hit")
@@ -228,6 +228,7 @@ func hit(dmg: int, from: Vector2) -> void:
 		_angry = true
 		Sfx.play("pressure", 0.0)
 		GameState.shake(0.6)
+	return true
 
 
 func _die() -> void:

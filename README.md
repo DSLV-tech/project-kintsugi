@@ -32,6 +32,8 @@ $GODOT --path .
 | Ripara (tieni premuto, 10 frammenti) | R | LB |
 | Aiuto | F1 / Tab | Back |
 
+Tutti i tasti tranne direzioni e pausa si cambiano nel gioco, dalla pagina Comandi (F1 o Pausa).
+
 ## Cosa c'è (roadmap MVP del GDD)
 
 - **Movimento**: coyote time, buffer del salto, salto variabile, gravità di caduta, passerelle attraversabili.

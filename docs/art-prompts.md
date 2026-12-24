@@ -164,50 +164,431 @@ signal. Its plastic case stays exactly the same. Everything else stays identical
 monitors, the man in the suit, the desk, the window, the rain, the city. Same crisp pixel art. No text.
 ```
 
-### Immagini dei finali (`ending_gold`, `ending_white`, `ending_crack`)
+### Immagini conclusive (`ending_*_out`, `ending_*`)
 
-**Oro**: chat nuova, allegato `intro.png`.
+Due per finale, stesso stile e stessa riduzione dei quadri del passato (`"card"`). La bottega è quella
+di `past_shop` nove anni dopo: l'acqua si è ritirata, resta il segno sui muri. Allegati: il quadro
+indicato e una tavola con Elia, Brando, Chiodo e Nora ritagliati da `title`, `past_tanks`,
+`past_collapse` e `past_shop`, in quest'ordine. Si parte dalla pagina «Images» di Gemini; se risponde
+che non può generare, «Try again». Una scheda alla volta: sei insieme hanno fatto scattare il controllo
+«Non sono un robot». In riduzione `hue` alto e `keep` tengono verde la giacca e oro le saldature.
 
-```text
-Generate an image, 16:9, a story card for my game in exactly the same pixel art style, palette
-depth and layout as the attached card: the painting is a wide band with plain near-black bars above
-and below, the bottom bar taller. Scene: dawn after a flood, outside a small old ceramics repair
-shop in a sunken Italian coastal town, street half under still water reflecting a pale gold and pink
-sky. On the right, worn stone steps climb to the shop door with a small brass bell above it; on the
-third step sits a woman in her thirties, dark hair tied back, work apron, looking up at the man. On
-the left, seen from behind, the man of the attached card, standing in the shallow water, black hair,
-dark t-shirt, torn trousers, thin glowing gold cracks on his arms and neck, a scruffy grey dog with
-one gold seam beside him. Repaired bowls with gold seams in the shop window. Quiet, tender. No text,
-no letters.
-```
-
-Poi, in una chat nuova con quell'immagine allegata, il cane come Chiodo:
+**Oro, la bottega** (`ending_gold`, con `past_cup_empty`):
 
 ```text
-Edit this image: change only the dog. Make it a lean, short-haired, dark brown mongrel with pointed
-half-folded ears, a longer muzzle and a few thin gold seams on its flank. Keep everything else
-identical.
+Generate an image, 16:9, full bleed, no bars, no borders, no text: a story card for my 2D game. The
+first attached image is the ROOM and the STYLE: keep exactly the same room, camera, framing, furniture
+positions and the same authentic low resolution pixel art (640x360 canvas, big square pixels, hard
+edges, about 48 flat colours, dark single-pixel outlines, no smooth gradients, not a comic, not anime).
+The second attached image is the CAST, left to right: Elia, Brando the steel cyborg, the dog Chiodo, and
+Nora in her apron; keep their looks. SCENE: the same ceramics shop nine years after the flood, at dawn.
+No waves, no sparks, no lightning, nothing pouring in: calm shallow water, only ankle deep, covers the
+floor like a mirror and reflects a warm gold and pink sunrise that enters through the window and the
+wide open door on the left; an old tide mark runs along the walls; the shelves hold many bowls mended
+with thin gold lines; the broken cup still waits on the workbench on the left. NORA, about forty now, a
+few grey strands in her tied dark hair, linen shirt and apron, sits on the third step of the wooden
+staircase on the right, elbows on her knees, hands clasped, looking at the man with a tired, quiet,
+disbelieving half smile, eyes wet. ELIA has just come in and stands still in the shallow water a few
+steps from her, in the middle of the room, seen in three-quarter view facing right towards her, arms at
+his sides, olive bomber jacket, black t-shirt, thin gold cracks on his face and hands glowing softly,
+calm. CHIODO sits in the water beside his leg, looking up at her. BRANDO, a head taller than Elia, waits
+outside the open door, seen partly behind the door frame against the sunrise, head lowered, not daring
+to come in. All people at the same correct human scale for the room: Elia is a little shorter than the
+door. Quiet, tender, a lot of empty air between the two of them.
 ```
 
-**Bianco**, stessa chat:
+Poi, nella stessa chat:
 
 ```text
-Edit this image into another card: same street, shop, woman on the steps and dark bars. Remove the
-dog. Cold white overcast light, grey water, no gold anywhere. The man now wears plain white clothes,
-has smooth porcelain-white skin with no cracks, and walks past the steps toward the right, in
-profile, looking straight ahead, not noticing her.
+Edit this image, keep everything else exactly the same, pixel for pixel. 1) ELIA turns his head and body
+to the right, in profile, and looks up at the woman on the stairs; his face is soft and moved, not
+angry; thin gold cracks on his cheek and hands glow a little. 2) Years have passed and she has reopened
+the shop: remove everything that floats in the water (the broken chair, planks, broken bowls, shards),
+the water is clean and still; in the window most broken panes are replaced by whole glass and one by a
+nailed board; the door has whole glass; on the shelves every bowl is whole, many with thin gold seams;
+in front of the staircase a simple walkway of planks on bricks, just above the water. 3) More dawn
+light: a wide warm band of gold and pink light from the door crosses the water and reaches the foot of
+the stairs.
 ```
-
-**Crepa**, stessa chat:
 
 ```text
-Generate a new image, 16:9, a third card in the same pixel art style with the same plain dark bars
-above and below. Scene: inside the ceramics repair shop, close view of a worn wooden workbench at
-night, one warm lamp. The hands and forearms of the same woman, sleeves rolled up, no face visible,
-mend a porcelain cup that was broken into many pieces: with a fine brush she lays bright gold along a
-crack shaped like an X on the cup. Some shards still wait on a cloth, beside a small dish of gold.
-Behind, dark shelves and a window with rain. Quiet, sorrowful, tender. No text.
+Edit this image, keep the people, their poses and faces, the room, the framing and the light exactly the
+same, pixel for pixel. 1) The flood water went away years ago: NO WATER anywhere. The floor is dry: old
+worn wooden planks, warped and stained by the past flood, swept clean, with the same warm band of dawn
+light lying across them. What is left of the flood is a clear horizontal tide mark on all the walls, at
+the height of the man's thighs: the plaster below it is darker and stained, with a pale salt line.
+Remove the plank walkway and its bricks. The man's boots and the dog's paws stand on the dry floor with
+soft shadows. 2) On the workbench on the left put back the broken white cup with its shards beside it,
+and two small brushes and a jar. 3) The dog is the one in the second attached image: brown-grey fur,
+dark muzzle, half-folded ears, a red-brown collar, a rusty steel plate on its back, a steel hind leg and
+thin gold cracks on the chest; it sits in the same place, looking up at the woman.
 ```
+
+**Bianco, la bottega** (`ending_white`), stessa chat:
+
+```text
+Edit this image into another story card: same room, same furniture, same framing, same pixel art, dry
+floor, same broken cup on the workbench. Changes: 1) A white overcast morning: outside the window and
+the door only pale white-grey light; the lamp is off; all the colours are washed out and cold, no gold,
+no pink. 2) Remove the man in the green jacket and the dog from the room, and remove the steel cyborg
+from the door: the middle of the room is empty. 3) The woman has just stood up on the same stairs: one
+hand on the rail, the other arm stretched out towards the door on the left, lips parted, calling him,
+hope turning into fear. Same face, clothes and size. 4) Outside, seen through the open doorway on the
+left, the same young man walks past the shop towards the left, in full profile facing LEFT, away from
+her, not turning his head: black hair neatly combed, very pale smooth skin with no cracks and no gold,
+plain white t-shirt and white trousers, white shoes, calm empty face. His whole figure is visible inside
+the doorway, a little shorter than the door.
+```
+
+**Crepa, Brando alla porta** (`ending_crack_out`), stessa chat:
+
+```text
+Edit this image into another story card: same room, same furniture, same framing, same pixel art, dry
+floor, same broken cup on the workbench. Changes: 1) A rainy night: dark blue outside the window and the
+door, rain falling out there, never inside; the lamp on the right wall is lit and is the only warm
+light, the left side of the room is in cold shadow. 2) Remove the young man in white. 3) BRANDO, the
+steel cyborg of the second attached image (worn dark steel, helmet face with a white visor slit, olive
+harness), has come in through the open door and stands just inside it, wet, a few drops on the floor
+under him, a head taller than the woman, shoulders and head bent low. In both arms, with great care,
+like a sleeping child, he carries a bundle: an olive green bomber jacket tied up by its sleeves, and
+from its folds show many broken pieces of white porcelain with thin gold lines that glow faintly. 4) The
+dog of the second attached image (brown-grey, half-folded ears, steel plate on the back, steel hind leg)
+stands beside him, wet, ears and tail down. 5) The woman has come down the stairs and stands on the
+floor in front of the staircase, in profile facing left towards him, one hand over her mouth, the other
+half stretched towards the bundle: she has recognised the jacket. Same clothes and correct human size,
+same scale as before. Silent, sorrowful; no blood, no body.
+```
+
+Poi, in una chat nuova con quell'immagine e la tavola:
+
+```text
+Edit the first attached image, 16:9 pixel art, keep everything else exactly the same, pixel for pixel.
+Change only the bundle in the arms of the steel cyborg: it must be clearly recognisable as the green
+bomber jacket of the first man in the second attached image. Make its cloth a clear olive green, as
+saturated as in that image, with the ribbed collar and cuffs and the round red patch on the sleeve
+visible, one empty sleeve hanging down; between its folds more broken pieces of white porcelain show,
+their edges lined with bright glowing gold that lights the cyborg's hands a little.
+```
+
+**Crepa, la tazza** (`ending_crack`), nella chat della bottega:
+
+```text
+Generate a new image, 16:9, full bleed, no bars, no text: the next story card, same pixel art style,
+same shop, same rainy night some hours later, seen from closer. The wooden workbench fills the lower
+third of the picture. The same woman (same face, tied dark hair, linen shirt with rolled sleeves, apron)
+sits alone behind the bench, a little right of the centre, seen from the waist up, lit from the left by
+one warm oil lamp standing on the bench. She holds up in both hands, at the height of her chest, a white
+porcelain cup with a handle, whole again, rebuilt from many pieces with thin gold seams; the two
+thickest seams cross in the shape of a clear letter X in the middle of the cup, facing the viewer, and
+shine. The cup is large enough to read well and is the brightest thing in the picture. She looks down at
+it with a small sad smile, eyes wet. On the bench: a fine brush, a small dish of liquid gold, a cloth,
+no broken pieces left. At the left, on the other side of the lamp, an empty wooden stool with the olive
+green bomber jacket folded on it. The dog lies asleep on the floor next to that stool, only its head and
+back visible. Behind her, out of the light, the dark room: shelves with bowls, the staircase, the window
+with rain and the nailed board. Quiet, sorrowful, tender.
+```
+
+```text
+Edit this image, keep everything else exactly the same, pixel for pixel. 1) The shop door is closed: the
+wooden door with its glass panes fills the door frame next to the window, rain runs down its glass;
+where the open door leaf was, one now sees the plaster wall and the whole shelf. 2) On the cup only: the
+gold seams form one clear big letter X, two thick straight diagonal seams crossing in the middle of the
+cup, plus two or three much thinner ones.
+```
+
+**Oro, l'uscita all'alba** (`ending_gold_out`, con `past_sluice_empty`):
+
+```text
+Generate an image, 16:9, full bleed, no bars, no borders, no text: a story card for my 2D game. The
+first attached image is the PLACE and the STYLE: keep the same place, camera and framing and the same
+authentic low resolution pixel art (640x360 canvas, big square pixels, hard edges, about 48 flat
+colours, dark single-pixel outlines, no smooth gradients, not a comic, not anime). The second attached
+image is the CAST, left to right: Elia, Brando the steel cyborg, the dog Chiodo, and a woman you must
+NOT draw here; keep the looks of the first three. SCENE: the same sea wall with the same broken gate
+nine years later, at dawn, the rain is over. The sky is clear, gold and pink near the horizon; no storm,
+no fire, no smoke, no waves. The flood went away years ago: the sea is low and calm, far beyond the open
+broken gate, which is rusty and grown over with weeds; the street and the quay are dry, with grass
+between the stones and two or three small puddles that mirror the sky. The old houses on the right are
+the same, a horizontal tide mark stains all their fronts just above the doors; most windows are closed,
+one is open with laundry drying outside, one is lit: people have come back. In the foreground three
+figures have just come up from underground and walk to the right towards the houses, their whole bodies
+visible, about half as tall as the picture, a lot of sky above them: CHIODO trots ahead, tail up; ELIA
+follows, in profile facing right, one hand raised to shade his eyes from the first sun he has seen in
+years, olive bomber jacket, black t-shirt, thin gold cracks on his face and hands; BRANDO, a head taller
+than Elia, has stopped a few steps behind them and turns his head back to look at the broken gate, arms
+hanging, his dark steel catching the pink light. Long soft shadows on the stones. Quiet relief, a little
+sorrow.
+```
+
+```text
+Edit this image, keep everything else exactly the same, pixel for pixel. Change only the steel cyborg:
+he has stopped and turned to look back at the broken gate. His head is in full profile facing LEFT,
+towards the gate, slightly lowered, the white visor slit pointing left; his shoulders and chest are
+turned a little to the left too; his arms hang open. Same size, same place, same armour, harness and
+rope.
+```
+
+**Bianco, il vetro** (`ending_white_out`, con `past_tanks`):
+
+```text
+Generate an image, 16:9, full bleed, no bars, no borders, no text: a story card for my 2D game. The
+first attached image is the STYLE and a composition to echo: the same authentic low resolution pixel art
+(640x360 canvas, big square pixels, hard edges, about 48 flat colours, dark single-pixel outlines, no
+smooth gradients, not a comic, not anime). The second attached image is the CAST: use only the first
+figure, Elia, and the second, Brando the steel cyborg. SCENE: a clean, cold, white tiled hospital ward,
+empty and evenly lit by white light, pale grey and pale teal, no gold and no warm colour anywhere. On
+the right a tall round glass cabin with a steel frame, dry, no liquid, its light white. Inside it ELIA
+stands perfectly straight and still, arms along his body, facing the viewer, eyes open and empty, no
+expression: same face and same black hair but neatly combed, smooth pale skin with no cracks, no scars,
+no gold; he wears plain white clothes, a white t-shirt and white trousers, white shoes. On the left,
+outside the cabin, BRANDO, a head taller than Elia, worn dark steel, leans towards the glass with the
+knuckles of one fist resting on it, his helmet head bent close, trying to be heard; his other hand hangs
+open. Both figures are seen whole, from head to feet, at the same scale, standing on the same floor.
+Three small round smudges on the glass where he has knocked. Elia does not look at him. A lot of empty
+white wall between and around them. Silent, desolate.
+```
+
+```text
+Edit this image, keep everything else exactly the same, pixel for pixel. 1) The young man in the cabin:
+his head faces the viewer straight on, perfectly symmetrical, looking straight ahead at nothing, eyes
+open, dull and empty, mouth closed, no expression at all; his black hair is neatly combed flat with a
+side parting; he stands perfectly straight, feet together, arms along his body; his skin is very pale
+and smooth like porcelain. 2) The steel cyborg wears the olive green canvas harness with pouches over
+his chest and has the coil of rope at his hip, as in the second attached image; his head is bent closer
+to the glass.
+```
+
+### Quadri del passato nei finali (`past_*`)
+
+Chat nuova, formato 16:9 scelto nella barra di Gemini, due allegati: `assets/art/title.png` (lo stile,
+ed Elia) e il ritaglio di Nora con la vetrina da `ending_gold`, già ridotto a pixel. Lo strumento li
+elabora come `"card"`: 640×360, un texel per pixel di vista come gli sprite, 64 colori scelti con
+`make_card` (la tavolozza dei fondali macchia la pelle di grigioverde).
+
+**Elia torna giù per la tazza** (`past_cup`):
+
+```text
+Generate an image, 16:9, full bleed with no bars or borders: a story card for my 2D game. ART STYLE:
+copy ONLY the first attached image (the game's title screen): authentic low resolution pixel art as if
+drawn on a 640x360 canvas, big visible square pixels, hard edges, no anti-aliasing, no smooth
+gradients, clusters of flat colour with a little ordered dithering, a limited dark palette of about 48
+colours, cold teal shadows, dark single-pixel outlines, realistic adult proportions. It must NOT look
+like a comic book or anime illustration, and not like a photo. The second attached image is only a
+reference for who the woman is (thirties, dark hair tied back, linen shirt, work apron) and for the
+ceramics on the shelves: ignore its bright style. SCENE: night, inside a small old ceramics repair shop
+in an Italian coastal town, seen from the side like a stage set, while a flood pours in. Black-teal
+water already covers the floor up to the thighs and bursts through the broken shop door and window on
+the left; floating bowls, papers, a chair. On the right a worn wooden staircase climbs to a dry landing
+with one warm lamp: the woman stands up there, leaning over the rail, screaming, one arm stretched down
+towards the man. The man is the young man of the first image, BEFORE his injuries: same face, short
+spiky black hair, olive bomber jacket that is new and clean, black t-shirt, dark cargo trousers, normal
+skin, absolutely no cracks and no gold on his body. He has left the stairs and wades away from her in
+the middle of the picture, seen in profile facing left, one hand reaching towards a low workbench on the
+left where a small white porcelain cup, broken in a few pieces, still sits just above the water. His
+face is calm and stubborn, hers is desperate. Pale blue electric sparks jump from a wall socket touched
+by the water. The only gold is the thin seams on a few repaired bowls on the high shelves and the warm
+lamp light behind her. The two people are large and readable, their faces clear. No text, no letters, no
+signs, no frame.
+```
+
+Gli altri cinque hanno come primo allegato il quadro della tazza ingrandito 2× a pixel netti (per le
+vasche: `title.png`), più i ritratti di chi c'è. Le correzioni si chiedono nella stessa chat. Prima di
+incollare il prompt, il clic va dato nella casella: sotto ci sono i suggerimenti di Gemini.
+
+**Il regalo** (`past_shop`), solo il quadro della tazza
+
+```text
+Generate an image, 16:9, full bleed with no bars or borders: a story card for my 2D game. Match the
+attached card exactly in pixel art style, pixel size, dark outlines, proportions and palette depth:
+low resolution pixel art drawn on a 640x360 canvas, hard square pixels, no smooth gradients, not a
+comic book. Same room and same two people as the attached card, YEARS EARLIER, dry and alive: the
+opening day of the small ceramics repair shop, seen from the same side view: the same window and
+door on the left, now whole and clean with the evening sun and calm sea outside, a small brass bell
+above the door, the same shelves full of bowls and vases, the same wooden staircase on the right, a
+few green plants, the floor dry. In the middle, at the worn workbench, large and readable: on the
+right the woman (Nora, late twenties here, dark hair tied back, linen shirt, work apron) holds out
+with both hands a small plain white porcelain cup with a handle, and in it one thin dark hairline
+crack; she smiles, a little teasing. On the left the young man (Elia, early twenties, short spiky
+black hair, a simple dark t-shirt and work apron, no jacket, healthy skin, absolutely no gold and no
+cracks on his body) has just turned from his brushes and looks at the cup, surprised, almost
+laughing. Warm low amber light from the window, long soft shadows, the happiest picture of the game,
+but still in the same worn, slightly muted palette. The crack in the cup is dark, NOT gold. No
+glowing gold anywhere. No text, no letters, no signs, no frame.
+```
+
+Poi, nella stessa chat:
+
+```text
+Keep everything else exactly as it is, same pixel art, same composition: make the white cup in her
+hands about one third bigger and pure plain white, and draw on its side, facing us, ONE bold, thick,
+almost black zigzag crack running from the rim down to the middle of the cup, so that it can be read
+even when the picture is shown very small. Both of them are looking at that crack.
+```
+
+Infine, perché la correzione aveva spento i sorrisi:
+
+```text
+Keep everything else exactly as it is, including the cup and its dark crack. Change only the two
+faces: they are happy again. She looks up at him with a wide teasing smile, he looks at the cup with
+raised eyebrows and an open laughing smile.
+```
+
+**Le firme false** (`past_signatures`), allegati `owner_portrait` e `valli_portrait`
+
+```text
+Generate an image, 16:9, full bleed with no bars or borders: a story card for my 2D game. Match the
+FIRST attached card exactly in pixel art style, pixel size, dark outlines, proportions and palette
+depth: low resolution pixel art drawn on a 640x360 canvas, hard square pixels, no smooth gradients,
+not a comic book. The other two attached portraits show who the two fictional characters are. SCENE:
+night, a top floor office of a medical institute, seen from the side: a wide desk, one green shaded
+desk lamp, a tall window with rain and, far below, the lit windows of a small old Italian seaside
+town at the edge of a dark sea. At the desk sits the man of the second image (Moretti, sixties,
+silver hair combed back, charcoal suit, dark tie), alive and human, natural skin; with a fountain
+pen he calmly signs one sheet from a very tall, neat stack of identical forms, a second stack
+already signed beside it, his other hand resting flat on his chest over his heart. Across the room
+near the door, half in shadow, stands the woman of the third image (Doctor Valli, about forty here,
+dark hair pulled back in a low bun, white surgical coat) as she was BEFORE: natural warm human skin,
+no porcelain, no cracks at all, tired eyes; she holds one of the signed forms, has understood, and
+says nothing: her mouth closed, her eyes lowered to the paper. Distance and silence between the two.
+The figures are large and readable, their faces clear. Cold teal night, one small pool of lamp
+light. The papers show only unreadable tiny lines. No gold, no text, no letters, no logos, no frame.
+```
+
+Poi, nella stessa chat:
+
+```text
+Edit this image, 16:9, and keep the two people, their poses and faces, the desk, the lamp, the
+stacks of paper, the window with the rain and the pixel art style exactly as they are. Change only
+the room: it is the well kept office of a rich, modern medical institute, not a ruin. The walls are
+whole, smooth, dark teal plaster with a low dark wood panelling, no cracks, no exposed bricks, no
+peeling; the ceiling is plain and dark with one simple moulding instead of the rustic beams; the
+window frame is slim dark metal; the door is tall, plain and polished. Same cold night light.
+```
+
+**La chiusa** (`past_sluice`), allegata la prima posa di `saboteur`
+
+```text
+Generate an image, 16:9, full bleed with no bars or borders: a story card for my 2D game. Match the
+FIRST attached card exactly in pixel art style, pixel size, dark outlines, proportions and palette
+depth: low resolution pixel art drawn on a 640x360 canvas, hard square pixels, no smooth gradients,
+not a comic book. SCENE: stormy night, heavy rain, the iron and stone flood gate that protects the
+low quarter of an old Italian seaside town. In the background, on the left, the great gate is giving
+way: a white wall of sea water breaks through between twisted iron doors, with smoke and a dull red-
+orange flash low on the stone, and pours into the narrow street. On the right, below, the old stone
+houses, close together: several windows are LIT, with tiny dark figures of people at them. In the
+foreground, large and readable, on the wet stone walkway above the water, a fictional character:
+Brando, a tall lean man in his forties, still fully human, weathered natural skin, very short
+cropped greying hair, stubble, a broken nose, dark work clothes; he must not look like the young man
+of the first image. He wears the same olive-drab tactical harness with pouches and the same coil of
+wire on the hip as the armoured figure in the second image: that is what he will become, so copy
+only the harness, the coil and the tall build, NOT the armour. He holds a small old switch box
+hanging loose in one hand. He has just turned his head from the gate towards the houses and has seen
+the lit windows: his face, lit from the side, is horror and disbelief: he had been told nobody lived
+there. Cold teal and black, the only warm lights are the windows. No gold, no text, no letters, no
+signs, no frame.
+```
+
+Poi, nella stessa chat:
+
+```text
+Edit this image, 16:9, and keep everything else exactly as it is, same pixel art, same composition.
+Change only the man's face and what he looks at: his head is turned further to the right, towards
+the lit windows, eyes wide open, eyebrows raised, mouth open, colour gone from his face: he has just
+understood that there are people in those houses. Make the small dark figures in two or three lit
+windows a little clearer, one of them a child.
+```
+
+**Tre colpi sul vetro** (`past_tanks`), allegati il titolo e `saboteur`
+
+```text
+Generate an image, 16:9, full bleed with no bars or borders: a story card for my 2D game. Match the
+FIRST attached image (the game's title screen) exactly in pixel art style, pixel size, dark
+outlines, proportions and dark palette: low resolution pixel art drawn on a 640x360 canvas, hard
+square pixels, no smooth gradients, not a comic book. SCENE: night, a dark tiled underground
+laboratory, seen straight from the side: two tall cylindrical glass tanks stand next to each other,
+close, filling the picture, with rusted steel caps, cables and hoses, filled with dim teal liquid
+and slow bubbles. In the LEFT tank stands the armoured humanoid of the second image (Brando:
+scorched gunmetal plates, black cables, narrow visor with one faint cold white light, olive
+harness), awake, huge, pressing one forearm on the glass and knocking on it with his closed fist;
+short pale ripple lines spread in the glass from the knuckles, and small hairline fractures. In the
+RIGHT tank floats the young man of the first image (Elia: short spiky black hair moving in the
+liquid, black t-shirt, dark trousers, barefoot, thin glowing gold seams on his neck, face and an X
+on his chest), upright, still, connected to thin hoses; his arms hang and end in unfinished clean
+metal and cable, he has no hands yet; his eyes have just opened and he looks sideways towards the
+other tank. He hears, and cannot answer. The gold seams and the white visor are the only bright
+things; everything else is cold and dark. Between the two tanks only a hand's width of darkness. No
+blood, no gore. No text, no letters, no numbers, no signs, no frame.
+```
+
+Poi, nella stessa chat:
+
+```text
+Edit this image, 16:9, and keep everything else exactly as it is, same pixel art, same composition:
+remove the pale blue glass shard sticking out of the armoured figure's shoulder (the shoulder plate
+is whole), and move his fist so that the knuckles touch the inner right wall of his tank, with the
+ripple lines and small fractures starting exactly from that point of the glass.
+```
+
+**Il crollo** (`past_collapse`), allegati `valli_portrait` e `dog`
+
+```text
+Generate an image, 16:9, full bleed with no bars or borders: a story card for my 2D game. Match the
+FIRST attached card exactly in pixel art style, pixel size, dark outlines, proportions and palette
+depth: low resolution pixel art drawn on a 640x360 canvas, hard square pixels, no smooth gradients,
+not a comic book. SCENE: night, the collapse of an underground medical institute, a tall tiled hall
+seen from the side like a stage set. In the middle two thick concrete pillars have just been blown
+at the base: they break and tilt, with dust, bent steel bars and dull red-orange flashes low on the
+ground; the ceiling opens in big slabs, water falls through the holes, pipes and lamps hang, sparks.
+In the background on the right, small, several doctors and nurses in white coats run up a metal
+staircase towards a lit exit, papers flying; one looks back. In the foreground, left of the centre,
+large and readable, one person does NOT run: the woman of the second image (Doctor Valli, about
+forty, dark hair in a low bun, white surgical coat, natural human skin, no porcelain, no cracks),
+dusty, seen in three-quarter view, one palm laid flat on a big cylindrical glass tank filled with
+dim teal liquid in which the dark silhouette of a sleeping young man floats, with one very thin gold
+line on his chest; she looks at the exit and stays, calm and terrified. On the far left a second
+tank, empty, its glass broken outward. In the foreground on the right a row of small steel dog
+kennels with the doors burst open, and the dog of the third image (a lean dark brown mongrel with
+half folded ears and thin gold seams) crouches low, ears back, looking at the woman. Cold teal
+darkness, dust, a few red emergency lamps. No blood, no bodies. No text, no letters, no numbers, no
+signs, no frame.
+```
+
+Poi, nella stessa chat:
+
+```text
+Generate the same scene again, 16:9, same pixel art and same composition, with one change: the
+figure asleep in the tank wears a black t-shirt and long dark cargo trousers.
+```
+
+Infine, in una chat nuova con l'originale allegato, perché Valli era un quarto più alta di Elia:
+
+```text
+Edit this pixel art image, 16:9. The proportions are wrong: the woman in the white coat is a giant
+next to the sleeping man in the tank. Redraw her smaller, at a correct human scale: she is a little
+shorter than he is, so her whole body from head to shoes is about three quarters of her present height
+(her head is as big as his head, not bigger). She stands on the floor in the same place, right beside
+the tank, close to the glass, in the same pose and clothes, with the same frightened calm face looking
+to the right, and her palm flat on the glass at the height of her shoulder. The top of her head reaches
+only the height of his chest, because he floats and she stands. Paint the floor, the rubble and the
+wall that her larger figure was hiding. Everything else stays exactly the same, pixel for pixel, in the
+same place: the tank, the man, the pillars, the explosions, the people on the stairs, the kennels, the
+dog, the framing and the light.
+```
+
+**Le stesse scene senza persone** (`past_*_empty`, per il Bianco): chat nuova, allegato l'originale
+`past_*.png` di `assets/source/gemini/`. Dalla nuova immagine lo strumento prende solo i punti cambiati.
+
+```text
+Edit this pixel art image, 16:9: the same empty room, with nobody in it. Remove the man and the woman
+completely and paint the shelves, the wall, the table and the floor that were behind them. The cracked
+white cup now stands alone on the table. Everything else stays exactly the same, pixel for pixel, in
+the same place: same framing, same light, same style.
+```
+
+Per gli altri cambia solo il centro: ufficio (sedia, scrivania, porta; la penna resta sul foglio),
+chiusa (via anche le figure alle finestre, che restano accese), bottega allagata (la tazza resta sul
+banco), vasche (liquido e bolle, tubi sciolti; le crepe del vetro restano), crollo (via Valli, Elia nella
+vasca, chi scappa e il cane).
 
 ### Nemico: androide dell'Aurea (primo modello)
 

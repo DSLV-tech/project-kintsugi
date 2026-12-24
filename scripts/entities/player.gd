@@ -14,7 +14,9 @@ const MAX_FALL := 380.0
 const JUMP_VELOCITY := -330.0
 const JUMP_CUT := 0.45
 const COYOTE := 0.1
-const BUFFER := 0.12
+## Jumping into the corner of a block this near its edge, px, he slides past it.
+const CORNER := 5
+const BUFFER := 0.12  ## a jump, blow or dash asked this early still comes, s
 const DASH_SPEED := 380.0
 const DASH_TIME := 0.16
 const DASH_COOLDOWN := 0.35
@@ -86,6 +88,8 @@ var repair_t := 0.0
 
 var coyote_t := 0.0
 var buffer_t := 0.0
+var _attack_buffer := 0.0
+var _dash_buffer := 0.0
 var dashing := false
 var dash_t := 0.0
 var dash_cd := 0.0
@@ -122,6 +126,9 @@ var _zap_t := 0.0  ## the electrocuted pose, s left
 var _down_t := -1.0  ## since he fell for good (on the floor), s; < 0: not down
 var _rise_t := 0.0  ## the getting-up pose after a revive, s left
 var drop_t := 0.0
+var kneeling := false  ## on his knees, about to knock on the floor (Answer)
+var _knock_t := 0.0  ## the fist is down, s left
+var _flare_t := 0.0  ## his cracks lit by a knock, s left
 var hazard_cd := 0.0
 
 var visual: Node2D
@@ -149,6 +156,8 @@ const LAG_FRAMES := 18
 var lag_t := 0.0
 var _dir_past: Array[float] = []
 const GUARD_TIME := 2.5
+const KNOCK := 0.16
+const FLARE := 0.35
 const GUARD_RANGE := Vector2(110, 48)
 ## "hero_hurt" (hit reactions): flinch, knocked up, falling back, landed on a knee, getting up,
 ## electrocuted, collapsing, lying. A blow plays flinch -> air -> knee -> up within HURT_SHOW.
@@ -242,9 +251,13 @@ func _physics_process(delta: float) -> void:
 			buffer_t = 0.0
 			_release(true)
 		if Input.is_action_just_pressed("dash"):
-			_try_dash(dir)
+			_dash_buffer = BUFFER
+		if _dash_buffer > 0.0 and _try_dash(dir):
+			_dash_buffer = 0.0
 		if Input.is_action_just_pressed("attack"):
-			_try_attack()
+			_attack_buffer = BUFFER
+		if _attack_buffer > 0.0 and _try_attack():
+			_attack_buffer = 0.0
 		_charge(delta)
 		if Input.is_action_just_pressed("resin"):
 			_try_resin()
@@ -305,6 +318,8 @@ func _physics_process(delta: float) -> void:
 		hitbox_shape.position = Vector2(facing * 14, -12)
 	_was_on_floor = on_floor
 	_fall_speed = velocity.y
+	if velocity.y < 0.0 and not anchor:
+		_round_corner(delta)
 	move_and_slide()
 	if anchor:
 		_rope_pull()
@@ -319,6 +334,8 @@ func _process(delta: float) -> void:
 	_guard_t -= delta
 	_zap_t -= delta
 	_rise_t -= delta
+	_knock_t -= delta
+	_flare_t = maxf(_flare_t - delta, 0.0)
 	if _down_t >= 0.0:
 		_down_t += delta
 	if _hurt_t >= 0.0:
@@ -333,7 +350,7 @@ func _process(delta: float) -> void:
 	# Pixel art is never stretched: only the procedural fallback squashes.
 	visual.scale = Vector2(facing, 1.0) if Art.tex("hero") else Vector2(_squash.x * facing, _squash.y)
 	visual.modulate.a = 0.35 if invuln_t > 0.0 and not dead and fmod(_anim_t, 0.12) < 0.06 else 1.0
-	light.energy = (1.25 if GameState.overdrive else 0.8) + 0.08 * sin(_anim_t * 3.0)
+	light.energy = (1.25 if GameState.overdrive else 0.8 + 0.08 * GameState.open_cracks()) + 0.08 * sin(_anim_t * 3.0) + 1.6 * _flare_t / FLARE
 	if dashing:
 		_ghost_t -= delta
 		if _ghost_t <= 0.0:
@@ -351,6 +368,8 @@ func _process(delta: float) -> void:
 func _tick(delta: float) -> void:
 	coyote_t -= delta
 	buffer_t -= delta
+	_attack_buffer -= delta
+	_dash_buffer -= delta
 	dash_cd -= delta
 	attack_cd -= delta
 	attack_t -= delta
@@ -380,16 +399,31 @@ func _jump() -> void:
 	Sfx.play("jump")
 
 
+## Rising with only the edge of his head under a block: he is moved out from under it, or the
+## jump would die on a corner he meant to clear.
+func _round_corner(delta: float) -> void:
+	var up := Vector2(0, velocity.y * delta)
+	if not test_move(global_transform, up):
+		return
+	for px in range(1, CORNER + 1):
+		for side: float in [facing, -facing]:
+			var aside := Vector2(px * side, 0)
+			if not test_move(global_transform, aside) and not test_move(global_transform.translated(aside), up):
+				position += aside
+				return
+
+
 func _on_one_way() -> bool:
 	return room != null and room.tile_at_world(global_position + Vector2(0, 2)) == "="
 
 
-func _try_dash(dir: float) -> void:
+## True if he dashes.
+func _try_dash(dir: float) -> bool:
 	if not GameState.has_ability("dash") or dashing or dash_cd > 0.0:
-		return
+		return false
 	if not is_on_floor():
 		if not can_air_dash:
-			return
+			return false
 		can_air_dash = false
 	if dir != 0.0:
 		facing = 1 if dir > 0.0 else -1
@@ -402,6 +436,7 @@ func _try_dash(dir: float) -> void:
 	_squash = Vector2(1.3, 0.75)
 	Sfx.play("dash")
 	GameState.shake(0.15)
+	return true
 
 
 func _end_dash() -> void:
@@ -607,12 +642,13 @@ func _release(jump: bool) -> void:
 		coyote_t = COYOTE
 
 
-func _try_attack() -> void:
+## True once the blow is thrown, or kept for the end of the dash (Innesco di trincea).
+func _try_attack() -> bool:
 	if dashing:
 		_trench_queued = GameState.has_ability("trench")
-		return
+		return _trench_queued
 	if attack_cd > 0.0 and trench_t <= 0.0:
-		return
+		return false
 	counter = trench_t > 0.0
 	trench_t = 0.0
 	parry_t = 0.0
@@ -635,6 +671,7 @@ func _try_attack() -> void:
 		hitbox_shape.position = Vector2(facing * 14, -12)
 		rs.size = Vector2(24, 18)
 	Sfx.play("attack")
+	return true
 
 
 ## Osteotomo: charging while attack is held, the heavy strike on release.
@@ -727,8 +764,8 @@ func _attack_update() -> void:
 			continue
 		_hit_ids[b.get_instance_id()] = true
 		var dmg := HEAVY_DAMAGE if heavy else (TRENCH_DAMAGE if counter else 1)
-		b.hit(dmg * 2 if GameState.overdrive else dmg, global_position)
-		GameState.add_overclock(6.0)
+		if b.hit(dmg * 2 if GameState.overdrive else dmg, global_position):
+			_landed(b)
 		GameState.hitstop(0.09 if heavy else 0.045)
 		GameState.shake(0.5 if heavy else 0.25)
 		if attack_down:
@@ -736,6 +773,20 @@ func _attack_update() -> void:
 			can_air_dash = true
 		else:
 			velocity.x = -facing * (40.0 if heavy else 80.0)
+
+
+## The blow landed on `foe`: Overclock, more of it through open cracks, and gold runs
+## out of them. The first time FIRMWARE explains it, never in the middle of a boss fight
+## nor on a last blow, which has lines of its own.
+func _landed(foe: Enemy) -> void:
+	GameState.charge_from_blow()
+	var cracks := GameState.open_cracks()
+	if cracks == 0 or GameState.overdrive:
+		return
+	Fx.burst(get_parent(), global_position + Vector2(0, -28), Palette.GOLD_HOT, cracks * 2, 60.0)  # the crack on his chest
+	var boss := get_tree().get_first_node_in_group("boss")
+	if foe.hp > 0 and (boss == null or not boss.boss_active()):
+		GameState.story_beat.call_deferred("open_cracks")
 
 
 ## Touched by the Cantore's latency wave: the controls come late for LAG_TIME.
@@ -843,6 +894,8 @@ func _die() -> void:
 	repair_t = 0.0
 	trench_t = 0.0
 	_trench_queued = false
+	_attack_buffer = 0.0
+	_dash_buffer = 0.0
 	_resin_pose = 0.0
 	_lash_t = 0.0
 	_update_target()  # lets go of the aim brackets
@@ -867,10 +920,28 @@ func revive() -> void:
 	visual.visible = true
 	_down_t = -1.0
 	_hurt_t = -1.0
-	_rise_t = 0.4
-	velocity = Vector2.ZERO
-	invuln_t = INVULN
 	repair_t = 0.0
+	rise()
+
+
+## Kneeling, his knuckles on the floor: once.
+func knock() -> void:
+	_knock_t = KNOCK
+	flare()
+	Fx.burst(get_parent(), global_position + Vector2(facing * 4.0, -1), Palette.CONCRETE_TOP, 4, 35.0)
+
+
+## A knock, his or Brando's, lights his cracks for a moment.
+func flare() -> void:
+	_flare_t = FLARE
+
+
+## Getting up from a cradle, or off his knees.
+func rise() -> void:
+	kneeling = false
+	_rise_t = 0.4
+	invuln_t = INVULN
+	velocity = Vector2.ZERO
 
 
 func _repair(delta: float, on_floor: bool, dir: float) -> void:
@@ -950,7 +1021,7 @@ func _draw_visual() -> void:
 ## "hero_run": 8-frame run cycle.
 func _draw_hero(v: CanvasItem, hero: Texture2D, crack: Color) -> void:
 	var feet := Vector2(0, Art.FLOOR_SINK)  # on the floor tiles' dark lip, like everyone else
-	var glow := Color(1, 1, 1).lerp(crack, 0.35 if GameState.overdrive else 0.0)
+	var glow := Color(1, 1, 1).lerp(crack, 0.35 if GameState.overdrive else 0.45 * _flare_t / FLARE)
 	var run := Art.tex("hero_run")
 	var jump := Art.tex("hero_jump")
 	var f := _player_frame()
@@ -998,6 +1069,8 @@ func _hurt_pose() -> int:
 		return 6 if _down_t < 0.35 else 7
 	if dead:
 		return -1
+	if kneeling:
+		return 3 if _knock_t > 0.0 else 6
 	if _zap_t > 0.0:
 		return 5
 	if _hurt_t >= 0.0:

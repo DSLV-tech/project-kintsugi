@@ -12,7 +12,9 @@ signal ability_unlocked(id: String)
 signal room_entered(id: String)
 signal toast_requested(text: String)
 signal dialogue_requested(id: String)
+signal line_shown(id: String, index: int)  ## the HUD starts typing that line of a dialogue
 signal memory_collected(n: int)
+signal cradle_network_opened  ## Elia asks a cradle for the others: main opens the page
 signal final_choice_reached  ## Elia answers Valli's last offer, on the intercom: main plays the Ending
 signal shake_requested(amount: float)
 signal firmware_mode_changed(mode: FirmwareMode)
@@ -31,6 +33,8 @@ const OVERDRIVE_DRAIN := 20.0
 const PASSIVE_REGEN := 4.0
 const PASSIVE_CAP := 30.0
 const REPAIR_COST := 10
+const BLOW_CHARGE := 6.0  ## overclock from a blow that lands
+const CRACK_CHARGE := 2.0  ## and more for each shard of Integrity missing
 const OVERDRIVE_TIME_SCALE := 0.4
 const MEMORY_TOTAL := 16
 ## The volume options, each on its own bus (default_bus_layout.tres).
@@ -58,6 +62,8 @@ var visited_rooms := {}
 var flood_levels := {}
 var current_room := ""
 var checkpoint_room := "lab"
+## Rooms whose cradle Elia has rested in: he can go from one to another.
+var cradles := {}
 var input_lock_until := 0
 ## Set by main once the player picks Riattiva or Continua in the real game.
 var autosave := false
@@ -68,6 +74,7 @@ var music_volume := 1.0
 var effects_volume := 1.0
 var fullscreen := false
 var screen_shake := true
+var vibration := true
 var firmware_mode := FirmwareMode.ENFORCED:
 	set(value):
 		if firmware_mode != value:
@@ -79,6 +86,8 @@ var gold_suppressed := false:
 		if gold_suppressed != value:
 			gold_suppressed = value
 			gold_suppression_changed.emit(value)
+
+var hushed := false  ## no gauges on the HUD: a scene that wants silence (Answer)
 
 var _hitstop: SceneTreeTimer = null  ## runs while the game is frozen
 
@@ -138,6 +147,17 @@ func add_overclock(amount: float) -> void:
 		overclock_changed.emit()
 
 
+## Shards of Integrity Elia is without: his open cracks.
+func open_cracks() -> int:
+	return max_integrity - integrity
+
+
+## A blow landed. The more he is broken the faster the signal runs, so mending is a
+## choice. Not in the Overdrive, which open cracks would keep going for good.
+func charge_from_blow() -> void:
+	add_overclock(BLOW_CHARGE + (0.0 if overdrive else CRACK_CHARGE * open_cracks()))
+
+
 func toggle_overdrive() -> void:
 	if overdrive:
 		set_overdrive(false)
@@ -193,6 +213,20 @@ func enter_room(id: String) -> bool:
 	return first
 
 
+## Elia lies in this room's cradle: he restarts from there, and the others can reach it.
+func rest_at(room: String) -> void:
+	checkpoint_room = room
+	cradles[room] = true
+	restore_full()
+	add_overclock(MAX_OVERCLOCK)
+
+
+## True when the cradle of `room` has nothing left to give him and there is another to go to.
+func can_travel_from(room: String) -> bool:
+	return checkpoint_room == room and cradles.size() > 1 and integrity == max_integrity \
+		and overclock >= MAX_OVERCLOCK and not overdrive
+
+
 func collect_memory(n: int) -> void:
 	if memories.has(n):
 		return
@@ -212,6 +246,7 @@ func request_dialogue(id: String) -> void:
 		firmware_mode = FirmwareMode.SUSPENDED
 	if BEAT_GRAFTS.has(id):
 		unlock(String(BEAT_GRAFTS[id]))
+	save_game()  # a beaten boss, a graft, a memory: kept even if the game is closed right here
 	dialogue_requested.emit(id)
 
 
@@ -227,6 +262,9 @@ func story_beat(id: String) -> void:
 
 
 func shake(amount: float) -> void:
+	if vibration and Keys.pad:
+		for pad in Input.get_connected_joypads():
+			Input.start_joy_vibration(pad, amount * 0.6, amount, 0.08 + amount * 0.25)
 	if screen_shake:
 		shake_requested.emit(amount)
 
@@ -270,17 +308,33 @@ func reset_run() -> void:
 	firmware_mode = FirmwareMode.ENFORCED
 	gold_suppressed = false
 	checkpoint_room = "lab"
+	cradles = {}
 	input_lock_until = 0
 	autosave = false
 
 
 # --- Save file ------------------------------------------------------------------
-# A snapshot taken on entering a room and on resting in a cradle. Continua puts the
+# A snapshot taken on entering a room, on resting in a cradle and whenever the story
+# moves on (request_dialogue: bosses, grafts and memories too). Continua puts the
 # player back in the last cradle's room. Pickups made after the last snapshot are
 # back in place and their fragments are not counted, so the two never disagree.
 
 func has_save() -> bool:
-	return FileAccess.file_exists(save_path)
+	return not _read_save().is_empty()
+
+
+## There is a save file, but nothing can be read from it.
+func save_damaged() -> bool:
+	return FileAccess.file_exists(save_path) and not has_save()
+
+
+## The save file's data; empty if it is missing or damaged.
+func _read_save() -> Dictionary:
+	var json := JSON.new()  # parse_string would log an error for a damaged file
+	if json.parse(FileAccess.get_file_as_string(save_path)) != OK or not json.data is Dictionary \
+			or not RoomsData.ROOMS.has(json.data.get("checkpoint", "")):
+		return {}
+	return json.data
 
 
 func save_game() -> void:
@@ -296,18 +350,25 @@ func save_game() -> void:
 		"visited": visited_rooms.keys(),
 		"flood": flood_levels,
 		"checkpoint": checkpoint_room,
+		"cradles": cradles.keys(),
 	}
-	var file := FileAccess.open(save_path, FileAccess.WRITE)
-	if file:
-		file.store_string(JSON.stringify(data))
+	# Written apart, then put in place: cut short, it leaves the last good save alone.
+	var fresh := save_path + ".tmp"
+	var file := FileAccess.open(fresh, FileAccess.WRITE)
+	if file == null or not file.store_string(JSON.stringify(data)):
+		push_warning("Save not written: %s" % error_string(FileAccess.get_open_error() if file == null else file.get_error()))
+		return
+	file.close()
+	if save_damaged():  # set aside, never written over
+		DirAccess.rename_absolute(save_path, save_path + ".damaged")
+	var err := DirAccess.rename_absolute(fresh, save_path)
+	if err != OK:
+		push_warning("Save not put in place: %s" % error_string(err))
 
 
 func load_game() -> bool:
-	var file := FileAccess.open(save_path, FileAccess.READ)
-	if not file:
-		return false
-	var data: Variant = JSON.parse_string(file.get_as_text())
-	if not data is Dictionary or not RoomsData.ROOMS.has(data.get("checkpoint", "")):
+	var data := _read_save()
+	if data.is_empty():
 		return false
 	fragments = int(data.get("fragments", 0))
 	abilities = _set_of(data.get("abilities", []))
@@ -329,6 +390,11 @@ func load_game() -> bool:
 	for n in data.get("memories", []):
 		memories[int(n)] = true  # JSON numbers come back as floats
 	checkpoint_room = String(data["checkpoint"])
+	# Saves from before the network: he is taken to have rested wherever he could.
+	cradles = _set_of(data.get("cradles", visited_rooms.keys()))
+	for room: String in cradles.keys():
+		if not (visited_rooms.has(room) and RoomsData.ROOMS.has(room) and MapView.plan(room).has("cradle")):
+			cradles.erase(room)
 	return true
 
 
@@ -349,6 +415,8 @@ func load_options() -> void:
 			set(id, clampf(snappedf(float(cfg.get_value("audio", id, get(id))), VOLUME_STEP), 0.0, 1.0))
 		fullscreen = bool(cfg.get_value("display", "fullscreen", fullscreen))
 		screen_shake = bool(cfg.get_value("display", "shake", screen_shake))
+		vibration = bool(cfg.get_value("input", "vibration", vibration))
+	KeyBinds.load_from(cfg)
 	apply_volumes()
 
 
@@ -358,6 +426,8 @@ func save_options() -> void:
 		cfg.set_value("audio", id, get(id))
 	cfg.set_value("display", "fullscreen", fullscreen)
 	cfg.set_value("display", "shake", screen_shake)
+	cfg.set_value("input", "vibration", vibration)
+	KeyBinds.save_to(cfg)
 	cfg.save(options_path)
 
 

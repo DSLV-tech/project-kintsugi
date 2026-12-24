@@ -60,6 +60,7 @@ func _ready() -> void:
 	pause_menu.can_open = func() -> bool:
 		return _started and not _busy and not player.dead and not get_tree().paused
 	pause_menu.quit_to_title.connect(_quit_to_title)
+	pause_menu.travel_chosen.connect(_travel)
 	pause_menu.opened.connect(hud.set_overlaid.bind(true))
 	pause_menu.closed.connect(hud.set_overlaid.bind(false))
 	add_child(pause_menu)
@@ -67,6 +68,9 @@ func _ready() -> void:
 	player.died.connect(_on_player_died)
 	GameState.shake_requested.connect(func(a: float) -> void: _trauma = minf(_trauma + a, 1.0))
 	GameState.overdrive_changed.connect(_on_overdrive)
+	GameState.cradle_network_opened.connect(func() -> void:
+		if pause_menu.can_open.call():
+			pause_menu.open("travel"))
 	GameState.final_choice_reached.connect(_on_final_choice)
 	GameState.integrity_changed.connect(_on_integrity)
 	GameState.overload.connect(func() -> void: _glitch(1.0))
@@ -84,7 +88,10 @@ func _ready() -> void:
 		var mode: String = await title.finished
 		get_tree().paused = false
 		GameState.autosave = is_game
-		if mode == "continue" and GameState.load_game():
+		if mode == "continue":
+			if not GameState.load_game():  # never a new game over a save that would not load
+				_quit_to_title()
+				return
 			await _continue_game()
 			_started = true
 			return
@@ -132,6 +139,7 @@ func _on_final_choice() -> void:
 		return
 	_busy = true
 	GameState.save_game()
+	GameState.autosave = false  # the ending's lines are not part of that save
 	var ending := Ending.new()
 	ending.hud = hud
 	add_child(ending)
@@ -213,6 +221,27 @@ func _on_door(target_room: String, target_door: String) -> void:
 		return
 	_busy = true
 	_load_room.call_deferred(target_room, target_door, true)
+
+
+## From one cradle to another: Elia melts into this one's resin and gets up from the other's.
+func _travel(id: String) -> void:
+	if _busy or player.dead:
+		return
+	_busy = true
+	GameState.rest_at(id)  # he comes out of it as from any rest
+	GameState.lock_input(0.6)
+	player.velocity = Vector2.ZERO
+	player.invuln_t = Player.INVULN  # nothing in this room can still reach him
+	Fx.burst(room, player.global_position + Vector2(0, -12), Palette.AMBER, 30, 60.0)
+	Sfx.play("resin", 0.0)
+	await hud.fade_to(1.0, 0.5)
+	await _load_room(id, "K", false)
+	GameState.lock_input(0.6)
+	player.rise()
+	Fx.burst(room, player.global_position + Vector2(0, -12), Palette.GOLD, 30, 60.0)
+	Sfx.play("repair", 0.0)
+	hud.show_room_name(String(RoomsData.info(id)["name"]), "")
+	await hud.fade_to(0.0, 0.5)
 
 
 func _on_player_died() -> void:
