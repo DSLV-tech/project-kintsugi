@@ -72,6 +72,7 @@ var _boss_hit := 0.0  ## flash after a blow lands, s
 var _boss_hp := -1
 var _t := 0.0
 var _name_tween: Tween
+var _tip_held := false  ## a dialogue has paused _name_tween
 var _toast_tween: Tween
 var _gold_k := 1.0  ## 1 = the HUD is gold, 0 = all of it clinical white
 var _gold_tween: Tween
@@ -200,6 +201,7 @@ func show_room_name(room_name: String, tip: String) -> void:
 	tip_label.text = Keys.fill(tip)
 	if _name_tween:
 		_name_tween.kill()
+	_tip_held = false
 	_name_tween = create_tween()
 	_name_tween.tween_property(name_label, "modulate:a", 1.0, 0.4)
 	_name_tween.parallel().tween_property(tip_label, "modulate:a", 1.0 if tip != "" else 0.0, 0.4)
@@ -232,6 +234,7 @@ func open_dialogue(id: String) -> void:
 	_dialog_open = true
 	if _name_tween and _name_tween.is_running() and tip_label.text != "":
 		_name_tween.pause()  # the room's tip waits for the lines to end
+		_tip_held = true
 	_open_frame = Engine.get_process_frames()
 	dialog_box.visible = true
 	get_tree().paused = true
@@ -317,7 +320,8 @@ func _close_dialogue() -> void:
 		open_dialogue(_queue.pop_front())
 		return
 	dialog_box.visible = false
-	if _name_tween and _name_tween.is_valid():
+	if _tip_held:
+		_tip_held = false
 		_name_tween.play()
 	get_tree().paused = false
 	GameState.lock_input(0.15)

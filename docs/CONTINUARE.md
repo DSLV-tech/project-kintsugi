@@ -1,6 +1,6 @@
 # Project Kintsugi: come continuare
 
-Note di passaggio per chi (persona o modello) riprende il lavoro. Aggiornate al 23/12/2026.
+Note di passaggio per chi (persona o modello) riprende il lavoro. Aggiornate al 24/12/2026.
 
 ## Il progetto in breve
 
@@ -9,7 +9,7 @@ Note di passaggio per chi (persona o modello) riprende il lavoro. Aggiornate al 
 - Trama e testi: `docs/narrativa.md` e `docs/script.md`. Prompt d'arte: `docs/art-prompts.md`.
 - **Non usare mai il numero 7**: l'autore ha già un progetto "Interno 7". Si usano Soggetto 12, Vasca 12, "nove anni".
 - Obiettivo dei test: build HTML5 su una pagina privata di itch.io, caricata dall'autore. L'export è pronto: vedi "Export web" sotto.
-- Il repo **non ha commit**: non committare finché l'autore non lo chiede.
+- Si committa solo quando l’autore lo chiede.
 
 ## Avvio e test
 
@@ -19,6 +19,7 @@ G=~/Downloads/Godot-4.7.2-standard/Godot.app/Contents/MacOS/Godot
 $G --headless --import --path .                      # dopo ogni nuova immagine
 $G --headless --path . res://tests/smoke_test.tscn   # deve dare RESULT: PASS
 $G --headless --path . res://tests/flow_test.tscn    # titolo, pausa, Torna al titolo, Continua
+$G --headless --path . res://tests/partita_test.tscn # tutta la partita dal titolo ai crediti, due volte (minima e completa): vedi «Partita intera»
 $G --headless --path . res://tests/options_test.tscn # opzioni, crediti, tutti i menu da tastiera e gamepad, grilletti
 $G --headless --path . res://tests/cracks_test.tscn  # le crepe caricano i colpi: quanto, quando no, la spiegazione, dopo la saldatura
 $G --headless --path . res://tests/save_test.tscn    # salvataggio: boss, innesti e memorie subito, file danneggiato mai sovrascritto
@@ -110,6 +111,7 @@ tools/export_web.sh      # build/web (da provare) e build/project-kintsugi-web.z
 - Per provarlo in locale c'è la configurazione `web-build` in `.claude/launch.json`: un server Python su `localhost:8765`.
 - **Musiche sul web.** Il browser decodifica un brano intero la prima volta che parte: 285–391 ms di gioco fermo, 1,2 s dopo l'ingresso in ogni ala nuova. Ora `Sfx.loop` lo fa subito (`AudioServer.register_stream_as_sample`), mentre `main` carica la stanza dietro il nero: quel nero dura circa 0,3 s in più, una volta per ala, e nel gioco restano punte di 39–86 ms.
 - **Provato il 23/12/2026** nel browser integrato (Chromium, WebGL 2): titolo, opzioni, intro, dialoghi, culla, cambio di un tasto, ricarica della pagina, Continua con il tasto cambiato; tutte le stanze caricate una per una, senza errori in console. Fluidità in `docs/prestazioni.md`. Non provati: Safari, Firefox, un gamepad, lo zip caricato su itch.io.
+- **Riprovato il 24/12/2026**, stesso browser: partita nuova, Continua al Montacarichi, messaggio 214 di Nora, rete delle culle, pausa, ingresso e primo scontro con Moretti, senza errori in console. La scena dei tre colpi è provata solo in nativo.
 
 ## Regole di lavoro (richieste dall'autore)
 
@@ -469,8 +471,8 @@ Immagini di riferimento: `docs/stanze_nuove.png`, `docs/officina.png`, `docs/for
 
 Aggiornati il 24 dicembre 2026. I cinque atti, i boss, i finali e la revisione della storia sono nel gioco.
 
-1. **Giocarlo dall'inizio alla fine.** Con i test non è mai stato fatto: provano le stanze una per una e i boss uno per uno. Da guardare soprattutto il ritmo della scena dei tre colpi (vedi «La risposta»), la durata dello scontro con Moretti e i suoni, che da qui sono stati solo misurati.
-2. **Rifare la versione web.** L'ultima è del 24 dicembre, ore 02:08: non ha le voci di Valli, i messaggi di Nora, il Centralino obbligatorio e la scena dei tre colpi. Vedi «Export web»; il caricamento su itch.io lo fa l'autore.
+1. **Giocarlo a mano dall'inizio alla fine.** La logica è provata (vedi «Partita intera»), le mani no. Da guardare soprattutto la difficoltà, il ritmo della scena dei tre colpi (vedi «La risposta»), la durata dello scontro con Moretti e i suoni, che da qui sono stati solo misurati.
+2. **Caricare la versione web su itch.io** (lo fa l'autore): `build/project-kintsugi-web.zip`, rifatto il 24 dicembre alle 08:23 con tutta la revisione della storia.
 3. **Tre scelte sui testi, dell'autore:**
    - l'ultimo messaggio di Nora mette una scadenza alla storia: va bene, o l'attesa resta senza tempo?
    - nessuna riga spiega perché la porta del Centralino è chiusa finché non si usa il terminale;
@@ -479,6 +481,16 @@ Aggiornati il 24 dicembre 2026. I cinque atti, i boss, i finali e la revisione d
    - Ancora fuori scala: interruttori e cassette elettriche, alti circa 1 m in quasi tutti i fondali.
    - Resta una scelta di stile comune: le piastrelle del muro misurano circa 1 m rispetto a Elia. Per cambiarla andrebbero rifatti tutti i muri, non solo gli oggetti.
    - Gemini rimpicciolisce bene uno o due oggetti per volta, ma a ogni passaggio fa circa due terzi anche se chiedi metà. Funziona meglio un riferimento concreto preso dall'immagine: "ogni foglio deve stare in UNA piastrella", "largo quanto la bocca della forgia", "due terzi del pannello".
+
+## Partita intera (`tests/partita_test.tscn`)
+
+Gioca dal titolo ai crediti in una sola sessione, a velocità 4, senza regalare niente a Elia. Dura circa 4 minuti.
+
+- **Breve:** solo quello che serve per salire. Finale Crepa; poi Continua, una riparazione, e le crepe non reggono più (Bianco, con `missing_pieces` ed `ending_faded`).
+- **Completa:** ogni memoria, innesto, culla e terminale, il Lavandaio, gli Scarti ed Eco-0. Finale Oro; poi Continua e il Ripristino.
+- **Cosa controlla:** gli innesti che i test degli atti danno per presi ci sono davvero (`IN_HAND`); nessun cancello aperto troppo presto o chiuso troppo a lungo; sei volte Torna al titolo e Continua, con la partita identica e la strada del ritorno aperta; nessuna battuta che suona due volte; nessuna battuta di `DIALOGUES` che non si sente mai.
+- **Cosa non controlla:** i salti (test degli atti) e gli scontri (un test per boss). Elia viene messo accanto a ogni cosa che usa, e nemici e boss cadono subito. **Difficoltà e ritmo vanno provati con le mani.**
+- **Se aggiungi** una stanza sulla via principale, mettila in `WAY`; un innesto obbligatorio, in `REQUIRED`; un boss, in `BOSSES`. Una battuta nuova che nessuno fa partire lo fa fallire.
 
 ## Piedi sul pavimento (regola per ogni nuovo personaggio od oggetto a terra)
 
