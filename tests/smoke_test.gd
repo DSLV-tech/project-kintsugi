@@ -176,6 +176,11 @@ func _run() -> void:
 	print("== Through contain to workshop")
 	main._load_room("contain", "2", false)
 	await _frames(5)
+	_check(get_tree().paused and gs.memories_read.has("voce_1"), "entering, a voice says good morning")
+	await get_tree().create_timer(6.5).timeout  # longer than a tip lasts
+	await _close_dialogue()
+	await _frames(40)  # input stays locked briefly after a dialogue closes
+	_check(main.hud.tip_label.modulate.a > 0.9 and main.hud.tip_label.text.contains("Overdrive"), "read slowly, it leaves the room's tip to be read after")
 	await _place(16.5, 10)
 	_check(p.is_on_floor(), "standing on upper catwalk")
 	Input.action_press("move_right")

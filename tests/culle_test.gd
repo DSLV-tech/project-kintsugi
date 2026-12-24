@@ -59,7 +59,7 @@ func _ready_to_act() -> bool:
 
 ## Presses interact on the cradle Elia stands at.
 func _use() -> void:
-	await _until(func() -> bool: return _ready_to_act() and main.player.interactable is Cradle, 4.0)
+	await _until(func() -> bool: return _ready_to_act() and is_instance_valid(main.player.interactable) and main.player.interactable is Cradle, 4.0)
 	await _tap("interact")
 
 
@@ -146,6 +146,70 @@ func _run() -> void:
 	_check(await _in("workshop"), "he gets up in the Officina")
 	_check(player.global_position.distance_to(main.room.get_spawn("K")) < 12.0 and GameState.checkpoint_room == "workshop",
 		"at its cradle, now his checkpoint")
+
+	print("== The last one, before the choice")
+	GameState.visited_rooms["montacarichi"] = true
+	for given: Array in [[11, true, true], [12, true, false], [11, false, false]]:
+		GameState.memories.clear()
+		for n: int in given[0]:
+			GameState.memories[n + 1] = true
+		GameState.memories_read.erase("missing_pieces")
+		if given[1]:
+			GameState.memories_read["first_repair"] = true
+		else:
+			GameState.memories_read.erase("first_repair")
+		main._load_room("montacarichi", "K", false)
+		await _in("montacarichi")
+		await _use()
+		_check(main.hud._dialog_open == given[2] and GameState.memories_read.has("missing_pieces") == given[2],
+			"%d memories, repaired %s: %s" % [given[0], given[1], "ECO misses some" if given[2] else "nothing to say"])
+		if given[2]:
+			await _shot("mancano")
+		while main.hud._dialog_open:
+			await _tap("interact")
+		await _until(func() -> bool: return player.interactable != null, 1.0)
+		await _use()
+		_check(pm.page == "travel", "then it leads to the others")
+		await _tap("ui_cancel")
+	GameState.memories_read["first_repair"] = true
+	GameState.memories_read["missing_pieces"] = true
+
+	print("== Nora's voicemails")
+	GameState.memories_read.erase("switchboard")
+	for given: Array in [["varco", "nora_1"], ["avamposto", "nora_2"], ["atrio_bianco", "nora_3"], ["montacarichi", "nora_4"]]:
+		GameState.memories_read.erase(given[1])
+		main._load_room(given[0], "K", false)
+		await _in(given[0])
+		if given[0] == "varco":
+			await _use()
+			_check(not main.hud._dialog_open, "before the switchboard the cradle is silent")
+			GameState.memories_read["switchboard"] = true
+		await _use()
+		_check(main.hud._dialog_open and main.hud._lines == RoomsData.DIALOGUES[given[1]], "%s: %s plays" % given)
+		if given[0] == "varco":
+			await _shot("messaggio")
+		while main.hud._dialog_open:
+			await _tap("interact")
+		await _until(func() -> bool: return player.interactable != null, 1.0)
+		await _use()
+		_check(not main.hud._dialog_open and pm.page == "travel", "%s: once only" % given[0])
+		await _tap("ui_cancel")
+	# The last cradle can have two things to say: the voicemail, then the missing pieces.
+	GameState.memories.erase(11)
+	for beat: String in ["nora_4", "missing_pieces"]:
+		GameState.memories_read.erase(beat)
+	main._load_room("lab", "K", false)
+	await _in("lab")
+	main._load_room("montacarichi", "K", false)
+	await _in("montacarichi")
+	await _use()
+	var heard := []
+	while main.hud._dialog_open:
+		if heard.is_empty() or heard[-1] != main.hud._lines:
+			heard.append(main.hud._lines)
+		await _tap("interact")
+	_check(heard == [RoomsData.DIALOGUES["nora_4"], RoomsData.DIALOGUES["missing_pieces"]] and not get_tree().paused,
+		"one rest, both: her last message, then ECO misses some (%d)" % heard.size())
 
 	print("== From the end of the game to Eco-0")
 	for id: String in RoomsData.ROOMS:

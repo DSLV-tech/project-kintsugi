@@ -16,6 +16,7 @@ var height := 0
 var spawns := {}
 var door_rects := {}  ## digit -> the doorway, room px
 var _shutters := {}  ## door digit -> its Shutter, while one is down
+var _gated := false  ## the "gate" door is still shut
 var _door_areas := {}  ## Area2D -> [target room, target door]
 
 var backdrop: Backdrop  # painted, animated background (null: procedural one)
@@ -45,7 +46,10 @@ func build(room_id: String, room_info: Dictionary) -> void:
 	_build_doors()
 	var gate: Array = info.get("gate", [])
 	if gate and not _gate_open(gate):
-		_shut(String(gate[0]), true)
+		var beyond := String(info["doors"][gate[0]][0])
+		_gated = not GameState.visited_rooms.has(beyond)  # a save from before the gate may be past it
+		if _gated:
+			_shut(String(gate[0]), true)
 	_build_filter()
 	_spawn_entities()
 	_build_decor()
@@ -294,6 +298,9 @@ func _build_doors() -> void:
 ## or a death is still under way (the game ignores it then) leads on as soon as
 ## the game listens again, and Elia never stays stuck in the doorway.
 func _physics_process(_delta: float) -> void:
+	if _gated and _gate_open(info["gate"]):  # just now, in here: the way on opens at once
+		_gated = false
+		_raise(String(info["gate"][0]))
 	var player := get_tree().get_first_node_in_group("player") as Player
 	if player == null:
 		return
@@ -308,17 +315,19 @@ func _physics_process(_delta: float) -> void:
 ## The shutter stands one tile inside the room, so Elia never reaches the door.
 func seal_doors(sealed: bool) -> void:
 	if not sealed:
-		var gate: Array = info.get("gate", [])
 		for digit: String in _shutters.keys():
-			if info.get("gate_holds", false) and digit == String(gate[0]) and not _gate_open(gate):
-				continue
-			if is_instance_valid(_shutters[digit]):
-				_shutters[digit].open()
-			_shutters.erase(digit)
+			if not (_gated and info.get("gate_holds", false) and digit == String(info["gate"][0])):
+				_raise(digit)
 		return
 	for digit in door_rects:
 		if not _shutters.has(digit):
 			_shut(digit, false)
+
+
+func _raise(digit: String) -> void:
+	if _shutters.has(digit) and is_instance_valid(_shutters[digit]):
+		_shutters[digit].open()
+	_shutters.erase(digit)
 
 
 ## A shutter one tile inside door `digit`; `already` puts it down without the drop.

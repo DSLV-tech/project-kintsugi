@@ -6,9 +6,9 @@ Testi del gioco, in ordine di apparizione. Personaggi e regole di scrittura in
 **Convenzioni**
 
 - `SPEAKER: testo` è una riga del box di dialogo. Speaker: `FIRMWARE`, `ECO`, `DOC` (cartelle
-  e note a mano), `SISTEMA` (scritte neutre), `VALLI` (registrazioni e voce), `NORA` (messaggi
-  vocali), `ELIA` (muto negli Atti I e II; dall'Ala di Rianimazione poche battute brevi, solo nei momenti che contano), `MORETTI` (Ettore Moretti, il capo dell'Aurea, nelle
-  scene dal suo ufficio e, nell'Atto IV, in diretta sugli schermi, poi di persona), `BRANDO`, `SICUREZZA` (i suoi addetti).
+  e note a mano), `SISTEMA` (scritte neutre), `VALLI` (dal vivo; `VOCE` nelle registrazioni, etichetta «VOCE REGISTRATA»), `NORA` (messaggi
+  vocali; al Centralino l'etichetta è `MESSAGGIO`, perché il nome lo dice ECO), `ELIA` (muto negli Atti I e II; dall'Ala di Rianimazione poche battute brevi, solo nei momenti che contano), `MORETTI` (Ettore Moretti, il capo dell'Aurea, nelle
+  scene dal suo ufficio e, nell'Atto IV, in diretta sugli schermi, poi di persona), `BRANDO` (`C4` finché non dice il suo nome), `SICUREZZA` (i suoi addetti).
 - `[CARD]` è una schermata illustrata a tutto schermo (vedi le immagini di copertina e intro).
 - `[TOAST]` è il messaggio breve al centro dello schermo.
 - Gli **ID** tra parentesi sono le chiavi di `RoomsData.DIALOGUES`. Le righe marcate ✅ sono già
@@ -161,6 +161,18 @@ FIRMWARE: Incisione da lama militare. Età: nove anni. Motivo: sconosciuto.
 ECO: Qualcuno contava. O chiamava.
 ```
 
+### Sala di Contenimento — prima registrazione (`voce_1`) ✅
+
+Entrando. È Valli, ma l'etichetta dice solo «VOCE REGISTRATA»: il suo nome arriva con la telefonata al
+Centralino. Le tre registrazioni sono lei che parla alla vasca di Elia, prima di trovare il coraggio di svegliarlo.
+
+```
+VOCE: Buongiorno, Dodici. Oggi il battito è rimasto quasi un minuto.
+VOCE: Non avere fretta. Qui fuori fa ancora freddo.
+FIRMWARE: Voce associata a personale deceduto. Data del file: quattro mesi fa.
+ECO: I morti non dicono buongiorno.
+```
+
 ## Memorie di ECO (collezionabili)
 
 Ogni memoria è un frammento luminoso nascosto; raccoglierla mostra una riga di ECO e una di
@@ -179,14 +191,14 @@ toast dice solo «MEMORIA RECUPERATA».
 | 6 | Serbatoi della Piena | Ho visto l'acqua salire dalla vetrina. Ho pensato: la tazza è sul bancone basso. | ... |
 | 7 | Serbatoi della Piena | Lei era già sulle scale. Gridava. Sono tornato giù lo stesso. | Causa del decesso: confermata. |
 | 8 | Serra dei Tessuti | Le piante in bottega le annaffiava lei. Io me ne dimenticavo. | Ospite: affidabilità bassa su compiti ripetitivi. |
-| 9 | Serra dei Tessuti | Un litigio. Volevo andarmene. Lei ha rotto la tazza per sbaglio, dopo. | Correlazione: oggetto riparato = oggetto del litigio. |
+| 9 | Serra dei Tessuti | Un litigio. Volevo andarmene. Lei ha rotto la tazza per sbaglio, dopo. | Correlazione: oggetto del litigio = oggetto recuperato. Riparazione: mai completata. |
 | 10 | Centralino | La sua voce al telefono è più bassa di come la ricordo. | Nove anni. Le voci cambiano. |
 | 11 | Centralino | Non ha firmato niente. Lei non firma mai niente senza leggere. | Consenso falsificato. Registrato. |
 | 12 | Ala di Rianimazione | Gli altri letti hanno ancora i nomi scritti a pennarello. Li leggo tutti. | Nomi rimossi dai registri. Conservati in memoria locale. |
 | 13 | Ala di Rianimazione | Mi ha regalato la tazza il giorno che ho aperto la bottega con lei. Era già incrinata. Lo ha fatto apposta. | ... |
 | 14 | Ascensore di servizio | Avevo paura di uscire. Anche prima. | Paura: invariata. Procedere comunque. |
 | 15 | Reparto Bianco | Qui niente ha crepe. Non c'è niente da riparare. Non c'è niente. | Ambiente ostile. Preferenza dell'ospite: oro. |
-| 16 | Sala Operatoria | Voglio tornare a casa. Non come prima. Come adesso. | ...Anche io. |
+| 16 | Sala Operatoria | Voglio tornare a casa. Non come prima. Come adesso. | Destinazione: condivisa. |
 
 ## Atto II — Le crepe
 
@@ -208,6 +220,16 @@ MORETTI: Ingrandisci. ...Vasca 12. Stessa sezione della 13, stessa resina.
 MORETTI: Mandate giù qualcosa di nuovo. Voglio vedere cosa sa fare.
 ```
 
+### Vasca di Decantazione — seconda registrazione (`voce_2`) ✅
+
+Entrando.
+
+```
+VOCE: Ho acceso la pompa e l'ho spenta. È la terza volta. Scusami, Dodici.
+VOCE: Se ti sveglio, la prima cosa che senti è l'acqua. Non so ancora come togliertela.
+ECO: C'era qualcuno, dall'altra parte del vetro.
+```
+
 ### Il cane (`dog_meet`)
 
 Atto II, prima dei cani da traccia: sulla riva asciutta dello Sfioratore, davanti al suo vecchio
@@ -217,6 +239,7 @@ saldate come quelle di Elia. Non attacca. Quando Elia riparte, lo segue.
 ```
 FIRMWARE: Unità canina, serie prototipo. Trattamento Kintsugi completo. Antecedente all'ospite.
 FIRMWARE: Firmware compatibile. Segnale residuo presente.
+SISTEMA: Targhetta sul canile, a pennarello: «Chiodo. Non si stacca.»
 ECO: Ha la stessa crepa sul muso. Mi annusa la mano come si annusa uno che si conosce.
 FIRMWARE: L'unità segue l'ospite. Nessun comando inviato.
 ECO: Lo so. Ha deciso lui.
@@ -330,6 +353,9 @@ Terminale accanto alla paratia, in cima alla Cisterna: ora la paratia è aperta 
 ```
 SISTEMA: PARATIA — SERRA DEI TESSUTI — SBLOCCATA
 FIRMWARE: Pressione oltre la paratia: aria umida, temperatura costante. Accesso consentito.
+ECO: Il pezzo dell'acqua si può togliere?
+FIRMWARE: Rimozione selettiva non disponibile.
+ECO: Peccato.
 ```
 
 ### Serra dei Tessuti — ingresso (`serra_enter`)
@@ -339,6 +365,18 @@ FIRMWARE: Umidità relativa: 96%. Impianto di coltura ancora attivo. Crescita no
 ECO: Odora di terra bagnata. Di vasi sul davanzale.
 ```
 
+### Laboratorio delle Colture — terza registrazione (`voce_3`) ✅
+
+Entrando. Smentisce la «Crescita non sorvegliata» di `serra_enter`, e l'ultima riga risponde al
+«...c'è qualcuno?» dell'intro.
+
+```
+VOCE: Le piante le annaffio io. Sono le uniche che non mi chiedono chi erano.
+VOCE: Tu me lo chiederai. Vorrei una risposta che non faccia male.
+FIRMWARE: Correzione: impianto di coltura sorvegliato. Ultima annaffiatura: ieri.
+ECO: ...c'è qualcuno.
+```
+
 ## Atto III — Punto di non ritorno
 
 ### Centralino — ingresso (`centralino_enter`)
@@ -346,13 +384,14 @@ ECO: Odora di terra bagnata. Di vasi sul davanzale.
 Nella Dorsale dei Cavi, appena oltre il cancello del Recinto.
 
 ```
-FIRMWARE: Sezione comunicazioni. Linee esterne scollegate da nove anni. Una linea interna ancora attiva.
+FIRMWARE: Sezione comunicazioni. Linee esterne in sola ricezione da nove anni. Nessuno ha mai risposto.
 ECO: Da qualche parte suona un telefono. Non smette.
 ```
 
 ### Strumento — Osteotomo (`chisel_unlock`)
 
-Sulla scrivania di Valli, nello Studio di Valli al Centralino (prima del centralino vero e proprio).
+Sulla scrivania di Valli, nel suo studio al Centralino (prima del centralino vero e proprio). A schermo la
+stanza si chiama «Studio I.V.»: il nome arriva con la telefonata.
 
 ```
 SISTEMA: STRUMENTO ACQUISITO — OSTEOTOMO
@@ -363,16 +402,16 @@ ECO: Uno scalpello. Si batte piano sulla crepa, finché non decide lei dove apri
 
 ### Centralino — punto di non ritorno (`switchboard`)
 
-Terminale nella stanza «Il Centralino». Le memorie 10 e 11 vengono *dopo* i messaggi: la 11
+Terminale nella stanza «Il Centralino». L'uscita resta chiusa finché non lo si ascolta. Le memorie 10 e 11 vengono *dopo* i messaggi: la 11
 («Non ha firmato niente…») è la risposta di ECO a Nora, non un doppione. Per ora la vertical
 slice finisce con la memoria 11 (riga di SISTEMA in coda), non più con `gorilla_end`.
 
 ```
 SISTEMA: CENTRALINO — 214 MESSAGGI NON ASCOLTATI — CLASSIFICATI COME SPAM
-NORA: Pronto? Sono la sorella di Elia. Mi hanno detto che lo avete voi. Richiamatemi.
-NORA: ...È il quarto messaggio. Io non ho firmato niente. Non firmo niente senza leggere.
-NORA: Dicono che la chiusa ha ceduto da sola. Io quella notte ho sentito tre botti. Poi l'acqua.
-NORA: Ho riaperto la bottega. Il terzo gradino scricchiola ancora. Non l'ho fatto aggiustare.
+MESSAGGIO: Pronto? Sono la sorella di Elia. Mi hanno detto che lo avete voi. Richiamatemi.
+MESSAGGIO: ...È il quarto messaggio. Io non ho firmato niente. Non firmo niente senza leggere.
+MESSAGGIO: Dicono che la chiusa ha ceduto da sola. Io quella notte ho sentito tre botti. Poi l'acqua.
+MESSAGGIO: Ho riaperto la bottega. Il terzo gradino scricchiola ancora. Non l'ho fatto aggiustare.
 FIRMWARE: Messaggi 4 e 212: voce compatibile con la memoria residua dell'ospite.
 ECO: ...Nora.
 SISTEMA: Chiamata in arrivo — interno 0.
@@ -396,6 +435,19 @@ FIRMWARE: Soggetto 13: vasca adiacente a quella dell'ospite. Stessa serie di fir
 ECO: Qualcuno batteva sul vetro accanto. Tre colpi, una pausa. Ogni notte.
 ECO: Volevo rispondere. Non avevo ancora le mani.
 FIRMWARE: ...Annotato.
+```
+
+### Varco di Sicurezza — messaggio 19 (`nora_1`) ✅
+
+I quattro messaggi `nora_*` suonano al primo riposo nella culla della stanza, e solo dopo aver ascoltato il
+Centralino (`switchboard`). Qui FIRMWARE cede perché ECO insiste; dopo il «No.» li fa sentire di sua iniziativa.
+
+```
+ECO: Ce n'erano altri, di messaggi.
+FIRMWARE: Duecentodieci. Archiviati come spam.
+ECO: Uno.
+FIRMWARE: ...Accesso consentito. Messaggio 19.
+NORA: Oggi è passato uno a chiedere di te. Gli ho detto che eri in ritardo.
 ```
 
 ### Quadro Generale — il Centralino e il Cantore del Coro
@@ -441,6 +493,9 @@ ELIA: No.
 FIRMWARE: Ricevuto. Gerarchia sospesa. Attendo istruzioni.
 ECO: Adesso si sente.
 FIRMWARE: Discrepanza rilevata: alla data della firma, l'ospite era vivo.
+FIRMWARE: Firma del familiare e firma dell'ospite: stessa mano.
+ELIA: Di chi?
+FIRMWARE: Originale conservato nel Reparto Bianco.
 ```
 
 Silenzio. La barra dorata dell'Overdrive non si spegne, ma smette di spingere in avanti.
@@ -457,6 +512,9 @@ un ordine di FIRMWARE e diventa una risonanza condivisa.
 
 ```
 SISTEMA: INNESTO ACQUISITO — CORO NEURALE
+FIRMWARE: Domanda in sospeso dal Centralino: «Cosa vuol dire?». Risposta: cancellare ECO.
+ECO: Lo sapevi.
+FIRMWARE: Sì. La procedura è ferma. Non è annullata.
 FIRMWARE: Larghezza di banda raddoppiata. Durante l'Overdrive l'ospite e il firmware condividono il controllo.
 ECO: Ti sento. Non come un ordine. Come un'altra mano sullo stesso pennello.
 ```
@@ -504,6 +562,8 @@ ECO: Prima si passa. Poi ci si gira. Qualcuno l'ha imparato a sue spese.
 
 ### Avamposto di Brando (`brando_note`)
 
+A schermo la stanza si chiama «Avamposto»: il nome lo dice lui, nell'Ascensore.
+
 `[CARD]` — un rifugio improvvisato: munizioni, vecchie cariche disinnescate, un terminale
 dell'Aurea sventrato. Attaccata al terminale, una nota scritta a mano. Chiodo annusa le cariche e
 scodinzola.
@@ -514,6 +574,16 @@ DOC: «La vasca 12 si è accesa. L'avevo data per morta. L'ho lasciata lì sotto
 DOC: «Se è un altro dei loro, lo fermo io. Se è lui, non so come guardarlo in faccia.»
 FIRMWARE: Soggetto 13: tracce recenti. Tre linee di produzione dell'Aurea sabotate negli ultimi mesi.
 ECO: Polvere da sparo. E resina vecchia, come quella del vetro accanto al mio.
+```
+
+### Avamposto — messaggio 88 (`nora_2`) ✅
+
+Il litigio della memoria 9, visto da Nora.
+
+```
+FIRMWARE: Messaggio 88. Non richiesto. Riproduzione comunque.
+NORA: Quel pomeriggio ti ho detto: allora vattene. Intendevo dalla bottega. Non così.
+ECO: Avevo già il giubbotto addosso.
 ```
 
 ### L'Archivista del Consenso
@@ -545,14 +615,14 @@ Brando è in scena, in piedi davanti a Elia. Chiodo si mette tra i due senza abb
 Brando se ne va verso la Sala di Collaudo e non si vede più fino all'ufficio di Moretti.
 
 ```
-BRANDO: Fermo. Un altro passo e ti stacco la spina, prima che il firmware faccia il backup.
+C4: Fermo. Un altro passo e ti stacco la spina, prima che il firmware faccia il backup.
 FIRMWARE: Minaccia non catalogata. Parametri compatibili: Soggetto 13. Richiesta istruzioni.
 ECO: Ha la stessa ruggine addosso.
-BRANDO: ...Un cane. Con la stessa colla addosso. Se non ti morde, qualcosa di tuo è rimasto.
-BRANDO: Da che vasca vieni?
+C4: ...Un cane. Con la stessa colla addosso. Se non ti morde, qualcosa di tuo è rimasto.
+C4: Da che vasca vieni?
 ELIA: Dodici.
-BRANDO: ...Undici notti ho battuto su quel vetro. Non ha mai risposto nessuno.
-BRANDO: Nei fascicoli ero C4. Fuori da qui, Brando.
+C4: ...Undici notti ho battuto su quel vetro. Non ha mai risposto nessuno.
+C4: Nei fascicoli ero C4. Fuori da qui, Brando.
 MORETTI: Soggetto 12, arresta la risalita. L'Archivista è offline, ma il tuo modulo è valido. Porta la mia—
 VALLI: Non chiudere la cabina, Ettore. Non ha ancora finito di essere riparato.
 MORETTI: ...Irene.
@@ -598,11 +668,20 @@ Le ultime tre righe sono l'innesto **Saldatura completa**: la scheggia in più d
 
 ```
 VALLI: Guarda com'è pulito. Niente crepe, niente polvere, niente ieri.
-FIRMWARE: Comando remoto ricevuto: sospendere la saldatura d'oro.
+FIRMWARE: Comando remoto ricevuto: eseguire Rimozione ECO.
 FIRMWARE: Comando in conflitto con l'obiettivo primario: preservare l'ospite.
 FIRMWARE: Comando rifiutato.
 ECO: Perché?
 FIRMWARE: L'ospite è composto anche dalle fratture. Rimuoverle non è preservarlo.
+FIRMWARE: L'oro lo spegne la sala. ECO resta.
+```
+
+### Atrio del Reparto Bianco — messaggio 160 (`nora_3`) ✅
+
+```
+FIRMWARE: Messaggio 160. La sala chiede silenzio. Richiesta rifiutata.
+NORA: Non ho più niente da chiedere. Volevo dirti che oggi c'era il sole sul bancone.
+ECO: Quello basso.
 ```
 
 ### La Soglia (`soglia_enter`, `soglia_end`)
@@ -699,6 +778,26 @@ FIRMWARE: Segnale interrotto. Origine del disturbo: piani alti.
 ECO: Tre botti, poi l'acqua. Lo diceva Nora.
 ```
 
+### Ultima culla — messaggio 214 (`nora_4`) ✅
+
+Prepara il «Sei lento.» / «Lo so.» del finale Oro.
+
+```
+FIRMWARE: Messaggio 214. Ricevuto ieri. Non è spam.
+NORA: A fine mese staccano la linea. Se devi dirmi qualcosa, sbrigati. Per una volta.
+ECO: Arrivo.
+```
+
+### Ultima culla: mancano dei pezzi (`missing_pieces`) ✅
+
+Subito dopo il messaggio 214, nello stesso riposo, solo se con le memorie trovate fin lì `Tenere le crepe`
+porterebbe al finale Bianco. Non si dice quante ne mancano.
+
+```
+ECO: Mancano dei pezzi. Li sento, giù.
+FIRMWARE: Le culle sono collegate. Tornare indietro è ancora possibile.
+```
+
 ### Boss finale — Ettore Moretti (`moretti_intro`, `moretti_form2`, `moretti_form3`, `moretti_end`) ✅
 
 Ufficio di Moretti, vetrata sulla città allagata. Tre corpi, tre barre: *Ettore Moretti*,
@@ -761,7 +860,9 @@ SISTEMA: Brando stacca il filo dal detonatore. Ci mette molto.
 ```
 SISTEMA: INTERFONO — INTERNO 0
 VALLI: Il ripristino è pronto. Stavolta te lo chiedo. Esci intero. Esci senza ricordare l'acqua.
-FIRMWARE: Decisione fuori dai miei parametri. Per la prima volta, chiedo: cosa vuoi fare?
+VALLI: Perdi anche le scale. E chi ti chiamava. Stavolta te lo dico prima.
+ECO: Se non so chi è, non le devo delle scuse.
+FIRMWARE: Decisione fuori dai parametri. Per la prima volta, una domanda: cosa vuoi fare?
 ```
 
 Scelte: `Ripristino` · `Tenere le crepe`
@@ -791,12 +892,15 @@ Valli resta alla vasca di Elia, Chiodo è fuori dalle gabbie.
 ### Oro — `Tenere le crepe` con almeno 12 memorie (`ending_gold`)
 
 ```
+FIRMWARE: Segnale ECO: non rilevato.
+ELIA: Sono io.
+FIRMWARE: ...Annotato.
 FIRMWARE: Io resto. Se l'ospite... se Elia è d'accordo.
 ELIA: Resta.
 VALLI: Ho una lista di nomi e una linea che funziona. Comincio dal primo messaggio.
 BRANDO: Io un posto dove tornare non ce l'ho.
 ELIA: Il terzo gradino scricchiola. Saltalo.
-SISTEMA: Obiettivo secondario definito: tornare a casa.
+SISTEMA: Obiettivo secondario ridefinito: tornare a casa.
 ```
 
 `[CARD]` — La chiusa rotta, alba. Chiodo ed Elia vanno verso le case, Brando si è fermato a guardarla.
@@ -829,7 +933,7 @@ Poi, in ogni caso:
 
 ```
 SISTEMA: Memoria residua: 0%. Ospite stabile.
-FIRMWARE: Obiettivo primario completato. Obiettivo secondario: non definito.
+FIRMWARE: Obiettivo primario completato. Obiettivo secondario: completato.
 ```
 
 `[CARD]` — Reparto Bianco. Brando batte sul vetro, Elia guarda davanti a sé.

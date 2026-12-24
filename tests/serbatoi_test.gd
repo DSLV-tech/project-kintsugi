@@ -373,6 +373,9 @@ func _run() -> void:
 	_check(Sfx.sounds().has("drip") and Sfx.DRIPS.has(Sfx._area), "and drops fall")
 	await _sfioratore()
 	await _door("move_left", "vasca")
+	_check(get_tree().paused and GameState.memories_read.has("voce_2"), "entering, the voice is there again")
+	await _close_dialogue()
+	await _steps(20)  # input stays locked briefly after a dialogue closes
 	await _vasca()
 	await _door("move_left", "pompe")
 	await _pompe()

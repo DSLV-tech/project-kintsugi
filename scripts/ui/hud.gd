@@ -11,9 +11,12 @@ const SPEAKERS := {
 	"DOC": ["CARTELLA CLINICA", Palette.TEXT_DIM],
 	"SISTEMA": ["SISTEMA", Palette.TEXT],
 	"VALLI": ["DOTT.SSA VALLI", Palette.TEXT],
+	"VOCE": ["VOCE REGISTRATA", Palette.TEXT],  # Valli, before she calls
+	"MESSAGGIO": ["MESSAGGIO", Palette.ECO],  # Nora, before ECO knows her voice
 	"NORA": ["NORA", Palette.ECO],
 	"ELIA": ["ELIA", Palette.GOLD_HOT],
 	"MORETTI": ["MORETTI", Palette.HOSTILE],
+	"C4": ["C4", Color("a9b18a")],  # Brando, before he gives his name
 	"BRANDO": ["BRANDO", Color("a9b18a")],  # his harness's olive drab
 	"SICUREZZA": ["SICUREZZA", Palette.TEXT_DIM],
 }
@@ -56,6 +59,7 @@ var _font: Font
 var _lines: Array = []
 var _line_i := 0
 var _dialog_open := false
+var _queue: Array[String] = []  ## asked for while another was open: they follow it
 var _open_frame := 0
 var _chars := 0.0
 var _card := ""  ## its art: <name>, and <name>_off as its screen dies
@@ -218,9 +222,14 @@ func toast(text: String) -> void:
 func open_dialogue(id: String) -> void:
 	if not RoomsData.DIALOGUES.has(id):
 		return
+	if _dialog_open:
+		_queue.append(id)
+		return
 	_lines = RoomsData.DIALOGUES[id]
 	_line_i = 0
 	_dialog_open = true
+	if _name_tween and _name_tween.is_running() and tip_label.text != "":
+		_name_tween.pause()  # the room's tip waits for the lines to end
 	_open_frame = Engine.get_process_frames()
 	dialog_box.visible = true
 	get_tree().paused = true
@@ -300,8 +309,13 @@ func _voice() -> String:
 
 func _close_dialogue() -> void:
 	_dialog_open = false
-	dialog_box.visible = false
 	card.visible = false
+	if not _queue.is_empty():
+		open_dialogue(_queue.pop_front())
+		return
+	dialog_box.visible = false
+	if _name_tween and _name_tween.is_valid():
+		_name_tween.play()
 	get_tree().paused = false
 	GameState.lock_input(0.15)
 	dialogue_closed.emit()

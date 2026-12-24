@@ -226,7 +226,7 @@ Sessione precedente (il Lavandaio):
 
 Centralino, le cinque stanze (vedi atto-ii.md, «Centralino: cinque stanze»):
 - **Cancello del Recinto.** Nuova chiave `"gate": [porta, beat]` di una stanza: quella porta ha una saracinesca già chiusa (`Shutter.shut`) finché il beat non è letto. Il Recinto ha `"gate": ["2", "gorilla_end"]`; battuto il gorilla, `seal_doors(false)` la alza insieme alle altre. `Room._shutters` tiene una saracinesca per porta, così chiudere le porte non ne raddoppia una.
-- Area `"Centralino"`: Dorsale dei Cavi, Sala di Smistamento, Studio di Valli, Il Centralino, Sala delle Linee, Quadro Generale. Fondali Gemini per tutte e sei (`bg_dorsale`, `bg_smistamento`, `bg_studio_valli`, `bg_centralino`, `bg_linee`, `bg_quadro`; prompt in art-prompts.md), con lampade, spie e allarmi in `fx`. Suono provvisorio (quello dell'Ala).
+- Area `"Centralino"`: Dorsale dei Cavi, Sala di Smistamento, Studio di Valli (a schermo «Studio I.V.»), Il Centralino, Sala delle Linee, Quadro Generale. Fondali Gemini per tutte e sei (`bg_dorsale`, `bg_smistamento`, `bg_studio_valli`, `bg_centralino`, `bg_linee`, `bg_quadro`; prompt in art-prompts.md), con lampade, spie e allarmi in `fx`. Suono provvisorio (quello dell'Ala).
 - La riga «Fine della vertical slice» è passata da `gorilla_end` alla memoria 11. Memorie rinumerate: Centralino 10–11, Ala 12–13.
 - `tests/gorilla_test` ora si aspetta due saracinesche durante lo scontro (porta 1 e cancello).
 - Non fatto: il boss del Centralino, i fondali, il suono.
@@ -557,7 +557,7 @@ Dall'Ala di Rianimazione (porta 2, aperta quando si prende il Coro neurale) otto
 | Stanza | id | Cosa c'è |
 |---|---|---|
 | Settori di Servizio | `settori` | `moretti_live` (Moretti in diretta), un Rigetto corazzato, un Rigetto, due Custodi, frammento |
-| Avamposto di Brando | `avamposto` | culla, terminale `brando_note`, frammento, un Rigetto |
+| Avamposto di Brando (a schermo «Avamposto») | `avamposto` | culla, terminale `brando_note`, frammento, un Rigetto |
 | Sala dei Moduli | `sala_moduli` | arena dell'Archivista del Consenso (`S`), due Rigetti e un Custode, frammento |
 | Ascensore di Servizio | `ascensore` | `brando_meet` (Brando, Moretti, «...Irene.»), memoria 14; fuori dalla cabina gli androidi dell'Aurea: due cani e un Rigetto corazzato |
 | Sala di Collaudo | `collaudo` | arena dell'ultimo modello dell'Aurea (`M`), due cani e un Rigetto corazzato, frammento |
@@ -625,8 +625,10 @@ Dall'Ala di Rianimazione (porta 2, aperta quando si prende il Coro neurale) otto
 ## Scelta finale e finali
 
 - **Valli resta in ginocchio** dopo `boss_defeat`, anche quando la stanza si ricarica (`Valli.kneeling`): vicino a lei `[E] Ascolta Valli` apre la porta 2 (`"gate"` con `"gate_holds"`: resta chiusa quando il boss battuto riapre le altre).
+- **Un cancello si apre da solo** appena la sua condizione è soddisfatta, anche con Elia nella stanza (`Room._physics_process`, dopo il dialogo). Prima lo si vedeva aperto solo rientrando: succedeva nell'Ala, preso il Coro neurale. Non si chiude mai se la stanza oltre è già stata visitata: un salvataggio più vecchio del cancello non resta bloccato.
+- **Centralino obbligatorio:** `centralino` ha `"gate": ["2", "switchboard"]`. L'uscita verso la Sala delle Linee si apre solo dopo il terminale, così i messaggi di Nora alle culle hanno sempre il loro inizio.
 - **La scelta** parte dall'interfono nell'ufficio di Moretti, dopo `moretti_end`. Prima si può ancora tornare indietro per le memorie o Eco-0.
-- **Tenere le crepe con meno di 12 memorie** porta a Bianco, ma prima `ending_faded` dice perché.
+- **Tenere le crepe con meno di 12 memorie** porta a Bianco, ma prima `ending_faded` dice perché. L'ultima culla (`"last_cradle"`, Montacarichi) avvisa una volta sola (`missing_pieces`) quando `Ending.pick(true)` darebbe Bianco; dice che i pezzi mancano, mai quanti. Test in `culle_test`.
 - **`Ending`** (`scripts/ui/ending.gd`, avviato da `main.gd`): `final_choice`, le due risposte (sorde per 0,6 s, per non rispondere saltando le battute), battute del finale, due immagini a tutto schermo con le loro battute, ringraziamento, crediti, poi il titolo. Il nome del finale (Oro, Bianco, Crepa) non si mostra mai: serve solo nei documenti e nel codice.
 - **Il passato** (`PastCards`, `scripts/ui/past_cards.gd`, avviato da `Ending._remember` tra la scelta e le battute): sei quadri `past_*` da 6,2 s con una riga di ECO (`RoomsData.DIALOGUES["past"]`), circa 40 s. `[E]` passa al successivo, `[Esc]` salta tutto. Il trattamento è lo shader `shaders/shards.gdshader`, tutto sui texel del quadro: schegge attorno ai punti di `CARDS` (scelti perché nessuna crepa tagli un volto), che si uniscono con l'oro (Oro) o restano staccate e cadono (Crepa); nel Bianco niente crepe, le persone si sgretolano verso `past_*_empty` e poi sbiancano i colori. Oro e Crepa chiudono con i sei quadri come schegge di un pezzo solo (`WHOLE`).
 - **Quadri** `past_*`: 640×360 e 64 colori (`"card"` in `process_gemini.py`); `past_*_empty` prende dal dipinto senza persone solo i punti dove stavano, con la tavolozza del primo (`"empty_card"`: va elaborato dopo il suo quadro).
@@ -767,6 +769,10 @@ Il mondo è una fila di stanze senza scorciatoie: il Deposito degli Scarti si ap
 - **Battuta nuova** `cradle_network`, al riposo nella seconda culla. Testo mio, da far approvare all'autore.
 - **Due culle in più**, perché dopo la morte si riattraversavano troppe stanze: **Sala delle Linee** (prima del Cantore, erano quattro stanze) e **Ascensore di Servizio**, sulla passerella dove i cani non arrivano (prima dell'ultimo modello, erano due).
 - Su e giù nella mappa ora non saltano mai un'ala (`MapView.step`).
+- **Cosa dice un riposo** (`Cradle._beats`), in ordine: prima culla, rete, messaggio di Nora della stanza (chiave `"message"`: `varco`, `avamposto`, `atrio_bianco`, `montacarichi`; solo dopo `switchboard`), avviso delle memorie nell'ultima (`"last_cradle"`). Finché resta qualcosa da dire la culla fa riposare di nuovo invece di aprire la rete.
+- **Dialoghi in coda** (`Hud._queue`): una battuta chiesta mentre un'altra è aperta la segue. Prima la cancellava, e risultava già letta.
+- **Suggerimento della stanza:** se all'ingresso parte un dialogo, il testo con i comandi (`tip`) aspetta che finisca, poi resta i suoi 5 secondi.
+- **Registrazioni di Valli** (`voce_1`, `voce_2`, `voce_3`): sono i `"beat"` di `contain`, `vasca` e `colture`.
 
 ## Comandi: tasti propri, colpi anticipati, vibrazione
 

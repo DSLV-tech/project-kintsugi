@@ -18,7 +18,7 @@ func _wait(n: int) -> void:
 func _ready() -> void:
 	DirAccess.make_dir_recursive_absolute(DIR)
 	GameState.save_path = "user://serra_capture_save.json"
-	for beat in ["intro", "serra_enter", "first_cat"]:
+	for beat in ["intro", "serra_enter", "first_cat", "voce_3"]:
 		GameState.memories_read[beat] = true
 	var main: Node = load("res://scenes/main.tscn").instantiate()
 	main.show_title = false

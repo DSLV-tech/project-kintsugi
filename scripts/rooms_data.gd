@@ -27,11 +27,13 @@ class_name RoomsData
 ##   0-9 door tiles; "doors" maps a digit to [target room, target door digit].
 ## "map" is the room's top-left on the minimap, in screens (40x23 tiles).
 ## "gate": [door digit, beat id] keeps that door shut until the beat has played, or
-## [door digit, n] until n memories are found.
+## [door digit, n] until n memories are found. Never when the room beyond was already seen.
 ## "gate_holds": that gate stays shut when a beaten boss opens the other doors.
 ## "props": painted scenery on the blocks, [texture, x, y of its foot] each, px.
 ## "dog": what draws Chiodo there: "at" x and "near" px (while Elia is within it),
 ## "do" (bark, sniff, lie, sit), "look" -1/1, "scene" a beat he moves through.
+## "message": the voicemail of Nora its cradle plays once, after the switchboard (Cradle).
+## "last_cradle": resting there warns once if too few memories are found to keep the cracks (Cradle).
 ## "polish": [x0, x1] px of floor he will not step on. "filter": the Soglia's shafts, x px.
 
 const LAB := [
@@ -1245,6 +1247,7 @@ const ROOMS := {
 		"name": "Sala di Contenimento",
 		"map": [3.25, 0.0],
 		"layout": CONTAIN,
+		"beat": "voce_1",
 		"memory": 3,
 		"doors": {"2": ["ducts", "3"], "4": ["workshop", "4"]},
 		"tip": "Neural Overdrive: {overdrive}  ·  rallenta il mondo, raddoppia i danni, consuma Overclock",
@@ -1321,6 +1324,7 @@ const ROOMS := {
 		"name": "Vasca di Decantazione",
 		"map": [5.0, 0.0],
 		"layout": VASCA,
+		"beat": "voce_2",
 		"backdrop": "bg_vasca",
 		"fx": [
 			{"type": "lamp", "at": [0.758, 0.1], "color": Color(0.7, 0.95, 0.95), "radius": 90.0, "energy": 0.5},  # the tube, with its dropouts
@@ -1492,6 +1496,7 @@ const ROOMS := {
 		"name": "Laboratorio delle Colture",
 		"map": [2.2, 0.0],
 		"layout": COLTURE,
+		"beat": "voce_3",
 		"graft": "resin",
 		"doors": {"1": ["vivaio", "2"], "2": ["pozzo", "1"]},
 		"tip": "{resin}: goccia di resina  ·  sul muro fa un gradino  ·  colpire i nemici ricarica l'overclock",
@@ -1581,7 +1586,7 @@ const ROOMS := {
 			{"type": "dust", "rect": [0.74, 0.3, 0.2, 0.4]},
 			{"type": "fog", "rect": [0.0, 0.55, 1.0, 0.45], "density": 0.18, "color": Color(0.55, 0.65, 0.75)},
 		],
-		"name": "Studio di Valli",
+		"name": "Studio I.V.",
 		"map": [2.2, 0.0],
 		"layout": STUDIO,
 		"graft": "chisel",
@@ -1606,6 +1611,7 @@ const ROOMS := {
 		"terminal": "switchboard",
 		"memory": 10,
 		"doors": {"1": ["studio_valli", "2"], "2": ["linee", "1"]},
+		"gate": ["2", "switchboard"],  # Nora's messages and Valli's call come before the rest
 		"tip": "",
 	},
 	"linee": {
@@ -1670,6 +1676,7 @@ const ROOMS := {
 		"name": "Varco di Sicurezza",
 		"map": [-2.2, 0.0],
 		"layout": VARCO,
+		"message": "nora_1",
 		"terminal": "incident_report",
 		"doors": {"1": ["quadro", "2"], "2": ["corsia", "1"]},
 		"tip": "",
@@ -1771,9 +1778,10 @@ const ROOMS := {
 			{"type": "leds", "at": [0.3016, 0.3611], "grid": [2, 3], "step": [6, 6], "colors": [Color(0.5, 0.8, 0.75), Color(0.75, 0.35, 0.3)], "rate": 2.0},
 			{"type": "fog", "rect": [0.0, 0.55, 1.0, 0.45], "density": 0.18, "color": Color(0.55, 0.65, 0.75)},
 		],
-		"name": "Avamposto di Brando",
+		"name": "Avamposto",
 		"map": [-6.2, 0.0],
 		"layout": AVAMPOSTO,
+		"message": "nora_2",
 		"dog": {"at": 268, "near": 110, "do": "sniff", "look": 1},  # Brando's charge taped to the wall
 		"graft": "trench",
 		"terminal": "brando_note",
@@ -1856,6 +1864,7 @@ const ROOMS := {
 		"name": "Atrio del Reparto Bianco",
 		"map": [-10.2, 0.0],
 		"layout": ATRIO_BIANCO,
+		"message": "nora_3",
 		"white_ward": true,  # the gold leaves the HUD; FIRMWARE in WHITE_WARD mode
 		"beat": "white_ward",
 		"memory": 15,
@@ -1919,8 +1928,10 @@ const ROOMS := {
 		"name": "Montacarichi della Direzione",
 		"map": [-13.2, 0.0],
 		"layout": MONTACARICHI,
+		"message": "nora_4",
 		"props": [["mark_c4", 312, 316]],
 		"beat": "brando_radio",  # the gold is back on the HUD; a cradle before the last fight
+		"last_cradle": true,
 		"doors": {"1": ["sala_operatoria", "2"], "2": ["direzione", "1"]},
 		"tip": "",
 	},
@@ -1945,8 +1956,8 @@ const ROOMS := {
 
 ## Dialogue lines: [speaker, text]. Speakers: FIRMWARE (the AI), ECO (the body's
 ## residual memory), DOC (clinical records), SISTEMA (neutral system messages),
-## VALLI (the surgeon), NORA (voicemails), ELIA (the protagonist, speaks rarely),
-## MORETTI (the Aurea's owner), BRANDO (Soggetto 13, C4), SICUREZZA (Moretti's staff).
+## VALLI (the surgeon), VOCE (her recordings, until she calls), MESSAGGIO (Nora's voicemails, until ECO names her), NORA, ELIA (the protagonist, speaks rarely),
+## MORETTI (the Aurea's owner), C4 (Brando until he gives his name), BRANDO, SICUREZZA (Moretti's staff).
 ## A third item is a full-screen picture that flickers off; with "steady" after it, it stays lit.
 ## Source of truth for the writing: docs/script.md.
 const DIALOGUES := {
@@ -1986,6 +1997,7 @@ const DIALOGUES := {
 	"dog_meet": [
 		["FIRMWARE", "Unità canina, serie prototipo. Trattamento Kintsugi completo. Antecedente all'ospite."],
 		["FIRMWARE", "Firmware compatibile. Segnale residuo presente."],
+		["SISTEMA", "Targhetta sul canile, a pennarello: «Chiodo. Non si stacca.»"],
 		["ECO", "Ha la stessa crepa sul muso. Mi annusa la mano come si annusa uno che si conosce."],
 		["FIRMWARE", "L'unità segue l'ospite. Nessun comando inviato."],
 		["ECO", "Lo so. Ha deciso lui."],
@@ -2106,6 +2118,9 @@ const DIALOGUES := {
 	"cistern_end": [
 		["SISTEMA", "PARATIA — SERRA DEI TESSUTI — SBLOCCATA"],
 		["FIRMWARE", "Pressione oltre la paratia: aria umida, temperatura costante. Accesso consentito."],
+		["ECO", "Il pezzo dell'acqua si può togliere?"],
+		["FIRMWARE", "Rimozione selettiva non disponibile."],
+		["ECO", "Peccato."],
 	],
 	"serra_enter": [
 		["FIRMWARE", "Umidità relativa: 96%. Impianto di coltura ancora attivo. Crescita non sorvegliata da nove anni."],
@@ -2117,7 +2132,7 @@ const DIALOGUES := {
 	],
 	"memory_9": [
 		["ECO", "Un litigio. Volevo andarmene. Lei ha rotto la tazza per sbaglio, dopo."],
-		["FIRMWARE", "Correlazione: oggetto riparato = oggetto del litigio."],
+		["FIRMWARE", "Correlazione: oggetto del litigio = oggetto recuperato. Riparazione: mai completata."],
 	],
 	"gorilla_intro": [
 		["FIRMWARE", "Soggetto primate, prototipo P-3. Fratture saldate in oro: stessa tecnica dell'ospite."],
@@ -2133,15 +2148,15 @@ const DIALOGUES := {
 		["FIRMWARE", "...Annotato."],
 	],
 	"centralino_enter": [
-		["FIRMWARE", "Sezione comunicazioni. Linee esterne scollegate da nove anni. Una linea interna ancora attiva."],
+		["FIRMWARE", "Sezione comunicazioni. Linee esterne in sola ricezione da nove anni. Nessuno ha mai risposto."],
 		["ECO", "Da qualche parte suona un telefono. Non smette."],
 	],
 	"switchboard": [
 		["SISTEMA", "CENTRALINO — 214 MESSAGGI NON ASCOLTATI — CLASSIFICATI COME SPAM"],
-		["NORA", "Pronto? Sono la sorella di Elia. Mi hanno detto che lo avete voi. Richiamatemi."],
-		["NORA", "...È il quarto messaggio. Io non ho firmato niente. Non firmo niente senza leggere."],
-		["NORA", "Dicono che la chiusa ha ceduto da sola. Io quella notte ho sentito tre botti. Poi l'acqua."],
-		["NORA", "Ho riaperto la bottega. Il terzo gradino scricchiola ancora. Non l'ho fatto aggiustare."],
+		["MESSAGGIO", "Pronto? Sono la sorella di Elia. Mi hanno detto che lo avete voi. Richiamatemi."],
+		["MESSAGGIO", "...È il quarto messaggio. Io non ho firmato niente. Non firmo niente senza leggere."],
+		["MESSAGGIO", "Dicono che la chiusa ha ceduto da sola. Io quella notte ho sentito tre botti. Poi l'acqua."],
+		["MESSAGGIO", "Ho riaperto la bottega. Il terzo gradino scricchiola ancora. Non l'ho fatto aggiustare."],
 		["FIRMWARE", "Messaggi 4 e 212: voce compatibile con la memoria residua dell'ospite."],
 		["ECO", "...Nora."],
 		["SISTEMA", "Chiamata in arrivo — interno 0."],
@@ -2161,6 +2176,9 @@ const DIALOGUES := {
 		["FIRMWARE", "Ricevuto. Gerarchia sospesa. Attendo istruzioni."],
 		["ECO", "Adesso si sente."],
 		["FIRMWARE", "Discrepanza rilevata: alla data della firma, l'ospite era vivo."],
+		["FIRMWARE", "Firma del familiare e firma dell'ospite: stessa mano."],
+		["ELIA", "Di chi?"],
+		["FIRMWARE", "Originale conservato nel Reparto Bianco."],
 	],
 	"memory_10": [
 		["ECO", "La sua voce al telefono è più bassa di come la ricordo."],
@@ -2205,6 +2223,9 @@ const DIALOGUES := {
 	],
 	"overdrive_upgrade": [
 		["SISTEMA", "INNESTO ACQUISITO — CORO NEURALE"],
+		["FIRMWARE", "Domanda in sospeso dal Centralino: «Cosa vuol dire?». Risposta: cancellare ECO."],
+		["ECO", "Lo sapevi."],
+		["FIRMWARE", "Sì. La procedura è ferma. Non è annullata."],
 		["FIRMWARE", "Larghezza di banda raddoppiata. Durante l'Overdrive l'ospite e il firmware condividono il controllo."],
 		["ECO", "Ti sento. Non come un ordine. Come un'altra mano sullo stesso pennello."],
 	],
@@ -2235,14 +2256,14 @@ const DIALOGUES := {
 		["ECO", "Polvere da sparo. E resina vecchia, come quella del vetro accanto al mio."],
 	],
 	"brando_meet": [
-		["BRANDO", "Fermo. Un altro passo e ti stacco la spina, prima che il firmware faccia il backup."],
+		["C4", "Fermo. Un altro passo e ti stacco la spina, prima che il firmware faccia il backup."],
 		["FIRMWARE", "Minaccia non catalogata. Parametri compatibili: Soggetto 13. Richiesta istruzioni."],
 		["ECO", "Ha la stessa ruggine addosso."],
-		["BRANDO", "...Un cane. Con la stessa colla addosso. Se non ti morde, qualcosa di tuo è rimasto."],
-		["BRANDO", "Da che vasca vieni?"],
+		["C4", "...Un cane. Con la stessa colla addosso. Se non ti morde, qualcosa di tuo è rimasto."],
+		["C4", "Da che vasca vieni?"],
 		["ELIA", "Dodici."],
-		["BRANDO", "...Undici notti ho battuto su quel vetro. Non ha mai risposto nessuno."],
-		["BRANDO", "Nei fascicoli ero C4. Fuori da qui, Brando."],
+		["C4", "...Undici notti ho battuto su quel vetro. Non ha mai risposto nessuno."],
+		["C4", "Nei fascicoli ero C4. Fuori da qui, Brando."],
 		["MORETTI", "Soggetto 12, arresta la risalita. L'Archivista è offline, ma il tuo modulo è valido. Porta la mia—"],
 		["VALLI", "Non chiudere la cabina, Ettore. Non ha ancora finito di essere riparato."],
 		["MORETTI", "...Irene."],
@@ -2257,11 +2278,12 @@ const DIALOGUES := {
 	"white_ward": [
 		["SISTEMA", "Modalità ripristino forzata — sincronizzazione oro sospesa"],
 		["VALLI", "Guarda com'è pulito. Niente crepe, niente polvere, niente ieri."],
-		["FIRMWARE", "Comando remoto ricevuto: sospendere la saldatura d'oro."],
+		["FIRMWARE", "Comando remoto ricevuto: eseguire Rimozione ECO."],
 		["FIRMWARE", "Comando in conflitto con l'obiettivo primario: preservare l'ospite."],
 		["FIRMWARE", "Comando rifiutato."],
 		["ECO", "Perché?"],
 		["FIRMWARE", "L'ospite è composto anche dalle fratture. Rimuoverle non è preservarlo."],
+		["FIRMWARE", "L'oro lo spegne la sala. ECO resta."],
 	],
 	"soglia_enter": [
 		["SISTEMA", "SOGLIA DEL REPARTO BIANCO — CONTROLLO DI PUREZZA IN CORSO"],
@@ -2275,10 +2297,57 @@ const DIALOGUES := {
 		["FIRMWARE", "Filtro superato senza overclock. Contributo determinante: unità canina."],
 		["ECO", "Ha contato lui, per tutti e due."],
 	],
+	# Valli behind the glass, unnamed until the Centralino: heard on entering three rooms.
+	"voce_1": [
+		["VOCE", "Buongiorno, Dodici. Oggi il battito è rimasto quasi un minuto."],
+		["VOCE", "Non avere fretta. Qui fuori fa ancora freddo."],
+		["FIRMWARE", "Voce associata a personale deceduto. Data del file: quattro mesi fa."],
+		["ECO", "I morti non dicono buongiorno."],
+	],
+	"voce_2": [
+		["VOCE", "Ho acceso la pompa e l'ho spenta. È la terza volta. Scusami, Dodici."],
+		["VOCE", "Se ti sveglio, la prima cosa che senti è l'acqua. Non so ancora come togliertela."],
+		["ECO", "C'era qualcuno, dall'altra parte del vetro."],
+	],
+	"voce_3": [
+		["VOCE", "Le piante le annaffio io. Sono le uniche che non mi chiedono chi erano."],
+		["VOCE", "Tu me lo chiederai. Vorrei una risposta che non faccia male."],
+		["FIRMWARE", "Correzione: impianto di coltura sorvegliato. Ultima annaffiatura: ieri."],
+		["ECO", "...c'è qualcuno."],
+	],
+	# Nora's other voicemails, one at the first rest in a cradle (a room's "message").
+	"nora_1": [
+		["ECO", "Ce n'erano altri, di messaggi."],
+		["FIRMWARE", "Duecentodieci. Archiviati come spam."],
+		["ECO", "Uno."],
+		["FIRMWARE", "...Accesso consentito. Messaggio 19."],
+		["NORA", "Oggi è passato uno a chiedere di te. Gli ho detto che eri in ritardo."],
+	],
+	"nora_2": [
+		["FIRMWARE", "Messaggio 88. Non richiesto. Riproduzione comunque."],
+		["NORA", "Quel pomeriggio ti ho detto: allora vattene. Intendevo dalla bottega. Non così."],
+		["ECO", "Avevo già il giubbotto addosso."],
+	],
+	"nora_3": [
+		["FIRMWARE", "Messaggio 160. La sala chiede silenzio. Richiesta rifiutata."],
+		["NORA", "Non ho più niente da chiedere. Volevo dirti che oggi c'era il sole sul bancone."],
+		["ECO", "Quello basso."],
+	],
+	"nora_4": [
+		["FIRMWARE", "Messaggio 214. Ricevuto ieri. Non è spam."],
+		["NORA", "A fine mese staccano la linea. Se devi dirmi qualcosa, sbrigati. Per una volta."],
+		["ECO", "Arrivo."],
+	],
+	"missing_pieces": [
+		["ECO", "Mancano dei pezzi. Li sento, giù."],
+		["FIRMWARE", "Le culle sono collegate. Tornare indietro è ancora possibile."],
+	],
 	"final_choice": [
 		["SISTEMA", "INTERFONO — INTERNO 0"],
 		["VALLI", "Il ripristino è pronto. Stavolta te lo chiedo. Esci intero. Esci senza ricordare l'acqua."],
-		["FIRMWARE", "Decisione fuori dai miei parametri. Per la prima volta, chiedo: cosa vuoi fare?"],
+		["VALLI", "Perdi anche le scale. E chi ti chiamava. Stavolta te lo dico prima."],
+		["ECO", "Se non so chi è, non le devo delle scuse."],
+		["FIRMWARE", "Decisione fuori dai parametri. Per la prima volta, una domanda: cosa vuoi fare?"],
 	],
 	# One line under each picture of PastCards, in order.
 	"past": [
@@ -2295,12 +2364,15 @@ const DIALOGUES := {
 		["VALLI", "Va bene così. Non sentirai niente."],
 	],
 	"ending_gold": [
+		["FIRMWARE", "Segnale ECO: non rilevato."],
+		["ELIA", "Sono io."],
+		["FIRMWARE", "...Annotato."],
 		["FIRMWARE", "Io resto. Se l'ospite... se Elia è d'accordo."],
 		["ELIA", "Resta."],
 		["VALLI", "Ho una lista di nomi e una linea che funziona. Comincio dal primo messaggio."],
 		["BRANDO", "Io un posto dove tornare non ce l'ho."],
 		["ELIA", "Il terzo gradino scricchiola. Saltalo."],
-		["SISTEMA", "Obiettivo secondario definito: tornare a casa."],
+		["SISTEMA", "Obiettivo secondario ridefinito: tornare a casa."],
 	],
 	"ending_gold_out": [
 		["BRANDO", "È qui che l'ho aperta."],
@@ -2312,7 +2384,7 @@ const DIALOGUES := {
 	],
 	"ending_white": [
 		["SISTEMA", "Memoria residua: 0%. Ospite stabile."],
-		["FIRMWARE", "Obiettivo primario completato. Obiettivo secondario: non definito."],
+		["FIRMWARE", "Obiettivo primario completato. Obiettivo secondario: completato."],
 	],
 	"ending_white_out": [
 		["BRANDO", "Ragazzo. Tre colpi, dai. ...Rispondi."],
@@ -2342,7 +2414,7 @@ const DIALOGUES := {
 	],
 	"memory_16": [
 		["ECO", "Voglio tornare a casa. Non come prima. Come adesso."],
-		["FIRMWARE", "...Anche io."],
+		["FIRMWARE", "Destinazione: condivisa."],
 	],
 	"archivista_intro": [
 		["SISTEMA", "ARCHIVISTA DEL CONSENSO — PRATICA SOGGETTO 12 — IN REVISIONE"],

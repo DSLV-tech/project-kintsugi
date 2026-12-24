@@ -346,8 +346,7 @@ class Offer extends Interactable:
 		prompt_text = "Ascolta Valli"
 
 	func interact(_player: Player) -> void:
-		GameState.request_dialogue("valli_truth")
-		(get_parent().get_parent() as Room).seal_doors(false)  # the way up opens
+		GameState.request_dialogue("valli_truth")  # and the way up opens (the room's "gate")
 
 
 ## A glob of black resin in flight: it hurts Elia on contact and bursts where it lands,

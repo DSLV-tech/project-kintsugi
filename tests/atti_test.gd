@@ -184,8 +184,7 @@ func _run() -> void:
 	await _walk_to(altar.global_position.x)
 	await _tap("interact", 4)
 	await _close_dialogue()
-	main._load_room("rianimazione", "P", false)
-	await _steps(10)
+	await _steps(60)
 	_check(GameState.has_ability("chorus") and _nodes(Shutter).is_empty(), "with the Coro taken the door opens")
 
 	var foes := await _enter("move_left", "settori")

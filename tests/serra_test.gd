@@ -196,6 +196,8 @@ func _run() -> void:
 	foes = await _enter("move_left", "colture")
 	print("== Laboratorio delle Colture")
 	_check(foes.get("Crawler", 0) == 1, "a Rigetto to strike for overclock (%s)" % foes)
+	_check(get_tree().paused and GameState.memories_read.has("voce_3"), "entering, the voice, and someone who waters the plants")
+	await _close_dialogue()
 	var altar: Altar = _nodes(Altar)[0]
 	await _walk_to(altar.global_position.x)
 	await _tap("interact", 4)

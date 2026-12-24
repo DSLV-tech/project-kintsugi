@@ -71,6 +71,7 @@ func _run() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	GameState.save_path = SAVE
 	GameState.memories_read["c4_mark"] = true  # its lines would stop him in the Condotti
+	GameState.memories_read["voce_1"] = true  # and these in the Sala di Contenimento
 	main = load("res://scenes/main.tscn").instantiate()
 	main.show_title = false
 	add_child(main)

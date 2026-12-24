@@ -197,11 +197,15 @@ func _run() -> void:
 	foes = await _enter("move_left", "centralino")
 	print("== Il Centralino")
 	_check(foes.get("Crawler", 0) == 1 and foes.get("Drone", 0) == 1, "a Rigetto and a Custode (%s)" % foes)
+	var exit := _nodes(Shutter)
+	_check(exit.size() == 1 and exit[0].position.x == TILE, "the way on is shut until the switchboard is heard")
 	var term: Terminal = _nodes(Terminal)[0]
 	await _walk_to(term.global_position.x)
 	await _tap("interact", 4)
 	_check(GameState.memories_read.has("switchboard"), "the switchboard: Nora's messages, Valli on line 0")
 	await _close_dialogue()
+	await _steps(60)
+	_check(_nodes(Shutter).is_empty(), "heard, the way on opens at once")
 	await _walk_to(30 * TILE)
 	await _jump_to("up through the first catwalk", "", Vector2(27, 33) * TILE, 18 * TILE)
 	await _walk_to(27.3 * TILE)
@@ -233,6 +237,12 @@ func _run() -> void:
 	await _steps(10)
 	_check(GameState.memories.has(11) and GameState.memories_read.has("memory_11"), "memory 11 at the end of the Linee")
 	await _close_dialogue()
+
+	print("== A save from before the gate")
+	GameState.memories_read.erase("switchboard")
+	main._load_room("centralino", "2", false)
+	await _steps(10)
+	_check(_nodes(Shutter).is_empty(), "already past it, he comes back to an open door")
 
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(SAVE))
 	print("\nRESULT: %s (%d failures)" % ["PASS" if fails == 0 else "FAIL", fails])
