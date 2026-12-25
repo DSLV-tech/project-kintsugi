@@ -120,7 +120,7 @@ func _add_effect(e: Dictionary) -> void:
 			var r: Array = e["rect"]
 			var a := _uv([r[0], r[1]])
 			var b := _uv([float(r[0]) + float(r[2]), float(r[1]) + float(r[3])])
-			var cell := 4.0 * plate_size.x / texture.get_width()  # the plate's pixel size
+			var cell := plate_size.x / texture.get_width()  # the plate's pixel size
 			var fire := FireFx.new().setup(b - a, cell)
 			fire.position = Vector2(a.x, b.y).round()
 			add_child(fire)

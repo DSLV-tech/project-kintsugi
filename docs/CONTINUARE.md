@@ -47,7 +47,7 @@ $G --headless --path . res://tests/gorilla_test.tscn  # il gorilla Kintsugi: ond
 $G --path . res://tests/gorilla_capture.tscn          # fotogrammi del combattimento: cuciture colpite, pugni alzati, onda, resina, petto, ruggito, saracinesca, a terra (user://gorilla)
 $G --headless --path . res://tests/serra_test.tscn    # la Serra dei Tessuti dalla Cisterna al Recinto, salto per salto
 $G --path . res://tests/serra_capture.tscn            # un fotogramma per stanza della Serra (user://serra)
-$G --path . res://tests/mosse_capture.tscn            # pellicola di una mossa, MOVE=dog|cat|resin|gorilla (user://mosse)
+$G --path . res://tests/mosse_capture.tscn            # pellicola di una mossa, MOVE=dog|cat|resin|gorilla|plate (user://mosse)
 $G --headless --path . res://tests/resin_test.tscn    # pistola a resina in prova_resina: altare, gradini sul muro, nemici bloccati
 $G --path . res://tests/resin_room.tscn               # gioca la stanza di prova della pistola a resina
 $G --headless --path . res://tests/chisel_test.tscn   # osteotomo in prova_osteotomo: altare, colpo caricato, muro incrinato, Rigetto
@@ -114,6 +114,7 @@ tools/export_web.sh      # build/web (da provare) e build/project-kintsugi-web.z
 - **Musiche sul web.** Il browser decodifica un brano intero la prima volta che parte: 285–391 ms di gioco fermo, 1,2 s dopo l'ingresso in ogni ala nuova. Ora `Sfx.loop` lo fa subito (`AudioServer.register_stream_as_sample`), mentre `main` carica la stanza dietro il nero: quel nero dura circa 0,3 s in più, una volta per ala, e nel gioco restano punte di 39–86 ms.
 - **Provato il 23/12/2026** nel browser integrato (Chromium, WebGL 2): titolo, opzioni, intro, dialoghi, culla, cambio di un tasto, ricarica della pagina, Continua con il tasto cambiato; tutte le stanze caricate una per una, senza errori in console. Fluidità in `docs/prestazioni.md`. Non provati: Safari, Firefox, un gamepad, lo zip caricato su itch.io.
 - **Riprovato il 24/12/2026**, stesso browser: partita nuova, Continua al Montacarichi, messaggio 214 di Nora, rete delle culle, pausa, ingresso e primo scontro con Moretti, senza errori in console. Sulla build delle 17:10: Continua al Centralino, la porta chiusa e le sue due battute. La sera, su una copia di prova con Elia invulnerabile e i primi due corpi di Moretti a un punto vita: la scena dei tre colpi fino al terzo corpo, e l'acqua nuova allo Sfioratore, senza errori di shader in console.
+- **Riprovato il 25/12/2026** stesso browser: Continua in Settori (Rigetto corazzato, Custode) e in Officina (forgia), senza errori in console; la nuova corazza sulla build delle 02:17.
 
 ## Regole di lavoro (richieste dall'autore)
 
@@ -160,7 +161,7 @@ tools/export_web.sh      # build/web (da provare) e build/project-kintsugi-web.z
   - `scripts/entities/leak.gd` è il tubo: buca il foro e disegna l'acqua davanti con il mezzo bordo lontano sopra.
   - `scripts/water_fx.gd` è il getto: fila per fila, con increspature e gocce.
   - Lo smoke test controlla che ogni perdita cada su un blocco.
-- **Fuoco.** `scripts/fire_fx.gd`: celle della grandezza dei pixel del fondale, un cono eroso da rumore che sale, una rampa di 7 colori, 12 fps. Lo usa `"flames"` sopra la forgia dell'officina.
+- **Fuoco.** `scripts/fire_fx.gd`: celle grandi un texel del fondale (come Elia), un cono eroso da rumore che sale, una rampa di 7 colori, 12 fps. Lo usa `"flames"` sopra la forgia dell'officina.
 
 ## Stato attuale
 
@@ -338,7 +339,7 @@ Filo d'oro in combattimento:
   - A terra non spara, non fa danno a contatto e non si può riagganciare. Poi l'occhio sfarfalla e riprende quota.
   - Se cade nel liquido elettrificato va in corto e muore.
   - **Provato dall'autore: 2,5 s a terra sono giusti.** Non cambiare `STUN_TIME` senza fargliela riprovare.
-- **Rigetto corazzato** (carattere `R` nei layout, `Enemy.armored`). Porta una piastra sul petto (`plate.png`, 18×18 texel, dipinta sulla sua griglia: scalarla la sfoca; `Enemy.draw_plate`; segue il petto fotogramma per fotogramma con `Crawler.CHEST_SHIFT`).
+- **Rigetto corazzato** (carattere `R` nei layout, `Enemy.armored`). Porta una corazza sul busto, dipinta nelle stesse pose del Rigetto: `reject_armor.png`, che `process_gemini.py` (tipo `worn`) ricava da `reject.png` montandoci sopra `plate.png` (20×26 texel, dipinta sulla sua griglia: scalarla la sfoca). Il foglio di Gemini con la corazza addosso serve solo a dire, posa per posa, dove va e che cosa le resta davanti (mento, spalla): così allo strappo cambia soltanto la corazza. Se cambia `reject.png` o `plate.png`, rifare `reject_armor`. `Enemy.hold` del Rigetto è il centro della corazza.
   - I pugni rimbalzano ("clank", nessun danno). Il filo strappa la piastra, che vola verso Elia, cade, si posa affondata di `Art.FLOOR_SINK` e sparisce, e il Rigetto barcolla in avanti.
   - Un Rigetto senza piastra non si aggancia.
 - **Stanza di prova** `prova_lotta` (due Custodi, due Rigetti corazzati, una vasca). Ci si arriva dalla porta sulla sporgenza alta di `prova_filo`.
@@ -474,7 +475,7 @@ Immagini di riferimento: `docs/stanze_nuove.png`, `docs/officina.png`, `docs/for
 Aggiornati il 25 dicembre 2026. I cinque atti, i boss, i finali e la revisione della storia sono nel gioco.
 
 1. **Giocarlo a mano dall'inizio alla fine.** La logica è provata (vedi «Partita intera»), le mani no. Da guardare soprattutto la difficoltà, il ritmo della scena dei tre colpi (vedi «La risposta»), la durata dello scontro con Moretti e i suoni, che da qui sono stati solo misurati.
-2. **Caricare la versione web su itch.io** (lo fa l'autore): `build/project-kintsugi-web.zip`, rifatto il 24 dicembre alle 18:43 con la revisione della storia, i quadri dell'ufficio, gli effetti e l'acqua nuovi.
+2. **Caricare la versione web su itch.io** (lo fa l'autore): `build/project-kintsugi-web.zip`, rifatto il 25 dicembre alle 02:17 dopo il ricontrollo (muri dei fondali, fuoco della forgia, colpi con la resina, nuova corazza dei Rigetti).
 3. **Una scelta sui testi, dell'autore:** l'ultimo messaggio di Nora mette una scadenza alla storia. Consiglio: tenerla (dà un motivo all'«Arrivo.» di ECO e prepara «Sei lento.» / «Lo so.» del finale Oro).
 4. **Scala dei fondali: fatta** (vedi «Fondali in scala»). Resta una scelta di stile comune: le piastrelle del muro misurano circa 1 m rispetto a Elia. Per cambiarla andrebbero rifatti tutti i muri, non solo gli oggetti.
 
@@ -483,19 +484,20 @@ Aggiornati il 25 dicembre 2026. I cinque atti, i boss, i finali e la revisione d
 La visuale mostra 320×180 px di mondo; Elia è alto 41 px, cioè 82 texel di fondale. Gemini aveva dipinto telefoni alti come un uomo e poster larghi come una porta: gli oggetti fuori scala sono stati rimpiccioliti in quasi tutte le stanze, lampade e cassette elettriche comprese.
 
 - **Due copie.** `assets/source/plates/` tiene fondali e strisce come dipinti; `assets/art/` quelli in scala, che legge il gioco. **Non si modificano a mano quelli in `assets/art/`:** `restage.py` li riscrive. `process_gemini.py` e gli script in `tools/wings/` leggono e scrivono da soli la copia in `plates` quando esiste.
-- **Uso:** `uv run -q tools/restage.py [stanza ...]` (10-40 secondi per stanza, qualche minuto per tutte), poi `--import`.
-- **Cosa togliere e dove** sta in `tools/restage_spec.py`: per ogni stanza forma dell'oggetto, scala `s`, punto fermo `at`, eventuali copie `to`. Il muro dietro è ricostruito con pezzi dello stesso muro, o di una stanza col muro uguale (`DONORS`); `AVOID` dice da dove non copiare, `UNLIT` cosa non contare nella luce, `JOINTS` dove corrono le fughe dei muri a piastrelle, che si riempiono a piastrelle intere.
+- **Uso:** `uv run -q tools/restage.py [stanza ...]` (poco più di un minuto per tutte), poi `--import`.
+- **Cosa togliere e dove** sta in `tools/restage_spec.py`: per ogni stanza forma dell'oggetto, scala `s`, punto fermo `at`, eventuali copie `to`. `stay` è ciò che passa davanti e resta (cavi davanti alle catene); `beam` rifà il cono di luce di una plafoniera rimpicciolita.
+- **Il muro dietro.** Gemini ha dipinto molte stanze sullo stesso muro, texel per texel: ciò che un oggetto nasconde in una, un'altra lo mostra. `WALLS` dice quali stanze si guardano a vicenda; crepe e macchie si prendono da lì allo stesso posto, con la luce della stanza (`rewall`), e lo scarto di tono lungo il bordo si spalma sul buco (`settle`). `GRID` rimette le fughe o la carta da parati propria della stanza, `OWN` segna ciò che ha solo lei. Dove nessuna stanza lo sa: righe continuate (`PLAIN`, i muri d'acciaio e bianchi), intonaco pulito (`PLASTER`), piastrelle intere (`JOINTS`), oppure pezzi dello stesso muro (`DONORS`). `AVOID` dice da dove non copiare, `UNLIT` cosa non contare nella luce.
 - **Animazioni:** una striscia che sta su un oggetto rimpicciolito va in `anims`; lo script stampa il nuovo `at` da mettere in `scripts/rooms_data.gd`. Gli script delle ali stampano ancora la posizione vecchia.
 - **Vincolo:** alcune passerelle poggiano su cose dipinte (mensole degli Scarti e dell'Avamposto, letti della Corsia, Collaudo, Soglia): quelle non si spostano.
 
 ## Mosse riviste (cane, gorilla battuto, gatti, resina)
 
-Pellicola di ogni mossa, un ritaglio ogni pochi passi: `MOVE=dog|cat|resin|gorilla $G --audio-driver Dummy --path . res://tests/mosse_capture.tscn` (con finestra, `user://mosse`).
+Pellicola di ogni mossa, un ritaglio ogni pochi passi: `MOVE=dog|cat|resin|gorilla|plate $G --audio-driver Dummy --path . res://tests/mosse_capture.tscn` (con finestra, `user://mosse`).
 
 - **Salto di Chiodo** (`dog_jump`, sei pose). In aria tiene lo slancio (`AIR_ACCEL`) e non si gira; la posa segue la velocità verticale, dallo stacco all'atterraggio, con polvere ai due capi.
 - **Gorilla battuto** (`gorilla_c`, sei pose). Barcolla, cade sulle ginocchia, poi sulle nocche, si siede (`FALL`); lì parte `gorilla_end` e si rialza la saracinesca. Poi guarda Elia, si alza (`RISE`) ed esce a sinistra.
 - **Gatti** (`ward_cat_c`, sei pose). Un colpo li solleva e interrompe soffio o balzo (`REEL`, 0,32 s); l'ultimo lancia `WardCat.Body`, che gira in volo, rimbalza una volta e resta a terra con gli occhi che si spengono. Il nemico vero sparisce subito, come prima.
-- **Pistola a resina** (`resin_gun`, `resin_fx`). Elia la tiene in pugno per 0,3 s (`RESIN_POSE`) con il rinculo; colata dalla bocca, goccia che si allunga, schizzo che si apre e cola. Sui nemici la resina cola dal busto e si raccoglie ai piedi, negli ultimi 0,5 s trema; il gradino sul muro si apre, poi gocciola e trema prima di cadere. Costo, portata e durata non sono cambiati.
+- **Pistola a resina** (`resin_gun`, `resin_fx`). Elia la tiene in pugno per 0,3 s (`RESIN_POSE`) con il rinculo, ma non se tira un pugno subito dopo; colata dalla bocca, goccia che si allunga, schizzo che si apre e cola. Sui nemici la resina cola dal busto e si raccoglie ai piedi, negli ultimi 0,5 s trema; un colpo a un nemico bloccato fa danno ma non lo sposta. Il gradino sul muro si apre, poi gocciola e trema prima di cadere. Costo, portata e durata non sono cambiati.
 
 ## Partita intera (`tests/partita_test.tscn`)
 

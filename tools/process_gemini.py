@@ -62,6 +62,12 @@ MANIFEST = {
                                              "groups": {"hero_hang": (1, 2)}}),
     "hero_run": ("hero_run.png", "strip", {"frames": 8, "height": 40 * ART_SCALE, "per_frame_height": False}),
     "reject": ("reject.png", "strip", {"frames": 7, "height": 39 * ART_SCALE}),
+    # The cuirass of the armoured one, painted on a 20-pixel grid: any other width blurs it.
+    # Its blue is turned down to gunmetal.
+    "plate": ("plate.png", "single", {"width": 20, "cold": 0.4, "light": 0.88}),
+    # The armoured one ('R'): "reject" as it is in the game with "plate" on its chest. The same seven
+    # poses painted in a cuirass (reject_armor.png) only say where it sits and what stays in front.
+    "reject_armor": ("reject_armor.png", "worn", {"frames": 7, "height": 39 * ART_SCALE, "on": "reject", "piece": "plate"}),
     "warden": ("warden.png", "strip", {"frames": 6, "height": 28 * ART_SCALE, "per_frame_height": False}),
     # Scaled by the first walk frame: the raised lance of the wind-up stands above it.
     "washer": ("washer.png", "strip", {"frames": 7, "height": 42 * ART_SCALE, "ref_frame": 0}),
@@ -210,8 +216,6 @@ MANIFEST = {
     "shutter": ("shutter.png", "strip", {"frames": 2, "height": 48 * ART_SCALE, "per_frame_height": False}),
     # Flood valve: the handwheel at 0, 30, 60, 90 degrees (three spokes repeat every 120).
     "valve": ("valve.png", "strip", {"frames": 4, "height": 24 * ART_SCALE, "per_frame_height": False}),
-    # The armoured Reject's plate, painted on an 18-pixel grid: any other width blurs it.
-    "plate": ("plate.png", "single", {"width": 18}),
     # The Filo d'oro's ring (dull, aimed at, held) and its rod. A first breastplate, too detailed
     # for its size, is wiped from the working copy (raw/kintsugi_gemini_wire_props.png has it).
     "wire_props": ("wire_props.png", "items", {"names": ["ring", "ring_aim", "ring_held", "ring_rod"],
@@ -715,6 +719,12 @@ def make_single(name: str, src: Image.Image, opts: dict) -> dict:
     img = shared_palette(raw)[0]
     if opts.get("gold"):
         img = force_gold(raw, [img])[0]
+    if "cold" in opts:
+        a = np.asarray(img).astype(np.float32)
+        lum = (a[:, :, :3] @ np.array([0.3, 0.59, 0.11], np.float32))[:, :, None]
+        calm = (lum + (a[:, :, :3] - lum) * opts["cold"]) * opts["light"]
+        a[:, :, :3] = np.where(a[:, :, 2:3] > a[:, :, :1], calm, a[:, :, :3])
+        img = Image.fromarray(a.round().astype(np.uint8))
     img = img.crop(img.getbbox())
     img.save(OUT / f"{name}.png")
     return [img.width, img.height]
@@ -741,6 +751,42 @@ def dress(frames: list[Image.Image], like: Path, tones: int = 14) -> list[Image.
         a[a[:, :, 3] > 0, :3] = rgb.astype(np.uint8)
         out.append(Image.fromarray(a))
     return out
+
+
+def make_worn(name: str, src: Image.Image, opts: dict) -> dict:
+    """The strip `on` wearing the sprite `piece`: `src` is the same strip repainted with it on (cold
+    steel), and tells pose by pose where it lies and what of the body stays in front of it."""
+    poses = split_figures(key_background(src), opts["frames"])
+    factor = opts["height"] / poses[0].shape[0]
+    base = np.asarray(Image.open(OUT / f"{opts['on']}.png")).copy()
+    piece = np.asarray(Image.open(OUT / f"{opts['piece']}.png"))
+    ph, pw = piece.shape[:2]
+    cw = base.shape[1] // opts["frames"]
+    for i, pose in enumerate(poses):
+        cell = base[:, i * cw:(i + 1) * cw]
+        c = pose[:, :, :3].astype(np.int16)
+        cold = (pose[:, :, 3] > 0) & (c[:, :, 2] - c[:, :, 0] > 12)
+        blobs, _ = ndimage.label(ndimage.binary_closing(cold, iterations=2))
+        steel = blobs == np.argmax(np.bincount(blobs.ravel())[1:]) + 1
+        steel = ndimage.binary_fill_holes(ndimage.binary_closing(steel, iterations=5))
+        steel = ndimage.binary_dilation(steel, iterations=3) & (pose[:, :, 3] > 0)
+        # Where this pose lies in its cell: the shift that covers the plain figure best.
+        solid = np.asarray(scale_to(pose, factor))[:, :, 3] > 0
+        h, w = solid.shape
+        y0, x0 = max(((y, x) for y in range(max(cell.shape[0] - h - 2, 0), cell.shape[0] - h + 1) for x in range(cw - w + 1)),
+                     key=lambda at: (solid & (cell[at[0]:at[0] + h, at[1]:at[1] + w, 3] > 0)).sum())
+        worn = np.zeros(cell.shape[:2], bool)
+        worn[y0:y0 + h, x0:x0 + w] = np.asarray(Image.fromarray((steel * 255).astype(np.uint8)).resize((w, h), Image.BOX)) > 110
+        # And the piece on the painted one, by its left and lower edges, where nothing covers it.
+        ys, xs = np.nonzero(worn)
+        top, left = ys.max() + 1 - ph, xs.min()
+        here = np.s_[top:top + ph, left:left + pw]
+        rows, cols = np.mgrid[:ph, :pw]
+        bare = (rows > ph * 0.5) & (cols < pw * 0.6) | (rows > ph * 0.28) & (cols < pw * 0.2)
+        seen = (worn[here] | bare) & (piece[:, :, 3] > 0)
+        cell[here][seen] = piece[seen]
+    Image.fromarray(base).save(OUT / f"{name}.png")
+    return {"cell": [cw, base.shape[0]], "frames": opts["frames"]}
 
 
 def painted_ramp(src: str, boxes, n: int = 5) -> np.ndarray | None:
@@ -961,6 +1007,8 @@ def main() -> None:
         src = Image.open(path)
         if kind == "strip":
             report[name] = make_strip(name, src, opts)
+        elif kind == "worn":
+            report[name] = make_worn(name, src, opts)
         elif kind == "items":
             report[name] = make_items(src, opts)
         elif kind == "bands":

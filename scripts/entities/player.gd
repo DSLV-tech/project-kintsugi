@@ -1188,9 +1188,9 @@ func _draw_impact(v: CanvasItem, at: Vector2, k: float, tint: Color) -> void:
 				Art.texel(v, p - Vector2i(d.round()), gold)
 
 
-## Whether he is drawn with the fist out, and nothing else has taken over the drawing.
+## Whether he is drawn with the fist out for the gun: not for a punch thrown right after the shot.
 func _fist_out() -> bool:
-	return _hurt_t < 0.0 and anchor == null and _player_frame() == Sprites.PlayerFrame.ATTACK
+	return _hurt_t < 0.0 and attack_t <= 0.0 and parry_t <= 0.0 and anchor == null and _player_frame() == Sprites.PlayerFrame.ATTACK
 
 
 func _player_frame() -> int:
