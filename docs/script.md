@@ -21,7 +21,8 @@ Testi del gioco, in ordine di apparizione. Personaggi e regole di scrittura in
 - Titolo: **PROJECT KINTSUGI**
 - Sotto il titolo, a schermo: *Istituto Ricostruttivo Aurea · Ala di Risveglio*. Il motto
   (*Riparare la frattura rendendola visibile.*) resta nei documenti: a schermo l'autore non lo vuole.
-- Menu: `Riattiva` · `Continua` · `Opzioni` · `Spegni` (con un file danneggiato: `Continua: salvataggio illeggibile`, spento)
+- Menu: `Riattiva` · `Continua` · `Opzioni` · `Crediti` · `Spegni` (con un file danneggiato: `Continua: salvataggio illeggibile`, spento)
+- Accanto a `Continua`, in piccolo: il nome della stanza dell'ultima culla. Accanto a `Riattiva`, se c'è già un salvataggio, alla prima pressione: `I progressi andranno persi. Conferma?`
 - Riga in basso a schermata ferma per 20 secondi: `ECO: ...c'è qualcuno?`
 
 ## Atto I — Risveglio
@@ -29,20 +30,22 @@ Testi del gioco, in ordine di apparizione. Personaggi e regole di scrittura in
 ### Intro (`intro`) ✅
 
 `[CARD]` — Su nero il monitor cardiaco della Vasca 12 (`VASCA 12 · MONITOR OSPITE`, `BPM ---`),
-linea piatta; poi i battiti. Al terzo lo schermo si accende sul primo piano di Elia, cavi d'oro
-alle tempie, e in alto il firmware si avvia:
+linea piatta (`RITMO ASSENTE`); poi i battiti (`RITMO RILEVATO`), e a ognuno le vene d'oro di Elia
+si accendono nel nero. Al terzo lo schermo si accende su di lui, dalla mano al viso, e in alto il
+firmware si avvia. Quando parla ECO, primissimo piano:
 
 ```
 SYSTEM REBOOTING...
 RESINA CONDUTTIVA ......... OK
 POMPA CARDIACA ............ AVVIATA
 NEURAL LINK ............... ACTIVE
-...c'è qualcuno?                      (ECO, in ambra, trema: poi la riga diventa)
+...c'è qualcuno?                      (ECO, in ambra, grande sotto il viso; poi si torna al log)
 SEGNALE ESTRANEO .......... FILTRATO
 FIRMWARE .................. OPERATIVO
 ```
 
-Stacco sull'illustrazione intera, e in basso: **VASCA 12 · OSPITE RIATTIVATO**
+Stacco sull'illustrazione intera, e in basso: **VASCA 12 · OSPITE RIATTIVATO**. La stanza si spegne,
+l'oro per ultimo. In basso a destra, sempre: `[E] Salta`
 
 ```
 SISTEMA: ISTITUTO RICOSTRUTTIVO AUREA — PROGETTO KINTSUGI — VASCA 12

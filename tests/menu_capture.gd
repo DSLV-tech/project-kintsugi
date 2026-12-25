@@ -17,7 +17,14 @@ func _ready() -> void:
 	add_child(main)
 	for i in 150: await get_tree().process_frame
 	var title: Title = main.get_children().filter(func(n: Node) -> bool: return n is Title)[0]
+	while not title._ready_for_input or not title._word.whole(): await get_tree().process_frame
+	await get_tree().create_timer(0.5).timeout
 	_shot("title_menu")
+	title._ask_again(true)  # Riattiva over a save
+	title._menu.selected = 0
+	for i in 3: await get_tree().process_frame
+	_shot("title_confirm")
+	title._ask_again(false)
 	title._idle = Title.IDLE_LINE_AFTER
 	await get_tree().create_timer(1.6).timeout
 	_shot("title_idle")
@@ -31,7 +38,7 @@ func _ready() -> void:
 	title.get_child(-1)._leave()
 	await get_tree().process_frame
 	title._start_intro()
-	await get_tree().create_timer(1.0).timeout
+	await get_tree().create_timer(2.0).timeout
 	title._finish()
 	for i in 400: await get_tree().process_frame
 	main.hud._close_dialogue()

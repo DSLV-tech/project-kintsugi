@@ -79,6 +79,11 @@ func assemble() -> void:
 	_gold_sounded = false
 
 
+## Whole at once, without the scene.
+func finish() -> void:
+	_t = maxf(_t, GOLD_AT + GOLD_TIME)
+
+
 ## Whether the gold has run all along the seam.
 func whole() -> bool:
 	return _t >= GOLD_AT + GOLD_TIME

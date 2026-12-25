@@ -7,16 +7,19 @@ extends Control
 signal chosen(id: String, dir: int)  ## dir: 0 accept, -1 / +1 left / right
 signal moved  ## the highlighted item changed
 
-const STEP := 16.0
+const DETAIL_GAP := 12.0
 
-## {"id": String, "label": String, "enabled": bool (optional, default true)}
+## {"id": String, "label": String, "enabled": bool (optional, default true),
+##  "detail": String (optional, in small after the label while it is chosen),
+##  "warn": bool (optional, the detail is a warning)}
 var items: Array[Dictionary] = []
 var selected := 0
 ## LEFT: x = 0 is where the text starts. CENTER: x = 0 is the middle of the text.
 var align := HORIZONTAL_ALIGNMENT_LEFT
 var active := true
-## Optional: returns an item's text, or "" for the default one.
-var label_override: Callable
+## The letters' size, in whole multiples, and the line height: the title wants them larger.
+var times := 1
+var step := 16.0
 var _t := 0.0
 var _input_from_frame := 0
 
@@ -105,10 +108,6 @@ func _highlight(i: int) -> void:
 
 
 func label_of(item: Dictionary) -> String:
-	if label_override.is_valid():
-		var s: String = label_override.call(item)
-		if s != "":
-			return s
 	match String(item["id"]):
 		"volume":
 			return "Volume  < %d%% >" % roundi(GameState.volume * 100.0)
@@ -128,13 +127,16 @@ func label_of(item: Dictionary) -> String:
 func _text_x(text: String) -> float:
 	if align != HORIZONTAL_ALIGNMENT_CENTER:
 		return 0.0
-	return -roundf(Fonts.body().get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, Fonts.BODY).x * 0.5)
+	return -roundf(_width(text) * 0.5)
+
+
+func _width(text: String) -> float:
+	return Fonts.body().get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, Fonts.BODY * times).x
 
 
 func _item_rect(i: int) -> Rect2:
 	var text := label_of(items[i])
-	var w := Fonts.body().get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, Fonts.BODY).x
-	return Rect2(Vector2(_text_x(text) - 12, i * STEP - 11), Vector2(w + 16, STEP))
+	return Rect2(Vector2(_text_x(text) - 12, i * step - roundf(step * 0.7)), Vector2(_width(text) + 16, step))
 
 
 ## Read in this control's own space, so it holds whatever the window size.
@@ -150,14 +152,22 @@ func _draw() -> void:
 	var f := Fonts.body()
 	for i in items.size():
 		var text := label_of(items[i])
-		var pos := Vector2(_text_x(text), i * STEP)
+		var pos := Vector2(_text_x(text), i * step)
 		var col := Palette.TEXT_DIM if _enabled(i) else Color(Palette.TEXT_DIM, 0.35)
 		if i == selected:
 			col = Palette.GOLD_HOT
 			# A gold seam marks the choice, breathing like the logo's.
 			var a := 0.6 + 0.4 * sin(_t * 3.0)
-			draw_rect(Rect2(pos + Vector2(-10, -5), Vector2(4, 2)), Color(Palette.GOLD, a))
-		draw_string(f, pos, text, HORIZONTAL_ALIGNMENT_LEFT, -1, Fonts.BODY, col)
+			draw_rect(Rect2(pos + Vector2(-6 - 4 * times, -1 - 4 * times), Vector2(4 * times, 2)), Color(Palette.GOLD, a))
+			var detail: String = items[i].get("detail", "")
+			if detail != "":
+				var at := pos + Vector2(_width(text) + DETAIL_GAP, 0)
+				draw_string(f, at + Vector2.ONE, detail, HORIZONTAL_ALIGNMENT_LEFT, -1, Fonts.BODY, Color(0, 0, 0, 0.9))
+				draw_string(f, at, detail, HORIZONTAL_ALIGNMENT_LEFT, -1, Fonts.BODY,
+					Palette.HOSTILE if items[i].get("warn", false) else Palette.TEXT)
+		if times > 1:  # large letters lie on a picture
+			draw_string(f, pos + Vector2.ONE, text, HORIZONTAL_ALIGNMENT_LEFT, -1, Fonts.BODY * times, Color(0, 0, 0, 0.9 * col.a))
+		draw_string(f, pos, text, HORIZONTAL_ALIGNMENT_LEFT, -1, Fonts.BODY * times, col)
 
 
 # --- Options page -------------------------------------------------------------------

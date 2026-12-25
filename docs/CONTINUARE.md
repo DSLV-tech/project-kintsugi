@@ -165,13 +165,18 @@ tools/export_web.sh      # build/web (da provare) e build/project-kintsugi-web.z
 
 ## Stato attuale
 
+**Titolo e intro rifatti (25/12/2026).** Il filo è l'oro di Elia.
+- **`GoldSeams`** (`scripts/ui/gold_seams.gd`, `shaders/gold_seams.gdshader`): i battiti corrono dal petto lungo le vene e i cavi, sopra il dipinto. Le vene sono tracciate a mano in `tools/gold_seams.py`, che scrive `title_seams.png` e `intro_seams.png` (rosso: quanto oro; verde: distanza dal cuore). **Se si rifà `title` o `intro`, si ritracciano le linee e si rilancia lo script.**
+- **Titolo** (`title.gd`): apre al buio, il logotipo si ricompone, l'oro lo riempie e riaccende la stanza; il menu risponde da 1,9 s, un tasto salta l'apertura senza scegliere nulla. Il dipinto è un `Backdrop` con `still = true`: gli effetti sono in `Title.FX`, gli stessi delle stanze. Logo in alto, menu al doppio (`MenuList.times`), voci con un `detail` in piccolo (stanza di Continua, conferma di Riattiva). Riattiva spegne la stanza, l'oro per ultimo.
+- **Intro** (`intro_card.gd`), 13 s: monitor con griglia e vene d'oro a ogni battito; dalla mano al viso mentre il firmware si avvia; ECO in primissimo piano; la stanza intera e il buio. Solo ingrandimenti interi, i pixel restano regolari.
+
 Fatto nell'ultima sessione (titolo, intro, gocce a tempo, prestazioni):
 - **Logotipo nuovo del titolo** (`scripts/ui/title_logo.gd`, classe `TitleLogo`). KINTSUGI in capitali smussate come ceramica smaltata (contorno scuro, luce in alto, ombra in basso), spaccate da una crepa e saldate d'oro.
   - L'oro sta solo dove lo smalto si è rotto: dentro le lettere, mai negli spazi.
   - All'apertura i cocci di ogni lettera si avvicinano e si chiudono, la crepa resta scura, poi l'oro la riempie da sinistra con il suono `repair`. Ogni 5 s un riflesso corre lungo la saldatura.
   - Le lettere sono poligoni in pixel (`GLYPHS`), la crepa è casuale ma fissa (`SEED`). L'immagine si fa una volta, un texel per pixel di vista, quindi resta nitida.
   - Sopra c'è PROJECT spaziato, sotto l'Istituto. **Niente motto: l'autore non lo vuole.**
-- **Intro nuova** (`scripts/ui/intro_card.gd`, classe `IntroCard`), circa 11 s, saltabile come prima:
+- **Intro nuova** (`scripts/ui/intro_card.gd`, classe `IntroCard`), circa 11 s, saltabile come prima (*superata: vedi sopra*):
   1. su nero il monitor della Vasca 12, la linea piatta col suo tono;
   2. tornano i battiti (bip, picco, BPM che sale) e a ogni battito il viso lampeggia;
   3. al terzo battito lo schermo si accende come un CRT sul primo piano di Elia (l'illustrazione a 2×, con le righe di scansione);
