@@ -287,7 +287,15 @@ func _run() -> void:
 	_check(roared, "at half health it beats its chest")
 	_check(holds.size() >= 2 and holds[-1] <= Gorilla.GLUE * 0.5 + 0.05 and holds[0] > Gorilla.GLUE * 0.9,
 		"after that the resin holds half as long (%s)" % [holds])
-	var said: bool = await _until(func() -> bool: return get_tree().paused, 60)
+	var poses := {}
+	var said := false
+	for i in 300:  # down a pose at a time, then its lines
+		poses[g._down] = true
+		if get_tree().paused:
+			said = true
+			break
+		await _steps(1)
+	_check(poses.size() == Gorilla.FALL.size() + 1, "it goes down a pose at a time (%s)" % [poses.keys()])
 	_check(said and GameState.memories_read.has("gorilla_end"), "beaten, gorilla_end plays")
 	await _close_dialogue()
 	await _steps(60)

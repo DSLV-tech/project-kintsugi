@@ -8,6 +8,7 @@ from PIL import Image
 
 ROOT = Path(__file__).resolve().parent.parent.parent
 OUT = ROOT / "assets" / "art"
+PLATES = ROOT / "assets" / "source" / "plates"
 CHUNK = (127, 275)  # rows, columns of terrain.png
 BRICKS = (63, 27, 125, 32)  # x, y, w, h: the only bricks room.gd samples, one repeat
 LIP_ROWS = (3, 19)  # the floor's lip; its columns are the bricks' (63..188)
@@ -24,8 +25,14 @@ def base() -> np.ndarray:
     return a
 
 
+def _path(name: str) -> Path:
+    """What tools/restage.py puts back in scale is kept as painted in PLATES: it is read and
+    written there, and restage.py makes the game's copy."""
+    return PLATES / f"{name}.png" if (PLATES / f"{name}.png").exists() else OUT / f"{name}.png"
+
+
 def load(name: str) -> np.ndarray:
-    return np.array(Image.open(OUT / f"{name}.png").convert("RGBA"))
+    return np.array(Image.open(_path(name)).convert("RGBA"))
 
 
 def ramp(a: np.ndarray, colors: list[tuple[int, int, int]]) -> np.ndarray:
@@ -67,5 +74,5 @@ def save_strip(name: str, cells: list[np.ndarray], size: tuple[int, int] | None 
 
 
 def _save(name: str, a: np.ndarray) -> None:
-    Image.fromarray(a.astype(np.uint8), "RGBA").save(OUT / f"{name}.png", optimize=True)
+    Image.fromarray(a.astype(np.uint8), "RGBA").save(_path(name), optimize=True)
     print(name, a.shape[1], "x", a.shape[0])

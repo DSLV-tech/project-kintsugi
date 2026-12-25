@@ -71,6 +71,7 @@ var _boss_shown := 1.0  ## the boss bar's fill, eased towards its health
 var _boss_hit := 0.0  ## flash after a blow lands, s
 var _boss_hp := -1
 var _t := 0.0
+var _look := -1  ## the keys the texts were written with (Keys.look)
 var _name_tween: Tween
 var _tip_held := false  ## a dialogue has paused _name_tween
 var _toast_tween: Tween
@@ -171,8 +172,18 @@ func _set_gold(k: float) -> void:
 	_clinical.set_shader_parameter("suppression", 1.0 - k)
 
 
+## A text with its keys; they follow the player from one device to the other.
+func _write(l: Label, text: String) -> void:
+	l.set_meta("text", text)
+	l.text = Keys.fill(text)
+
+
 func _process(delta: float) -> void:
 	_t += delta
+	if _look != Keys.look():
+		_look = Keys.look()
+		for l: Label in [tip_label, toast_label, text_label]:
+			_write(l, l.get_meta("text", ""))
 	_oc_shown = lerpf(_oc_shown, GameState.overclock, minf(delta * 10.0, 1.0))
 	if _dialog_open:
 		_update_dialogue(delta)
@@ -198,7 +209,7 @@ func fade_to(alpha: float, time: float) -> Signal:
 
 func show_room_name(room_name: String, tip: String) -> void:
 	name_label.text = room_name
-	tip_label.text = Keys.fill(tip)
+	_write(tip_label, tip)
 	if _name_tween:
 		_name_tween.kill()
 	_tip_held = false
@@ -211,7 +222,7 @@ func show_room_name(room_name: String, tip: String) -> void:
 
 
 func toast(text: String) -> void:
-	toast_label.text = Keys.fill(text)
+	_write(toast_label, text)
 	if _toast_tween:
 		_toast_tween.kill()
 	toast_label.modulate.a = 1.0
@@ -250,7 +261,7 @@ func _show_line() -> void:
 	var machine := String(line[0]) in ["FIRMWARE", "SISTEMA", "DOC"]
 	text_label.add_theme_font_override("font", Fonts.mono() if machine else Fonts.body())
 	text_label.add_theme_font_size_override("font_size", Fonts.BODY)
-	text_label.text = Keys.fill(String(line[1]))
+	_write(text_label, String(line[1]))
 	text_label.visible_characters = 0
 	_chars = 0.0
 	var rows := maxi(text_label.get_line_count(), DIALOG_ROWS)
@@ -422,7 +433,7 @@ func _draw_integrity(c: Control, at: Vector2, alarm: float) -> void:
 	x += 11
 	x += _ptext(c, Vector2(x, at.y + 10), str(GameState.fragments), Palette.GOLD) + 8
 	if GameState.can_repair():
-		_ptext(c, Vector2(x, at.y + 10), "[%s] Ripara" % Keys.cap("repair"), Palette.GOLD_HOT)
+		_ptext(c, Vector2(x, at.y + 10), "%s Ripara" % Keys.tag("repair"), Palette.GOLD_HOT)
 
 
 ## The Overclock, a pixel for each point: what the Overdrive burns and the resin costs.
@@ -515,9 +526,9 @@ func _draw_bottom(c: Control) -> void:
 	if _dialog_open:
 		return
 	if player and player.interactable and not player.dead:
-		draw_prompt(c, "[%s] %s" % [Keys.cap("interact"), player.interactable.prompt_text])
+		draw_prompt(c, "%s %s" % [Keys.tag("interact"), player.interactable.prompt_text])
 
 	if GameState.visited_rooms.size() <= 1:
-		_ptext(c, Vector2(634, 348), "[%s] Pausa   [%s] Aiuto" % [Keys.cap("pause"), Keys.cap("help")], Palette.TEXT, 2)
+		_ptext(c, Vector2(634, 348), "%s Pausa   %s Aiuto" % [Keys.tag("pause"), Keys.tag("help")], Palette.TEXT, 2)
 
 

@@ -65,7 +65,7 @@ func _draw() -> void:
 		_text(Vector2(COLUMN - _width(line[0]), y), line[0], Palette.TEXT_DIM)
 		_text(Vector2(COLUMN + 16, y), line[1], Palette.TEXT)
 		y += STEP
-	var foot := "[%s] Torna al titolo" % Keys.cap("interact")
+	var foot := "%s Torna al titolo" % Keys.tag("interact")
 	_text(Vector2(roundf((VIEW.x - _width(foot)) * 0.5), 336), foot, Palette.TEXT_DIM)
 
 

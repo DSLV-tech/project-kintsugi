@@ -47,6 +47,7 @@ $G --headless --path . res://tests/gorilla_test.tscn  # il gorilla Kintsugi: ond
 $G --path . res://tests/gorilla_capture.tscn          # fotogrammi del combattimento: cuciture colpite, pugni alzati, onda, resina, petto, ruggito, saracinesca, a terra (user://gorilla)
 $G --headless --path . res://tests/serra_test.tscn    # la Serra dei Tessuti dalla Cisterna al Recinto, salto per salto
 $G --path . res://tests/serra_capture.tscn            # un fotogramma per stanza della Serra (user://serra)
+$G --path . res://tests/mosse_capture.tscn            # pellicola di una mossa, MOVE=dog|cat|resin|gorilla (user://mosse)
 $G --headless --path . res://tests/resin_test.tscn    # pistola a resina in prova_resina: altare, gradini sul muro, nemici bloccati
 $G --path . res://tests/resin_room.tscn               # gioca la stanza di prova della pistola a resina
 $G --headless --path . res://tests/chisel_test.tscn   # osteotomo in prova_osteotomo: altare, colpo caricato, muro incrinato, Rigetto
@@ -470,15 +471,31 @@ Immagini di riferimento: `docs/stanze_nuove.png`, `docs/officina.png`, `docs/for
 
 ## Prossimi passi suggeriti
 
-Aggiornati il 24 dicembre 2026. I cinque atti, i boss, i finali e la revisione della storia sono nel gioco.
+Aggiornati il 25 dicembre 2026. I cinque atti, i boss, i finali e la revisione della storia sono nel gioco.
 
 1. **Giocarlo a mano dall'inizio alla fine.** La logica è provata (vedi «Partita intera»), le mani no. Da guardare soprattutto la difficoltà, il ritmo della scena dei tre colpi (vedi «La risposta»), la durata dello scontro con Moretti e i suoni, che da qui sono stati solo misurati.
 2. **Caricare la versione web su itch.io** (lo fa l'autore): `build/project-kintsugi-web.zip`, rifatto il 24 dicembre alle 18:43 con la revisione della storia, i quadri dell'ufficio, gli effetti e l'acqua nuovi.
 3. **Una scelta sui testi, dell'autore:** l'ultimo messaggio di Nora mette una scadenza alla storia. Consiglio: tenerla (dà un motivo all'«Arrivo.» di ECO e prepara «Sei lento.» / «Lo so.» del finale Oro).
-4. **Scala dei fondali.** La visuale mostra 320×180 px di mondo; Elia è alto circa 42 px. Vasche, finestre a sbarre, oblò e forgia sono grandi ma credibili come impianti.
-   - Ancora fuori scala: interruttori e cassette elettriche, alti circa 1 m in quasi tutti i fondali.
-   - Resta una scelta di stile comune: le piastrelle del muro misurano circa 1 m rispetto a Elia. Per cambiarla andrebbero rifatti tutti i muri, non solo gli oggetti.
-   - Gemini rimpicciolisce bene uno o due oggetti per volta, ma a ogni passaggio fa circa due terzi anche se chiedi metà. Funziona meglio un riferimento concreto preso dall'immagine: "ogni foglio deve stare in UNA piastrella", "largo quanto la bocca della forgia", "due terzi del pannello".
+4. **Scala dei fondali: fatta** (vedi «Fondali in scala»). Resta una scelta di stile comune: le piastrelle del muro misurano circa 1 m rispetto a Elia. Per cambiarla andrebbero rifatti tutti i muri, non solo gli oggetti.
+
+## Fondali in scala (`tools/restage.py`)
+
+La visuale mostra 320×180 px di mondo; Elia è alto 41 px, cioè 82 texel di fondale. Gemini aveva dipinto telefoni alti come un uomo e poster larghi come una porta: gli oggetti fuori scala sono stati rimpiccioliti in quasi tutte le stanze, lampade e cassette elettriche comprese.
+
+- **Due copie.** `assets/source/plates/` tiene fondali e strisce come dipinti; `assets/art/` quelli in scala, che legge il gioco. **Non si modificano a mano quelli in `assets/art/`:** `restage.py` li riscrive. `process_gemini.py` e gli script in `tools/wings/` leggono e scrivono da soli la copia in `plates` quando esiste.
+- **Uso:** `uv run -q tools/restage.py [stanza ...]` (10-40 secondi per stanza, qualche minuto per tutte), poi `--import`.
+- **Cosa togliere e dove** sta in `tools/restage_spec.py`: per ogni stanza forma dell'oggetto, scala `s`, punto fermo `at`, eventuali copie `to`. Il muro dietro è ricostruito con pezzi dello stesso muro, o di una stanza col muro uguale (`DONORS`); `AVOID` dice da dove non copiare, `UNLIT` cosa non contare nella luce, `JOINTS` dove corrono le fughe dei muri a piastrelle, che si riempiono a piastrelle intere.
+- **Animazioni:** una striscia che sta su un oggetto rimpicciolito va in `anims`; lo script stampa il nuovo `at` da mettere in `scripts/rooms_data.gd`. Gli script delle ali stampano ancora la posizione vecchia.
+- **Vincolo:** alcune passerelle poggiano su cose dipinte (mensole degli Scarti e dell'Avamposto, letti della Corsia, Collaudo, Soglia): quelle non si spostano.
+
+## Mosse riviste (cane, gorilla battuto, gatti, resina)
+
+Pellicola di ogni mossa, un ritaglio ogni pochi passi: `MOVE=dog|cat|resin|gorilla $G --audio-driver Dummy --path . res://tests/mosse_capture.tscn` (con finestra, `user://mosse`).
+
+- **Salto di Chiodo** (`dog_jump`, sei pose). In aria tiene lo slancio (`AIR_ACCEL`) e non si gira; la posa segue la velocità verticale, dallo stacco all'atterraggio, con polvere ai due capi.
+- **Gorilla battuto** (`gorilla_c`, sei pose). Barcolla, cade sulle ginocchia, poi sulle nocche, si siede (`FALL`); lì parte `gorilla_end` e si rialza la saracinesca. Poi guarda Elia, si alza (`RISE`) ed esce a sinistra.
+- **Gatti** (`ward_cat_c`, sei pose). Un colpo li solleva e interrompe soffio o balzo (`REEL`, 0,32 s); l'ultimo lancia `WardCat.Body`, che gira in volo, rimbalza una volta e resta a terra con gli occhi che si spengono. Il nemico vero sparisce subito, come prima.
+- **Pistola a resina** (`resin_gun`, `resin_fx`). Elia la tiene in pugno per 0,3 s (`RESIN_POSE`) con il rinculo; colata dalla bocca, goccia che si allunga, schizzo che si apre e cola. Sui nemici la resina cola dal busto e si raccoglie ai piedi, negli ultimi 0,5 s trema; il gradino sul muro si apre, poi gocciola e trema prima di cadere. Costo, portata e durata non sono cambiati.
 
 ## Partita intera (`tests/partita_test.tscn`)
 
@@ -488,6 +505,7 @@ Gioca dal titolo ai crediti in una sola sessione, a velocità 4, senza regalare 
 - **Completa:** ogni memoria, innesto, culla e terminale, il Lavandaio, gli Scarti ed Eco-0. Finale Oro; poi Continua e il Ripristino.
 - **Cosa controlla:** gli innesti che i test degli atti danno per presi ci sono davvero (`IN_HAND`); nessun cancello aperto troppo presto o chiuso troppo a lungo; sei volte Torna al titolo e Continua, con la partita identica e la strada del ritorno aperta; nessuna battuta che suona due volte; nessuna battuta di `DIALOGUES` che non si sente mai.
 - **Cosa non controlla:** i salti (test degli atti) e gli scontri (un test per boss). Elia viene messo accanto a ogni cosa che usa, e nemici e boss cadono subito. **Difficoltà e ritmo vanno provati con le mani.**
+- **Da guardare e ascoltare:** `$G --path . res://tests/ascolto.tscn` (con finestra e audio, circa 23 minuti) gioca la partita Completa a velocità normale: battute lette, nemici e boss combattuti davvero con tutte le mosse, Elia non può morire. A destra il nome di ogni suono che parte; **B** segna gli ultimi in `user://suoni_segnati.txt`, **N** va avanti. Alla fine suona uno a uno i suoni non capitati. Con `-- --veloce` serve solo a provare lo script.
 - **Se aggiungi** una stanza sulla via principale, mettila in `WAY`; un innesto obbligatorio, in `REQUIRED`; un boss, in `BOSSES`. Una battuta nuova che nessuno fa partire lo fa fallire.
 
 ## Piedi sul pavimento (regola per ogni nuovo personaggio od oggetto a terra)
@@ -541,7 +559,7 @@ Gioca dal titolo ai crediti in una sola sessione, a velocità 4, senza regalare 
 ## Secondi fogli dei boss e nuovi effetti del gorilla
 
 - **Secondi fogli.** Per avere più pose, a Gemini si dà il primo foglio approvato come riferimento e si chiedono altre sei pose dello stesso personaggio (prompt comune in art-prompts.md, «Secondi fogli dei boss»). Fatti: `cantore_b`, `custode_b`, `lavandaio_capo_b`, `gorilla_b` (in `assets/source/gemini/`). Poi `archivista_b`, `ultimo_modello_b`, `valli_boss_b`, `eco_zero_b`, uno alla volta: sette caricamenti in parallelo avevano fatto scattare il controllo anti-bot di Google. Poi i secondi fogli dei nemici con due sole pose in movimento (`ward_cat_b`, `hound_b`, `warden_b`) e un terzo foglio dell'Archivista (`archivista_c`: altri due passi, chino verso la lente durante il cono, che tira il timbro incastrato, il bisturi più lungo nella spazzata, in piedi che si guarda intorno). Nel gioco `Art.draw_pose` legge i frame 6-11 dal secondo foglio e, se manca, ricade sul primo: gatto (trotto a quattro passi, coda, sguardo, atterraggio, caduta), cane (fiuta, ascolta, galoppo a quattro passi, frenata dopo l'affondo, ringhio mentre aspetta), drone (si inclina nel volo, scansiona, rinculo del colpo, schiantato a terra, si rialza).
-- **Gorilla, dodici pose.** `gorilla_b` (respiro, passo, ruggito, salto, cuciture che parano, a terra) ha la stessa scala del primo foglio (`ref_frame` 0, 66 px). In `Gorilla._draw`: respiro A0/B0, passo A1 A0 B1 A0, ruggito alternato al petto, B3 in volo, B4 per 0,3 s quando le cuciture parano un colpo (`_seam_t`), B5 battuto. `_die` azzera il lampo e ridisegna, perché il dialogo mette in pausa l'albero.
+- **Gorilla, dodici pose.** `gorilla_b` (respiro, passo, ruggito, salto, cuciture che parano, a terra) ha la stessa scala del primo foglio (`ref_frame` 0, 66 px). In `Gorilla._draw`: respiro A0/B0, passo A1 A0 B1 A0, ruggito alternato al petto, B3 in volo, B4 per 0,3 s quando le cuciture parano un colpo (`_seam_t`). Battuto usa `gorilla_c` (vedi «Mosse riviste»).
 - **Raggi.** Un raggio non si dipinge piccolo per poi ingrandirlo o ruotarlo: i texel non combaciano più col resto. `scripts/beam_fx.gd` disegna un rettangolo con uno shader che lavora sulla griglia (`light_cone`, `light_bar`, `light_shaft`; rumore, retino e gradini in comune in `shaders/beam.gdshaderinc`): sommato alla stanza, senza luci. Lo usano il cono e la sbarra dell'Archivista e i fasci della Soglia. Le scariche elettriche sono sempre `ShockFx` (il fulmine dipinto), ruotato lungo la linea: barriere, vasche, arco del Cantore.
 - **Gorilla, comportamento.** `Gorilla._attack` sceglie da dove sta Elia: vicino `RAISE` (pugni), lontano a turno `CROUCH` (balzo) e `ROUSE` (carica), su una passerella sempre il balzo. Ogni attacco finisce in `RECOVER`, la finestra della resina; nella seconda fase si ripete una volta prima (`_again`). Il corpo ferisce solo nel balzo e nella carica. Finita la resina attacca subito.
 - **Effetti dipinti (Gemini).** `fx_gorilla.png` (impatto in tre fotogrammi, cresta dell'onda in due, lampo d'oro delle cuciture) e `fx_cantore.png` divisa in `fx_cantore_column` (due colonne di corrente, 100 px), `fx_cantore_wave` (due increspature) e `fx_cantore_cut` (cavo reciso). Il preavviso a puntini dipinto si spezzava nello split: nella copia di lavoro è oscurato e resta quello in codice. Si suonano con `SheetFx.play` (nuovo, `scripts/sheet_fx.gd`, una volta e si libera), la colonna si taglia all'altezza giusta con `Art.draw_frame_bottom`; corrente e increspature in additivo, polvere normale. Senza i png restano gli effetti in codice qui sotto.
@@ -640,7 +658,10 @@ Dall'Ala di Rianimazione (porta 2, aperta quando si prende il Coro neurale) otto
   - Innesti: l'Overdrive c'è sempre, gli altri (`Hud.GRAFTS`) compaiono solo quando si possiedono. Uno slot è scuro finché l'innesto non si può usare (resina senza overclock, Guanto che si ricarica, Overdrive timbrato). Icone Gemini `ui_glove`, `ui_tuner`, `ui_trench`.
   - Tutti i testi dell'HUD hanno un contorno scuro (`_ptext`), per leggersi anche nel Reparto Bianco e sul fuoco.
   - Il riquadro dei dialoghi sta sotto i piedi di Elia e tiene due righe: una battuta più lunga lo allarga verso l'alto e copre Elia.
-- **Tasti a schermo** (`scripts/ui/keys.gd`): seguono l'ultimo dispositivo toccato e si leggono dall'InputMap. Nei testi di `rooms_data.gd` non si scrive mai una lettera: si usa `{jump}`, `{attack}` o `{move_left/move_right}`, che `Keys.fill` riempie quando il testo appare. I nomi del gamepad sono sempre quelli Xbox.
+- **Tasti a schermo** (`scripts/ui/keys.gd`): seguono l'ultimo dispositivo toccato e si leggono dall'InputMap. Nei testi di `rooms_data.gd` non si scrive mai una lettera: si usa `{jump}`, `{attack}` o `{move_left/move_right}`, che `Keys.fill` riempie quando il testo appare. Per un suggerimento «tasto + parola» si usa `Keys.tag(azione)`: `[E]` da tastiera, il simbolo da gamepad.
+  - **Simboli del gamepad:** sono glifi del font `pixel` (da U+E000, 16 per marca), disegnati in `tools/make_font.py` (`uv run tools/make_font.py`, poi `--import`). Tre marche, Xbox, PlayStation e Nintendo, riconosciute dal nome del pad (`Keys.make_of`); un pad sconosciuto mostra quelli Xbox. Sul web il nome si legge dal browser.
+  - Se il giocatore cambia dispositivo o pad, i testi già a schermo si aggiornano (`Keys.look`).
+  - **Trappola:** una lambda collegata a un segnale di `Input` fa crashare Godot all'uscita (anche `export_web.sh`). Usare un metodo.
 - **Pagina Comandi** (`scripts/ui/controls_page.gd`), aperta anche con F1: un innesto nuovo con un tasto va aggiunto a `RIGHT`, e la riga compare solo quando Elia lo possiede. La mappa non ha un tasto sul gamepad: ci si arriva dalla pausa. Test: `tests/keys_test.tscn`; con finestra e `-- --capture` salva le immagini in `user://keys`.
 - **Da far provare all'autore:** finestra della parata, ricarica del Guanto, danno dell'Innesco. La posa della parata è quella del pugno (nessuna posa propria), i suoni sono quelli esistenti.
 - **Test:** `tests/innesti_test.tscn`; con finestra e `-- --capture` salva le immagini in `user://innesti`.
@@ -807,7 +828,7 @@ Richiesta dell'autore: mettere Chiodo nel gioco (narrativa.md, script.md `dog_me
   - spingendo piano la levetta si scendeva di due righe (`move_*` scatta a 0,2, `ui_*` a 0,5): i menu contano da metà corsa (`MenuList._just`);
   - rispondeva solo il primo gamepad collegato: ora tutti.
   - Grilletti: destro = filo d'oro, sinistro = resina, ognuno solo il suo; al 10% della corsa non scattano.
-- **Non provato:** un gamepad vero. I suggerimenti a schermo (`[E]`, `[Esc]`, Comandi) mostrano solo i tasti della tastiera.
+- **Non provato:** un gamepad vero. I simboli delle tre marche sono stati visti con pad finti, PlayStation e Nintendo anche nel browser (vedi «Tasti a schermo»).
 - **Test:** `tests/options_test.tscn`; `endings_test` passa dai crediti; `menu_capture` salva anche `title_credits` e `pause_options`.
 
 ## Rete delle culle

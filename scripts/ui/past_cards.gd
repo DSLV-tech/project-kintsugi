@@ -60,7 +60,6 @@ func _ready() -> void:
 	add_child(_band)
 	_caption = _label(Palette.ECO, HORIZONTAL_ALIGNMENT_CENTER)
 	_hint = _label(Palette.TEXT_DIM, HORIZONTAL_ALIGNMENT_RIGHT)
-	_hint.text = "[%s] Avanti   [%s] Salta" % [Keys.cap("interact"), Keys.cap("pause")]
 	_next()
 
 
@@ -186,4 +185,5 @@ func _show() -> void:
 					m.set_shader_parameter("fall", 190.0 * pow(maxf(_t - 1.6, 0.0), 2.0))
 	_caption.modulate.a = here
 	_band.modulate.a = here if _caption.text != "" else 0.0
+	_hint.text = "%s Avanti   %s Salta" % [Keys.tag("interact"), Keys.tag("pause")]
 	_hint.modulate.a = here if _i == 0 else 0.0

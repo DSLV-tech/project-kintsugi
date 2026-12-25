@@ -204,7 +204,7 @@ static func draw_page(c: Control, player: Player, sel: String, t: float, to: Arr
 	if placed.has(sel):
 		PauseMenu._text(c, Vector2(320, 296), String(RoomsData.ROOMS[sel]["name"]), Palette.GOLD)
 		PauseMenu._text(c, Vector2(320, 308), "  ·  ".join(notes(sel)) if to.is_empty() \
-			else ("Elia è qui" if sel == GameState.current_room else "[%s] Raggiungi questa culla" % Keys.cap("interact")), Palette.TEXT)
+			else ("Elia è qui" if sel == GameState.current_room else "%s Raggiungi questa culla" % Keys.tag("interact")), Palette.TEXT)
 	if to.is_empty():
 		_draw_legend(c)
 

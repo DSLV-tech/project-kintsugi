@@ -34,6 +34,8 @@ const BARKS := 3  ## at the glass, then he follows again
 const BARK_EVERY := 0.6
 const EDGE := 13.0  ## he stops this far from polished floor
 const GUIDE := 22.0  ## and this far from a shaft of the filter
+const AIR_ACCEL := 900.0  ## in the air he only bends his flight: no stopping or turning short
+const LANDING := 0.12  ## paws taking the ground, s
 const STUCK := 1.5  ## or held back this long by a wall, a gap or water
 
 var waiting := false
@@ -52,6 +54,9 @@ var _yelp := 0.0  ## s left of the yelp
 var _doing := ""  ## what he does where he stands: bark, sniff, lie, growl, wary
 var _barks := 0
 var _bark_t := 0.0
+var _look := 1.0  ## the way he is drawn: he does not turn round in the air
+var _air := 0.0  ## s off the ground
+var _landed := 0.0  ## s left of the landing
 var _rested := false  ## the filter was resting a moment ago
 
 
@@ -97,10 +102,28 @@ func _physics_process(delta: float) -> void:
 		speed = _act(player, room, delta)
 	_drop = maxf(_drop - delta, 0.0)
 	collision_mask = Layers.WORLD if _drop > 0.0 else Layers.WORLD | Layers.ONEWAY
-	if not _leaping and not _hop:
-		velocity.x = dir * speed
+	if is_on_floor():
+		_look = dir
+	if is_on_floor() and velocity.y >= 0.0:
+		if not _leaping and not _hop:
+			velocity.x = dir * speed
+	elif not _leaping and not _hop:
+		velocity.x = move_toward(velocity.x, dir * speed, AIR_ACCEL * delta)
+	elif velocity.x != 0.0:
+		_look = signf(velocity.x)
 	velocity.y = minf(velocity.y + GRAVITY * delta, 400.0)
+	var grounded := is_on_floor()
 	move_and_slide()
+	_landed = maxf(_landed - delta, 0.0)
+	if is_on_floor():
+		if _air > 0.25:
+			_landed = LANDING
+			Fx.dust(get_parent(), global_position, 4, 30.0)
+		_air = 0.0
+	else:
+		if grounded and velocity.y < 0.0:
+			Fx.dust(get_parent(), global_position, 3, 30.0)
+		_air += delta
 	_still = _still + delta if speed == 0.0 and is_on_floor() and not _leaping and not _hop else 0.0
 	queue_redraw()
 
@@ -355,11 +378,22 @@ func _draw() -> void:
 		return
 	# Both sheets painted facing right. A: sitting, trot A, trot B, crouched growling, leaping bite,
 	# yelping. B (6-11): standing, lying, lying with eyes shut, sniffing, barking, recoiling.
+	# Jump: crouching, taking off, rising, at the top, coming down, landing.
 	var f := 0
+	var jump := -1
+	if _air > 0.04:
+		jump = 1 if velocity.y < -200.0 else (2 if velocity.y < -70.0 else (3 if velocity.y < 80.0 else 4))
+	elif _landed > 0.0:
+		jump = 5
 	if _yelp > 0.0:
 		f = 5
-	elif _leaping:
+	elif _leaping and velocity.y > -110.0:  # jaws open once he is up
 		f = 4
+	elif jump >= 0 and Art.tex("dog_jump"):
+		draw_set_transform(Vector2.ZERO, 0.0, Vector2(_look, 1.0))
+		Art.draw_frame(self, Art.tex("dog_jump"), 6, jump, Vector2(0, Art.FLOOR_SINK), Color.WHITE, Art.CHARACTER)
+		draw_set_transform(Vector2.ZERO)
+		return
 	elif _growl > 0.0:
 		f = 3
 	elif absf(velocity.x) > 5.0 or not is_on_floor():
@@ -378,6 +412,6 @@ func _draw() -> void:
 		f = 3 if _boss_near() else 0
 	else:
 		f = 1
-	draw_set_transform(Vector2.ZERO, 0.0, Vector2(dir, 1.0))
+	draw_set_transform(Vector2.ZERO, 0.0, Vector2(_look, 1.0))
 	Art.draw_pose(self, art, Art.tex("dog_b"), f, [1, 0, 0, 1, 5, 3], Vector2(0, Art.FLOOR_SINK), Color.WHITE, Art.CHARACTER)
 	draw_set_transform(Vector2.ZERO)
