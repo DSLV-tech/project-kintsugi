@@ -286,6 +286,8 @@ func _start_intro() -> void:
 	tw.tween_property(_dark, "color:a", 1.0, 0.8)
 	tw.tween_property(_seams, "steady", 0.0, 0.6).set_delay(0.9)
 	tw.chain().tween_callback(func() -> void:
+		if _phase == "done":
+			return
 		_phase = "intro"
 		_room.visible = false
 		_seams.visible = false

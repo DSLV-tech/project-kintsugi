@@ -530,6 +530,7 @@ func _place_leak(kind: String, x: int, y: int) -> void:
 		ty += 1
 	leak.reach = (y + 1 - top) * TILE
 	leak.land = (ty - top) * TILE + (LEAK_FLUID_SURFACE if tile_at(Vector2i(fx, ty)) == "^" else 0)
+	leak.puddle = tile_at(Vector2i(fx, ty)) == "#"
 	_place(leak, origin)
 
 

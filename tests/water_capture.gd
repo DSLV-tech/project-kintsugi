@@ -1,32 +1,34 @@
 extends Node
-## Captures 3 s of the ducts at ~30 fps around the first pour and drip, so the
-## water's motion can be checked frame by frame. Not part of the build.
+## The pipes' water in play: 2.4 s of the pour and the drips in the ducts, one frame in
+## 1/30 s, without HUD or Elia (user://water). Not part of the build.
 
 const DIR := "user://water"
+const FRAMES := 72
 
 
 func _ready() -> void:
 	DirAccess.make_dir_recursive_absolute(DIR)
+	for beat in ["intro", "c4_mark"]:
+		GameState.memories_read[beat] = true
 	var main: Node = load("res://scenes/main.tscn").instantiate()
+	main.show_title = false
+	main.start_room = "ducts"
 	add_child(main)
-	for i in 30: await get_tree().process_frame
-	var title: Title = main.get_children().filter(func(n: Node) -> bool: return n is Title)[0]
-	title._start_intro()
-	await get_tree().create_timer(1.0).timeout
-	title._finish()
-	for i in 400: await get_tree().process_frame
-	main.hud._close_dialogue()
+	for i in 40: await get_tree().physics_frame
 	main.hud.visible = false
-	main._load_room("ducts", "1", false)
-	for i in 60: await get_tree().process_frame
-	main.player.global_position = Vector2(20 * 16, 18 * 16)
-	main.player.velocity = Vector2.ZERO
-	for i in 30: await get_tree().process_frame
-	main.player.set_physics_process(false)
+	main.player.process_mode = Node.PROCESS_MODE_DISABLED
 	main.player.visible = false
-	for f in 90:
-		RenderingServer.force_draw(false)
-		get_viewport().get_texture().get_image().save_png("%s/w_%02d.png" % [DIR, f])
+	var cam := Camera2D.new()
+	cam.zoom = main.camera.zoom
+	cam.position = Vector2(19 * 16, 17.3 * 16)
+	main.room.add_child(cam)
+	cam.make_current()
+	var shots: Array[Image] = []
+	for f in FRAMES:  # kept in memory: writing between frames would slow the water down
 		await get_tree().create_timer(1.0 / 30.0).timeout
+		await RenderingServer.frame_post_draw
+		shots.append(get_viewport().get_texture().get_image())
+	WorkerThreadPool.wait_for_group_task_completion(WorkerThreadPool.add_group_task(
+		func(f: int) -> void: shots[f].save_png("%s/w_%02d.png" % [DIR, f]), FRAMES, 4))
 	print("Water: ", ProjectSettings.globalize_path(DIR))
 	get_tree().quit()

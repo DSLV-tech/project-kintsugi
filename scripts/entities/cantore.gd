@@ -141,6 +141,8 @@ func _sing(player: Player) -> void:
 			var w := LatencyWave.new()
 			w.dir = s
 			w.global_position = Vector2(global_position.x + s * 16.0, floor_y)
+			if s > 0.0:  # one discharge from the drum, two waves out of it
+				w.from = global_position + Vector2(0, 28)
 			get_parent().add_child(w)
 		Fx.burst(get_parent(), global_position, Palette.ELECTRIC, 10, 90.0)
 		_ripple_t = 0.45
@@ -369,87 +371,178 @@ class Cable extends Node2D:
 		boss._cable_cut()
 
 
-## Phase 1: a mark on the floor under Elia and a thread of current feeling its way down to it,
-## then an arc of current jumps from the drum down that line and strikes the mark.
-## Only its foot hurts, HALF_W either side of the mark. The arc is the barriers'
-## painted bolt (ShockFx), turned along the line; the flares at its ends are texels.
+## Phase 1: a mark on the floor under Elia and a leader of current feeling its way down to
+## it, then the bolt jumps from the drum down that line and strikes the mark. It forks,
+## changes shape as it flickers, lights the room, and leaves a trail that breaks up and a
+## floor that cools. Only its foot hurts, HALF_W either side of the mark, while it is LIVE.
+## Drawn texel by texel: a painted bolt turned along the line would leave the grid.
 class Column extends Node2D:
 	const WARN := 0.75
 	const LIVE := 0.3
+	const AFTER := 0.45  ## what it leaves, harmless
 	const HALF_W := 8.0
 	const FOOT_H := 10.0  ## and this high above the floor: a jump clears it
-	const FLICKER := 18.0
+	const FLICKER := 15.0  ## shapes a second
+	## The bolt from its glow to its heart: [half width in texels, colour]
+	const LAYERS := [[5, Color(0.05, 0.12, 0.24)], [3, Color(0.13, 0.33, 0.52)], [1, Color(0.5, 0.85, 1.0)]]
 
 	var top := 0.0  ## world y where it starts, under the node
 	var from := Vector2.ZERO  ## world point it jumps from, on the drum's edge
 	var _t := 0.0
 	var _struck := false
-	var _arc: ShockFx
+	var _shape := -1  ## the flicker the paths below belong to
+	var _paths: Array[PackedVector2Array] = []  ## texels: the trunk, then its forks
+	var _bolt: ImageTexture
+	var _bolt_at := Vector2.ZERO
+	var _lights: Array[PointLight2D] = []
 
 	func _ready() -> void:
 		add_to_group("cantore_column")
 		var m := CanvasItemMaterial.new()  # the current glows over the room
 		m.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
 		material = m
+		global_position = (global_position * Art.SCALE).round() / Art.SCALE
 		if from == Vector2.ZERO:
 			from = Vector2(global_position.x, top)
-		var way := global_position + Vector2(0, -1) - from
-		_arc = ShockFx.new(way.length(), true)
-		add_child(_arc)
-		_arc.global_position = from
-		_arc.rotation = way.angle() - PI * 0.5  # painted running down
-		_arc.hide()
+		for at: Vector2 in [Vector2(0, -8), from - global_position]:
+			var l := Fx.make_light(Palette.ELECTRIC, 0.0, 1.5)
+			l.position = at
+			add_child(l)
+			_lights.append(l)
 
 	func _physics_process(delta: float) -> void:
 		_t += delta * GameState.world_time_scale()
-		if _t > WARN + LIVE:
+		if _t > WARN + LIVE + AFTER:
 			queue_free()
 			return
-		if _t > WARN:
-			if not _struck:
-				_struck = true
-				_arc.show()
-				Fx.burst(get_parent(), global_position + Vector2(0, -2), Palette.ELECTRIC, 10, 90.0)
-				Sfx.play("zap", 0.1)
-				GameState.shake(0.2)
+		if _t > WARN and not _struck:
+			_struck = true
+			Fx.burst(get_parent(), global_position + Vector2(0, -2), Palette.ELECTRIC, 16, 120.0, Vector2.UP)
+			Fx.dust(get_parent(), global_position + Vector2(0, -2), 5, 40.0)
+			Sfx.play("zap", 0.1)
+			GameState.shake(0.2)
+		if _t > WARN and _t <= WARN + LIVE:
 			var player := get_tree().get_first_node_in_group("player") as Player
 			if player and absf(player.global_position.x - global_position.x) < HALF_W + 5.0 \
 					and player.global_position.y > global_position.y - FOOT_H:
 				player.hurt(1, global_position + Vector2(0, -20))
+		var shape := int(_t * FLICKER)
+		if shape != _shape and _t <= WARN + LIVE:
+			_shape = shape
+			_grow(_t > WARN)
+		var glow := 0.0
+		if _t < WARN:
+			glow = 0.35 * _t / WARN
+		elif _t < WARN + LIVE:
+			glow = 1.8 if _t < WARN + 0.07 else 0.8 + 0.5 * (_shape % 2)
+		else:
+			glow = 0.6 * (1.0 - _after())
+		_lights[0].energy = glow if _struck else 0.0
+		_lights[1].energy = glow * 0.7
 		queue_redraw()
 
-	## A burst of current: a dithered diamond with a white heart and four long points,
-	## r texels.
-	func _flare(at: Vector2, r: int, a: float) -> void:
+	func _after() -> float:
+		return clampf((_t - WARN - LIVE) / AFTER, 0.0, 1.0)
+
+	## A broken line between two points, texels: each half is bent again, half as much, and
+	## never goes under the floor (its row of texels).
+	static func jagged(a: Vector2, b: Vector2, rough: float, floor_row := -2.0) -> PackedVector2Array:
+		var pts := PackedVector2Array([a, b])
+		var bend := a.distance_to(b) * rough
+		var side := (b - a).normalized().orthogonal()
+		while bend > 1.0 or pts[0].distance_to(pts[1]) > 14.0:
+			var next := PackedVector2Array()
+			for i in pts.size() - 1:
+				var mid := (pts[i] + pts[i + 1]) * 0.5 + side * randf_range(-bend, bend)
+				next.append(pts[i])
+				next.append(Vector2(mid.x, minf(mid.y, floor_row)).round())
+			next.append(b)
+			pts = next
+			bend *= 0.55
+		return pts
+
+	## A new shape: the trunk and its forks. Struck, it is thick, with fingers along the floor.
+	func _grow(struck: bool) -> void:
+		var a := ((from - global_position) * Art.SCALE).round()
+		var b := Vector2(0, -2)
+		var trunk := jagged(a, b, 0.13 if struck else 0.07)
+		_paths = [trunk]
+		var way := (b - a).normalized()
+		for i in (4 if struck else 2):
+			var root := trunk[int(trunk.size() * randf_range(0.12, 0.8))]
+			var long := a.distance_to(b) * (randf_range(0.12, 0.26) if struck else 0.06)
+			var tip := root + way.rotated(randf_range(0.4, 0.9) * (1.0 if i % 2 == 0 else -1.0)) * long
+			_paths.append(jagged(root, Vector2(tip.x, minf(tip.y, -2.0)).round(), 0.16))
+		if not struck:
+			return
+		for side: float in [-1.0, 1.0]:
+			var end := Vector2(side * (HALF_W + randf_range(0, 5)) * Art.SCALE, -2)
+			_paths.append(PackedVector2Array([b, Vector2(end.x * 0.4, -randi_range(4, 8)), Vector2(end.x * 0.7, -2), end.round()]))
+		var made := picture(_paths)
+		_bolt = made[0]
+		_bolt_at = made[1]
+
+	## Paths as one picture and where its corner goes, px: each layer over the wider one, so
+	## nothing adds up twice. The first path is the trunk, `wide` at its glow; forks are thinner.
+	static func picture(paths: Array[PackedVector2Array], wide := 5) -> Array:
+		var box := Rect2(paths[0][0], Vector2.ZERO)
+		for path in paths:
+			for p in path:
+				box = box.expand(p)
+		var corner := Vector2i(box.position) - Vector2i(6, 6)
+		var img := Image.create_empty(int(box.size.x) + 13, int(box.size.y) + 13, false, Image.FORMAT_RGBA8)
+		var cells: Array[Array] = []
+		for path in paths:
+			var line: Array[Vector2i] = []
+			for i in path.size() - 1:
+				line.append_array(Art.texel_line(Vector2i(path[i]) - corner, Vector2i(path[i + 1]) - corner))
+			cells.append(line)
+		for layer: Array in LAYERS:
+			for n in cells.size():
+				var r: int = mini(layer[0], wide) if n == 0 else layer[0] / 2
+				var cut := (r + 1) / 2  # its corners off
+				# Wide dabs and tall ones in turn: round enough, at half the cost. A wide brush
+				# needs fewer.
+				var dabs := [Vector2i(r, r - cut), Vector2i(r - cut, r)]
+				var step := 1 + r / 2
+				for i in range(0, cells[n].size(), step):
+					var dab: Vector2i = dabs[i / step % 2]
+					img.fill_rect(Rect2i(cells[n][i] - dab, dab * 2 + Vector2i.ONE), layer[1])
+		for at: Vector2i in cells[0]:
+			img.fill_rect(Rect2i(at, Vector2i(2, 1)), Color.WHITE)
+		return [ImageTexture.create_from_image(img), Vector2(corner) / Art.SCALE]
+
+	## A burst of current: a dithered round with a white heart, r texels; on the floor only
+	## its upper half.
+	func _flare(at: Vector2, r: int, a: float, half := false) -> void:
 		var c := Vector2i((at * Art.SCALE).round())
-		for y in range(-r, r + 1):
+		for y in range(-r, 1 if half else r + 1):
 			for x in range(-r, r + 1):
-				var d := absi(x) + absi(y)
-				if d <= r / 3:
+				var d := sqrt(x * x + y * y) / r
+				if d < 0.35:
 					Art.texel(self, c + Vector2i(x, y), Color(1, 1, 1, a))
-				elif d <= r * 2 / 3 or (d <= r and (x + y) % 2 == 0):
-					Art.texel(self, c + Vector2i(x, y), Color(Palette.ELECTRIC, a * (0.75 if d <= r * 2 / 3 else 0.4)))
-		for i in range(r, r * 2):
-			for o: Vector2i in [Vector2i(i, 0), Vector2i(-i, 0), Vector2i(0, i), Vector2i(0, -i)]:
-				Art.texel(self, c + o, Color(Palette.ELECTRIC, a * (2.0 - float(i) / r)))
+				elif d < 1.0 and (1.0 - d) * 1.4 > Fx.bayer(c.x + x, c.y + y):
+					Art.texel(self, c + Vector2i(x, y), Color(Palette.ELECTRIC, a * (0.7 if d < 0.65 else 0.35)))
 
 	func _draw() -> void:
 		var src := from - global_position  # the drum's edge, local
 		if _t < WARN:
 			_draw_warning(src, _t / WARN)
-			return
-		var k := int(_t * FLICKER)
-		var fade := 1.0 - clampf((_t - WARN) / LIVE, 0.0, 1.0) * 0.5
-		_arc.modulate.a = fade
-		# Where it lands: a flat white-hot splash on the floor under a flare; one at the drum.
-		draw_rect(Rect2(-HALF_W, -2, HALF_W * 2.0, 2), Color(Palette.ELECTRIC, fade))
-		draw_rect(Rect2(-HALF_W * 0.5, -1.5, HALF_W, 1), Color(1, 1, 1, fade))
-		_flare(Vector2(0, -2), 9 + k % 3, fade)
-		_flare(src, 6 + k % 3, fade)
+		elif _t < WARN + LIVE:
+			var first := _t < WARN + 0.07  # the blow itself, then it flickers and thins
+			if _bolt:
+				draw_texture_rect(_bolt, Rect2(_bolt_at, _bolt.get_size() / Art.SCALE), false,
+					Color(1, 1, 1, 1.0 if first else (0.6 if _shape % 2 else 0.85)))
+			draw_rect(Rect2(-HALF_W, -2, HALF_W * 2.0, 2), Palette.ELECTRIC)
+			draw_rect(Rect2(-HALF_W * 0.5, -1.5, HALF_W, 1), Color.WHITE)
+			_flare(Vector2(0, -1), 20 if first else 11 + _shape % 3 * 2, 1.0, true)
+			_flare(src, 11 if first else 7 + _shape % 2 * 2, 1.0)
+		else:
+			_draw_after(_after())
 
-	## The charge feeling its way down, `k` 0 to 1: a thin broken thread that jumps about, a
-	## spark at its tip, on the line the arc will take. On the floor the mark that will be
-	## struck, dark from the start and lit from its middle outwards as the time runs out.
+	## The mark that will be struck, dark from the start and lit from its middle outwards as
+	## the time runs out; the leader growing down the line, with a spark at its tip; and at
+	## the drum the charge gathering, specks drawn in to it.
 	func _draw_warning(src: Vector2, k: float) -> void:
 		var half := int(HALF_W * Art.SCALE)
 		var lit := int(half * k)
@@ -461,23 +554,45 @@ class Column extends Node2D:
 		for end in [-half, half - 1]:  # its ends turn up: a mark, not a stain
 			for y in range(-8, -4):
 				Art.texel(self, Vector2i(end, y), Color(Palette.HOSTILE, 0.8))
-		var beat := int(_t * 14.0)
-		var from_t := src * Art.SCALE
-		var reach := from_t.length() * minf(k * 1.25, 1.0)
-		var way := -from_t.normalized()
-		var side := way.orthogonal()
-		var last := Vector2i(from_t.round())
-		var run := 0.0
-		while run < reach:
-			run = minf(run + 11.0, reach)
-			var bend := float(hash(Vector2i(int(run), beat)) % 9 - 4) if run < reach else 0.0
-			var next := Vector2i((from_t + way * run + side * bend).round())
-			if hash(Vector2i(beat, int(run))) % 10 > 2 or run >= reach:  # broken here and there
-				for at in Art.texel_line(last, next):
-					Art.texel(self, at, Color(Palette.ELECTRIC, 0.25 + 0.35 * k))
-			last = next
-		Fx.star(self, last, 2 + beat % 2, 0, Color.WHITE, Palette.ELECTRIC)
-		Fx.star(self, Vector2i(from_t.round()), 2 + int(k * 3.0) + beat % 2, 0, Color.WHITE, Palette.ELECTRIC)
+		if _paths.is_empty():
+			return
+		var trunk := _paths[0]
+		var tip := Vector2i(trunk[0])
+		var reach := int(ceilf((trunk.size() - 1) * minf(k * 1.25, 1.0)))
+		for n in _paths.size():
+			var path := _paths[n]
+			for i in (reach if n == 0 else path.size() - 1):
+				if n > 0 and trunk.find(path[0]) > reach:
+					break
+				for at in Art.texel_line(Vector2i(path[i]), Vector2i(path[i + 1])):
+					Art.texel(self, at, Color(Palette.ELECTRIC, 0.35 + 0.5 * k))
+					if n == 0:  # a dim edge, so it reads over the cables
+						Art.texel(self, at + Vector2i.RIGHT, Color(Palette.ELECTRIC, 0.12 + 0.25 * k))
+		tip = Vector2i(trunk[reach])
+		Fx.star(self, tip, 3 + _shape % 2, 0, Color.WHITE, Palette.ELECTRIC)
+		var heart := Vector2i((src * Art.SCALE).round())
+		_flare(src, 3 + int(k * 6.0) + _shape % 2, 0.9)
+		for i in 8:
+			var near := fposmod(_t * 2.2 + i * 0.37, 1.0)
+			var at := heart + Vector2i((Vector2.from_angle(i * 2.4) * lerpf(26.0, 5.0, near)).round())
+			draw_rect(Rect2(Vector2(at) / Art.SCALE, Vector2.ONE), Color(Palette.ELECTRIC, near * k))
+
+	## Its trail breaks up and rises a little; the floor it struck cools from white to red.
+	func _draw_after(k: float) -> void:
+		var cool := Color(0.42, 0.72, 0.9).lerp(Color(0.1, 0.2, 0.5), k)
+		for n in _paths.size():
+			for i in _paths[n].size() - 1:
+				for at in Art.texel_line(Vector2i(_paths[n][i]), Vector2i(_paths[n][i + 1])):
+					# In uneven bits, not by a dither: along a line that would make dashes.
+					var bit := hash(at / 5) % 100 * 0.01
+					if bit > k * 1.1 + (0.3 if n > 0 else 0.0):
+						Art.texel(self, at - Vector2i(0, int(k * (4.0 + bit * 8.0))), cool)
+		var half := int(HALF_W * Art.SCALE)
+		for x in range(-half, half):
+			var heat := (1.0 - absf(x) / half) * 1.2 - k
+			for y in range(-3, 0):
+				if heat > Fx.bayer(x, y) * 0.5:
+					Art.texel(self, Vector2i(x, y), Color.WHITE if heat > 0.95 else Color("ffb070") if heat > 0.6 else Palette.HOSTILE)
 
 
 ## Phase 2: a mouth of the choir, one of the patients who said yes, wailing with no
@@ -616,21 +731,48 @@ class Mouth extends Node2D:
 		draw_texture_rect(frames()[open], Rect2(at - size * 0.5, size), false, modulate)
 
 
-## Phase 2: a ripple running along the floor. It does no harm: touched, Elia's
-## left/right come late (Player.lag). Jump it.
+## Phase 2: current running along the floor. It drops from the drum (`from`), then goes in
+## leaps: arcs with both feet on the floor, a crackle ahead of them, and on the floor behind
+## what it burnt, going out. It does no harm: touched, Elia's left/right come late
+## (Player.lag). Jump it. Drawn on the texel grid like Column's bolt.
 class LatencyWave extends Node2D:
 	const SPEED := 150.0
 	const HEIGHT := 14.0
+	const FLICKER := 15.0  ## shapes a second
+	const DROP := 0.16  ## s the discharge from the drum lasts
+	const TRAIL := 0.4  ## s the floor stays lit behind it
 
 	var dir := 1.0
+	var from := Vector2.ZERO  ## world point on the drum it drops from; none if zero
 	var _done := false
 	var _t := 0.0
+	var _shape := -1
+	var _bolt: ImageTexture
+	var _bolt_at := Vector2.ZERO
+	var _drop: ImageTexture
+	var _drop_at := Vector2.ZERO  ## world
+	var _trail: Array = []  ## [texels in the world (path), when it was left]
+	var _light: PointLight2D
 
 	func _ready() -> void:
 		add_to_group("cantore_song")
 		var m := CanvasItemMaterial.new()
 		m.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
 		material = m
+		_light = Fx.make_light(Palette.ELECTRIC, 0.9, 1.0)
+		_light.position = Vector2(0, -6)
+		add_child(_light)
+		_leap()
+		if from != Vector2.ZERO:
+			var a := ((from - global_position) * Art.SCALE).round()
+			var b := Vector2(-dir * 32.0, -2)  # under the drum: the other wave leaves from there too
+			var paths: Array[PackedVector2Array] = [Column.jagged(a, b, 0.13)]
+			for side: float in [-1.0, 1.0]:
+				var root := paths[0][paths[0].size() / 2]
+				paths.append(Column.jagged(root, root + Vector2(side * randf_range(12, 22), randf_range(12, 24)), 0.16))
+			var made := Column.picture(paths)
+			_drop = made[0]
+			_drop_at = made[1] + global_position
 
 	func _physics_process(delta: float) -> void:
 		var dt := delta * GameState.world_time_scale()
@@ -639,6 +781,7 @@ class LatencyWave extends Node2D:
 		position.x += dir * step
 		var room := get_parent() as Room
 		if room and room.tile_at_world(room.to_local(global_position + Vector2(dir * 4.0, -2.0))) == "#":
+			Fx.burst(room, global_position + Vector2(0, -4), Palette.ELECTRIC, 10, 90.0, Vector2(-dir, -1))
 			queue_free()
 			return
 		var player := get_tree().get_first_node_in_group("player") as Player
@@ -646,20 +789,60 @@ class LatencyWave extends Node2D:
 				and player.global_position.y > global_position.y - HEIGHT:
 			_done = true
 			player.lag()
+			Fx.burst(get_parent(), player.global_position + Vector2(0, -10), Palette.ELECTRIC, 12, 80.0, Vector2.UP)
+		if int(_t * FLICKER) != _shape:
+			_shape = int(_t * FLICKER)
+			_leap()
+		_light.energy = 0.7 + 0.4 * (_shape % 2)
 		queue_redraw()
 
+	## A leap of current from one point of the floor to another, texels: round, then broken.
+	static func _arc(a: float, b: float, high: float) -> PackedVector2Array:
+		var out := PackedVector2Array([Vector2(a, -2)])
+		for i in range(1, 5):
+			var u := i / 4.0
+			var at := Vector2(lerpf(a, b, u), -2.0 - high * 4.0 * u * (1.0 - u))
+			if i < 4:
+				at += Vector2(randf_range(-2, 2), randf_range(-3, 3))
+			var bit := Column.jagged(out[-1], at.round(), 0.12)
+			bit.remove_at(0)
+			out.append_array(bit)
+		return out
+
+	## A new shape: a tall arc between two low ones, a fork off its top, a crackle that feels
+	## along the floor in front. And the stretch of floor it is on now, for the trail.
+	func _leap() -> void:
+		var back := Vector2(-dir * randi_range(12, 20), -2)
+		var foot := Vector2(dir * randi_range(6, 16), -2)
+		var tip := Vector2(foot.x + dir * randi_range(12, 22), -2)
+		var crest := _arc(back.x, foot.x, randf_range(15, 24))
+		var top := crest[crest.size() / 2]
+		var paths: Array[PackedVector2Array] = [crest,
+			_arc(foot.x, tip.x, randf_range(6, 13)),
+			_arc(back.x - dir * randi_range(12, 22), back.x, randf_range(3, 9)),
+			Column.jagged(top, top + Vector2(-dir * randi_range(8, 16), -randi_range(0, 4)), 0.2),
+			Column.jagged(tip, tip + Vector2(dir * randi_range(6, 14), 0), 0.2)]
+		var made := Column.picture(paths, 3)
+		_bolt = made[0]
+		_bolt_at = made[1]
+		var here := (global_position * Art.SCALE).round()
+		_trail.append([Column.jagged(here + back * Vector2(1.4, 1), here + foot, 0.12, here.y - 2.0), _t])
+		_trail = _trail.filter(func(bit: Array) -> bool: return _t - bit[1] < TRAIL)
+
 	func _draw() -> void:
-		var pts := PackedVector2Array()
-		for i in 9:
-			var x := (i - 4) * 2.0
-			pts.append(Vector2(x, -HEIGHT * 0.5 - sin(_t * 20.0 + i) * HEIGHT * 0.4 * (1.0 - absf(i - 4) / 4.0)))
-		var art := Art.tex("fx_cantore_wave")
-		if art:  # the painted ripple, two frames
-			draw_set_transform(Vector2.ZERO, 0.0, Vector2(dir, 1.0))
-			Art.draw_frame(self, art, 2, int(_t * 10.0) % 2, Vector2(0, 1))
-			draw_set_transform(Vector2.ZERO)
-			return
-		Art.texel_path(self, pts, Color(Palette.ELECTRIC, 0.35), Vector2i(0, 1))
-		Art.texel_path(self, pts, Palette.ELECTRIC)
-		for i in 8:  # a dotted trace on the floor
-			draw_rect(Rect2(Vector2(-8.0 + i * 2.0, -0.5), Vector2(1.0, 0.5)), Color(Palette.ELECTRIC, 0.4))
+		# On the grid of the world, wherever its speed has taken it.
+		var here := (global_position * Art.SCALE).round() / Art.SCALE
+		draw_set_transform(-global_position)
+		for bit in _trail:
+			var k: float = (_t - bit[1]) / TRAIL
+			var path: PackedVector2Array = bit[0]
+			var cool := Color(0.4, 0.75, 0.95).lerp(Color(0.08, 0.16, 0.4), k)
+			for i in path.size() - 1:
+				for at in Art.texel_line(Vector2i(path[i]), Vector2i(path[i + 1])):
+					if hash(at / 4) % 100 * 0.01 > k:  # going out in uneven bits
+						Art.texel(self, at, cool)
+		if _drop and _t < DROP:
+			draw_texture_rect(_drop, Rect2(_drop_at, _drop.get_size() / Art.SCALE), false,
+				Color(1, 1, 1, 1.0 if _t < DROP * 0.5 else 0.6))
+		draw_texture_rect(_bolt, Rect2(here + _bolt_at, _bolt.get_size() / Art.SCALE), false)
+		draw_set_transform(Vector2.ZERO)
