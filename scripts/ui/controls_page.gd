@@ -117,12 +117,17 @@ static func groups(all: Array) -> Array:
 	return out
 
 
-## A row's keys, each in its own little frame, and the words before them; they end at `at.x`.
+## A row's keys, each in its own little frame or drawn as a gamepad's button, and the words before them; they end at `at.x`.
 static func _draw_keys(c: Control, at: Vector2, row: Array) -> void:
 	var caps := Keys.caps(row[0])
 	caps.reverse()
 	var x := at.x
 	for key in caps:
+		if Keys.pad:  # a drawn button is its own frame
+			x -= _width(key)
+			_text(c, Vector2(x, at.y), key, Palette.GOLD_HOT)
+			x -= 3
+			continue
 		var w := _width(key) + 8
 		var r := Rect2(x - w, at.y - 10, w, CAP_HEIGHT)
 		c.draw_rect(r, Hud.OUTLINE)

@@ -34,6 +34,7 @@ const BOSSES := {"archive": "custode_end", "calata": "first_android_end", "bonif
 	"recinto": "gorilla_end", "quadro": "cantore_end", "sala_moduli": "archivista_end",
 	"collaudo": "last_model_end", "sala_operatoria": "boss_defeat", "direzione": "moretti_end", "scarti": "eco_zero_end"}
 
+var speed := SPEED  ## ascolto.gd plays at 1
 var main: Node
 var fails := 0
 var full := false
@@ -44,8 +45,8 @@ var played: Array[String] = []  ## this run's, in order
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	process_priority = -100
-	Engine.physics_ticks_per_second = 60 * SPEED
-	Engine.max_physics_steps_per_frame = 8 * SPEED
+	Engine.physics_ticks_per_second = 60 * speed
+	Engine.max_physics_steps_per_frame = 8 * speed
 	GameState.dialogue_requested.connect(func(id: String) -> void:
 		heard[id] = true
 		played.append(id))
@@ -54,7 +55,7 @@ func _ready() -> void:
 
 func _process(_delta: float) -> void:
 	if Engine.time_scale == 1.0:  # a hitstop puts it back to 1
-		Engine.time_scale = SPEED
+		Engine.time_scale = speed
 	if is_instance_valid(main) and main.player:
 		main.player.invuln_t = 2.0  # the fights are not what is tested here
 
@@ -70,9 +71,19 @@ func _frames(n: int) -> void:
 		await get_tree().process_frame
 
 
+## The clock after `seconds` at SPEED, later if it plays slower, ms.
+func _from_now(seconds: float) -> int:
+	return Time.get_ticks_msec() + int(seconds * 1000.0 * SPEED / speed)
+
+
+## Goes on from a line or a picture; ascolto.gd takes its time over it.
+func _read() -> void:
+	await _tap("interact")
+
+
 ## Waits for `cond`, at most `seconds` of real time; true if it came.
 func _until(cond: Callable, seconds := 8.0) -> bool:
-	var end := Time.get_ticks_msec() + int(seconds * 1000.0)
+	var end := _from_now(seconds)
 	while Time.get_ticks_msec() < end:
 		if cond.call():
 			return true
@@ -102,14 +113,14 @@ func _where() -> String:
 ## Every line read, the room loaded, nothing about to open: Elia can move.
 func _settle() -> void:
 	var calm := 0
-	var end := Time.get_ticks_msec() + 30000
+	var end := _from_now(30.0)
 	while calm < 12:
 		if Time.get_ticks_msec() > end:
 			_check(false, "stuck in %s: dialogue %s, busy %s" % [_where(), main.hud._id if main.hud._dialog_open else "-", main._busy])
 			return
 		if main.hud._dialog_open:
 			calm = 0
-			await _tap("interact")
+			await _read()
 		elif main._busy or get_tree().paused:
 			calm = 0
 			await get_tree().process_frame
@@ -346,9 +357,11 @@ func _knock() -> void:
 	_check(await _until(func() -> bool: return not _nodes(Answer).is_empty(), 3.0), "the scene of the three knocks starts")
 	for a: Answer in _nodes(Answer):
 		answer = a
-	var end := Time.get_ticks_msec() + 40000
+	var end := _from_now(40.0)
 	while is_instance_valid(answer) and not answer.is_queued_for_deletion() and Time.get_ticks_msec() < end:
-		if main.hud._dialog_open or answer.step == Answer.Step.KNOCK:
+		if main.hud._dialog_open:
+			await _read()
+		elif answer.step == Answer.Step.KNOCK:
 			await _tap("attack")
 		else:
 			await get_tree().process_frame
@@ -384,7 +397,7 @@ func _end(keep: bool, want: String) -> void:
 		return
 	var old := main.get_instance_id()
 	var chosen := false
-	var end := Time.get_ticks_msec() + 90000
+	var end := _from_now(90.0)
 	while Time.get_ticks_msec() < end and not _scene_changed(old) and is_instance_valid(ending):
 		if ending.id == "" and is_instance_valid(ending.menu) and not ending.menu.is_queued_for_deletion():
 			if ending.menu.active and not chosen:
@@ -394,7 +407,7 @@ func _end(keep: bool, want: String) -> void:
 				await _tap("interact")
 				_check(ending.id == want, "%s: %s" % [want, ending.id])
 		else:
-			await _tap("interact")
+			await _read()
 		await _frames(1)
 	_check(await _until(_scene_changed.bind(old), 10.0) and _title() != null, "after the credits, the title")
 

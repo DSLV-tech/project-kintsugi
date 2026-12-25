@@ -1,6 +1,8 @@
 class_name Keys
 ## What to press for an action, as the interface writes it: read from the InputMap,
-## for the device the player touched last (keyboard until a gamepad speaks).
+## for the device the player touched last (keyboard until a gamepad speaks). A gamepad's
+## buttons are drawn: characters of the body font (tools/make_font.py), as they look on
+## that make of gamepad.
 
 ## A stick or a trigger counts as touched from here: at rest they drift.
 const PUSH := 0.5
@@ -12,10 +14,22 @@ const PAD_BUTTONS := {JOY_BUTTON_A: "A", JOY_BUTTON_B: "B", JOY_BUTTON_X: "X", J
 	JOY_BUTTON_START: "Start", JOY_BUTTON_BACK: "Back",
 	JOY_BUTTON_DPAD_LEFT: "D-pad", JOY_BUTTON_DPAD_RIGHT: "D-pad",
 	JOY_BUTTON_DPAD_UP: "D-pad", JOY_BUTTON_DPAD_DOWN: "D-pad"}
+## Every name above and below, in the order the font has them; 16 codes for each make.
+const PAD_NAMES := ["A", "B", "X", "Y", "LB", "RB", "LT", "RT", "L3", "R3", "Start", "Back", "D-pad", "Levetta"]
+const PAD_CODE := 0xE000
+enum Make { XBOX, PLAYSTATION, NINTENDO }
+## What gives a make away in the name a gamepad reports; the numbers are the makers' USB ids.
+const MAKES := {
+	Make.PLAYSTATION: ["playstation", "dualshock", "dualsense", "sony", "ps3", "ps4", "ps5", "054c"],
+	Make.NINTENDO: ["nintendo", "switch", "joy-con", "pro controller", "057e"],
+}
 const PAD_AXES := {JOY_AXIS_TRIGGER_LEFT: "LT", JOY_AXIS_TRIGGER_RIGHT: "RT",
 	JOY_AXIS_LEFT_X: "Levetta", JOY_AXIS_LEFT_Y: "Levetta"}
 
 static var pad := false  ## the last device touched is a gamepad
+static var make := Make.XBOX  ## and the make of the last gamepad touched
+
+static var _device := -1  ## whose make that is
 
 static var _slots: RegEx
 
@@ -26,8 +40,46 @@ static func hear(event: InputEvent) -> void:
 	if event is InputEventJoypadButton and event.pressed \
 			or event is InputEventJoypadMotion and absf(event.axis_value) >= PUSH:
 		pad = true
+		if event.device != _device:
+			_device = event.device
+			make = make_of(_pad_name(_device))
 	elif (event is InputEventKey or event is InputEventMouseButton) and event.pressed:
 		pad = false
+
+
+## A gamepad came or went: the next one touched is asked its make again.
+static func forget() -> void:
+	_device = -1
+
+
+## The make a gamepad's name tells; the usual letters for any other.
+static func make_of(name: String) -> Make:
+	for m: Make in MAKES:
+		if MAKES[m].any(func(word: String) -> bool: return name.to_lower().contains(word)):
+			return m
+	return Make.XBOX
+
+
+## In a browser Godot calls every gamepad the same: the page knows its real name.
+static func _pad_name(device: int) -> String:
+	if OS.has_feature("web"):
+		return str(JavaScriptBridge.eval("(navigator.getGamepads()[%d] || {}).id || ''" % device))
+	return "%s %s" % [Input.get_joy_name(device), Input.get_joy_info(device).get("raw_name", "")]
+
+
+## Changes whenever the keys on screen must be written again.
+static func look() -> int:
+	return make if pad else -1
+
+
+## A gamepad button's picture, by its name in PAD_NAMES.
+static func glyph(name: String) -> String:
+	return char(PAD_CODE + make * 16 + PAD_NAMES.find(name))
+
+
+## An action's key as a prompt shows it: [E], or the button's picture.
+static func tag(action: String) -> String:
+	return cap(action) if pad else "[%s]" % cap(action)
 
 
 ## The main key for `action`; "" when this device has none (the map, on a gamepad).
@@ -49,7 +101,7 @@ static func caps(actions: Array) -> PackedStringArray:
 
 
 ## Writes the keys into a text: {jump} is that action's key, {move_left/move_right} the
-## keys of both ("A/D", or "D-pad").
+## keys of both ("A/D", or the D-pad).
 static func fill(text: String) -> String:
 	if not text.contains("{"):
 		return text
@@ -68,9 +120,9 @@ static func _names(action: String) -> Array:
 	var out := []
 	for ev in InputMap.action_get_events(action):
 		if pad and ev is InputEventJoypadButton:
-			out.append(PAD_BUTTONS.get(ev.button_index, "?"))
+			out.append(glyph(PAD_BUTTONS[ev.button_index]) if PAD_BUTTONS.has(ev.button_index) else "?")
 		elif pad and ev is InputEventJoypadMotion:
-			out.append(PAD_AXES.get(ev.axis, "?"))
+			out.append(glyph(PAD_AXES[ev.axis]) if PAD_AXES.has(ev.axis) else "?")
 		elif not pad and ev is InputEventKey:
 			var code: Key = ev.physical_keycode if ev.physical_keycode else ev.keycode
 			out.append(KEYS.get(code, OS.get_keycode_string(code)))

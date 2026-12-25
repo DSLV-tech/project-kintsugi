@@ -29,6 +29,8 @@ var _leaping := false
 var _noticed := false
 var _phase := randf() * 5.0  ## so a row of cats does not flick its tails together
 const TROT := [1, 8, 2, 9]
+const REEL := 0.32  ## off its feet after a blow, s
+var _reel := 0.0
 
 
 func _init() -> void:
@@ -67,7 +69,10 @@ func _physics_process(delta: float) -> void:
 		speed = _calm(dt, player, room)
 		if is_queued_for_deletion():
 			return
-	_kb = move_toward(_kb, 0.0, 600.0 * delta)
+	_reel = maxf(_reel - dt, 0.0)
+	if _reel > 0.0:
+		speed = 0.0
+	_kb = move_toward(_kb, 0.0, (250.0 if _reel > 0.0 else 600.0) * delta)
 	if not _leaping:
 		velocity.x = dir * speed + _kb / ts
 	velocity.y = minf(velocity.y + GRAVITY * dt, 300.0)
@@ -104,6 +109,8 @@ func _calm(dt: float, player: Player, room: Room) -> float:
 ## Hisses at Elia on its level, then leaps at him; lands, waits, again.
 func _feral(dt: float, player: Player, room: Room) -> float:
 	_cool = maxf(_cool - dt, 0.0)
+	if _reel > 0.0:
+		return 0.0
 	if _leaping:
 		if is_on_floor() and velocity.y >= 0.0:
 			_leaping = false
@@ -121,6 +128,38 @@ func _feral(dt: float, player: Player, room: Room) -> float:
 		_hiss = HISS
 		Sfx.play("hiss", 0.1)
 	return 0.0
+
+
+## A blow lifts it off its paws, facing what struck it: the hiss or the leap is gone.
+func hit(dmg: int, from: Vector2) -> bool:
+	var landed := super(dmg, from)
+	if landed:
+		Fx.dust(get_parent(), global_position + Vector2(0, HALF_H), 4, 40.0)
+		if not _dead:
+			dir = -signf(_kb) if _kb != 0.0 else dir
+			_reel = REEL
+			_hiss = 0.0
+			_leaping = false
+			_cool = COOLDOWN * 0.5
+			velocity.y = -110.0
+	return landed
+
+
+## The last blow throws it: the body tumbles off and stays where it lands.
+func _die() -> void:
+	var body := Body.new()
+	body.position = position
+	body.dir = -signf(_kb) if _kb != 0.0 else dir
+	body.velocity = Vector2(-body.dir * 95.0, -170.0)
+	get_parent().add_child(body)
+	super()
+
+
+## Shorted by water it lies on its side by itself (sheet C): no quarter turn.
+func _wreck_body() -> void:
+	super()
+	if Art.tex("ward_cat_c"):
+		rotation = 0.0
 
 
 func _sees(player: Player) -> bool:
@@ -142,6 +181,12 @@ func _draw() -> void:
 	# Sheets, painted facing left. A: sit, trot A, trot B, hiss, leap, hit.
 	# B (6-11): sit flicking its tail, sit looking round, trot C, trot D, landing, falling.
 	var f := 0
+	var c := Art.tex("ward_cat_c")  # reeling, thrown, upside down, on the floor, broken open, switched off
+	if c and (broken or _reel > 0.0):
+		draw_set_transform(Vector2.ZERO, 0.0, Vector2(-dir, 1.0))
+		Art.draw_frame(self, c, 6, 5 if broken else 0, Vector2(0, HALF_H + Art.FLOOR_SINK), _tint(Color.WHITE), Art.CHARACTER)
+		draw_set_transform(Vector2.ZERO)
+		return
 	if _flash > 0.0 or broken:
 		f = 5
 	elif _leaping:
@@ -158,3 +203,64 @@ func _draw() -> void:
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2(-dir, 1.0))
 	Art.draw_pose(self, art, Art.tex("ward_cat_b"), f, [0, 0, 1, 2, 3, 4], Vector2(0, HALF_H + Art.FLOOR_SINK), _tint(Color.WHITE), Art.CHARACTER)
 	draw_set_transform(Vector2.ZERO)
+
+
+## What the last blow leaves of it: thrown, turning over, a bounce, then on its side for good.
+class Body extends CharacterBody2D:
+	const BOUNCE := 0.35
+	const OFF := 1.6  ## the lenses go dark this long after it lies still, s
+
+	var dir := -1.0
+	var _t := 0.0
+	var _hits := 0  ## times it struck the floor
+	var _rest := 0.0
+
+	func _ready() -> void:
+		collision_layer = 0
+		collision_mask = Layers.WORLD | Layers.ONEWAY
+		var cs := CollisionShape2D.new()
+		var s := RectangleShape2D.new()
+		s.size = Vector2(12, HALF_H * 2.0)
+		cs.shape = s
+		add_child(cs)
+
+	func _physics_process(delta: float) -> void:
+		var ts := GameState.world_time_scale()
+		var dt := delta * ts
+		_t += dt
+		velocity.y = minf(velocity.y + GRAVITY * dt, 300.0)
+		var fall := velocity.y
+		velocity *= ts
+		move_and_slide()
+		velocity /= ts
+		if is_on_wall() and _hits == 0:
+			velocity.x = -velocity.x * BOUNCE
+		if is_on_floor():
+			velocity.x = move_toward(velocity.x, 0.0, 380.0 * dt)
+			if fall > 60.0:
+				_hits += 1
+				Sfx.play("clank", 0.15)
+				Fx.dust(get_parent(), global_position + Vector2(0, HALF_H), 4, 35.0)
+				if _hits == 1:
+					velocity.y = -fall * BOUNCE
+					velocity.x *= 0.5
+					Fx.burst(get_parent(), global_position, Palette.ELECTRIC, 5, 60.0)
+			elif velocity.x == 0.0:
+				_rest += dt
+				if _rest > OFF + 0.4:
+					set_physics_process(false)
+		queue_redraw()
+
+	func _draw() -> void:
+		var turn := int(_t / 0.11) % 4  # on its back, head down, and the same two turned over
+		var f := 1 + turn % 2
+		if _hits > 0:
+			f = 3 if _hits == 1 and not is_on_floor() else 4
+			if _rest > OFF or (_rest > OFF - 0.6 and fmod(_rest, 0.2) < 0.1):  # flickering out
+				f = 5
+		if _hits == 0 and turn > 1:
+			draw_set_transform(Vector2(0, -2), PI, Vector2(-dir, 1.0))
+		else:
+			draw_set_transform(Vector2.ZERO, 0.0, Vector2(-dir, 1.0))
+		Art.draw_frame(self, Art.tex("ward_cat_c"), 6, f, Vector2(0, HALF_H + Art.FLOOR_SINK), Color.WHITE, Art.CHARACTER)
+		draw_set_transform(Vector2.ZERO)

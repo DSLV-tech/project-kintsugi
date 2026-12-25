@@ -187,7 +187,8 @@
   "size": [
    1280,
    720
-  ]
+  ],
+  "then": "tools/restage.py lab"
  },
  "bg_ducts": {
   "size": [
@@ -1007,5 +1008,40 @@
    640,
    360
   ]
+ },
+ "dog_jump": {
+  "cell": [
+   74,
+   58
+  ],
+  "frames": 6
+ },
+ "gorilla_c": {
+  "cell": [
+   138,
+   157
+  ],
+  "frames": 6
+ },
+ "resin_gun": {
+  "cell": [
+   26,
+   21
+  ],
+  "frames": 3
+ },
+ "resin_fx": {
+  "cell": [
+   48,
+   35
+  ],
+  "frames": 6
+ },
+ "ward_cat_c": {
+  "cell": [
+   44,
+   35
+  ],
+  "frames": 6
  }
 }

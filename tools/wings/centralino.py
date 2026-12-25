@@ -538,7 +538,7 @@ def t_dust():
 
 # --- Backdrop pieces, cut from the plates or drawn over them --------------------
 def plate(room):
-    return np.array(Image.open(OUT / f"bg_{room}.png").convert("RGB"))
+    return load(f"bg_{room}")[..., :3]
 
 
 def poly(shape, *polys, minus=()):

@@ -160,13 +160,13 @@ func _pad() -> void:
 	_check(pm._asking, "A asks for the jump's new button")
 	await _trigger(1.0)
 	await _trigger(0.0)
-	_check(_caps("jump", true) == "RT" and _caps("grapple", true) == "A" and _caps("jump") == "Spazio",
+	_check(_caps("jump", true) == Keys.glyph("RT") and _caps("grapple", true) == Keys.glyph("A") and _caps("jump") == "Spazio",
 		"the right trigger: swapped with the wire, the keyboard untouched (%s)" % _caps("jump", true))
 	pm._select_key("map")
 	pm._change_key()
 	await _frames(3)
 	await _button(JOY_BUTTON_X)
-	_check(_caps("attack", true) == "X" and pm._asking, "nothing is left without a button")
+	_check(_caps("attack", true) == Keys.glyph("X") and pm._asking, "nothing is left without a button")
 	await _button(JOY_BUTTON_START)
 	_check(not pm._asking and pm.page == "help", "Start gives up")
 	KeyBinds.reset()

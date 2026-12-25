@@ -95,6 +95,7 @@ var _hitstop: SceneTreeTimer = null  ## runs while the game is frozen
 func _ready() -> void:
 	_setup_input()
 	get_tree().root.window_input.connect(Keys.hear)
+	Input.joy_connection_changed.connect(_on_pads_changed)
 	load_options()
 
 
@@ -442,6 +443,11 @@ func apply_volumes() -> void:
 func apply_fullscreen() -> void:
 	DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN if fullscreen
 		else DisplayServer.WINDOW_MODE_WINDOWED)
+
+
+## A method, not a lambda: one left on Input as the game quits crashes it.
+func _on_pads_changed(_device: int, _connected: bool) -> void:
+	Keys.forget()
 
 
 func _setup_input() -> void:

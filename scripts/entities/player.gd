@@ -58,10 +58,12 @@ const EMERGE_TIME := 0.6
 ## Passing under the ring faster than this (px/s) makes the swing whoosh.
 const SWING_WHOOSH := 150.0
 ## Pistola a resina: a drop from the fist (FIST) for RESIN_COST overclock; the
-## punch frame shows for RESIN_POSE s.
+## punch frame shows for RESIN_POSE s, the pistola in the fist, kicked back for RESIN_KICK.
 const RESIN_COST := 10.0
 const RESIN_COOLDOWN := 0.3
-const RESIN_POSE := 0.14
+const RESIN_POSE := 0.3
+const RESIN_KICK := 0.09
+const MUZZLE := Vector2(26, -30)  ## the end of its nozzle, from the feet
 ## Osteotomo: hold attack for CHARGE_TIME s (the tap punch has already landed),
 ## let go for a heavy strike: HEAVY_DAMAGE, a longer reach, and it opens the
 ## cracked walls (CrackedWall) it touches.
@@ -754,6 +756,8 @@ func _try_resin() -> void:
 	# From his body at fist height: pressed to a wall, the fist is already inside it.
 	shot.position = room.to_local(global_position + Vector2(0, FIST.y))
 	room.add_child(shot)  # the drop finds walls and foes through its room
+	SheetFx.play(get_parent(), global_position + Vector2((MUZZLE.x + 4.0) * facing, MUZZLE.y + ResinShot.FX_DROP), "resin_fx", 6, 0, 0, 16.0, facing < 0)
+	Fx.drops(get_parent(), global_position + Vector2(MUZZLE.x * facing, MUZZLE.y), Palette.AMBER, 3, 45.0)
 	Sfx.play("resin")
 
 
@@ -991,6 +995,10 @@ func _draw_visual() -> void:
 	crack.a = 0.75 + 0.25 * sin(_anim_t * (9.0 if GameState.overdrive else 3.0))
 	var hero := Art.tex("hero")
 	if hero:
+		if _resin_pose > 0.0 and _fist_out() and Art.tex("resin_gun"):
+			# Under him, so the fist closes on its grip.
+			var kick := _resin_pose > RESIN_POSE - RESIN_KICK
+			Art.draw_frame(v, Art.tex("resin_gun"), 3, 1 if kick else 0, FIST + (Vector2(2.0, 4.5) if kick else Vector2(4, 5)))
 		_draw_hero(v, hero, crack)
 	else:
 		var f := _player_frame()
@@ -1178,6 +1186,11 @@ func _draw_impact(v: CanvasItem, at: Vector2, k: float, tint: Color) -> void:
 			Art.texel(v, p, gold)
 			if k < 0.85:
 				Art.texel(v, p - Vector2i(d.round()), gold)
+
+
+## Whether he is drawn with the fist out, and nothing else has taken over the drawing.
+func _fist_out() -> bool:
+	return _hurt_t < 0.0 and anchor == null and _player_frame() == Sprites.PlayerFrame.ATTACK
 
 
 func _player_frame() -> int:

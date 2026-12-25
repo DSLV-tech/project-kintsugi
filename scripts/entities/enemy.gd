@@ -156,17 +156,27 @@ func _draw_aim() -> void:
 		Anchor.draw_aim(_aim, aim_box.size * 0.5 + Vector2(4, 4), _aim_t)
 
 
-## Lumps of resin over the body, drawn from the aim box's centre; the last
-## half second they crack and blink.
+## The resin that holds it, drawn from the aim box's centre: poured over the body and
+## pooled at its feet. The last half second it shakes and blinks.
 func _draw_glue() -> void:
 	var h := aim_box.size * 0.5
 	var c := Palette.AMBER if _glue_t > 0.5 or fmod(_glue_t, 0.12) < 0.06 else Color(Palette.AMBER, 0.4)
-	var art := Art.tex("resin_glue")
+	var art := Art.tex("resin_fx")
 	if art:
-		var size := Vector2(art.get_size()) / Art.SCALE
 		var k := Color.WHITE if c.a > 0.5 else Color(1, 1, 1, 0.4)
-		for p in [Vector2(-0.5, -0.3), Vector2(0.4, 0.1), Vector2(-0.1, 0.6), Vector2(0.55, -0.55)]:
-			_aim.draw_texture_rect(art, Rect2(p * h - size * 0.5, size), false, k)
+		var down := Vector2(0, ResinShot.FX_DROP)  # its frames are centred on their middle
+		if _glue_t > GLUE_TIME - 0.08:
+			Art.draw_frame(_aim, art, 6, 2, down, k)  # opening on it
+			return
+		var shake := 1.0 / Art.SCALE if _glue_t < 0.5 and fmod(_glue_t, 0.08) < 0.04 else 0.0
+		for side in ([0.0] if h.x < 14.0 else [-0.5, 0.5]):
+			Art.draw_frame(_aim, art, 6, 3, Vector2(side * h.x + shake, h.y - 3.0) + down, k)
+		Art.draw_frame(_aim, art, 6, 4, Vector2(-shake, -h.y * 0.2) + down, k)
+		if h.y > 14.0:
+			var lump := Art.tex("resin_glue")
+			var size := Vector2(lump.get_size()) / Art.SCALE
+			for p in [Vector2(-0.45, -0.45), Vector2(0.4, 0.25)]:
+				_aim.draw_texture_rect(lump, Rect2(((p * h - size * 0.5) * Art.SCALE).round() / Art.SCALE, size), false, k)
 		return
 	for p in [Vector2(-0.5, -0.3), Vector2(0.4, 0.1), Vector2(-0.1, 0.6), Vector2(0.55, -0.55)]:
 		var at: Vector2 = p * h

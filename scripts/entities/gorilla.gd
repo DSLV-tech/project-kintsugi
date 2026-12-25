@@ -15,8 +15,9 @@ extends Enemy
 ## The resin gone, it pounds at whoever stayed there.
 ## At half health it beats its chest (the gold seams flare), then everything is
 ## quicker, each attack comes twice before it opens (it always goes back, like Elia)
-## and the resin holds half as long. Beaten, it does not die: it sits,
-## gorilla_end plays, and it walks out of the open gate. It stays gone.
+## and the resin holds half as long. Beaten, it does not die: it goes
+## down a pose at a time (_next_fall), gorilla_end plays, it gets up and walks out of the
+## open gate. It stays gone.
 ## Origin at the centre of the body: feet at +HALF_H.
 
 enum State { WALK, RAISE, RECOVER, LEAP, ROAR, BEATEN, CROUCH, ROUSE, CHARGE }
@@ -58,6 +59,11 @@ var _charge_hit := false
 var _angry := false
 var _noticed := false
 var _leaving := 0.0
+## Beaten, a pose at a time: staggering, on its knees, down on its knuckles, sitting; the lines
+## of gorilla_end; then it looks at Elia, gets up and goes. Frames of gorilla_c, s each.
+const FALL := [0.55, 0.45, 0.6, 0.9]
+const RISE := [1.2, 0.5]
+var _down := 0  ## how many of those it has gone through
 
 
 func _init() -> void:
@@ -283,26 +289,28 @@ func hit(dmg: int, from: Vector2) -> bool:
 
 func _die() -> void:
 	_dead = true
-	_seal(false)
 	_glue_t = 0.0
 	state = State.BEATEN
-	_state_t = 1.0
+	_state_t = FALL[0]
+	_down = 0
 	velocity = Vector2.ZERO
 	remove_from_group("enemy")
 	collision_layer = 0
 	contact.monitoring = false
 	GameState.add_fragments(drop)
 	Fx.burst(get_parent(), global_position, Palette.GOLD, 16, 110.0)
-	GameState.story_beat.call_deferred("gorilla_end")
-	_flash = 0.0
-	queue_redraw()  # the dialogue pauses the tree: draw it lying down, unflashed, before that
+	GameState.hitstop(0.12)
+	Sfx.play("roar", 0.1)
 
 
-## Sits for a moment, then knuckle-walks out to the left, through the gate.
+## Goes down, sits, then knuckle-walks out to the left, through the gate.
 func _beaten(dt: float) -> void:
 	_state_t -= dt
-	if _state_t > 0.0 or get_tree().paused:
-		velocity.x = 0.0
+	if _down < FALL.size() + RISE.size():
+		velocity.x = move_toward(velocity.x, 0.0, 200.0 * dt)
+		if _state_t <= 0.0:
+			_down += 1
+			_next_fall()
 	else:
 		dir = -1.0
 		velocity.x = -WALK
@@ -313,8 +321,25 @@ func _beaten(dt: float) -> void:
 			return
 	velocity.y = minf(velocity.y + GRAVITY * dt, 400.0)
 	_slide_world(GameState.world_time_scale())
-	if is_on_wall():
+	if _leaving > 0.0 and is_on_wall():
 		_leaving = maxf(_leaving, 3.0)  # at the gate: it fades out through it
+
+
+## Into the next pose of its fall: its weight on the floor, or its lines once it sits.
+func _next_fall() -> void:
+	if _down < FALL.size():
+		_state_t = FALL[_down]
+		if _down < 3:  # knees, then knuckles
+			Sfx.play("pound", 0.1)
+			GameState.shake(0.35 if _down == 1 else 0.5)
+			Fx.dust(get_parent(), global_position + Vector2(dir * (4.0 if _down == 1 else 20.0), HALF_H - 2.0), 10, 70.0)
+	elif _down == FALL.size():
+		_state_t = RISE[0]
+		_seal(false)
+		GameState.story_beat.call_deferred("gorilla_end")
+		queue_redraw()  # the dialogue pauses the tree: it is drawn sitting
+	elif _down < FALL.size() + RISE.size():
+		_state_t = RISE[_down - FALL.size()]
 
 
 func _draw() -> void:
@@ -330,9 +355,12 @@ func _draw() -> void:
 	var f := 0
 	var beat := int(_t * (12.0 if state == State.CHARGE else 4.0)) % 4
 	if state == State.BEATEN:
-		if b:
-			sheet = b
-			f = 5
+		if _leaving > 0.0:  # walking off, slower than it came
+			f = [1, 0, 1, 0][beat]
+			sheet = b if beat == 2 and b else art
+		else:  # gorilla_c, 0-5
+			sheet = Art.tex("gorilla_c")
+			f = mini(_down, 5)
 	elif _glue_t > 0.0:
 		f = 5
 	elif state == State.ROUSE:

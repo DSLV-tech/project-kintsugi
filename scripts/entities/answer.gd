@@ -62,7 +62,7 @@ func _ready() -> void:
 	add_child(layer)
 	_prompt = Control.new()
 	_prompt.visible = false
-	_prompt.draw.connect(func() -> void: Hud.draw_prompt(_prompt, "[%s] Batti" % Keys.cap("attack")))
+	_prompt.draw.connect(func() -> void: Hud.draw_prompt(_prompt, "%s Batti" % Keys.tag("attack")))
 	layer.add_child(_prompt)
 	GameState.request_dialogue.call_deferred("moretti_form3")
 

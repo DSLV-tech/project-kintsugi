@@ -75,6 +75,8 @@ MANIFEST = {
     # His second sheet, drawn from the first; the standing pose holds its head higher than the trot: standing, lying, lying
     # with eyes shut, sniffing, barking, recoiling.
     "dog_b": ("dog_b.png", "strip", {"frames": 6, "height": 25 * ART_SCALE, "ref_frame": 0, "gold": True}),
+    # His jump, drawn from the first: crouch, take-off, rising, apex, coming down, landing. Scaled by the trot of `dog`.
+    "dog_jump": ("dog_jump.png", "strip", {"frames": 6, "height": 17 * ART_SCALE, "ref_frame": 0, "gold": True}),
     # Second sheets of the plain enemies, drawn from the first (more idle, run, landing poses),
     # scaled like the first so the frames mix.
     "ward_cat_b": ("ward_cat_b.png", "strip", {"frames": 6, "height": 15 * ART_SCALE, "ref_frame": 0}),
@@ -82,9 +84,18 @@ MANIFEST = {
     "warden_b": ("warden_b.png", "strip", {"frames": 6, "height": 28 * ART_SCALE, "per_frame_height": False, "mirror": True}),
     "choir": ("choir.png", "strip", {"frames": 6, "height": 46 * ART_SCALE, "per_frame_height": False}),
     # Boss: scaled by the hunched idle pose, about 1.6x Elia; the raised fists stand above it.
+    # The cat taking a blow: reeling, thrown, upside down, on the floor, broken open, switched off. Gemini would not work from
+    # the first sheet, so it takes the first one's colours here.
+    "ward_cat_c": ("ward_cat_c.png", "strip", {"frames": 6, "height": 17 * ART_SCALE, "ref_frame": 0, "colours_of": "ward_cat"}),
     "gorilla": ("gorilla.png", "strip", {"frames": 6, "height": 66 * ART_SCALE, "ref_frame": 0, "gold": True}),
     # Its second sheet (breathing in, walk, roar, leap, the seams taking a blow, lying beaten), drawn from the first.
     "gorilla_b": ("gorilla_b.png", "strip", {"frames": 6, "height": 66 * ART_SCALE, "ref_frame": 0, "gold": True}),
+    # Beaten, drawn from the first: staggering, on its knees, down on its knuckles, sitting, sitting with eyes open, getting up.
+    "gorilla_c": ("gorilla_c.png", "strip", {"frames": 6, "height": 78 * ART_SCALE, "ref_frame": 0, "gold": True}),
+    # The pistola a resina in Elia's hand (full, just fired, empty) and its shots: out of the nozzle, flying, opening on
+    # what it hits, spread, dripping, loose drops.
+    "resin_gun": ("resin_gun.png", "strip", {"frames": 3, "height": 10 * ART_SCALE, "ref_frame": 0}),
+    "resin_fx": ("resin_fx.png", "strip", {"frames": 6, "height": 16 * ART_SCALE, "ref_frame": 2, "middle": True}),
     # Boss of the Centralino, hanging: scaled by the singing pose (no cables), about 1.85x Elia
     # (38 px at first, then 57: the author found both too small).
     "cantore": ("cantore.png", "strip", {"frames": 6, "height": 76 * ART_SCALE, "ref_frame": 2}),
@@ -650,6 +661,8 @@ def make_strip(name: str, src: Image.Image, opts: dict) -> dict:
     frames = shared_palette(raw)
     if opts.get("gold"):
         frames = force_gold(raw, frames)
+    if "colours_of" in opts:
+        frames = dress(frames, OUT / f"{opts['colours_of']}.png")
     if "shift_gold" in opts:
         frames = shift_gold(frames, opts["shift_gold"])
     if "groups" in opts:
@@ -705,6 +718,29 @@ def make_single(name: str, src: Image.Image, opts: dict) -> dict:
     img = img.crop(img.getbbox())
     img.save(OUT / f"{name}.png")
     return [img.width, img.height]
+
+
+def dress(frames: list[Image.Image], like: Path, tones: int = 14) -> list[Image.Image]:
+    """The frames in the colours of another sprite: by brightness, dark for dark; what is red stays red."""
+    def split(a):
+        c = a[a[:, :, 3] > 0][:, :3].astype(np.float32)
+        red = c[:, 0] > 1.7 * np.maximum(c[:, 1], 24)
+        return c, red, c @ np.array([0.3, 0.59, 0.11], np.float32)
+    c, red, lum = split(np.asarray(Image.open(like).convert("RGBA")))
+    ramp = [np.array([np.median(k, axis=0) for k in np.array_split(c[m][np.argsort(lum[m])], n)])
+            for m, n in ((~red, tones), (red, 3))]
+    sets = [split(np.asarray(f)) for f in frames]
+    out = []
+    for f, (_, red, lum) in zip(frames, sets):
+        a = np.asarray(f).copy()
+        rgb = np.zeros((len(lum), 3))
+        for m, r, k in ((~red, ramp[0], 0), (red, ramp[1], 1)):
+            every = np.sort(np.concatenate([s[2][s[1] if k else ~s[1]] for s in sets]))
+            rank = np.searchsorted(every, lum[m]) / max(len(every), 1)
+            rgb[m] = r[np.clip((rank * len(r)).astype(int), 0, len(r) - 1)]
+        a[a[:, :, 3] > 0, :3] = rgb.astype(np.uint8)
+        out.append(Image.fromarray(a))
+    return out
 
 
 def painted_ramp(src: str, boxes, n: int = 5) -> np.ndarray | None:
@@ -799,6 +835,10 @@ def make_background(name: str, src: Image.Image, opts: dict) -> dict:
     img = img.crop((x, y, x + w, y + h))
     if not opts.get("all_colors"):
         img = Image.fromarray(quantize(np.asarray(img), 64))
+    painted = SRC.parent / "plates" / f"{name}.png"
+    if painted.exists():  # its things go back in scale before the game sees it
+        img.save(painted)
+        return {"size": [w, h], "then": f"tools/restage.py {name.removeprefix('bg_')}"}
     img.save(OUT / f"{name}.png")
     return {"size": [w, h]}
 

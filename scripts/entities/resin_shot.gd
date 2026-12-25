@@ -6,6 +6,8 @@ extends Node2D
 
 const SPEED := 360.0
 const RANGE := 176.0  ## then it falls apart in the air, px
+const FX_DROP := 9.0  ## from the middle of a frame of "resin_fx" to its bottom edge, px
+const TRAIL := 26.0  ## a loose drop every so much of its flight, px
 const LEN := 6.0  ## how far ahead of its centre it touches, px
 
 var dir := 1.0
@@ -42,6 +44,9 @@ func _physics_process(delta: float) -> void:
 			return
 	if _flown > RANGE:
 		_splat()
+		return
+	if int(_flown / TRAIL) != int((_flown - step) / TRAIL) and _flown > 30.0:
+		Fx.drops(get_parent(), global_position, Palette.AMBER, 1, 12.0)
 	queue_redraw()
 
 
@@ -55,12 +60,21 @@ func _blocked(at: Vector2) -> bool:
 
 
 func _splat() -> void:
-	Fx.drops(get_parent(), global_position, Palette.AMBER, 5, 50.0)
+	Fx.drops(get_parent(), global_position, Palette.AMBER, 6, 60.0)
+	# Opening, spread, dripping, last drops.
+	SheetFx.play(get_parent(), global_position + Vector2(0, FX_DROP), "resin_fx", 6, 2, 5, 14.0, dir < 0.0)
 	Sfx.play("stick")
 	queue_free()
 
 
 func _draw() -> void:
+	if _flown < 24.0:
+		return  # still inside the nozzle: it starts from his body
+	if int(_flown / 20.0) % 2 == 1 and Art.tex("resin_fx"):  # stretching and gathering
+		draw_set_transform(Vector2.ZERO, 0.0, Vector2(dir, 1.0))
+		Art.draw_frame(self, Art.tex("resin_fx"), 6, 1, Vector2(-3.0, FX_DROP))
+		draw_set_transform(Vector2.ZERO)
+		return
 	var art := Art.tex("resin_drop")
 	if art:
 		# Painted flying right, the streak behind it; mirrored when it flies left.
@@ -79,6 +93,8 @@ func _draw() -> void:
 class Foothold extends StaticBody2D:
 	const SIZE := Vector2(14, 5)
 	const LIFE := 5.0
+	const SET := 0.14  ## opening on the wall before it sets, s
+	const GOING := 1.0  ## it drips and shakes before it goes, s
 
 	var dir := 1.0  ## the way the drop flew: the wall is on this side
 	var life := LIFE
@@ -98,10 +114,13 @@ class Foothold extends StaticBody2D:
 	func _physics_process(delta: float) -> void:
 		life -= delta
 		if life <= 0.0:
-			Fx.drops(get_parent(), position, Palette.AMBER, 4, 30.0)
+			Fx.drops(get_parent(), position + Vector2(0, 2), Palette.AMBER, 8, 45.0)
+			SheetFx.play(get_parent(), global_position + Vector2(0, FX_DROP + 2.0), "resin_fx", 6, 5, 5, 8.0)
 			queue_free()
 			return
-		visible = life > 1.0 or fmod(life, 0.16) < 0.1
+		if life < GOING and int(life * 6.0) != int((life + delta) * 6.0):
+			Fx.drops(get_parent(), position + Vector2(randf_range(-5, 5), 5), Palette.AMBER, 1, 8.0)
+		visible = life > 0.4 or fmod(life, 0.16) < 0.1
 		queue_redraw()
 
 	func _draw() -> void:
@@ -109,7 +128,12 @@ class Foothold extends StaticBody2D:
 		if art:
 			# Painted with the wall on its right, flat top on the collision's top edge.
 			var size := Vector2(art.get_size()) / Art.SCALE
-			draw_set_transform(Vector2.ZERO, 0.0, Vector2(dir, 1.0))
+			var born := LIFE - life
+			if born < SET and Art.tex("resin_fx"):
+				Art.draw_frame(self, Art.tex("resin_fx"), 6, 2 if born < SET * 0.5 else 3, Vector2(0, FX_DROP + 2.0))
+				return
+			var shake := 1.0 / Art.SCALE if life < GOING and fmod(life, 0.12) < 0.06 else 0.0
+			draw_set_transform(Vector2(0, shake), 0.0, Vector2(dir, 1.0))
 			draw_texture_rect(art, Rect2(Vector2(SIZE.x * 0.5 - size.x, -1.0), size), false)
 			draw_set_transform(Vector2.ZERO)
 			return

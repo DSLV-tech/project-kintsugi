@@ -95,7 +95,7 @@ func _devices() -> void:
 	await _axis(JOY_AXIS_TRIGGER_RIGHT, 0.1)
 	_check(not Keys.pad, "a drifting stick and a resting trigger change nothing")
 	await _button(JOY_BUTTON_X)
-	_check(Keys.pad and Keys.cap("jump") == "A", "a button: gamepad")
+	_check(Keys.pad and Keys.cap("jump") == Keys.glyph("A"), "a button: gamepad")
 	await _mouse(InputEventMouseMotion.new())
 	_check(Keys.pad, "a nudged mouse changes nothing")
 	await _key(KEY_J)
@@ -122,12 +122,12 @@ func _names() -> void:
 		var line := game.map(func(a: StringName) -> String: return "%s %s" % [a, "/".join(Keys.caps([a]))])
 		var bad := game.filter(func(a: StringName) -> bool:
 			return Keys.caps([a]).has("?") or (Keys.cap(a) == "") != (on_pad and String(a) in NO_PAD))
-		_check(bad.is_empty() and Keys.cap("ui_cancel") == ("B" if on_pad else "Esc"),
+		_check(bad.is_empty() and Keys.cap("ui_cancel") == (Keys.glyph("B") if on_pad else "Esc"),
 			"%s: %s %s" % ["gamepad" if on_pad else "keyboard", ", ".join(line), bad])
 	Keys.pad = false
 	_check(Keys.caps(["move_left", "move_right"]) == PackedStringArray(["A", "D", "Frecce"]), "left and right: A, D, Frecce")
 	Keys.pad = true
-	_check(Keys.caps(["move_left", "move_right"]) == PackedStringArray(["D-pad", "Levetta"]), "or D-pad, Levetta")
+	_check(Keys.caps(["move_left", "move_right"]) == PackedStringArray([Keys.glyph("D-pad"), Keys.glyph("Levetta")]), "or D-pad, Levetta")
 
 
 func _texts() -> void:
@@ -136,7 +136,13 @@ func _texts() -> void:
 	Keys.pad = false
 	_check(Keys.fill(text) == "Muovi: A/D · tieni R · Spazio, Spazio", Keys.fill(text))
 	Keys.pad = true
-	_check(Keys.fill(text) == "Muovi: D-pad · tieni LB · A, A", Keys.fill(text))
+	var drawn := [Keys.glyph("D-pad"), Keys.glyph("LB"), Keys.glyph("A")]
+	_check(Keys.fill(text) == "Muovi: {0} · tieni {1} · {2}, {2}".format(drawn), "on a gamepad, its buttons")
+	_check(Keys.tag("jump") == Keys.glyph("A"), "a prompt needs no brackets round one")
+	Keys.pad = false
+	_check(Keys.tag("jump") == "[Spazio]", "a key has them")
+	Keys.pad = true
+	_makes()
 	_check(Keys.fill("Nessun tasto.") == "Nessun tasto.", "a text without slots stays as it is")
 	# Every slot in the game's texts names a real action with a key on both devices, and
 	# the filled line still holds in the dialogue box's two rows.
@@ -164,6 +170,29 @@ func _texts() -> void:
 			if s.contains("{") or s.contains("?") or size.y > Fonts.body().get_height(Fonts.BODY) * (1 if i < tips else 2):
 				bad.append(s)
 	_check(bad.is_empty(), "%d texts with slots, all filled and in their rows %s" % [filled, bad])
+
+
+## Each make's buttons are in the font, and gamepads are told apart by their names.
+func _makes() -> void:
+	var lost := []
+	for make: Keys.Make in Keys.Make.values():
+		Keys.make = make
+		for name: String in Keys.PAD_NAMES:
+			if not Fonts.body().has_char(Keys.glyph(name).unicode_at(0)):
+				lost.append([make, name])
+	for name: String in Keys.PAD_BUTTONS.values() + Keys.PAD_AXES.values():
+		if not Keys.PAD_NAMES.has(name):
+			lost.append(name)
+	Keys.make = Keys.Make.XBOX
+	_check(lost.is_empty(), "every make's buttons are in the font %s" % [lost])
+	var names := {
+		"Xbox Series X Controller": Keys.Make.XBOX, "8BitDo Ultimate Wireless": Keys.Make.XBOX, "": Keys.Make.XBOX,
+		"PS5 Controller": Keys.Make.PLAYSTATION, "Sony DualSense": Keys.Make.PLAYSTATION,
+		"Wireless Controller (STANDARD GAMEPAD Vendor: 054c Product: 09cc)": Keys.Make.PLAYSTATION,
+		"Nintendo Switch Pro Controller": Keys.Make.NINTENDO,
+		"Pro Controller (STANDARD GAMEPAD Vendor: 057e Product: 2009)": Keys.Make.NINTENDO}
+	var wrong := names.keys().filter(func(n: String) -> bool: return Keys.make_of(n) != names[n])
+	_check(wrong.is_empty(), "Xbox, PlayStation and Nintendo by name %s" % [wrong])
 
 
 ## The titles and texts the page shows now.
@@ -232,7 +261,7 @@ func _game() -> void:
 			await _key(KEY_F12)
 		hud.show_room_name("Condotti di Drenaggio", RoomsData.ROOMS["ducts"]["tip"])
 		await get_tree().create_timer(0.6).timeout
-		_check(hud.tip_label.text.begins_with("Attacco: X" if on_pad else "Attacco: J"), "the tip: %s" % hud.tip_label.text)
+		_check(hud.tip_label.text.begins_with("Attacco: " + (Keys.glyph("X") if on_pad else "J")), "the tip: %s" % hud.tip_label.text)
 		_shot("tip_" + device)
 		main.pause_menu.open("help")
 		await _frames(4)
@@ -255,6 +284,10 @@ func _game() -> void:
 		hud._show_line()
 		hud._chars = 999.0
 		await _frames(4)
-		_check(hud.text_label.text.contains("Salta: A" if on_pad else "Salta: Spazio"), "the terminal: %s" % hud.text_label.text)
+		_check(hud.text_label.text.contains("Salta: " + (Keys.glyph("A") if on_pad else "Spazio")), "the terminal: %s" % hud.text_label.text)
 		_shot("terminale_" + device)
+		if on_pad:  # the player goes back to the keyboard halfway through
+			await _key(KEY_F12)
+			await _frames(2)
+			_check(hud.text_label.text.contains("Salta: Spazio"), "the keys change under his hands")
 		hud._close_dialogue()

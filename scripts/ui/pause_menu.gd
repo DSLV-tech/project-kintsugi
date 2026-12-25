@@ -370,8 +370,8 @@ func _draw_page() -> void:
 		"help":
 			_title(c, "COMANDI", 58)
 			ControlsPage.draw(c, _key_sel, _asking)
-			_text(c, Vector2(VIEW.x * 0.5, 75), "Premi il nuovo tasto  ·  [%s] Annulla" % Keys.cap("pause") if _asking \
-				else "[%s] Cambia il tasto scelto" % Keys.cap("interact"), Palette.GOLD_HOT if _asking else Palette.TEXT_DIM)
+			_text(c, Vector2(VIEW.x * 0.5, 75), "Premi il nuovo tasto  ·  %s Annulla" % Keys.tag("pause") if _asking \
+				else "%s Cambia il tasto scelto" % Keys.tag("interact"), Palette.GOLD_HOT if _asking else Palette.TEXT_DIM)
 			_draw_back(c)
 		"map":
 			_title(c, "MAPPA", 44)
@@ -400,7 +400,7 @@ static func _text(c: Control, at: Vector2, text: String, color: Color, centred :
 
 
 func _draw_back(c: Control) -> void:
-	_text(c, Vector2(VIEW.x * 0.5, 342), "[%s] Indietro" % Keys.cap("ui_cancel"), Palette.TEXT_DIM)
+	_text(c, Vector2(VIEW.x * 0.5, 342), "%s Indietro" % Keys.tag("ui_cancel"), Palette.TEXT_DIM)
 
 
 func _draw_memories(c: Control) -> void:

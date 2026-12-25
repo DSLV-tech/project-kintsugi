@@ -1838,3 +1838,85 @@ into the wall, tall racks of old CRT monitors, most of them dark, a few with gre
 grey-green views of empty hospital corridors. Cold blue-grey light, deep shadows, darker towards the
 bottom and the middle band so that game characters read on top. No gold, no warm lamps.
 ```
+
+## Mosse riviste: cane, gorilla battuto, gatti, resina
+
+### Salto di Chiodo (`dog_jump`)
+
+Allegato: `dog.png`.
+
+```text
+Generate an image. The attached picture is the approved sprite sheet of the companion dog from my 2D
+pixel-art side-scroller. Paint 6 MORE poses of this SAME dog on one new sheet: exactly the same
+design, size, proportions, colours, pixel density, light from top-left, facing RIGHT as in the
+reference, and the same flat #FF00FF magenta background, so the new poses can be mixed frame by
+frame with the old ones. 6 poses on one row, evenly spaced, same scale as the reference, each pose
+fully separated by clear magenta space, no ground, no shadow, no text, no sparks. The poses are the
+frames of ONE JUMP, mouth closed, ears moving with the air. Pose 1: about to jump, crouched low on
+bent hind legs, chest down, looking up ahead. Pose 2: take-off, body stretched diagonally upward,
+front legs lifted and folded, hind legs fully extended pushing off the ground. Pose 3: rising, body
+tilted up, front paws tucked under the chest, hind legs trailing behind. Pose 4: top of the jump,
+body level, all four legs gathered under the belly, tail up. Pose 5: coming down, body tilted
+downward, front legs stretched forward and down reaching for the ground, hind legs behind, ears up.
+Pose 6: landing, front paws on the ground, shoulders compressed, back arched, hind legs coming
+under.
+```
+
+### Gorilla battuto (`gorilla_c`)
+
+Allegato: `gorilla.png`.
+
+```text
+Generate an image. The attached picture is the approved sprite sheet of a creature from my 2D pixel-
+art side-scroller: a huge hunched silverback gorilla whose cracked body is mended with bright gold
+(#f2b84b) seams, with steel plates and an old collar with a chain. Paint 6 MORE poses of this SAME
+gorilla on one new sheet: exactly the same design, size, proportions, colours, pixel density, light
+from top-left, facing LEFT as in the reference, and the same flat background colour, so the new
+poses can be mixed frame by frame with the old ones. 6 poses on one row, evenly spaced, same scale
+as the reference, lowest point on one shared baseline, each pose fully separated by clear background
+space, no ground, no shadow, no text, no sparks. It is tired and gives up the fight, then calms
+down. Pose 1: staggering back on its hind legs, exhausted, one hand on its chest, mouth half open,
+eyes half closed. Pose 2: sinking down onto its knees, arms hanging limp, head dropping. Pose 3:
+fallen forward on its knees and both knuckles, head low, back heaving. Pose 4: sitting on the
+ground, legs in front, hands resting open on its knees, head bowed, eyes closed, gold seams dim.
+Pose 5: the same sitting pose, head lifted, eyes open, calm and gentle, looking ahead. Pose 6:
+pushing itself up from the ground with both knuckles, half standing, calm.
+```
+
+### Gatto colpito (`ward_cat_c`)
+
+Senza allegato: con il primo foglio come riferimento Gemini si rifiuta. I colori glieli dà `process_gemini.py` (`colours_of`).
+
+```text
+Generate an image: a pixel art sprite sheet on a flat pure magenta #FF00FF background, 6 sprites on
+one row, evenly spaced, same scale, no text, no ground, no shadow. A small worn robot cat toy made
+of dull grey metal plates and dark joints, slim, short segmented wire tail, tiny dull red lenses,
+rust in the seams, seen from the side, head to the left. 1: leaning back on its hind legs, front
+paws up, ears flat. 2: in mid-air on its back, body curled. 3: in mid-air upside down, legs loose.
+4: lying on its side, legs spread. 5: lying on its side, one panel open, a few wires showing. 6:
+lying flat on its side, switched off, lenses dark.
+```
+
+### Resina (`resin_fx`)
+
+Senza allegato.
+
+```text
+Generate an image: a pixel art sprite sheet on a flat pure magenta #FF00FF background, 6 sprites on
+one row, evenly spaced, no text, no shadow. Thick glowing amber tree resin. 1: small burst squirting
+to the right. 2: flying teardrop with a thin tail. 3: splat just opening, droplets thrown out. 4:
+wide splat. 5: splat dripping down. 6: a few loose droplets.
+```
+
+### Pistola a resina (`resin_gun`)
+
+Senza allegato. Con il foglio di Elia come riferimento Gemini si rifiuta: la pistola è uno sprite a parte, messo nel pugno dal gioco.
+
+```text
+Generate an image: pixel art game prop sheet on a flat pure magenta #FF00FF background, 3 sprites on
+one row, evenly spaced, no text, no shadow. A restorer's resin applicator, a hand-held glue tool
+seen exactly from the side, nozzle pointing right: worn dark steel body, compact pistol grip wrapped
+in leather, small glass cartridge of glowing amber resin on top, short wide brass nozzle. Chunky
+readable shapes, dark outline, light from top-left. 1: the tool at rest. 2: the same tool with the
+trigger pressed, resin level lower, nozzle glowing amber. 3: the same tool with an empty cartridge.
+```
