@@ -144,7 +144,7 @@ func _texts() -> void:
 	Keys.pad = true
 	_makes()
 	_check(Keys.fill("Nessun tasto.") == "Nessun tasto.", "a text without slots stays as it is")
-	# Every slot in the game's texts names a real action with a key on both devices, and
+	# Every slot in the game's texts names a real action with a key on every device, and
 	# the filled line still holds in the dialogue box's two rows.
 	var texts := []
 	for rooms: Dictionary in [RoomsData.ROOMS, RoomsData.PROTOTYPES]:
@@ -163,12 +163,14 @@ func _texts() -> void:
 		for m in RegEx.create_from_string("[a-z_]+(?=[^{]*\\})").search_all(texts[i]):
 			if not InputMap.has_action(m.get_string()):
 				bad.append(m.get_string())
-		for on_pad in [false, true]:
-			Keys.pad = on_pad
+		for device in ["keys", "pad", "touch"]:
+			Keys.pad = device == "pad"
+			Keys.touch = device == "touch"
 			var s := Keys.fill(texts[i])
 			var size := Fonts.body().get_multiline_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, 640 if i < tips else 532, Fonts.BODY)
 			if s.contains("{") or s.contains("?") or size.y > Fonts.body().get_height(Fonts.BODY) * (1 if i < tips else 2):
 				bad.append(s)
+	Keys.touch = false
 	_check(bad.is_empty(), "%d texts with slots, all filled and in their rows %s" % [filled, bad])
 
 

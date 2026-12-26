@@ -47,6 +47,7 @@ const GOLD_FADE := 0.6  ## s for the gold to leave the HUD or come back
 var player: Player
 var root: Control
 var fade: ColorRect
+var wait_label: Label  ## why the screen stays black, when it does
 var name_label: Label
 var tip_label: Label
 var toast_label: Label
@@ -132,6 +133,8 @@ func _ready() -> void:
 	fade.set_anchors_preset(Control.PRESET_FULL_RECT)
 	fade.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(fade)
+	wait_label = _label(Fonts.BODY, Palette.GOLD_HOT, Vector2(0, 172), Vector2(640, 14))  # over the black
+	wait_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 
 	GameState.toast_requested.connect(toast)
 	GameState.dialogue_requested.connect(open_dialogue)
@@ -298,7 +301,7 @@ func _update_dialogue(delta: float) -> void:
 	if Engine.get_process_frames() == _open_frame:
 		return
 	if Input.is_action_just_pressed("interact") or Input.is_action_just_pressed("jump") \
-			or Input.is_action_just_pressed("attack"):
+			or Input.is_action_just_pressed("attack") or Input.is_action_just_pressed("ui_tap"):
 		if text_label.visible_characters < total:
 			_chars = float(total)
 			text_label.visible_characters = total
@@ -432,7 +435,7 @@ func _draw_integrity(c: Control, at: Vector2, alarm: float) -> void:
 		c.draw_rect(Rect2(x + 1, at.y + 3, 5, 7), Palette.AMBER)
 	x += 11
 	x += _ptext(c, Vector2(x, at.y + 10), str(GameState.fragments), Palette.GOLD) + 8
-	if GameState.can_repair():
+	if GameState.can_repair() and not Keys.touch:  # there the button itself appears
 		_ptext(c, Vector2(x, at.y + 10), "%s Ripara" % Keys.tag("repair"), Palette.GOLD_HOT)
 
 
@@ -480,7 +483,7 @@ func _draw_graft(c: Control, at: Vector2, icon: String, action: String, gain: fl
 	var k := gain if lit else gain * 0.4
 	if not _icon(c, icon, r.grow(-3.0), Color(k, k, k)):
 		c.draw_rect(r.grow(-7.0), Palette.GOLD if lit else Palette.TEXT_DIM)
-	if action != "":
+	if action != "" and not Keys.touch:
 		_ptext(c, Vector2(r.get_center().x, r.end.y + 10), Keys.cap(action), Palette.TEXT, 1)
 
 
@@ -528,7 +531,7 @@ func _draw_bottom(c: Control) -> void:
 	if player and player.interactable and not player.dead:
 		draw_prompt(c, "%s %s" % [Keys.tag("interact"), player.interactable.prompt_text])
 
-	if GameState.visited_rooms.size() <= 1:
+	if GameState.visited_rooms.size() <= 1 and not Keys.touch:
 		_ptext(c, Vector2(634, 348), "%s Pausa   %s Aiuto" % [Keys.tag("pause"), Keys.tag("help")], Palette.TEXT, 2)
 
 

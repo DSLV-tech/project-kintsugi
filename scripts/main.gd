@@ -15,6 +15,7 @@ var player: Player
 var camera: Camera2D
 var hud: Hud
 var pause_menu: PauseMenu
+var touch_pad: TouchPad
 var post_mat: ShaderMaterial
 var _trauma := 0.0
 var _busy := false
@@ -64,6 +65,10 @@ func _ready() -> void:
 	pause_menu.opened.connect(hud.set_overlaid.bind(true))
 	pause_menu.closed.connect(hud.set_overlaid.bind(false))
 	add_child(pause_menu)
+	touch_pad = TouchPad.new()
+	touch_pad.player = player
+	touch_pad.can_move = func() -> bool: return _started and not player.dead
+	add_child(touch_pad)
 
 	player.died.connect(_on_player_died)
 	GameState.shake_requested.connect(func(a: float) -> void: _trauma = minf(_trauma + a, 1.0))
@@ -183,6 +188,12 @@ func _load_room(id: String, door: String, with_fade: bool) -> void:
 	_busy = true
 	if with_fade:
 		await hud.fade_to(1.0, 0.18)
+	while not LaterPack.ready_for(RoomsData.info(id)):
+		get_tree().paused = true  # nothing in the old room can reach him behind the black
+		hud.wait_label.text = "Scarico il resto dell'Istituto…"
+		await get_tree().create_timer(0.5).timeout
+		get_tree().paused = false
+		hud.wait_label.text = ""
 	if room:
 		room.queue_free()
 	room = Room.new()

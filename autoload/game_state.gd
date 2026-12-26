@@ -474,6 +474,7 @@ func _setup_input() -> void:
 	_bind("map", [KEY_M], [])
 	_bind("pause", [KEY_ESCAPE, KEY_P], [JOY_BUTTON_START])
 	_bind("ui_cancel", [], [JOY_BUTTON_B])  # Godot gives it only Esc
+	_bind("ui_tap", [], [])  # a finger on the screen (Keys.hear): goes on, where any key would
 
 
 func _bind(action: String, keys: Array, buttons: Array, axis: int = -1, axis_value: float = 0.0) -> void:

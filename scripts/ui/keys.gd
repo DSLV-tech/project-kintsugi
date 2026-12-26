@@ -1,6 +1,6 @@
 class_name Keys
 ## What to press for an action, as the interface writes it: read from the InputMap,
-## for the device the player touched last (keyboard until a gamepad speaks). A gamepad's
+## for the device the player touched last (keyboard until another speaks). A gamepad's
 ## buttons are drawn: characters of the body font (tools/make_font.py), as they look on
 ## that make of gamepad.
 
@@ -17,6 +17,11 @@ const PAD_BUTTONS := {JOY_BUTTON_A: "A", JOY_BUTTON_B: "B", JOY_BUTTON_X: "X", J
 ## Every name above and below, in the order the font has them; 16 codes for each make.
 const PAD_NAMES := ["A", "B", "X", "Y", "LB", "RB", "LT", "RT", "L3", "R3", "Start", "Back", "D-pad", "Levetta"]
 const PAD_CODE := 0xE000
+## What the buttons on a touchscreen say (TouchPad). An action with none is not named.
+const TOUCH := {"move_left": "Levetta", "move_right": "Levetta", "move_up": "Levetta", "move_down": "Levetta",
+	"jump": "Salta", "attack": "Colpo", "dash": "Scatto", "overdrive": "Overdrive", "grapple": "Filo",
+	"resin": "Resina", "parry": "Parata", "interact": "Usa", "repair": "Ripara",
+	"pause": "Pausa", "help": "Pausa"}  # the Comandi page is in the pause menu
 enum Make { XBOX, PLAYSTATION, NINTENDO }
 ## What gives a make away in the name a gamepad reports; the numbers are the makers' USB ids.
 const MAKES := {
@@ -27,6 +32,7 @@ const PAD_AXES := {JOY_AXIS_TRIGGER_LEFT: "LT", JOY_AXIS_TRIGGER_RIGHT: "RT",
 	JOY_AXIS_LEFT_X: "Levetta", JOY_AXIS_LEFT_Y: "Levetta"}
 
 static var pad := false  ## the last device touched is a gamepad
+static var touch := false  ## it is a touchscreen; never both
 static var make := Make.XBOX  ## and the make of the last gamepad touched
 
 static var _device := -1  ## whose make that is
@@ -37,14 +43,24 @@ static var _slots: RegEx
 ## Every input event passes here (GameState connects it to the window, so it hears
 ## them under a pause too).
 static func hear(event: InputEvent) -> void:
-	if event is InputEventJoypadButton and event.pressed \
+	if event is InputEventScreenTouch:
+		pad = false
+		touch = true
+		if event.pressed:
+			Input.action_press("ui_tap")
+		else:
+			Input.action_release("ui_tap")
+	elif event is InputEventJoypadButton and event.pressed \
 			or event is InputEventJoypadMotion and absf(event.axis_value) >= PUSH:
 		pad = true
+		touch = false
 		if event.device != _device:
 			_device = event.device
 			make = make_of(_pad_name(_device))
-	elif (event is InputEventKey or event is InputEventMouseButton) and event.pressed:
+	elif (event is InputEventKey or event is InputEventMouseButton) and event.pressed \
+			and event.device != InputEvent.DEVICE_ID_EMULATION:  # a finger is also sent as a click
 		pad = false
+		touch = false
 
 
 ## A gamepad came or went: the next one touched is asked its make again.
@@ -69,7 +85,7 @@ static func _pad_name(device: int) -> String:
 
 ## Changes whenever the keys on screen must be written again.
 static func look() -> int:
-	return make if pad else -1
+	return make if pad else (-2 if touch else -1)
 
 
 ## A gamepad button's picture, by its name in PAD_NAMES.
@@ -80,6 +96,12 @@ static func glyph(name: String) -> String:
 ## An action's key as a prompt shows it: [E], or the button's picture.
 static func tag(action: String) -> String:
 	return cap(action) if pad else "[%s]" % cap(action)
+
+
+## The same for the key that goes on where there is nothing else to press: there a finger
+## taps anywhere.
+static func go() -> String:
+	return "Tocca:" if touch else tag("interact")
 
 
 ## The main key for `action`; "" when this device has none (the map, on a gamepad).
@@ -117,6 +139,8 @@ static func fill(text: String) -> String:
 
 
 static func _names(action: String) -> Array:
+	if touch:
+		return [TOUCH[action]] if TOUCH.has(action) else []
 	var out := []
 	for ev in InputMap.action_get_events(action):
 		if pad and ev is InputEventJoypadButton:

@@ -72,7 +72,7 @@ func _remember() -> void:
 
 
 func _process(_delta: float) -> void:
-	if _thanked and MenuList._just(["ui_accept", "jump", "interact", "attack"]):
+	if _thanked and MenuList._just(["ui_accept", "jump", "interact", "attack", "ui_tap"]):
 		_thanked = false
 		var credits := Credits.new()
 		credits.done.connect(finished.emit)
@@ -142,7 +142,7 @@ func _show_thanks() -> void:
 	band.size = Vector2(VIEW.x, 26)
 	box.add_child(band)
 	var l := Label.new()
-	l.text = "Grazie per aver giocato.  ·  %s Crediti" % Keys.tag("interact")
+	l.text = "Grazie per aver giocato.  ·  %s Crediti" % Keys.go()
 	l.add_theme_font_override("font", Fonts.body())
 	l.add_theme_font_size_override("font_size", Fonts.BODY)
 	l.add_theme_color_override("font_color", Palette.TEXT)

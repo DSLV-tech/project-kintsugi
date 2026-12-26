@@ -64,7 +64,7 @@ func _input(event: InputEvent) -> void:
 	var click: bool = event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT
 	if not (event is InputEventMouseMotion or click):
 		return
-	var i := _item_under_mouse()
+	var i := _item_at(make_input_local(event).position)
 	if i < 0 or not _enabled(i):
 		return
 	_highlight(i)
@@ -136,12 +136,12 @@ func _width(text: String) -> float:
 
 func _item_rect(i: int) -> Rect2:
 	var text := label_of(items[i])
-	return Rect2(Vector2(_text_x(text) - 12, i * step - roundf(step * 0.7)), Vector2(_width(text) + 16, step))
+	var wide := 30.0 if Keys.touch else 0.0  # a finger is no arrow
+	return Rect2(Vector2(_text_x(text) - 12 - wide, i * step - roundf(step * 0.7)), Vector2(_width(text) + 16 + wide * 2.0, step))
 
 
-## Read in this control's own space, so it holds whatever the window size.
-func _item_under_mouse() -> int:
-	var p := get_local_mouse_position()
+## `p` in this control's own space, so it holds whatever the window size.
+func _item_at(p: Vector2) -> int:
 	for i in items.size():
 		if _item_rect(i).has_point(p):
 			return i

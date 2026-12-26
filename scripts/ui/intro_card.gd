@@ -193,7 +193,7 @@ func _draw_ink() -> void:
 		_ink_log()
 	_ink_final()
 	if _t >= SKIP_AT and _t < DARK_AT:
-		var skip := "%s Salta" % Keys.tag("interact")
+		var skip := "%s Salta" % Keys.go()
 		_text(Vector2(VIEW.x - 14 - _width(skip), 348), skip, Palette.TEXT if _t >= POWER_AT and _t < WIDE_AT else Palette.TEXT_DIM)
 
 

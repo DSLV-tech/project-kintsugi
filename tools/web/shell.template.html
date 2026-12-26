@@ -8,7 +8,10 @@
 		<title>$GODOT_PROJECT_NAME</title>
 		<style>
 html, body, #canvas { margin: 0; padding: 0; border: 0; }
-body { background: #000; color: #c9d1cb; overflow: hidden; touch-action: none; }
+body {
+	background: #000; color: #c9d1cb; overflow: hidden; touch-action: none;
+	-webkit-user-select: none; user-select: none; -webkit-touch-callout: none; /* a held finger plays, it selects nothing */
+}
 #canvas { display: block; }
 #canvas:focus { outline: none; }
 #status {
@@ -25,10 +28,22 @@ body { background: #000; color: #c9d1cb; overflow: hidden; touch-action: none; }
 	display: none; max-width: 34rem; margin: 2rem; text-align: center;
 	font: 16px/1.5 ui-monospace, Menlo, Consolas, monospace;
 }
+/* Upright, a phone leaves no room for the picture and the controls. */
+#turn {
+	display: none; position: absolute; inset: 0; background: #000; z-index: 1;
+	justify-content: center; align-items: center; text-align: center;
+	font: 16px/1.5 ui-monospace, Menlo, Consolas, monospace;
+}
+@media (orientation: portrait) and (pointer: coarse) {
+	#turn { display: flex; }
+}
 @media (prefers-reduced-motion: reduce) {
 	#status.starting #seam { animation: none; }
 }
 		</style>
+		<!-- Asked for at once, not after index.js has run. -->
+		<link rel="preload" href="index.wasm" as="fetch" crossorigin>
+		<link rel="preload" href="index.pck" as="fetch" crossorigin>
 		$GODOT_HEAD_INCLUDE
 	</head>
 	<body>
@@ -40,6 +55,7 @@ body { background: #000; color: #c9d1cb; overflow: hidden; touch-action: none; }
 			</div>
 			<div id="notice" role="alert"></div>
 		</div>
+		<div id="turn">Gira il telefono in orizzontale per giocare.</div>
 		<noscript>Per giocare serve JavaScript.</noscript>
 		<script src="$GODOT_URL"></script>
 		<script>
@@ -75,8 +91,27 @@ const GODOT_THREADS_ENABLED = $GODOT_THREADS_ENABLED;
 		fail('Questo browser non può avviare il gioco. Manca: ' + missing.join(', '));
 		return;
 	}
+	// The other wings' backdrops and music (scripts/later_pack.gd), while the title and the
+	// first wing are played. It is asked for until it comes: the game waits at that door.
+	async function later() {
+		for (;;) {
+			try {
+				const answer = await fetch('later.pck');
+				if (answer.ok) {
+					return await answer.arrayBuffer();
+				}
+				console.warn('later.pck: ' + answer.status);
+			} catch (err) {
+				console.warn('later.pck: ' + err);
+			}
+			await new Promise(function (again) { setTimeout(again, 4000); });
+		}
+	}
+
 	let whole = false;
-	new Engine(GODOT_CONFIG).startGame({
+	let rest;
+	const engine = new Engine(GODOT_CONFIG);
+	engine.startGame({
 		onProgress: function (current, total) {
 			if (whole || !(current > 0 && total > 0)) {
 				return;
@@ -84,12 +119,16 @@ const GODOT_THREADS_ENABLED = $GODOT_THREADS_ENABLED;
 			gold(Math.min(1, current / total));
 			if (current >= total) { // all here: the engine is starting, which takes a while too
 				whole = true;
+				rest = later();
 				status.classList.add('starting');
 			}
 		},
 	}).then(function () {
 		window.removeEventListener('resize', fit);
 		status.remove(); // at once: the title comes out of black with its own logotype
+		(rest || later()).then(function (pack) {
+			engine.copyToFS('/tmp/later.pck', pack);
+		});
 	}, function (err) {
 		fail('Il gioco non è riuscito a partire. Ricarica la pagina; se succede ancora, prova un altro browser.', err);
 	});

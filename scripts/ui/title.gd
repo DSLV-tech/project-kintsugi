@@ -163,7 +163,7 @@ func _process(delta: float) -> void:
 	if not _ready_for_input:
 		return
 	if _phase == "intro":
-		if MenuList._just(["ui_accept", "jump", "interact", "attack"]):
+		if MenuList._just(["ui_accept", "jump", "interact", "attack", "ui_tap"]):
 			_finish("new")
 	elif _phase == "options" and MenuList._just(["ui_cancel"]):
 		_leave_options()

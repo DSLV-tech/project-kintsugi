@@ -147,7 +147,7 @@ func _process(delta: float) -> void:
 		if MenuList._just(["pause", "ui_cancel"]):
 			_end()
 			return
-		if _t < long - OUT and MenuList._just(["ui_accept", "jump", "interact", "attack"]):
+		if _t < long - OUT and MenuList._just(["ui_accept", "jump", "interact", "attack", "ui_tap"]):
 			_t = long - OUT
 	if ending == "ending_gold" and was < IN and _t >= IN and _t < long - OUT:
 		Sfx.play("repair", 0.05)
@@ -185,5 +185,5 @@ func _show() -> void:
 					m.set_shader_parameter("fall", 190.0 * pow(maxf(_t - 1.6, 0.0), 2.0))
 	_caption.modulate.a = here
 	_band.modulate.a = here if _caption.text != "" else 0.0
-	_hint.text = "%s Avanti   %s Salta" % [Keys.tag("interact"), Keys.tag("pause")]
+	_hint.text = "Tocca: Avanti" if Keys.touch else "%s Avanti   %s Salta" % [Keys.tag("interact"), Keys.tag("pause")]
 	_hint.modulate.a = here if _i == 0 else 0.0

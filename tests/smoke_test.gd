@@ -34,6 +34,10 @@ func _place(tile_x: float, floor_row: int) -> void:
 	p.global_position = Vector2(tile_x * 16.0, floor_row * 16.0)
 	p.velocity = Vector2.ZERO
 	await _frames(4)
+	# What is in reach is looked for once a frame, and on a slow machine a frame takes many
+	# steps: wait for a whole one (the signal comes before the nodes' _process, so twice).
+	await get_tree().process_frame
+	await get_tree().process_frame
 
 
 func _close_dialogue() -> void:

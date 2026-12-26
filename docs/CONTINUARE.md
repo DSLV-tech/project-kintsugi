@@ -20,6 +20,7 @@ $G --headless --import --path .                      # dopo ogni nuova immagine
 $G --headless --path . res://tests/smoke_test.tscn   # deve dare RESULT: PASS
 $G --headless --path . res://tests/flow_test.tscn    # titolo, pausa, Torna al titolo, Continua
 $G --headless --path . res://tests/partita_test.tscn # tutta la partita dal titolo ai crediti, due volte (minima e completa): vedi «Partita intera»
+$G --headless --path . res://tests/touch_test.tscn   # comandi a schermo: levetta, due dita, pulsanti, menu e dialoghi col tocco
 $G --headless --path . res://tests/options_test.tscn # opzioni, crediti, tutti i menu da tastiera e gamepad, grilletti
 $G --headless --path . res://tests/cracks_test.tscn  # le crepe caricano i colpi: quanto, quando no, la spiegazione, dopo la saldatura
 $G --headless --path . res://tests/save_test.tscn    # salvataggio: boss, innesti e memorie subito, file danneggiato mai sovrascritto
@@ -109,7 +110,10 @@ tools/export_web.sh      # build/web (da provare) e build/project-kintsugi-web.z
   - `html/custom_html_shell="res://tools/web/shell.html"`;
   - esclusi `tests/*`, `tools/*`, `docs/*` e `assets/source/*` (i sorgenti Gemini pesano 214 MB).
 - **Copertina di caricamento** (`tools/web/shell.template.html`): nero, il logotipo del titolo spaccato, e l'oro che riempie la crepa mentre il gioco si scarica. Niente percentuali: mostrerebbero un 7. Si modifica il template; `shell.html` è generato dallo script (`shell_images.tscn` vi mette le immagini) e non va in git. Il logo di Godot all'avvio è spento (`boot_splash/show_image`), anche in nativo.
-- Il risultato pesa 72 MB, 40 MB zippato: il motore (`index.wasm`) 39,5 MB, il gioco (`index.pck`) 32 MB, metà musiche e suoni e metà disegni.
+- **Due pacchetti.** Il titolo aspetta solo il motore (`index.wasm`, 39,5 MB, circa 10 compressi dal server) e `index.pck` (7,7 MB: codice, disegni piccoli, suoni, prima ala). Fondali, musiche e toni delle altre ali e immagini dei finali stanno in `later.pck` (22 MB), che la pagina scarica mentre si gioca.
+  - L'elenco lo fa `tools/web/later_pack.gd` a ogni export, e lo scrive anche in `exclude_filter` del preset "Web": non va tenuto a mano. Una stanza nuova della prima ala va aggiunta lì a `FIRST`.
+  - `LaterPack.ready_for` (`scripts/later_pack.gd`) lo monta quando serve; se non è ancora arrivato, `main._load_room` aspetta sul nero con «Scarico il resto dell'Istituto…» e il gioco in pausa. In nativo non c'è nulla da aspettare.
+- **GitHub Pages:** https://dslv-tech.github.io/project-kintsugi/, dal ramo `gh-pages` (solo il contenuto di `build/web`). Non segue il codice: va ripubblicata.
 - Su itch: tipo HTML, "This file will be played in the browser", dimensione 1280×720, pulsante schermo intero attivo.
 - Per provarlo in locale c'è la configurazione `web-build` in `.claude/launch.json`: un server Python su `localhost:8765`.
 - **Musiche sul web.** Il browser decodifica un brano intero la prima volta che parte: 285–391 ms di gioco fermo, 1,2 s dopo l'ingresso in ogni ala nuova. Ora `Sfx.loop` lo fa subito (`AudioServer.register_stream_as_sample`), mentre `main` carica la stanza dietro il nero: quel nero dura circa 0,3 s in più, una volta per ala, e nel gioco restano punte di 39–86 ms.
@@ -677,6 +681,7 @@ Dall'Ala di Rianimazione (porta 2, aperta quando si prende il Coro neurale) otto
   - Tutti i testi dell'HUD hanno un contorno scuro (`_ptext`), per leggersi anche nel Reparto Bianco e sul fuoco.
   - Il riquadro dei dialoghi sta sotto i piedi di Elia e tiene due righe: una battuta più lunga lo allarga verso l'alto e copre Elia.
 - **Tasti a schermo** (`scripts/ui/keys.gd`): seguono l'ultimo dispositivo toccato e si leggono dall'InputMap. Nei testi di `rooms_data.gd` non si scrive mai una lettera: si usa `{jump}`, `{attack}` o `{move_left/move_right}`, che `Keys.fill` riempie quando il testo appare. Per un suggerimento «tasto + parola» si usa `Keys.tag(azione)`: `[E]` da tastiera, il simbolo da gamepad.
+  - **Comandi a schermo** (`scripts/ui/touch_pad.gd`): levetta a sinistra e pulsanti a destra, per telefoni e tablet. Premono le stesse azioni dei tasti, quindi il gioco non ne sa nulla. Ci sono solo se l'ultimo dispositivo usato è lo schermo (`Keys.touch`); un tasto o un gamepad li fa sparire. I pulsanti degli innesti compaiono con l'innesto, Usa e Ripara quando servono. Dialoghi, intro e finali vanno avanti con un tocco (azione `ui_tap`, da `Keys.hear`); nei menu il tocco è un clic. I nomi sui pulsanti sono in `Keys.TOUCH`, e i testi del gioco li usano da soli. In verticale la pagina web chiede di girare il telefono (`shell.template.html`). Prova: `tests/touch_test.tscn` (`-- --capture` salva le schermate in `user://touch`).
   - **Simboli del gamepad:** sono glifi del font `pixel` (da U+E000, 16 per marca), disegnati in `tools/make_font.py` (`uv run tools/make_font.py`, poi `--import`). Tre marche, Xbox, PlayStation e Nintendo, riconosciute dal nome del pad (`Keys.make_of`); un pad sconosciuto mostra quelli Xbox. Sul web il nome si legge dal browser.
   - Se il giocatore cambia dispositivo o pad, i testi già a schermo si aggiornano (`Keys.look`).
   - **Trappola:** una lambda collegata a un segnale di `Input` fa crashare Godot all'uscita (anche `export_web.sh`). Usare un metodo.
