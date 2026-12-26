@@ -9,19 +9,19 @@ extends CanvasLayer
 
 ## Each button: action, centre, half its side, the graft it needs ("" for none), icon.
 const BUTTONS := [
-	["jump", Vector2(598, 302), 30.0, "", ""],
-	["attack", Vector2(534, 322), 27.0, "", ""],
+	["jump", Vector2(599, 301), 33.0, "", ""],
+	["attack", Vector2(532, 322), 32.0, "", ""],
 	["dash", Vector2(606, 236), 22.0, "dash", "ui_dash"],
 	["grapple", Vector2(542, 250), 23.0, "grapple", "ui_grapple"],
 	["overdrive", Vector2(488, 268), 20.0, "", "ui_overdrive"],
 	["resin", Vector2(478, 322), 20.0, "resin", "ui_resin"],
 	["parry", Vector2(548, 198), 20.0, "tuner", "ui_tuner"],
 	["interact", Vector2(606, 180), 22.0, "", ""],
-	["repair", Vector2(176, 322), 20.0, "", ""],
+	["repair", Vector2(176, 322), 20.0, "", "ui_fragment"],
 	["pause", Vector2(400, 18), 14.0, "", ""],
 ]
 const REACH := 10.0  ## a finger this far off a button still presses it
-const PROMPT := Rect2(215, 328, 210, 30)  ## the HUD's prompt can be tapped too
+const PROMPT := Rect2(202, 306, 250, 48)  ## the HUD's prompt can be tapped too
 const STICK_ZONE := Rect2(-400, 80, 670, 700)  ## the black bars beside the picture count
 const STICK_HOME := Vector2(84, 284)
 const STICK_REACH := 34.0
@@ -177,8 +177,9 @@ func _draw_button(b: Array) -> void:
 		for x in [-5, 2]:
 			_pad.draw_rect(Rect2(b[1] + Vector2(x, -5), Vector2(3, 10)), Palette.TEXT)
 		return
-	var foot: float = b[1].y + 4.0
+	var foot: float = b[1].y + 7.0
 	if b[4] != "":
 		foot = r.end.y - 3.0
 		Hud._icon(_pad, b[4], Rect2(b[1] - Vector2(12, 15), Vector2(24, 24)), Color(1, 1, 1, 0.9))
-	Hud._ptext(_pad, Vector2(b[1].x, foot), Keys.TOUCH[b[0]], Palette.GOLD_HOT if on else Palette.TEXT, 1)
+	Hud._ptext(_pad, Vector2(b[1].x, foot), Keys.TOUCH[b[0]], Palette.GOLD_HOT if on else Palette.TEXT, 1,
+		Fonts.reading() if b[4] == "" else Fonts.BODY)

@@ -94,6 +94,7 @@ var _hitstop: SceneTreeTimer = null  ## runs while the game is frozen
 
 func _ready() -> void:
 	_setup_input()
+	Keys.touch = OS.has_feature("web_ios") or OS.has_feature("web_android")  # before the first tap too
 	get_tree().root.window_input.connect(Keys.hear)
 	Input.joy_connection_changed.connect(_on_pads_changed)
 	load_options()

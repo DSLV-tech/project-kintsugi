@@ -176,7 +176,8 @@ func _set_page(p: String) -> void:
 	_input_from_frame = Engine.get_process_frames() + 1
 	_menu.visible = p == "main" or p == "options"
 	_menu.active = _menu.visible
-	_menu.step = 24.0 if Keys.touch else 16.0  # lines a finger can tell apart
+	_menu.times = 2 if Keys.touch else 1
+	_menu.step = 26.0 if Keys.touch else 16.0  # lines a finger can tell apart
 	_detail.visible = p == "memories"
 	if p == "help":
 		_key_sel = ControlsPage.choices().keys()[0]
@@ -345,6 +346,7 @@ func _select_memory(i: int) -> void:
 	if not GameState.memories.has(n) or lines.is_empty():
 		_detail.text = "[center][color=#%s]Memoria non ancora recuperata.[/color][/center]" \
 			% Palette.TEXT_DIM.to_html(false)
+		_fit_detail()
 		return
 	# No numbers on screen: the slots read in order, and a 7 must never show.
 	var text := "[color=#%s]%s[/color]" % [Palette.GOLD.to_html(false), _room_of(n)]
@@ -352,6 +354,20 @@ func _select_memory(i: int) -> void:
 		var sp: Array = Hud.SPEAKERS.get(String(line[0]), [String(line[0]), Palette.TEXT])
 		text += "\n\n[color=#%s]%s[/color]\n%s" % [Color(sp[1]).to_html(false), String(sp[0]), String(line[1])]
 	_detail.text = "[center]%s[/center]" % text
+	_fit_detail()
+
+
+## A memory's lines, as large as the device asks for if there is room, without the gaps.
+func _fit_detail() -> void:
+	var px := Fonts.reading()
+	_detail.position = Vector2(100, 192) if px == Fonts.BODY else Vector2(20, 178)
+	_detail.size = Vector2(VIEW.x - _detail.position.x * 2.0, 120 if px == Fonts.BODY else 146)
+	_detail.add_theme_font_size_override("normal_font_size", px)
+	if px == Fonts.BODY:
+		return
+	_detail.text = _detail.text.replace("\n\n", "\n")
+	if _detail.get_content_height() > _detail.size.y:
+		_detail.add_theme_font_size_override("normal_font_size", Fonts.BODY)
 
 
 ## The name of the room that holds memory `n`.
@@ -381,7 +397,7 @@ func _draw_page() -> void:
 		"main", "options":
 			_title(c, "PAUSA", 112)
 			var info: Dictionary = RoomsData.ROOMS.get(GameState.current_room, {})
-			_text(c, Vector2(VIEW.x * 0.5, 300), RoomsData.area_of(info) + "  ·  " + String(info.get("name", "")), Palette.TEXT_DIM)
+			_text(c, Vector2(VIEW.x * 0.5, 340 if Keys.touch else 300), RoomsData.area_of(info) + "  ·  " + String(info.get("name", "")), Palette.TEXT_DIM, true, Fonts.reading())
 		"help":
 			_title(c, "COMANDI", 58)
 			ControlsPage.draw(c, _key_sel, _asking)
@@ -409,14 +425,14 @@ func _title(c: Control, text: String, y: float) -> void:
 
 
 ## Plain text, in the middle of `at` or starting there.
-static func _text(c: Control, at: Vector2, text: String, color: Color, centred := true) -> void:
+static func _text(c: Control, at: Vector2, text: String, color: Color, centred := true, size := Fonts.BODY) -> void:
 	var f := Fonts.body()
-	var w := f.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, Fonts.BODY).x if centred else 0.0
-	c.draw_string(f, Vector2(roundf(at.x - w * 0.5), at.y), text, HORIZONTAL_ALIGNMENT_LEFT, -1, Fonts.BODY, color)
+	var w := f.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x if centred else 0.0
+	c.draw_string(f, Vector2(roundf(at.x - w * 0.5), at.y), text, HORIZONTAL_ALIGNMENT_LEFT, -1, size, color)
 
 
 func _draw_back(c: Control) -> void:
-	_text(c, Vector2(VIEW.x * 0.5, 342), "Indietro" if Keys.touch else "%s Indietro" % Keys.tag("ui_cancel"), Palette.TEXT_DIM)
+	_text(c, Vector2(VIEW.x * 0.5, 342), "Indietro" if Keys.touch else "%s Indietro" % Keys.tag("ui_cancel"), Palette.TEXT_DIM, true, Fonts.reading())
 
 
 func _draw_memories(c: Control) -> void:

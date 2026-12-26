@@ -12,6 +12,12 @@ const PIXEL_SIZE := BODY
 static var _cache := {}
 
 
+## The size of what is there to be read. A phone shows the whole picture a few centimetres
+## tall: there it is twice as large (the next whole multiple).
+static func reading() -> int:
+	return BODY * 2 if Keys.touch else BODY
+
+
 static func body() -> Font:
 	return _load("pixel")
 

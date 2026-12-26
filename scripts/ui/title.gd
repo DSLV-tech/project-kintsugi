@@ -3,7 +3,7 @@ extends CanvasLayer
 ## Title screen with its logotype (TitleLogo) and menu (Riattiva, Continua,
 ## Opzioni, Crediti, Spegni), then the intro of a new game (IntroCard). Emits `finished`
 ## with "new" or "continue" when the screen is black and the game can fade in.
-## It opens in the dark: the logotype comes together, the gold runs into it and into Elia
+## It opens half lit (as the web page's loading leaves it): the logotype comes together, the gold runs into it and into Elia
 ## (GoldSeams), and that light brings the room up. Riattiva takes the light away again,
 ## the gold last, down to the intro's flatline.
 ## Uses the painted key art ("title") when present, otherwise the lab backdrop.
@@ -13,6 +13,7 @@ signal finished(mode: String)
 const VIEW := Vector2(640, 360)
 const MENU_POS := Vector2(48, 208)
 const LOGO_POS := Vector2(46, 62)  ## top left of the K
+const HALF_LIT := 0.45  ## the dark over the room until the gold comes; the web page's too
 const IDLE_LINE_AFTER := 20.0  ## seconds without input before ECO speaks
 const BEAT_EVERY := 2.4  ## s, Elia's heart while the menu waits
 ## What moves in the painting (Backdrop's effects), in texels of its 1280x720.
@@ -106,7 +107,8 @@ func _open() -> void:
 	_opening = create_tween().set_parallel()
 	_opening.tween_property(_word, "modulate:a", 1.0, 0.5)
 	_opening.tween_property(_seams, "steady", 0.35, 0.9).set_delay(TitleLogo.GOLD_AT)
-	_opening.tween_property(_dark, "color:a", 0.0, 1.1).set_delay(TitleLogo.GOLD_AT)
+	_opening.tween_property(_dark, "color:a", HALF_LIT, 0.4)
+	_opening.tween_property(_dark, "color:a", 0.0, 1.1).from(HALF_LIT).set_delay(TitleLogo.GOLD_AT)
 	_opening.tween_property(_logo, "modulate:a", 1.0, 0.6).set_delay(TitleLogo.GOLD_AT)
 	_opening.tween_property(_menu, "modulate:a", 1.0, 0.4).set_delay(1.9)
 	_opening.tween_callback(func() -> void:
@@ -156,6 +158,7 @@ func _process(delta: float) -> void:
 	if _phase != "title":
 		_eco_line.visible = false
 	elif _idle >= IDLE_LINE_AFTER and not _eco_line.visible:
+		_eco_line.add_theme_font_size_override("font_size", Fonts.reading())
 		_eco_line.visible = true
 		_eco_line.visible_ratio = 0.0
 		create_tween().tween_property(_eco_line, "visible_ratio", 1.0, 1.2)
@@ -267,8 +270,9 @@ func _draw_logo() -> void:
 	var below := LOGO_POS.y + TitleLogo.CAP
 	c.draw_rect(Rect2(LOGO_POS + Vector2(0, TitleLogo.CAP + 12), Vector2(w, 1)), Color(Palette.GOLD, 0.6))
 	for shadow in [true, false]:
-		c.draw_string(Fonts.body(), Vector2(LOGO_POS.x, below + 28) + (Vector2.ONE if shadow else Vector2.ZERO),
-			"Istituto Ricostruttivo Aurea  ·  Ala di Risveglio", HORIZONTAL_ALIGNMENT_LEFT, -1, Fonts.BODY,
+		c.draw_string(Fonts.body(), Vector2(LOGO_POS.x, below + (34 if Keys.touch else 28)) + (Vector2.ONE if shadow else Vector2.ZERO),
+			"Istituto Ricostruttivo Aurea" if Keys.touch else "Istituto Ricostruttivo Aurea  ·  Ala di Risveglio",
+			HORIZONTAL_ALIGNMENT_LEFT, -1, Fonts.reading(),
 			Color(0, 0, 0, 0.9) if shadow else Palette.TEXT)
 
 

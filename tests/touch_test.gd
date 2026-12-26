@@ -157,6 +157,16 @@ func _run() -> void:
 	GameState.story_beat("intro")
 	await _frames(3)
 	_check(get_tree().paused and not pad.active(), "no pad over the lines")
+	var hud: Hud = main.hud
+	_check(hud.text_label.get_theme_font_size("font_size") == Fonts.BODY * 2, "a phone reads them twice as large")
+	var highest := 640.0
+	for id: String in RoomsData.DIALOGUES:
+		for line: Array in RoomsData.DIALOGUES[id]:
+			hud._write(hud.text_label, String(line[1]))
+			hud._fit_dialogue()
+			highest = minf(highest, hud.dialog_box.position.y)
+	_check(highest > 200.0, "and each fits in the lower half (%d)" % highest)
+	hud._show_line()
 	for i in 120:
 		if not get_tree().paused:
 			break
@@ -222,6 +232,7 @@ func _run() -> void:
 	await _frames(2)
 	await _key(KEY_W)
 	_check(not Keys.touch and not pad.active(), "a key takes the pad away")
+	_check(hud.text_label.get_theme_font_size("font_size") == Fonts.BODY, "and the texts are small again")
 	_check(not Input.is_action_pressed("move_right"), "and what it held")
 	for f in [GameState.save_path, GameState.options_path]:
 		if FileAccess.file_exists(f):

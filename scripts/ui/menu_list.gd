@@ -162,8 +162,8 @@ func _draw() -> void:
 			var detail: String = items[i].get("detail", "")
 			if detail != "":
 				var at := pos + Vector2(_width(text) + DETAIL_GAP, 0)
-				draw_string(f, at + Vector2.ONE, detail, HORIZONTAL_ALIGNMENT_LEFT, -1, Fonts.BODY, Color(0, 0, 0, 0.9))
-				draw_string(f, at, detail, HORIZONTAL_ALIGNMENT_LEFT, -1, Fonts.BODY,
+				draw_string(f, at + Vector2.ONE, detail, HORIZONTAL_ALIGNMENT_LEFT, -1, Fonts.reading(), Color(0, 0, 0, 0.9))
+				draw_string(f, at, detail, HORIZONTAL_ALIGNMENT_LEFT, -1, Fonts.reading(),
 					Palette.HOSTILE if items[i].get("warn", false) else Palette.TEXT)
 		if times > 1:  # large letters lie on a picture
 			draw_string(f, pos + Vector2.ONE, text, HORIZONTAL_ALIGNMENT_LEFT, -1, Fonts.BODY * times, Color(0, 0, 0, 0.9 * col.a))

@@ -58,20 +58,26 @@ func _leave() -> void:
 
 func _draw() -> void:
 	draw_rect(Rect2(Vector2.ZERO, VIEW), Color.BLACK)
-	var y := TOP
+	var large := Fonts.reading() > Fonts.BODY  # then each name goes under its heading
+	var y := TOP - 24.0 if large else TOP
 	for line: Array in LINES:
 		if line[1] == "":
+			continue
+		if large:
+			_text(Vector2(roundf((VIEW.x - _width(line[0])) * 0.5), y), line[0], Palette.TEXT_DIM)
+			_text(Vector2(roundf((VIEW.x - _width(line[1], Fonts.reading())) * 0.5), y + 17), line[1], Palette.TEXT, Fonts.reading())
+			y += STEP + 12.0
 			continue
 		_text(Vector2(COLUMN - _width(line[0]), y), line[0], Palette.TEXT_DIM)
 		_text(Vector2(COLUMN + 16, y), line[1], Palette.TEXT)
 		y += STEP
 	var foot := "%s Torna al titolo" % Keys.go()
-	_text(Vector2(roundf((VIEW.x - _width(foot)) * 0.5), 336), foot, Palette.TEXT_DIM)
+	_text(Vector2(roundf((VIEW.x - _width(foot, Fonts.reading())) * 0.5), 346 if large else 336), foot, Palette.TEXT_DIM, Fonts.reading())
 
 
-func _text(at: Vector2, text: String, color: Color) -> void:
-	draw_string(Fonts.body(), at, text, HORIZONTAL_ALIGNMENT_LEFT, -1, Fonts.BODY, color)
+func _text(at: Vector2, text: String, color: Color, px := Fonts.BODY) -> void:
+	draw_string(Fonts.body(), at, text, HORIZONTAL_ALIGNMENT_LEFT, -1, px, color)
 
 
-func _width(text: String) -> float:
-	return Fonts.body().get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, Fonts.BODY).x
+func _width(text: String, px := Fonts.BODY) -> float:
+	return Fonts.body().get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x
