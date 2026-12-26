@@ -247,18 +247,18 @@ MANIFEST = {
     "fx_water": ("fx_water.png", "strip", {"frames": 10, "height": 64 * ART_SCALE, "ref_frame": 0,
                                            "groups": {"fx_stream": (0, 4), "fx_splash": (4, 10)},
                                            "recolor": ("fx_pit", PIT_BOXES)}),
-    "bg_lab": ("bg_lab.png", "background", {}),
+    "bg_lab": ("bg_lab.png", "background", {"glow": [(940, 20, 1279, 330)]}),
     "bg_ducts": ("bg_ducts.png", "background", {}),
-    "bg_contain": ("bg_contain.png", "background", {}),
-    "bg_workshop": ("bg_workshop.png", "background", {}),
+    "bg_contain": ("bg_contain.png", "background", {"glow": [(20, 30, 370, 246), (930, 30, 1279, 246)]}),
+    "bg_workshop": ("bg_workshop.png", "background", {"glow": [(880, 60, 1279, 420)]}),
     "bg_archive": ("bg_archive.png", "background", {}),
     # Serbatoi della Piena (Act II).
     "bg_sfioratore": ("bg_sfioratore.png", "background", {}),
     "bg_vasca": ("bg_vasca.png", "background", {}),
-    "bg_pompe": ("bg_pompe.png", "background", {}),
-    "bg_bonifica": ("bg_bonifica.png", "background", {}),
+    "bg_pompe": ("bg_pompe.png", "background", {"glow": [(60, 60, 470, 340), (1050, 320, 1180, 400)]}),
+    "bg_bonifica": ("bg_bonifica.png", "background", {"glow": [(960, 20, 1075, 140), (1075, 20, 1279, 340)]}),
     "bg_calata": ("bg_calata.png", "background", {}),
-    "bg_scarti": ("bg_scarti.png", "background", {}),
+    "bg_scarti": ("bg_scarti.png", "background", {"glow": [(880, 60, 1279, 400)]}),
     "bg_galleria": ("bg_galleria.png", "background", {}),
     "bg_cisterna": ("bg_cisterna.png", "background", {}),
     "bg_camera_stagna": ("bg_camera_stagna.png", "background", {}),
@@ -270,9 +270,9 @@ MANIFEST = {
     "bg_corsia": ("bg_corsia.png", "background", {}),
     "bg_rianimazione": ("bg_rianimazione.png", "background", {}),
     "bg_settori": ("bg_settori.png", "background", {}),
-    "bg_avamposto": ("bg_avamposto.png", "background", {}),
+    "bg_avamposto": ("bg_avamposto.png", "background", {"glow": [(560, 330, 960, 600)]}),
     "bg_sala_moduli": ("bg_sala_moduli.png", "background", {}),
-    "bg_ascensore": ("bg_ascensore.png", "background", {}),
+    "bg_ascensore": ("bg_ascensore.png", "background", {"glow": [(50, 20, 460, 400), (560, 110, 1279, 400)]}),
     "bg_collaudo": ("bg_collaudo.png", "background", {}),
     "bg_atrio_bianco": ("bg_atrio_bianco.png", "background", {}),
     "bg_soglia": ("bg_soglia.png", "background", {}),
@@ -283,7 +283,7 @@ MANIFEST = {
     "bg_studio_valli": ("bg_studio_valli.png", "background", {}),
     "bg_centralino": ("bg_centralino.png", "background", {}),
     "bg_linee": ("bg_linee.png", "background", {}),
-    "bg_quadro": ("bg_quadro.png", "background", {}),
+    "bg_quadro": ("bg_quadro.png", "background", {"glow": [(0, 20, 230, 270), (1050, 20, 1279, 270)]}),
     "title": ("title.png", "background", {}),
     "intro": ("intro.png", "background", {}),
     # Moretti's office, after the Modello 1: the "_off" one has Elia's monitor dead. After its card.
@@ -576,6 +576,23 @@ def quantize(rgb: np.ndarray, colors: int, accent_share: float = 0.3, min_chroma
         c = flat[i:i + step].astype(np.int32)
         out[i:i + step] = pal_rgb[((c[:, None, :] - pal_rgb[None]) ** 2).sum(2).argmin(1)]
     return out.reshape(rgb.shape)
+
+
+def relight(rgb: np.ndarray, flat: np.ndarray, boxes: list, colors: int = 20) -> np.ndarray:
+    """`flat` (rgb in a limited palette) with its lamps lit again: a bulb and its halo are too few
+    texels to win entries of their own, and turn into a grey disc. In `boxes` (x0, y0, x1, y1),
+    drawn wide round each halo, the tones worst served get `colors` more."""
+    near = np.zeros(rgb.shape[:2], bool)
+    for x0, y0, x1, y1 in boxes:
+        near[y0:y1, x0:x1] = True
+    want = rgb[near]
+    lost = want[np.abs(want.astype(int) - flat[near]).max(1) > 16]
+    pal = Image.fromarray(lost[None], "RGB").quantize(colors=colors, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE)
+    more = np.array(pal.getpalette()[:colors * 3], np.uint8).reshape(-1, 3)
+    pal = np.unique(np.concatenate([flat.reshape(-1, 3), more]), axis=0)
+    out = flat.copy()
+    out[near] = pal[nearest(oklab(want), oklab(pal))]
+    return out
 
 
 # Palette.GOLD and its shadow / GOLD_HOT: the kintsugi seams of anything repaired like Elia.
@@ -880,7 +897,8 @@ def make_background(name: str, src: Image.Image, opts: dict) -> dict:
     x, y = (img.width - w) // 2, (img.height - h) // 2
     img = img.crop((x, y, x + w, y + h))
     if not opts.get("all_colors"):
-        img = Image.fromarray(quantize(np.asarray(img), 64))
+        flat = quantize(np.asarray(img), 64)
+        img = Image.fromarray(relight(np.asarray(img), flat, opts["glow"]) if "glow" in opts else flat)
     painted = SRC.parent / "plates" / f"{name}.png"
     if painted.exists():  # its things go back in scale before the game sees it
         img.save(painted)

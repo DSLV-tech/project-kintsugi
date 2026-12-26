@@ -72,7 +72,7 @@ func _remember() -> void:
 
 
 func _process(_delta: float) -> void:
-	if _thanked and MenuList._just(["ui_accept", "jump", "interact", "attack"]):
+	if _thanked and MenuList._just(["ui_accept", "jump", "interact", "attack", "ui_tap"]):
 		_thanked = false
 		var credits := Credits.new()
 		credits.done.connect(finished.emit)
@@ -99,6 +99,9 @@ func _choose() -> bool:
 	menu = MenuList.new()
 	menu.align = HORIZONTAL_ALIGNMENT_CENTER
 	menu.position = Vector2(320, 172)
+	if Keys.touch:
+		menu.times = 2
+		menu.step = 26.0
 	menu.active = false
 	add_child(menu)
 	menu.set_items([{"id": "white", "label": "Ripristino"}, {"id": "keep", "label": "Tenere le crepe"}])
@@ -138,15 +141,15 @@ func _show_thanks() -> void:
 	add_child(box)
 	var band := ColorRect.new()
 	band.color = Color(0, 0, 0, 0.7)
-	band.position = Vector2(0, 334)
-	band.size = Vector2(VIEW.x, 26)
+	band.position = Vector2(0, 334 if Fonts.reading() == Fonts.BODY else 328)
+	band.size = Vector2(VIEW.x, VIEW.y - band.position.y)
 	box.add_child(band)
 	var l := Label.new()
-	l.text = "Grazie per aver giocato.  ·  %s Crediti" % Keys.tag("interact")
+	l.text = "Grazie per aver giocato.  ·  %s Crediti" % Keys.go()
 	l.add_theme_font_override("font", Fonts.body())
-	l.add_theme_font_size_override("font_size", Fonts.BODY)
+	l.add_theme_font_size_override("font_size", Fonts.reading())
 	l.add_theme_color_override("font_color", Palette.TEXT)
-	l.position = Vector2(0, 341)
+	l.position = Vector2(0, 341 if Fonts.reading() == Fonts.BODY else 332)
 	l.size.x = VIEW.x
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	box.add_child(l)

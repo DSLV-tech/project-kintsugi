@@ -64,7 +64,7 @@ func _input(event: InputEvent) -> void:
 	var click: bool = event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT
 	if not (event is InputEventMouseMotion or click):
 		return
-	var i := _item_under_mouse()
+	var i := _item_at(make_input_local(event).position)
 	if i < 0 or not _enabled(i):
 		return
 	_highlight(i)
@@ -136,12 +136,12 @@ func _width(text: String) -> float:
 
 func _item_rect(i: int) -> Rect2:
 	var text := label_of(items[i])
-	return Rect2(Vector2(_text_x(text) - 12, i * step - roundf(step * 0.7)), Vector2(_width(text) + 16, step))
+	var wide := 30.0 if Keys.touch else 0.0  # a finger is no arrow
+	return Rect2(Vector2(_text_x(text) - 12 - wide, i * step - roundf(step * 0.7)), Vector2(_width(text) + 16 + wide * 2.0, step))
 
 
-## Read in this control's own space, so it holds whatever the window size.
-func _item_under_mouse() -> int:
-	var p := get_local_mouse_position()
+## `p` in this control's own space, so it holds whatever the window size.
+func _item_at(p: Vector2) -> int:
 	for i in items.size():
 		if _item_rect(i).has_point(p):
 			return i
@@ -162,8 +162,8 @@ func _draw() -> void:
 			var detail: String = items[i].get("detail", "")
 			if detail != "":
 				var at := pos + Vector2(_width(text) + DETAIL_GAP, 0)
-				draw_string(f, at + Vector2.ONE, detail, HORIZONTAL_ALIGNMENT_LEFT, -1, Fonts.BODY, Color(0, 0, 0, 0.9))
-				draw_string(f, at, detail, HORIZONTAL_ALIGNMENT_LEFT, -1, Fonts.BODY,
+				draw_string(f, at + Vector2.ONE, detail, HORIZONTAL_ALIGNMENT_LEFT, -1, Fonts.reading(), Color(0, 0, 0, 0.9))
+				draw_string(f, at, detail, HORIZONTAL_ALIGNMENT_LEFT, -1, Fonts.reading(),
 					Palette.HOSTILE if items[i].get("warn", false) else Palette.TEXT)
 		if times > 1:  # large letters lie on a picture
 			draw_string(f, pos + Vector2.ONE, text, HORIZONTAL_ALIGNMENT_LEFT, -1, Fonts.BODY * times, Color(0, 0, 0, 0.9 * col.a))

@@ -25,7 +25,7 @@ import cv2
 import numpy as np
 from PIL import Image
 
-from restage_spec import AVOID, DONORS, GRID, JOINTS, OWN, PLAIN, PLASTER, SPEC, UNLIT, WALLS
+from restage_spec import AVOID, DONORS, EMPTY, GRID, JOINTS, OWN, PLAIN, PLASTER, SPEC, UNLIT, WALLS
 
 ROOT = Path(__file__).resolve().parent.parent
 PLATES = ROOT / "assets" / "source" / "plates"
@@ -433,7 +433,11 @@ def restage(room: str) -> list[str]:
             x0, y0, x1, y1 = t["borrow"]
             base[y0:y1, x0:x1] = np.where(gone[y0:y1, x0:x1, None], painted(t["room"])[y0:y1, x0:x1], base[y0:y1, x0:x1])
             left = left & ~mask_of([("poly", [(x0, y0), (x1 - 1, y0), (x1 - 1, y1 - 1), (x0, y1 - 1)])])
-    if room in WALLS:
+    if room in EMPTY:
+        empty = Image.open(PLATES.parent / "gemini" / f"bg_{room}_muro.png").convert("RGB").resize((W, H), Image.BOX)
+        base = np.where(gone[..., None], settle(img, np.array(empty, np.float32), gone, off | dark), img).clip(0, 255).astype(np.uint8)
+        left = np.zeros_like(gone)
+    elif room in WALLS:
         fill, known = rewall(room, img, gone, off, dark)
         fill = settle(img, fill, gone, off | dark | ~known)
         known &= gone
@@ -442,7 +446,7 @@ def restage(room: str) -> list[str]:
     plate = base
     if left.any():
         plate = rows(base, left) if room in PLAIN else plaster(room, base, base, left, dark) if room in PLASTER else \
-            rebuild(base, left, off, dark, [donor(d) for d in DONORS.get(room, ())], room == "scarti")
+            rebuild(base, left, off, dark, [donor(d) for d in DONORS.get(room, ())])
         if room in JOINTS:
             plate = tiles(base, plate, left, off, dark, *JOINTS[room])
             plate = settle(base, plate.astype(np.float32), left, off | dark)

@@ -47,6 +47,7 @@ const GOLD_FADE := 0.6  ## s for the gold to leave the HUD or come back
 var player: Player
 var root: Control
 var fade: ColorRect
+var wait_label: Label  ## why the screen stays black, when it does
 var name_label: Label
 var tip_label: Label
 var toast_label: Label
@@ -114,8 +115,6 @@ func _ready() -> void:
 	box.shadow_color = Color(0, 0, 0, 0.5)
 	box.shadow_size = 6
 	dialog_box.add_theme_stylebox_override("panel", box)
-	dialog_box.position.x = 40
-	dialog_box.size.x = 560
 	dialog_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	dialog_box.visible = false
 	dialog_box.draw.connect(_draw_next_mark)
@@ -132,6 +131,11 @@ func _ready() -> void:
 	fade.set_anchors_preset(Control.PRESET_FULL_RECT)
 	fade.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(fade)
+	wait_label = _label(Fonts.BODY, Palette.GOLD_HOT, Vector2(0, 172), Vector2(640, 14))  # over the black
+	wait_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	for l: Label in [tip_label, toast_label]:
+		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_fit_texts()
 
 	GameState.toast_requested.connect(toast)
 	GameState.dialogue_requested.connect(open_dialogue)
@@ -172,6 +176,29 @@ func _set_gold(k: float) -> void:
 	_clinical.set_shader_parameter("suppression", 1.0 - k)
 
 
+## Everything there is to read, at the size of the device in use (Fonts.reading).
+func _fit_texts() -> void:
+	var px := Fonts.reading()
+	for l: Label in [tip_label, toast_label, wait_label, speaker_label, text_label]:
+		l.add_theme_font_size_override("font_size", px)
+	var k := px / float(Fonts.BODY)
+	for l: Label in [tip_label, toast_label]:
+		l.size = Vector2(640, 14 * k)
+	toast_label.position.y = 142 if k == 1.0 else 176  # under two rows of the tip
+	dialog_box.position.x = 40 if k == 1.0 else 16
+	dialog_box.size.x = 640 - dialog_box.position.x * 2.0
+	text_label.position.y = DIALOG_TEXT_TOP * k
+	text_label.size.x = dialog_box.size.x - 28
+	_fit_dialogue()
+
+
+## The box is as tall as its line, at least DIALOG_ROWS.
+func _fit_dialogue() -> void:
+	var rows := maxi(text_label.get_line_count(), DIALOG_ROWS)
+	dialog_box.size.y = text_label.position.y + rows * (text_label.get_line_height() + text_label.get_theme_constant("line_spacing"))
+	dialog_box.position.y = DIALOG_BOTTOM - dialog_box.size.y
+
+
 ## A text with its keys; they follow the player from one device to the other.
 func _write(l: Label, text: String) -> void:
 	l.set_meta("text", text)
@@ -184,6 +211,7 @@ func _process(delta: float) -> void:
 		_look = Keys.look()
 		for l: Label in [tip_label, toast_label, text_label]:
 			_write(l, l.get_meta("text", ""))
+		_fit_texts()
 	_oc_shown = lerpf(_oc_shown, GameState.overclock, minf(delta * 10.0, 1.0))
 	if _dialog_open:
 		_update_dialogue(delta)
@@ -260,13 +288,10 @@ func _show_line() -> void:
 	speaker_label.add_theme_color_override("font_color", sp[1])
 	var machine := String(line[0]) in ["FIRMWARE", "SISTEMA", "DOC"]
 	text_label.add_theme_font_override("font", Fonts.mono() if machine else Fonts.body())
-	text_label.add_theme_font_size_override("font_size", Fonts.BODY)
 	_write(text_label, String(line[1]))
 	text_label.visible_characters = 0
 	_chars = 0.0
-	var rows := maxi(text_label.get_line_count(), DIALOG_ROWS)
-	dialog_box.size.y = DIALOG_TEXT_TOP + rows * (text_label.get_line_height() + text_label.get_theme_constant("line_spacing"))
-	dialog_box.position.y = DIALOG_BOTTOM - dialog_box.size.y
+	_fit_dialogue()
 	if line.size() > 2:  # its picture stays up to the dialogue's end
 		_card = String(line[2])
 		_card_t = 0.0
@@ -298,7 +323,7 @@ func _update_dialogue(delta: float) -> void:
 	if Engine.get_process_frames() == _open_frame:
 		return
 	if Input.is_action_just_pressed("interact") or Input.is_action_just_pressed("jump") \
-			or Input.is_action_just_pressed("attack"):
+			or Input.is_action_just_pressed("attack") or Input.is_action_just_pressed("ui_tap"):
 		if text_label.visible_characters < total:
 			_chars = float(total)
 			text_label.visible_characters = total
@@ -361,16 +386,16 @@ func _draw_next_mark() -> void:
 
 
 ## Outlined pixel-font text; `align` 0 left, 1 centre, 2 right of `pos.x`.
-static func _ptext(c: Control, pos: Vector2, text: String, color: Color, align := 0) -> float:
+static func _ptext(c: Control, pos: Vector2, text: String, color: Color, align := 0, size := Fonts.PIXEL_SIZE) -> float:
 	var f := Fonts.pixel()
 	text = text.to_upper()
-	var w := f.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, Fonts.PIXEL_SIZE).x
+	var w := f.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x
 	var at := Vector2(roundf(pos.x - (w * 0.5 if align == 1 else (w if align == 2 else 0.0))), pos.y)
 	for dy in [-1, 0, 1]:
 		for dx in [-1, 0, 1]:
 			if dx != 0 or dy != 0:
-				c.draw_string(f, at + Vector2(dx, dy), text, HORIZONTAL_ALIGNMENT_LEFT, -1, Fonts.PIXEL_SIZE, OUTLINE)
-	c.draw_string(f, at, text, HORIZONTAL_ALIGNMENT_LEFT, -1, Fonts.PIXEL_SIZE, color)
+				c.draw_string(f, at + Vector2(dx, dy), text, HORIZONTAL_ALIGNMENT_LEFT, -1, size, OUTLINE)
+	c.draw_string(f, at, text, HORIZONTAL_ALIGNMENT_LEFT, -1, size, color)
 	return w
 
 
@@ -431,8 +456,8 @@ func _draw_integrity(c: Control, at: Vector2, alarm: float) -> void:
 	if not _icon(c, "ui_fragment", Rect2(x, at.y + 2, 7, 9)):
 		c.draw_rect(Rect2(x + 1, at.y + 3, 5, 7), Palette.AMBER)
 	x += 11
-	x += _ptext(c, Vector2(x, at.y + 10), str(GameState.fragments), Palette.GOLD) + 8
-	if GameState.can_repair():
+	x += _ptext(c, Vector2(x, at.y + (12 if Keys.touch else 10)), str(GameState.fragments), Palette.GOLD, 0, Fonts.reading()) + 8
+	if GameState.can_repair() and not Keys.touch:  # there the button itself appears
 		_ptext(c, Vector2(x, at.y + 10), "%s Ripara" % Keys.tag("repair"), Palette.GOLD_HOT)
 
 
@@ -480,7 +505,7 @@ func _draw_graft(c: Control, at: Vector2, icon: String, action: String, gain: fl
 	var k := gain if lit else gain * 0.4
 	if not _icon(c, icon, r.grow(-3.0), Color(k, k, k)):
 		c.draw_rect(r.grow(-7.0), Palette.GOLD if lit else Palette.TEXT_DIM)
-	if action != "":
+	if action != "" and not Keys.touch:
 		_ptext(c, Vector2(r.get_center().x, r.end.y + 10), Keys.cap(action), Palette.TEXT, 1)
 
 
@@ -513,11 +538,35 @@ func _draw_boss(c: Control) -> void:
 	c.draw_line(Vector2(bar.position.x + bar.size.x * 0.5, bar.position.y), Vector2(bar.position.x + bar.size.x * 0.5, bar.end.y), Color(0, 0, 0, 0.9), 1.0)
 
 
-## A key and what it does, bottom middle.
+## A key and what it does, bottom middle. For a finger it is large, in two rows if need be,
+## between the buttons (TouchPad.PROMPT, which can be tapped).
 static func draw_prompt(c: Control, txt: String) -> void:
-	var w := Fonts.pixel().get_string_size(txt.to_upper(), HORIZONTAL_ALIGNMENT_LEFT, -1, Fonts.PIXEL_SIZE).x
-	c.draw_rect(Rect2(320 - w * 0.5 - 6, 337, w + 12, 15), Color(0, 0, 0, 0.6))
-	_ptext(c, Vector2(320, 348), txt, Palette.GOLD_HOT, 1)
+	var f := Fonts.pixel()
+	var px := Fonts.reading()
+	var rows := [txt.to_upper()]
+	if Keys.touch and f.get_string_size(rows[0], HORIZONTAL_ALIGNMENT_LEFT, -1, px).x > TouchPad.PROMPT.size.x:
+		var words := txt.to_upper().split(" ")
+		var best := INF
+		for i in range(1, words.size()):  # where the two halves are most alike
+			var two := [" ".join(words.slice(0, i)), " ".join(words.slice(i))]
+			var wide := maxf(_wide(two[0], px), _wide(two[1], px))
+			if wide < best:
+				best = wide
+				rows = two
+	var w := 0.0
+	for row: String in rows:
+		w = maxf(w, _wide(row, px))
+	var x := TouchPad.PROMPT.get_center().x if Keys.touch else 320.0
+	var high := 2.0 * px if Keys.touch else 15.0
+	if Keys.touch and rows.size() == 1:
+		high = px + 4.0
+	c.draw_rect(Rect2(x - w * 0.5 - 6, 352 - high, w + 12, high), Color(0, 0, 0, 0.6))
+	for i in rows.size():
+		_ptext(c, Vector2(x, 348 - (rows.size() - 1 - i) * px), rows[i], Palette.GOLD_HOT, 1, px)
+
+
+static func _wide(text: String, px: int) -> float:
+	return Fonts.pixel().get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x
 
 
 ## Bottom: the interaction prompt in the middle; the keys for pause and help until Elia
@@ -526,9 +575,10 @@ func _draw_bottom(c: Control) -> void:
 	if _dialog_open:
 		return
 	if player and player.interactable and not player.dead:
-		draw_prompt(c, "%s %s" % [Keys.tag("interact"), player.interactable.prompt_text])
+		var what: String = player.interactable.prompt_text
+		draw_prompt(c, what if Keys.touch else "%s %s" % [Keys.tag("interact"), what])  # the button itself appears
 
-	if GameState.visited_rooms.size() <= 1:
+	if GameState.visited_rooms.size() <= 1 and not Keys.touch:
 		_ptext(c, Vector2(634, 348), "%s Pausa   %s Aiuto" % [Keys.tag("pause"), Keys.tag("help")], Palette.TEXT, 2)
 
 

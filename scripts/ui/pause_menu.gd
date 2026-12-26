@@ -128,21 +128,21 @@ func _input(event: InputEvent) -> void:
 		for action: String in choices:
 			if choices[action].has_point(p):
 				_select_key(action)
-				if click:
+				if click and not Keys.touch:  # a finger has no keys to give
 					_change_key()
 	elif page != "memories":
-		var placed := MapView.page_rooms()
-		for id: String in placed:
-			if placed[id].grow(1.0).has_point(p) and (page == "map" or GameState.cradles.has(id)):  # the gap between rooms too
-				_select_room(id)
-				if click and page == "travel":
-					_travel()
-					return
+		var id := _room_at(p)
+		if id != "":
+			var again := id == _map_sel or not Keys.touch  # no pointer to look first: a finger taps twice
+			_select_room(id)
+			if click and again and page == "travel":
+				_travel()
+				return
 	else:
 		for i in GameState.MEMORY_TOTAL:
 			if _slot_rect(i).has_point(p) and i != _mem_sel:
 				_select_memory(i)
-	if click and _back_rect().has_point(p):
+	if click and _back_rect().grow(12.0 if Keys.touch else 0.0).has_point(p):
 		_leave_page(page)
 
 
@@ -176,6 +176,8 @@ func _set_page(p: String) -> void:
 	_input_from_frame = Engine.get_process_frames() + 1
 	_menu.visible = p == "main" or p == "options"
 	_menu.active = _menu.visible
+	_menu.times = 2 if Keys.touch else 1
+	_menu.step = 26.0 if Keys.touch else 16.0  # lines a finger can tell apart
 	_detail.visible = p == "memories"
 	if p == "help":
 		_key_sel = ControlsPage.choices().keys()[0]
@@ -234,6 +236,20 @@ func _map_input(only: Array = []) -> void:
 		if MenuList._just(["ui_" + dir[1], "move_" + dir[1]]):
 			_select_room(MapView.step(_map_sel, dir[0], only))
 			return
+
+
+## The room under the pointer, the gap round it too; under a finger, the nearest one.
+func _room_at(p: Vector2) -> String:
+	var placed := MapView.page_rooms()
+	var best := ""
+	var near := 10.0 if Keys.touch else 1.0
+	for id: String in placed:
+		var r: Rect2 = placed[id]
+		var gap := p.distance_to(p.clamp(r.position, r.end))
+		if gap <= near and (page == "map" or GameState.cradles.has(id)):
+			near = gap
+			best = id
+	return best
 
 
 func _select_room(id: String) -> void:
@@ -330,6 +346,7 @@ func _select_memory(i: int) -> void:
 	if not GameState.memories.has(n) or lines.is_empty():
 		_detail.text = "[center][color=#%s]Memoria non ancora recuperata.[/color][/center]" \
 			% Palette.TEXT_DIM.to_html(false)
+		_fit_detail()
 		return
 	# No numbers on screen: the slots read in order, and a 7 must never show.
 	var text := "[color=#%s]%s[/color]" % [Palette.GOLD.to_html(false), _room_of(n)]
@@ -337,6 +354,20 @@ func _select_memory(i: int) -> void:
 		var sp: Array = Hud.SPEAKERS.get(String(line[0]), [String(line[0]), Palette.TEXT])
 		text += "\n\n[color=#%s]%s[/color]\n%s" % [Color(sp[1]).to_html(false), String(sp[0]), String(line[1])]
 	_detail.text = "[center]%s[/center]" % text
+	_fit_detail()
+
+
+## A memory's lines, as large as the device asks for if there is room, without the gaps.
+func _fit_detail() -> void:
+	var px := Fonts.reading()
+	_detail.position = Vector2(100, 192) if px == Fonts.BODY else Vector2(20, 178)
+	_detail.size = Vector2(VIEW.x - _detail.position.x * 2.0, 120 if px == Fonts.BODY else 146)
+	_detail.add_theme_font_size_override("normal_font_size", px)
+	if px == Fonts.BODY:
+		return
+	_detail.text = _detail.text.replace("\n\n", "\n")
+	if _detail.get_content_height() > _detail.size.y:
+		_detail.add_theme_font_size_override("normal_font_size", Fonts.BODY)
 
 
 ## The name of the room that holds memory `n`.
@@ -366,12 +397,13 @@ func _draw_page() -> void:
 		"main", "options":
 			_title(c, "PAUSA", 112)
 			var info: Dictionary = RoomsData.ROOMS.get(GameState.current_room, {})
-			_text(c, Vector2(VIEW.x * 0.5, 300), RoomsData.area_of(info) + "  ·  " + String(info.get("name", "")), Palette.TEXT_DIM)
+			_text(c, Vector2(VIEW.x * 0.5, 340 if Keys.touch else 300), RoomsData.area_of(info) + "  ·  " + String(info.get("name", "")), Palette.TEXT_DIM, true, Fonts.reading())
 		"help":
 			_title(c, "COMANDI", 58)
 			ControlsPage.draw(c, _key_sel, _asking)
-			_text(c, Vector2(VIEW.x * 0.5, 75), "Premi il nuovo tasto  ·  %s Annulla" % Keys.tag("pause") if _asking \
-				else "%s Cambia il tasto scelto" % Keys.tag("interact"), Palette.GOLD_HOT if _asking else Palette.TEXT_DIM)
+			if not Keys.touch:
+				_text(c, Vector2(VIEW.x * 0.5, 75), "Premi il nuovo tasto  ·  %s Annulla" % Keys.tag("pause") if _asking \
+					else "%s Cambia il tasto scelto" % Keys.tag("interact"), Palette.GOLD_HOT if _asking else Palette.TEXT_DIM)
 			_draw_back(c)
 		"map":
 			_title(c, "MAPPA", 44)
@@ -393,14 +425,14 @@ func _title(c: Control, text: String, y: float) -> void:
 
 
 ## Plain text, in the middle of `at` or starting there.
-static func _text(c: Control, at: Vector2, text: String, color: Color, centred := true) -> void:
+static func _text(c: Control, at: Vector2, text: String, color: Color, centred := true, size := Fonts.BODY) -> void:
 	var f := Fonts.body()
-	var w := f.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, Fonts.BODY).x if centred else 0.0
-	c.draw_string(f, Vector2(roundf(at.x - w * 0.5), at.y), text, HORIZONTAL_ALIGNMENT_LEFT, -1, Fonts.BODY, color)
+	var w := f.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x if centred else 0.0
+	c.draw_string(f, Vector2(roundf(at.x - w * 0.5), at.y), text, HORIZONTAL_ALIGNMENT_LEFT, -1, size, color)
 
 
 func _draw_back(c: Control) -> void:
-	_text(c, Vector2(VIEW.x * 0.5, 342), "%s Indietro" % Keys.tag("ui_cancel"), Palette.TEXT_DIM)
+	_text(c, Vector2(VIEW.x * 0.5, 342), "Indietro" if Keys.touch else "%s Indietro" % Keys.tag("ui_cancel"), Palette.TEXT_DIM, true, Fonts.reading())
 
 
 func _draw_memories(c: Control) -> void:

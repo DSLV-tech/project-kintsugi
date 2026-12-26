@@ -7,6 +7,7 @@ extends Node2D
 const SHADER := preload("res://shaders/gold_seams.gdshader")
 const SPEED := 640.0  ## texels/s, the beat's front
 const FADE := 0.55  ## s, the beat's light
+const OVER := 5.0  ## s, by then it is out: the clock stops, so the shader's numbers stay small
 
 var steady := 0.0:
 	set(v):
@@ -16,7 +17,7 @@ var _mat := ShaderMaterial.new()
 var _tex: Texture2D
 var _dst := Rect2()
 var _src := Rect2()
-var _t := 99.0  ## since the last beat
+var _t := OVER  ## since the last beat
 var _force := 0.0
 
 
@@ -41,7 +42,7 @@ func beat(force := 1.0) -> void:
 
 
 func _process(delta: float) -> void:
-	_t += delta
+	_t = minf(_t + delta, OVER)
 	_mat.set_shader_parameter("front", _t * SPEED)
 	_mat.set_shader_parameter("beat", _force * exp(-_t / FADE))
 

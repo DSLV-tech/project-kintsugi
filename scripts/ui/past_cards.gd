@@ -55,20 +55,22 @@ func _ready() -> void:
 	add_child(_back)
 	_band = ColorRect.new()
 	_band.color = Color(0, 0, 0, 0.75)
-	_band.position = Vector2(0, 334)
-	_band.size = Vector2(VIEW.x, 26)
+	_band.position = Vector2(0, 334 if Fonts.reading() == Fonts.BODY else 304)
+	_band.size = Vector2(VIEW.x, VIEW.y - _band.position.y)
 	add_child(_band)
 	_caption = _label(Palette.ECO, HORIZONTAL_ALIGNMENT_CENTER)
 	_hint = _label(Palette.TEXT_DIM, HORIZONTAL_ALIGNMENT_RIGHT)
+	if Fonts.reading() > Fonts.BODY:  # a row each: large, they would meet
+		_caption.position.y = 308
 	_next()
 
 
 func _label(color: Color, align: HorizontalAlignment) -> Label:
 	var l := Label.new()
 	l.add_theme_font_override("font", Fonts.body())
-	l.add_theme_font_size_override("font_size", Fonts.BODY)
+	l.add_theme_font_size_override("font_size", Fonts.reading())
 	l.add_theme_color_override("font_color", color)
-	l.position = Vector2(8, 341)
+	l.position = Vector2(8, 341 if Fonts.reading() == Fonts.BODY else 332)
 	l.size.x = VIEW.x - 16
 	l.horizontal_alignment = align
 	add_child(l)
@@ -147,7 +149,7 @@ func _process(delta: float) -> void:
 		if MenuList._just(["pause", "ui_cancel"]):
 			_end()
 			return
-		if _t < long - OUT and MenuList._just(["ui_accept", "jump", "interact", "attack"]):
+		if _t < long - OUT and MenuList._just(["ui_accept", "jump", "interact", "attack", "ui_tap"]):
 			_t = long - OUT
 	if ending == "ending_gold" and was < IN and _t >= IN and _t < long - OUT:
 		Sfx.play("repair", 0.05)
@@ -185,5 +187,5 @@ func _show() -> void:
 					m.set_shader_parameter("fall", 190.0 * pow(maxf(_t - 1.6, 0.0), 2.0))
 	_caption.modulate.a = here
 	_band.modulate.a = here if _caption.text != "" else 0.0
-	_hint.text = "%s Avanti   %s Salta" % [Keys.tag("interact"), Keys.tag("pause")]
+	_hint.text = "Tocca: Avanti" if Keys.touch else "%s Avanti   %s Salta" % [Keys.tag("interact"), Keys.tag("pause")]
 	_hint.modulate.a = here if _i == 0 else 0.0

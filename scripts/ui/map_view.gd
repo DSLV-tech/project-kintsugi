@@ -202,10 +202,11 @@ static func draw_page(c: Control, player: Player, sel: String, t: float, to: Arr
 			_frame(c, placed[sel].grow(1.0), Color.WHITE)  # over its own frame
 	_draw_rooms(c, placed, player, t, true)
 	if placed.has(sel):
-		PauseMenu._text(c, Vector2(320, 296), String(RoomsData.ROOMS[sel]["name"]), Palette.GOLD)
-		PauseMenu._text(c, Vector2(320, 308), "  ·  ".join(notes(sel)) if to.is_empty() \
-			else ("Elia è qui" if sel == GameState.current_room else "%s Raggiungi questa culla" % Keys.tag("interact")), Palette.TEXT)
-	if to.is_empty():
+		var px := Fonts.reading()
+		PauseMenu._text(c, Vector2(320, 300 if Keys.touch else 296), String(RoomsData.ROOMS[sel]["name"]), Palette.GOLD, true, px)
+		PauseMenu._text(c, Vector2(320, 320 if Keys.touch else 308), "  ·  ".join(notes(sel)) if to.is_empty() \
+			else ("Elia è qui" if sel == GameState.current_room else "%s Raggiungi questa culla" % ("Tocca ancora:" if Keys.touch else Keys.tag("interact"))), Palette.TEXT, true, px)
+	if to.is_empty() and not Keys.touch:  # large, the notes take its place
 		_draw_legend(c)
 
 

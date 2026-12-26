@@ -14,6 +14,8 @@ const CAUSTICS_SHADER := preload("res://shaders/caustics.gdshader")
 var still := false  ## a picture filling the screen, with no room or camera (the title)
 var texture: Texture2D
 var plate_size := Vector2.ZERO
+var max_speed := 1.0  ## how fast the plate may move, 1 = with the room; less keeps it behind a DepthLayer
+var speed := 1.0  ## how fast it does move, sideways
 var _view := Vector2(640, 360)
 var _room_size := Vector2.ZERO
 var _lights: Array = []  # [PointLight2D, Sprite2D glow, kind, base energy, phase]
@@ -45,6 +47,7 @@ func _ready() -> void:
 	var base := Vector2(texture.get_size()) / Art.SCALE
 	var k := ceilf(maxf(need.x / base.x, need.y / base.y))
 	plate_size = _view if still else base * k
+	speed = minf((plate_size.x - _view.x) / maxf(_room_size.x - _view.x, 1.0), max_speed)
 	for e in _effects:
 		_add_effect(e)
 	queue_redraw()
@@ -67,7 +70,9 @@ func _process(delta: float) -> void:
 		var slack := plate_size - _view
 		var room_slack := (_room_size - _view).max(Vector2.ONE)
 		var progress := (view_origin / room_slack).clamp(Vector2.ZERO, Vector2.ONE)
-		position = (view_origin - slack * progress).round()
+		# A plate slower than its size asks for keeps the same strip unseen at each end.
+		var used := Vector2(minf(slack.x, room_slack.x * speed), slack.y)
+		position = (view_origin - (slack - used) * 0.5 - used * progress).round()
 	for l in _lights:
 		_animate_light(l)
 	for a in _arcs:

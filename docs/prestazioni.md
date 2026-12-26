@@ -120,7 +120,8 @@ motore per fotogramma in tutte le stanze, Elia allo spawn.
    costruzione della stanza.
 2. **Fatto: acqua dei tubi** (`water_fx.gd`, allora `shaders/pour_column.gdshader`, oggi sostituito
    da `shaders/pour.gdshader`: sempre un quad per getto. Condotti, headless, mediana: 0,43 ms con l'acqua, 0,14 senza,
-   misurati con il computer occupato da altro; da rifare a macchina libera e sul web). Sotto la testa
+   misurati con il computer occupato da altro; da rifare a macchina libera e sul web. Fulmine del
+   Cantore: 2 ms per forma, cinque forme a colpo; onda a terra 0,4). Sotto la testa
    ferma, la colonna è un solo quad: lo shader rifà riga per riga quello che faceva lo script
    (riga del foglio, assottigliamento, increspature con lo stesso `hash(Vector2i)` di Godot,
    murmur3 riscritto nello shader). Gli estremi opachi di ogni riga si leggono una volta per
@@ -143,7 +144,13 @@ motore per fotogramma in tutte le stanze, Elia allo spawn.
    pixel (`_open_hole`, `_water_tones`, `_tone`, `_row_span`). Sono sempre gli stessi sprite:
    calcolati una volta per tipo e tenuti in variabili statiche, i Condotti passerebbero da circa
    65 a circa 45 ms di caricamento (stima: 2 getti × 7,3 + 3 gocciolatoi × 1,3).
-4. **Motore web più leggero.** `index.wasm` pesa 39,5 dei 47 MB. Un template di export compilato
+4. **Fatto: download diviso in due** (25 dicembre 2026; `later.pck`, vedi «Export web» in
+   CONTINUARE.md). Prima del titolo si scaricano circa 18 MB invece di 39 (motore compresso dal
+   server compreso). Motore e gioco sono chiesti subito dalla pagina (`preload`), non dopo
+   `index.js`. Avvio dopo il download, in locale nel pannello browser: 2,2 s, di cui 1,3 prima di
+   ogni riga nostra (motore) e 0,4 per decodificare la musica del titolo. Provato e scartato:
+   WebP al massimo sforzo, 5% in meno sui fondali e 16 s a immagine.
+   **Motore web più leggero** (da fare, ora è la leva più grande): `index.wasm` pesa 39,5 MB, 10 compresso. Un template di export compilato
    con `disable_3d=yes` e senza i moduli non usati è molto più piccolo; il guadagno esatto va
    misurato. Serve compilare Godot per il web (SCons ed Emscripten): un lavoro di setup a sé.
 5. **Rimisurare il web in Chrome vero**, a finestra in primo piano: finora solo nel pannello di Claude.

@@ -5,34 +5,128 @@
 	<head>
 		<meta charset="utf-8">
 		<meta name="viewport" content="width=device-width, user-scalable=no, initial-scale=1.0">
+		<!-- Opened from the phone's Home screen it has no browser bars round it. -->
+		<meta name="mobile-web-app-capable" content="yes">
+		<meta name="apple-mobile-web-app-capable" content="yes">
+		<meta name="apple-mobile-web-app-status-bar-style" content="black">
+		<link rel="manifest" href="manifest.webmanifest">
 		<title>$GODOT_PROJECT_NAME</title>
+		<!-- Anteprima del link condiviso (WhatsApp e simili): vogliono indirizzi completi. -->
+		<meta name="description" content="Ti risvegli in una clinica abbandonata, con l'oro nelle crepe e due voci in testa. Di quale ti fidi? Metroidvania 2D nel browser.">
+		<meta property="og:type" content="website">
+		<meta property="og:site_name" content="Project Kintsugi">
+		<meta property="og:title" content="Project Kintsugi — ricucito con l'oro">
+		<meta property="og:description" content="Ti risvegli in una clinica abbandonata, con l'oro nelle crepe e due voci in testa. Di quale ti fidi? Metroidvania 2D nel browser.">
+		<meta property="og:url" content="https://dslv-tech.github.io/project-kintsugi/">
+		<meta property="og:image" content="https://dslv-tech.github.io/project-kintsugi/condividi.jpg">
+		<meta property="og:image:width" content="1280">
+		<meta property="og:image:height" content="672">
+		<meta property="og:image:alt" content="Il logo di Kintsugi e Elia, con le crepe d'oro che brillano sul petto">
+		<meta property="og:locale" content="it_IT">
+		<meta name="twitter:card" content="summary_large_image">
 		<style>
 html, body, #canvas { margin: 0; padding: 0; border: 0; }
-body { background: #000; color: #c9d1cb; overflow: hidden; touch-action: none; }
+body {
+	background: #000; color: #c9d1cb; overflow: hidden; touch-action: none;
+	-webkit-user-select: none; user-select: none; -webkit-touch-callout: none; /* a held finger plays, it selects nothing */
+}
 #canvas { display: block; }
 #canvas:focus { outline: none; }
+/* The title's painting, half lit, behind the loading and the notice to turn the phone. Only
+   transforms and opacities move: they go on while the engine starts and holds the page. */
+#room { position: absolute; inset: 0; overflow: hidden; background: #000; pointer-events: none; transition: opacity 0.5s 0.2s, visibility 0s 0.7s; }
+#room::after { content: ""; position: absolute; inset: 0; background: rgba(0, 0, 0, 0.45); }
+#view {
+	position: absolute; left: 50%; top: 50%; aspect-ratio: 16 / 9; width: max(100vw, 177.78vh);
+	animation: drift 16s ease-in-out infinite alternate;
+}
+#view > * { position: absolute; }
+#view img { left: 0; top: 0; width: 100%; height: 100%; }
+#gold { animation: beat 2.4s linear infinite; }
+#alarm {
+	left: 54%; top: 0; width: 24%; aspect-ratio: 1; margin-top: -2%;
+	background: radial-gradient(closest-side, rgba(255, 70, 45, 0.6), transparent);
+	animation: alarm 1.8s ease-in-out infinite alternate;
+}
+@keyframes drift {
+	from { transform: translate(-47%, -48%) scale(1.16); }
+	to { transform: translate(-53%, -51%) scale(1.1); }
+}
+@keyframes pan { /* upright: from Elia to the tanks */
+	from { transform: translate(-79%, -50%); }
+	to { transform: translate(-38%, -50%); }
+}
+@keyframes beat { 0%, 100% { opacity: 0.25; } 8% { opacity: 1; } 18% { opacity: 0.5; } 26% { opacity: 0.9; } 60% { opacity: 0.3; } }
+@keyframes alarm { from { opacity: 0.1; } to { opacity: 1; } }
+/* All here: while the engine starts the picture settles where the title will draw it. */
+@media (orientation: landscape) {
+	.starting #view { transform: translate(-50%, -50%) scale(var(--fit, 1)); animation: drift 16s ease-in-out infinite alternate, settle 1.2s ease-in-out forwards; }
+}
+@keyframes settle { to { transform: translate(-50%, -50%) scale(var(--fit, 1)); } }
+/* The game is on: its own title comes up under the page's picture. */
+.playing #room { opacity: 0; visibility: hidden; }
+.playing #status { opacity: 0; visibility: hidden; }
 #status {
-	position: absolute; inset: 0; background: #000;
+	position: absolute; inset: 0; transition: opacity 0.4s, visibility 0s 0.4s;
 	display: flex; flex-direction: column; justify-content: center; align-items: center;
 }
 /* The logotype at whole multiples of its pixels: --k is set by the script. */
 #logo { position: relative; width: calc(%W%px * var(--k, 1)); height: calc(%H%px * var(--k, 1)); }
 #logo img { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; }
 #seam { clip-path: inset(0 calc(100% - var(--gold, 0%)) 0 0); }
-#status.starting #seam { animation: glow 1.2s steps(6) infinite alternate; }
+.starting #seam { animation: glow 1.2s steps(6) infinite alternate; }
 @keyframes glow { from { filter: brightness(0.8); } to { filter: brightness(1.35); } }
 #notice {
 	display: none; max-width: 34rem; margin: 2rem; text-align: center;
 	font: 16px/1.5 ui-monospace, Menlo, Consolas, monospace;
 }
+/* Upright, a phone leaves no room for the picture and the controls. */
+#turn {
+	display: none; position: absolute; inset: 0; padding: 0 1.5rem 14vh;
+	flex-direction: column; justify-content: flex-end; align-items: center; text-align: center;
+	font: 24px/1.4 ui-monospace, Menlo, Consolas, monospace; text-shadow: 0 2px 6px #000, 0 0 2px #000;
+}
+#phone {
+	width: 44px; height: 80px; margin-bottom: 1.5rem; box-sizing: border-box;
+	border: 4px solid #f2b84a; border-bottom-width: 12px; border-radius: 8px; background: rgba(0, 0, 0, 0.6);
+	animation: turn 2.8s ease-in-out infinite;
+}
+/* How to keep it as an app: while it loads, and under the notice to turn the phone. */
+#install {
+	position: absolute; left: 1rem; right: 1rem; bottom: 4vh; pointer-events: none; text-align: center; text-wrap: balance;
+	font: 15px/1.4 ui-monospace, Menlo, Consolas, monospace; text-shadow: 0 1px 4px #000, 0 0 2px #000;
+}
+.playing #install { display: none; }
+@keyframes turn { 0%, 20% { transform: rotate(0); } 55%, 85% { transform: rotate(-90deg); } 100% { transform: rotate(0); } }
+@media (orientation: portrait) and (pointer: coarse) {
+	#turn { display: flex; }
+	#view { animation-name: pan; }
+	.playing #room { opacity: 1; visibility: visible; transition: none; }
+	.playing #install:not([hidden]) { display: block; }
+}
 @media (prefers-reduced-motion: reduce) {
-	#status.starting #seam { animation: none; }
+	.starting #seam, #view, .starting #view, #gold, #alarm, #phone { animation: none; }
+	#view { transform: translate(-50%, -50%) scale(var(--fit, 1)); }
+	#phone { transform: rotate(-90deg); }
+}
+@media (prefers-reduced-motion: reduce) and (orientation: portrait) and (pointer: coarse) {
+	#view { transform: translate(-79%, -50%); }
 }
 		</style>
+		<!-- Asked for at once, not after index.js has run. -->
+		<link rel="preload" href="index.wasm" as="fetch" crossorigin>
+		<link rel="preload" href="index.pck" as="fetch" crossorigin>
 		$GODOT_HEAD_INCLUDE
 	</head>
 	<body>
 		<canvas id="canvas">Questo browser non può mostrare il gioco.</canvas>
+		<div id="room">
+			<div id="view">
+				<img src="%ROOM%" alt="">
+				<div id="alarm"></div>
+				<img id="gold" src="%GOLD%" alt="">
+			</div>
+		</div>
 		<div id="status">
 			<div id="logo" role="progressbar" aria-label="Caricamento di $GODOT_PROJECT_NAME" aria-valuemin="0" aria-valuemax="100">
 				<img src="%LETTERS%" alt="">
@@ -40,20 +134,36 @@ body { background: #000; color: #c9d1cb; overflow: hidden; touch-action: none; }
 			</div>
 			<div id="notice" role="alert"></div>
 		</div>
+		<div id="turn"><div id="phone"></div>Gira il telefono in orizzontale per giocare.</div>
+		<div id="install" hidden></div>
 		<noscript>Per giocare serve JavaScript.</noscript>
 		<script src="$GODOT_URL"></script>
 		<script>
 const GODOT_CONFIG = $GODOT_CONFIG;
 const GODOT_THREADS_ENABLED = $GODOT_THREADS_ENABLED;
+// An iPhone switched to silent mutes a page's sounds, unless the page says it plays them.
+if (navigator.audioSession) {
+	navigator.audioSession.type = 'playback';
+}
+// A phone's browser can keep the game as an app; not inside another page (itch.io), nor if it is one already.
+if (matchMedia('(pointer: coarse)').matches && window === window.top && !navigator.standalone
+		&& !matchMedia('(display-mode: fullscreen), (display-mode: standalone)').matches) {
+	const install = document.getElementById('install');
+	install.textContent = 'Come app, a tutto schermo: ' + (/iPhone|iPad|iPod|Macintosh/.test(navigator.userAgent)
+		? 'Condividi (o •••) → «Aggiungi alla schermata Home»' : 'menu ⋮ → «Aggiungi a schermata Home»');
+	install.hidden = false;
+}
 (function () {
-	const status = document.getElementById('status');
 	const logo = document.getElementById('logo');
 	const notice = document.getElementById('notice');
 
-	// As big as the title draws it, in whole device pixels per texel.
+	// As big as the title draws it, or most of an upright phone, in whole device pixels per texel.
 	function fit() {
 		const dpr = window.devicePixelRatio || 1;
-		const view = Math.min(window.innerWidth / 640, window.innerHeight / 360);
+		const upright = window.innerHeight > window.innerWidth;
+		const view = upright ? window.innerWidth / 360 : Math.min(window.innerWidth / 640, window.innerHeight / 360);
+		const wide = window.innerWidth / window.innerHeight / (16 / 9); // the page's picture covers, the game's fits
+		document.body.style.setProperty('--fit', Math.min(wide, 1 / wide));
 		logo.style.setProperty('--k', Math.max(1, Math.round(view * dpr)) / dpr);
 	}
 	fit();
@@ -75,8 +185,27 @@ const GODOT_THREADS_ENABLED = $GODOT_THREADS_ENABLED;
 		fail('Questo browser non può avviare il gioco. Manca: ' + missing.join(', '));
 		return;
 	}
+	// The other wings' backdrops and music (scripts/later_pack.gd), while the title and the
+	// first wing are played. It is asked for until it comes: the game waits at that door.
+	async function later() {
+		for (;;) {
+			try {
+				const answer = await fetch('later.pck');
+				if (answer.ok) {
+					return await answer.arrayBuffer();
+				}
+				console.warn('later.pck: ' + answer.status);
+			} catch (err) {
+				console.warn('later.pck: ' + err);
+			}
+			await new Promise(function (again) { setTimeout(again, 4000); });
+		}
+	}
+
 	let whole = false;
-	new Engine(GODOT_CONFIG).startGame({
+	let rest;
+	const engine = new Engine(GODOT_CONFIG);
+	engine.startGame({
 		onProgress: function (current, total) {
 			if (whole || !(current > 0 && total > 0)) {
 				return;
@@ -84,12 +213,16 @@ const GODOT_THREADS_ENABLED = $GODOT_THREADS_ENABLED;
 			gold(Math.min(1, current / total));
 			if (current >= total) { // all here: the engine is starting, which takes a while too
 				whole = true;
-				status.classList.add('starting');
+				rest = later();
+				document.body.classList.add('starting');
 			}
 		},
 	}).then(function () {
 		window.removeEventListener('resize', fit);
-		status.remove(); // at once: the title comes out of black with its own logotype
+		document.body.classList.add('playing');
+		(rest || later()).then(function (pack) {
+			engine.copyToFS('/tmp/later.pck', pack);
+		});
 	}, function (err) {
 		fail('Il gioco non è riuscito a partire. Ricarica la pagina; se succede ancora, prova un altro browser.', err);
 	});

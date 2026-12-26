@@ -1,8 +1,8 @@
 class_name IntroCard
 extends Control
 ## The opening of a new game, about 13 s, told by the gold in Elia (GoldSeams):
-##   1. black, a heart monitor's flatline; then the heart starts again, and at every
-##      beat the gold in a man lying there lights up behind the trace;
+##   1. a heart monitor's flatline, a man lying there hardly seen behind it; then the heart
+##      starts again, and at every beat the gold in him lights him up;
 ##   2. at the third beat the screen comes on like an old CRT; the picture runs from his
 ##      hand up to his face (the intro art at twice the size) while the Institute's
 ##      firmware boots in the corner;
@@ -25,6 +25,7 @@ const BEATS := [2.2, 3.3, 4.3, 5.25, 6.2, 7.15, 8.1, 9.05, 10.0, 11.0, 12.0]
 const BPM := ["38", "44", "51", "56", "58", "60", "61", "60", "61", "60", "60"]
 const POWER_AT := 4.3  ## the third beat
 const POWER_TIME := 0.28
+const DRIFT_FROM := Vector2(300, 150)  ## behind the monitor the picture drifts from here to the face
 const RUN_AT := 4.5  ## from the hand to the face
 const RUN_TIME := 1.8
 const LOG_AT := 4.7
@@ -128,7 +129,7 @@ func _shot() -> Array[Rect2]:
 		return [Rect2(0, roundf((VIEW.y - h) * 0.5), VIEW.x, h), WIDE]
 	if _near():
 		return [Rect2(Vector2.ZERO, VIEW), NEAR]
-	var at := FACE
+	var at := DRIFT_FROM.lerp(FACE, _t / POWER_AT).round()
 	if _t >= POWER_AT:
 		at = HAND.lerp(FACE, smoothstep(0.0, 1.0, (_t - RUN_AT) / RUN_TIME)).round()
 	return [Rect2(Vector2.ZERO, VIEW), Rect2(at, VIEW)]
@@ -174,9 +175,10 @@ func _since_cut() -> float:
 
 ## The flatline and the first beats, on a ruled screen; the gold beats behind it.
 func _draw_monitor() -> void:
-	if _beat >= 0:  # he is there, for a blink
-		var k := 0.3 * exp(-(_t - BEATS[_beat]) / 0.25)
-		draw_texture_rect_region(_art, _shot()[0], _shot()[1], Color(k, k, k * 1.1))
+	var k := 0.26 * smoothstep(0.0, 0.7, _t)
+	if _beat >= 0:
+		k += 0.4 * exp(-(_t - BEATS[_beat]) / 0.3)
+	draw_texture_rect_region(_art, _shot()[0], _shot()[1], Color(k, k, k * 1.1))
 	var rule := Color(Palette.FIRMWARE, 0.07)
 	for x in range(0, int(VIEW.x), GRID):
 		draw_rect(Rect2(x, 0, 1, VIEW.y), rule)
@@ -193,15 +195,21 @@ func _draw_ink() -> void:
 		_ink_log()
 	_ink_final()
 	if _t >= SKIP_AT and _t < DARK_AT:
-		var skip := "%s Salta" % Keys.tag("interact")
-		_text(Vector2(VIEW.x - 14 - _width(skip), 348), skip, Palette.TEXT if _t >= POWER_AT and _t < WIDE_AT else Palette.TEXT_DIM)
+		var skip := "%s Salta" % Keys.go()
+		_text(Vector2(VIEW.x - 14 - _width(skip, _k()), 348), skip,
+			Palette.TEXT if _t >= POWER_AT and _t < WIDE_AT else Palette.TEXT_DIM, _k())
+
+
+## Small writing is twice as large for a finger's screen (Fonts.reading).
+func _k() -> int:
+	return Fonts.reading() / Fonts.BODY
 
 
 func _ink_monitor() -> void:
-	_text(Vector2(14, 22), "VASCA 12 · MONITOR OSPITE", Color(Palette.FIRMWARE, 0.7))
+	_text(Vector2(14, 14 + 8 * _k()), "VASCA 12 · MONITOR OSPITE", Color(Palette.FIRMWARE, 0.7), _k())
 	var alive := _beat >= 0
-	_text(Vector2(14, 36), "RITMO RILEVATO" if alive else "RITMO ASSENTE",
-		Palette.FIRMWARE if alive else Palette.HOSTILE)
+	_text(Vector2(14, 14 + 22 * _k()), "RITMO RILEVATO" if alive else "RITMO ASSENTE",
+		Palette.FIRMWARE if alive else Palette.HOSTILE, _k())
 	var bpm := "BPM " + (String(BPM[_beat]) if alive else "---")
 	_text(Vector2(VIEW.x - 14 - _width(bpm, 2), 30), bpm, Palette.FIRMWARE, 2)
 	if _t < SWEEP_FROM:
@@ -258,24 +266,25 @@ func _ink_eco() -> void:
 
 func _ink_log() -> void:
 	var x0 := 14.0
-	var x1 := 236.0
+	var k := _k()
+	var x1 := x0 + 222.0 * k
 	if _logged >= 0:  # a dark panel, so the log reads over the picture
-		_ink.draw_rect(Rect2(x0 - 6, 9, x1 - x0 + 12, _logged * 13 + 20), Color(0, 0, 0, 0.7))
+		_ink.draw_rect(Rect2(x0 - 6, 9, x1 - x0 + 12, _logged * 13 * k + 7 + 13 * k), Color(0, 0, 0, 0.7))
 	for i in _logged + 1:
-		var y := 22.0 + i * 13.0
+		var y := 14.0 + 8.0 * k + i * 13.0 * k
 		var since := _t - _line_at(i) - (ECO_HOLD if i == ECO_LINE else 0.0)
 		var label: String = LOG[i][0]
 		var status: String = LOG[i][1]
 		var shown := clampi(int(since * 70.0), 0, label.length())
-		_text(Vector2(x0, y), label.substr(0, shown), Palette.FIRMWARE)
+		_text(Vector2(x0, y), label.substr(0, shown), Palette.FIRMWARE, k)
 		if status != "" and shown == label.length() and since > 0.25:
-			var sx := x1 - _width(status)
+			var sx := x1 - _width(status, k)
 			var dots := ""
-			var from := x0 + _width(label) + 4.0
-			while from + _width(dots + ".") < sx - 4.0:
+			var from := x0 + _width(label, k) + 4.0
+			while from + _width(dots + ".", k) < sx - 4.0:
 				dots += "."
-			_text(Vector2(from, y), dots, Color(Palette.FIRMWARE, 0.4))
-			_text(Vector2(sx, y), status, Color("e6fffb"))
+			_text(Vector2(from, y), dots, Color(Palette.FIRMWARE, 0.4), k)
+			_text(Vector2(sx, y), status, Color("e6fffb"), k)
 
 
 func _ink_final() -> void:
