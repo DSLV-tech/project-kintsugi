@@ -236,11 +236,13 @@ TANK = ("pompe", "calata", "bonifica")
 WALLS = {**{r: ((TILED, False), (CONCRETE, True)) for r in TILED},
          **{r: ((CONCRETE, False),) for r in (*CONCRETE, "recinto")},
          **{r: ((TANK, False),) for r in TANK},
-         "studio_valli": ((CONCRETE, True),),
          "scarti": ((("workshop",), False),), "workshop": ((("scarti",), False),)}
-# What only that room has: its switchboard's frame, its wainscot, its hazard stripes.
-OWN = {"centralino": [rect(58, 140, 1224, 443)], "studio_valli": [rect(0, 512, 1279, 719)], "varco": [rect(0, 360, 1279, 444)]}
-GRID = {**{r: ((40, 40), (0, 24, 1280, 516)) for r in TILED}, "studio_valli": ((40, 40), (0, 24, 1280, 512))}
+# What only that room has: its switchboard's frame, its hazard stripes.
+OWN = {"centralino": [rect(58, 140, 1224, 443)], "varco": [rect(0, 360, 1279, 444)]}
+GRID = {r: ((40, 40), (0, 24, 1280, 516)) for r in TILED}
+
+# Rooms whose wall Gemini also painted empty (assets/source/gemini/bg_<room>_muro.png), texel for texel.
+EMPTY = ("studio_valli",)
 
 # Plates painted on the same wall, less crowded.
 DONORS = {

@@ -1799,6 +1799,60 @@ Same room as the attached image. Output only the MID layer: pipes, tanks, machin
 on a plain flat #ff00ff magenta background so it can be cut out.
 ```
 
+**Nel gioco** (`"depth"` in `rooms_data.gd`, `scripts/depth_layer.gd`): non livelli interi, ma
+oggetti su magenta che `tools/depth_layers.py` ritaglia e che ogni stanza dispone fra il muro ed Elia.
+Non tutti sono usati: i ciuffi in primo piano, i cavi del Risveglio, la tenda e la radice grande sono scartati.
+Confronto con e senza: `tests/depth_capture.tscn`.
+
+**`depth_roots.png`**, tre radici appese (25 dicembre 2026, allegato `bg_pozzo.png`; originale in
+`raw/kintsugi_gemini_depth_roots.png`):
+
+```text
+Generate an image, wide 16:9. The attached picture is a wall from my dark 2D pixel-art side-scroller:
+use it ONLY as the reference for the fleshy, veined, irregular roots, the pixel density, the muted
+palette and the light from top-left. Paint a NEW sheet of hanging roots, cut out on a plain flat solid
+#FF00FF magenta background: exactly THREE separate root masses side by side, each fully separated from
+the next by clear magenta space, no wall, no pipes, no ceiling, no ground, no shadow, no text, no
+frame. Every mass hangs from the very top edge of the picture, where its trunk is widest and spreads
+sideways like a foot gripping a ceiling, and tapers downwards into fewer, thinner tips. LEFT mass:
+huge, about half the picture wide, three thick twisted trunks braided together, long side branches
+arching outwards, one main root reaching almost to the bottom. MIDDLE mass: medium, narrow, two trunks
+twisted around each other, reaching two thirds down. RIGHT mass: small and short, a fan of thin roots
+reaching one third down. Natural organic growth: smooth continuous curves, branches that always start
+thicker and end in a thin point, every branch attached to its trunk, no floating pieces, no broken or
+cut ends, a few fine rootlets only. Clear volumes: a lit upper-left edge, a mid tone, a deep shadow
+side, wrinkled bark-like skin with faint pink veins, thin dark outline. Colours: dusty mauve,
+grey-brown and dark plum, dim. Hard-edged square pixels, limited palette, no anti-aliasing, no smooth
+gradients, no blur, no glow, no gold.
+```
+
+**`depth_<ala>.jpeg`**, un foglio per ala (25 dicembre 2026, originali di Gemini così come scaricati).
+Allegato un fondale dell'ala: `bg_contain`, `bg_sfioratore`, `bg_dorsale`, `bg_corsia`, `bg_settori`,
+`bg_atrio_bianco`. Il testo comune, con i tre oggetti al posto di `<OGGETTI>`:
+
+```text
+Generate an image, wide 16:9. The attached picture is a wall from my dark 2D pixel-art side-scroller:
+use it ONLY as the reference for the materials, the pixel density, the muted palette and the light from
+top-left. Paint a NEW sheet of scenery objects seen flat from the side, cut out on a plain flat solid
+#FF00FF magenta background: exactly THREE separate objects side by side, each fully separated from the
+next by wide clear magenta space, no wall, no ceiling, no ground, no shadow on the background, no text,
+no frame. <OGGETTI> Every piece of an object is attached to it: no floating pieces. Clear volumes: a lit
+upper-left edge, a mid tone, a deep shadow side, thin dark outline. Dim, muted colours. Hard-edged square
+pixels, limited palette, no anti-aliasing, no smooth gradients, no blur, no glow, no gold.
+```
+
+A sinistra sempre una colonna «that runs from the very top edge to the very bottom edge of the picture and
+is cut straight by both edges»; al centro qualcosa che pende dal bordo alto fino a tre quarti; a destra un
+ciuffo corto, fino a un quarto:
+
+- `risveglio`: cemento crepato con ferri e fasce arrugginite; fascio di cavi e tubi di gomma; cavi strappati.
+- `serbatoi`: trave d'acciaio rivettata con alghe; catena con gancio da gru; catene rotte e alghe.
+- `centralino`: traliccio pieno di cavi telefonici con isolatori; fascio di cavi legati; cavi e una cornetta.
+- `rianimazione`: pilastro a piastrelle verdi; tenda d'ospedale strappata; flebo vuote.
+- `settori`: colonna di pannelli grigio-azzurri; braccio robotico spento; condotti con un connettore.
+- `bianco`: colonna laccata bianca con una crepa; braccio con lampada chirurgica; tubi sterili. Nel testo
+  comune, qui, i toni sono «cool light grey» e «blue-grey shadow side», senza «Dim, muted colours».
+
 
 ## Moretti, boss finale, e il suo ufficio
 
@@ -1952,3 +2006,10 @@ in leather, small glass cartridge of glowing amber resin on top, short wide bras
 readable shapes, dark outline, light from top-left. 1: the tool at rest. 2: the same tool with the
 trigger pressed, resin level lower, nozzle glowing amber. 3: the same tool with an empty cartridge.
 ```
+
+### Studio Valli, muro vuoto
+
+Allegato `assets/source/gemini/bg_studio_valli.png`; il risultato è `raw/kintsugi_gemini_bg_studio_valli_muro.png`
+e combacia con l'originale senza spostamenti.
+
+> Edit the attached image, wide 16:9, same size and same framing. Remove EVERYTHING that hangs on or stands against the wall: the bookcase on the left, the two anatomy posters, the framed diploma, the cork board, the wall lamp, the telephone with its cord and handset. Behind them continue the same wall exactly as it is painted around them: the same old striped wallpaper, the same cracks, fallen plaster and damp stains, irregular and never repeated, and below it the same dark wooden wainscot with its rail, running unbroken from the left edge to the right edge at the same height. Keep the warm soft light on the right part of the wall where the lamp was, and the darkness towards the edges. Keep everything else exactly identical, texel for texel: the ceiling beam, the existing cracks and stains, the wainscot, the colours, the hard-edged pixel art. The result is only the empty wall seen straight on: no furniture, no frames, no nails, no shadows of the removed objects, no text, no people.

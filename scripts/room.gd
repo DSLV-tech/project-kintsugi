@@ -60,7 +60,11 @@ func build(room_id: String, room_info: Dictionary) -> void:
 	if plate:
 		backdrop = Backdrop.new()
 		backdrop.setup(plate, pixel_size(), info.get("fx", []))
+		if info.has("depth"):
+			backdrop.max_speed = DepthLayer.WALL
 		add_child(backdrop)
+		if info.has("depth"):
+			add_child(DepthLayer.new().setup(info["depth"], pixel_size(), backdrop))
 	queue_redraw()
 
 
