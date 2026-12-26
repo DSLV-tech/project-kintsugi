@@ -129,6 +129,7 @@ func yank(from: Vector2) -> void:
 	var plate := Plate.new()
 	plate.position = global_position + hold
 	plate.vel = Vector2(toward * 150.0, -170.0)
+	plate.scale.x = -toward  # painted facing left
 	get_parent().add_child(plate)
 
 
@@ -146,6 +147,7 @@ func _glued(delta: float) -> bool:
 		return false
 	_glue_t -= delta * GameState.world_time_scale()
 	velocity = Vector2.ZERO
+	_kb = 0.0  # a blow it takes meanwhile does not push it when it comes loose
 	return true
 
 
@@ -184,13 +186,6 @@ func _draw_glue() -> void:
 		_aim.draw_circle(at + Vector2(-1, -1), 1.2, Palette.GOLD_HOT)
 
 
-## The painted armour plate ("plate"), centred at `at` (px).
-static func draw_plate(ci: CanvasItem, at: Vector2) -> void:
-	var art := Art.tex("plate")
-	var size := Vector2(art.get_size()) / Art.SCALE
-	ci.draw_texture_rect(art, Rect2(at - size * 0.5, size), false)
-
-
 ## The torn plate: thrown towards the wire, it falls to the floor and blinks out.
 class Plate extends Node2D:
 	var vel := Vector2.ZERO
@@ -215,7 +210,9 @@ class Plate extends Node2D:
 		queue_redraw()
 
 	func _draw() -> void:
-		Enemy.draw_plate(self, Vector2.ZERO)
+		var art := Art.tex("plate")
+		var size := Vector2(art.get_size()) / Art.SCALE
+		draw_texture_rect(art, Rect2(size * -0.5, size), false)
 
 
 ## Water shorts out every Repaired body: true while this one lies broken, and

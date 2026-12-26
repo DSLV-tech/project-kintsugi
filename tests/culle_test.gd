@@ -57,9 +57,11 @@ func _ready_to_act() -> bool:
 	return not main._busy and not GameState.input_locked() and main.player.is_on_floor()
 
 
-## Presses interact on the cradle Elia stands at.
+## Presses interact on the cradle Elia stands at: this room's, not the one of the room he just left.
 func _use() -> void:
-	await _until(func() -> bool: return _ready_to_act() and is_instance_valid(main.player.interactable) and main.player.interactable is Cradle, 4.0)
+	await _until(func() -> bool:
+		var at: Variant = main.player.interactable
+		return _ready_to_act() and is_instance_valid(at) and at is Cradle and main.room.is_ancestor_of(at), 4.0)
 	await _tap("interact")
 
 

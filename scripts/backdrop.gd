@@ -11,6 +11,7 @@ const DIM := Color(0.82, 0.85, 0.84)  # pushes the plate behind gameplay
 const FOG_SHADER := preload("res://shaders/fog.gdshader")
 const CAUSTICS_SHADER := preload("res://shaders/caustics.gdshader")
 
+var still := false  ## a picture filling the screen, with no room or camera (the title)
 var texture: Texture2D
 var plate_size := Vector2.ZERO
 var _view := Vector2(640, 360)
@@ -34,7 +35,7 @@ func setup(tex: Texture2D, room_size: Vector2, effects: Array) -> void:
 
 
 func _ready() -> void:
-	var cam := get_viewport().get_camera_2d()
+	var cam := _camera()
 	if cam:
 		_view = get_viewport().get_visible_rect().size / cam.zoom
 	# The plate must cover the view plus the part of the room the parallax reveals.
@@ -43,19 +44,23 @@ func _ready() -> void:
 	# whole multiples of that are allowed: a fractional scale makes texels uneven.
 	var base := Vector2(texture.get_size()) / Art.SCALE
 	var k := ceilf(maxf(need.x / base.x, need.y / base.y))
-	plate_size = base * k
+	plate_size = _view if still else base * k
 	for e in _effects:
 		_add_effect(e)
 	queue_redraw()
 
 
 func _draw() -> void:
-	draw_texture_rect(texture, Rect2(Vector2.ZERO, plate_size), false, DIM)
+	draw_texture_rect(texture, Rect2(Vector2.ZERO, plate_size), false, Color.WHITE if still else DIM)
+
+
+func _camera() -> Camera2D:
+	return null if still else get_viewport().get_camera_2d()
 
 
 func _process(delta: float) -> void:
 	_t += delta
-	var cam := get_viewport().get_camera_2d()
+	var cam := _camera()
 	if cam:
 		var center := cam.get_screen_center_position()
 		var view_origin := center - _view * 0.5
@@ -120,7 +125,7 @@ func _add_effect(e: Dictionary) -> void:
 			var r: Array = e["rect"]
 			var a := _uv([r[0], r[1]])
 			var b := _uv([float(r[0]) + float(r[2]), float(r[1]) + float(r[3])])
-			var cell := 4.0 * plate_size.x / texture.get_width()  # the plate's pixel size
+			var cell := plate_size.x / texture.get_width()  # the plate's pixel size
 			var fire := FireFx.new().setup(b - a, cell)
 			fire.position = Vector2(a.x, b.y).round()
 			add_child(fire)

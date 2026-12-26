@@ -17,6 +17,7 @@ prints the "at" each one needs in scripts/rooms_data.gd.
 from __future__ import annotations
 
 import sys
+from functools import cache
 from multiprocessing import Pool
 from pathlib import Path
 
@@ -24,7 +25,7 @@ import cv2
 import numpy as np
 from PIL import Image
 
-from restage_spec import AVOID, DONORS, JOINTS, PLAIN, SPEC, UNLIT
+from restage_spec import AVOID, DONORS, GRID, JOINTS, OWN, PLAIN, PLASTER, SPEC, UNLIT, WALLS
 
 ROOT = Path(__file__).resolve().parent.parent
 PLATES = ROOT / "assets" / "source" / "plates"
@@ -51,21 +52,27 @@ def spread(m: np.ndarray, wall) -> np.ndarray:
 
 
 def low(a: np.ndarray, sigma: float) -> np.ndarray:
-    return cv2.GaussianBlur(a.astype(np.float32), (0, 0), sigma)
+    a, n = a.astype(np.float32), int(sigma // 5) if a.shape[:2] == (H, W) else 1
+    if n < 2:
+        return cv2.GaussianBlur(a, (0, 0), sigma)
+    small = cv2.resize(a, (W // n, H // n), interpolation=cv2.INTER_AREA)  # wide blurs lose nothing at this size
+    return cv2.resize(cv2.GaussianBlur(small, (0, 0), sigma / n), (W, H), interpolation=cv2.INTER_LINEAR)
 
 
 def light(img: np.ndarray, skip: np.ndarray, sigma: float) -> np.ndarray:
-    """The light on the wall alone: a blur that does not see what hangs on it."""
+    """The light on the wall alone: a blur that does not see what hangs on it. Where little wall
+    is near it looks further, by degrees."""
     k = (~skip).astype(np.float32)
-    for wide in (sigma, 4 * sigma):  # the wide one where nothing near is wall
-        far = low(k, wide)[..., None]
-        blur = low(img * k[..., None], wide) / np.maximum(far, 1e-3)
-        out = blur if wide == sigma else np.where(near > 0.02, out, blur)
-        near = far if wide == sigma else near
+    out = None
+    for wide in (12 * sigma, 5 * sigma, 2.2 * sigma, sigma):
+        near = low(k, wide)[..., None]
+        blur = low(img * k[..., None], wide) / np.maximum(near, 1e-3)
+        a = 1.0 if out is None else np.clip(near / 0.35, 0, 1)
+        out = blur if out is None else out + a * (blur - out)
     return out
 
 
-def rebuild(img: np.ndarray, gone: np.ndarray, off: np.ndarray, dark: np.ndarray, donors, loose=False) -> np.ndarray:
+def rebuild(img: np.ndarray, gone: np.ndarray, off: np.ndarray, dark: np.ndarray, donors) -> np.ndarray:
     """The plate with `gone` filled by pieces of the rest, or of a plate painted on the same wall
     (donors: plate, what not to take), a block at a time, each from about the same height: walls
     are painted in bands."""
@@ -73,9 +80,7 @@ def rebuild(img: np.ndarray, gone: np.ndarray, off: np.ndarray, dark: np.ndarray
     out = np.where(gone[..., None], np.clip(light(img, dark, 12), 0, 255).astype(np.uint8), img)
     walls = [(img.astype(np.float32), gone | off, 24)]
     for d, skip, unlit in donors:
-        walls.append((np.clip(d + lit - light(d, unlit, 30), 0, 255).astype(np.float32), skip, 140 if loose else 8))
-    if loose:  # bare plaster: any height will do, and mirrored too
-        walls += [(w[:, ::-1].copy(), b[:, ::-1].copy(), r) for w, b, r in walls[1:]]
+        walls.append((np.clip(d + lit - light(d, unlit, 30), 0, 255).astype(np.float32), skip, 8))
     todo = gone.copy()
     bad = [cv2.integral(w[1].astype(np.uint8)) for w in walls]
     used = [np.zeros((H, W), np.uint8) for w in walls]
@@ -114,6 +119,106 @@ def rebuild(img: np.ndarray, gone: np.ndarray, off: np.ndarray, dark: np.ndarray
     return out
 
 
+def grain(img: np.ndarray, skip: np.ndarray) -> np.ndarray:
+    """What is painted on a wall, its light taken away."""
+    return np.log((img.astype(np.float32) + 10) / (light(img, skip, 14) + 10))
+
+
+@cache
+def bare(rooms: tuple) -> tuple[np.ndarray, np.ndarray]:
+    """The wall that several rooms were painted on, with nothing before it, and where it is known:
+    texel by texel the room nearest to what most of them show there."""
+    gs, hid = [], []
+    for r in rooms:
+        gone, off = taken(r)
+        gs.append(grain(painted(r), gone | mask_of(UNLIT.get(r, ()))))
+        hid.append(gone | off)
+    hid = np.stack(hid)
+    tone = np.ma.array(np.stack([g.mean(-1) for g in gs]), mask=hid)
+    mid = np.ma.median(tone, 0).filled(0)
+    dev = np.stack([cv2.blur(np.where(h, 9, np.abs(t - mid)).astype(np.float32), (15, 15)) for t, h in zip(tone.data, hid)])
+    dev[hid] = 99
+    # whole patches of one room, not texels of many
+    vote = np.stack([low((dev.argmin(0) == i).astype(np.float32), 4) for i in range(len(rooms))])
+    vote[hid] = -1
+    pick = vote.argmax(0)
+    return np.take_along_axis(np.stack(gs), pick[None, ..., None], 0)[0], ~hid.all(0)
+
+
+def settle(img: np.ndarray, fill: np.ndarray, gone: np.ndarray, skip: np.ndarray) -> np.ndarray:
+    """`fill` in the tones of the wall round the hole: what differs along the edge is spread over it."""
+    rim = (cv2.dilate(gone.astype(np.uint8), np.ones((3, 3), np.uint8)) > 0) & ~gone
+    k = (cv2.dilate(gone.astype(np.uint8), np.ones((25, 25), np.uint8)) > 0) & ~gone & ~skip
+    w = low(k, 5)
+    diff = low(np.where(k[..., None], img.astype(np.float32) - fill, 0), 5) / np.maximum(w, 1e-3)[..., None]
+    sure = rim & (w > 0.12)
+    # from the edge inwards, coarse to fine
+    out = np.zeros((H, W, 3), np.float32)
+    num, den = np.where(sure[..., None], diff, 0).astype(np.float32), sure.astype(np.float32)
+    done = np.zeros((H, W), np.float32)
+    for sigma in (3, 6, 12, 24, 48, 96):
+        d = low(den, sigma)
+        a = np.clip(d * sigma * 2.5, 0, 1) * (1 - done)
+        out += a[..., None] * low(num, sigma) / np.maximum(d, 1e-6)[..., None]
+        done += a
+    return np.clip(fill + np.clip(out, -40, 40), 0, 255)
+
+
+def rewall(room: str, img: np.ndarray, gone: np.ndarray, off: np.ndarray, dark: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+    """The same wall as other rooms show it at the same place, in this room's light; and where they do."""
+    lit = light(img, dark, 14)
+    fill, known = np.zeros((H, W, 3), np.float32), np.zeros((H, W), bool)
+    here = grain(img, dark).mean(-1)
+    for rooms, joints in WALLS[room]:
+        g, k = bare(tuple(r for r in rooms if r != room) if len(rooms) > 2 else rooms)
+        near = spread(gone, (60, 60, 60, 60)) & k & ~gone & ~off & ~dark
+        a, b = g.mean(-1)[near], here[near]
+        gain = float(np.clip((a * b).sum() / max((a * a).sum(), 1e-3), 0.55, 1.4)) if near.any() else 1.0
+        g = g * gain
+        if joints:
+            g = g + grid(room, img, gone | off | dark)
+        new = k & ~known
+        fill[new] = ((lit + 10) * np.exp(g) - 10)[new]
+        known |= k
+    return np.clip(fill, 0, 255), known & ~mask_of(OWN.get(room, ()))
+
+
+def grid(room: str, img: np.ndarray, skip: np.ndarray) -> np.ndarray:
+    """A pattern that comes back every GRID texels (joints, wallpaper), by its mean over the wall."""
+    (px, py), (x0, y0, x1, y1) = GRID[room]
+    g = np.ma.array(grain(img, skip), mask=np.dstack([skip | ~mask_of([("poly", [(x0, y0), (x1, y0), (x1, y1), (x0, y1)])])] * 3))
+    cell = np.zeros((py, px, 3), np.float32)
+    for v in range(py):
+        for u in range(px):
+            cell[v, u] = np.ma.median(g[v::py, u::px].reshape(-1, 3), 0).filled(0)
+    out = np.tile(cell, (H // py + 1, W // px + 1, 1))[:H, :W]
+    out[:y0] = out[y1:] = 0
+    return out
+
+
+def beam(img: np.ndarray, plate: np.ndarray, gone: np.ndarray, dark: np.ndarray, t: dict) -> np.ndarray:
+    """The light of a tube lamp made smaller: dark wall over it, and under it a cone that opens
+    onto the one painted below the hole."""
+    x0, x1, y1 = t["beam"]
+    a, b, end = max(x0 - 6, 0), min(x1 + 6, W - 1), y1 + 14
+    lit = light(img, gone | dark, 7)
+    y, x = np.mgrid[0:end, a:b].astype(np.float32)
+    side = (x - a) / (b - a)
+    want = lit[0:end, a - 8:a - 7] * (1 - side[..., None]) + lit[0:end, min(b + 8, W - 1):min(b + 9, W)] * side[..., None]
+    mid, half, top = (x0 + x1) / 2, (x1 - x0) * t["s"] / 2, y1 * t["s"]
+    k = np.clip((y - top) / (end - top), 0, 1)
+    reach = half + (b - a) / 2 * k - half * k  # half the cone's width at that height
+    u = (x - mid) / np.maximum(reach, 1)
+    row = cv2.GaussianBlur(lit[end + 4:end + 5], (0, 0), 6)[0]
+    glow = row[np.clip(mid + u * (b - a) / 2, a, b).astype(int)]
+    soft = np.clip((1 - np.abs(u)) * reach / 14, 0, 1) * np.clip((y - top) / 6, 0, 1)
+    want = want + soft[..., None] * (glow - want)
+    now = light(plate, dark & ~gone, 10)[0:end, a:b]
+    out = plate.astype(np.float32)
+    out[0:end, a:b] = np.where(gone[0:end, a:b, None], (out[0:end, a:b] + 10) * (want + 10) / (now + 10) - 10, out[0:end, a:b])
+    return np.clip(out, 0, 255).astype(np.uint8)
+
+
 def tiles(img: np.ndarray, plate: np.ndarray, gone: np.ndarray, off: np.ndarray, dark: np.ndarray, xs, ys) -> np.ndarray:
     """`plate` with `gone` filled by the plainest whole tiles of the wall, joint on joint, in the light of the place."""
     lit = light(img, dark, 20)
@@ -122,11 +227,11 @@ def tiles(img: np.ndarray, plate: np.ndarray, gone: np.ndarray, off: np.ndarray,
     spots = [(x, y) for y in ys[:-1] for x in xs[:-1]]
     plain = []
     for x, y in spots:
-        if x < 0 or x + tw > W or y + th > H or (gone | off)[y:y + th, x:x + tw].any():
+        if x < 0 or x + tw > W or y + th > H or (gone | off | dark)[y:y + th, x:x + tw].any():
             continue
         t = flat[y:y + th, x:x + tw]
-        plain.append((np.abs(t[5:-5, 5:-5]).mean(), x, y))  # stains, cracks and bricks are far from the wall's tone
-    plain = sorted(plain)[:14]
+        plain.append((np.percentile(np.abs(t[5:-5, 5:-5]), 97), x, y))  # stains, cracks and bricks are far from the wall's tone
+    plain = sorted(plain)[:9]
     out, last = plate.copy(), []
     rng = np.random.default_rng(3)
     for x, y in spots:
@@ -276,6 +381,9 @@ def taken(room: str) -> tuple[np.ndarray, np.ndarray]:
                 gone |= spread(m, t["wall"])
         elif "erase" in t:
             gone |= spread(mask_of(t["erase"]), t["wall"])
+    for t in SPEC.get(room, ()):
+        if "stay" in t:
+            gone &= ~mask_of(t["stay"])
     return gone, off
 
 
@@ -295,6 +403,17 @@ def rows(img: np.ndarray, gone: np.ndarray) -> np.ndarray:
     return np.clip(out, 0, 255).astype(np.uint8)
 
 
+def plaster(room: str, img: np.ndarray, plate: np.ndarray, gone: np.ndarray, dark: np.ndarray) -> np.ndarray:
+    """Bare wall in the light of the place, with the grain of a clean piece of it."""
+    src, (x0, y0, x1, y1) = PLASTER[room]
+    g = grain(painted(src), taken(src)[0])[y0:y1, x0:x1]
+    g = np.hstack([g, g[:, ::-1]])
+    g = np.vstack([g, g[::-1]])
+    g = np.tile(g, (H // g.shape[0] + 1, W // g.shape[1] + 1, 1))[:H, :W]
+    fill = np.clip((light(img, dark, 8) + 10) * np.exp(g) - 10, 0, 255)
+    return np.where(gone[..., None], fill, plate).astype(np.uint8)
+
+
 def donor(room: str) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
     gone, off = taken(room)
     return painted(room), gone | off, gone | mask_of(UNLIT.get(room, ()))
@@ -308,16 +427,34 @@ def restage(room: str) -> list[str]:
     gone, off = taken(room)
     dark = gone | mask_of(UNLIT.get(room, ()))
     wall = light(img, dark, 20)
-    plate = rows(img, gone) if room in PLAIN else \
-        rebuild(img, gone, off, dark, [donor(d) for d in DONORS.get(room, ())], room == "scarti")
-    if room in JOINTS:
-        plate = tiles(img, plate, gone, off, dark, *JOINTS[room])
-    plate = np.where(gone[..., None], snap(plate, pal), img)
+    left, base = gone, img.copy()  # what is still to fill, and with what round it
     for t in ops:
         if "borrow" in t:  # what stood behind, as painted in another room
-            (x0, y0, x1, y1), k = t["borrow"], gone
-            k = k[y0:y1, x0:x1]
-            plate[y0:y1, x0:x1][k] = snap(painted(t["room"])[y0:y1, x0:x1], pal)[k]
+            x0, y0, x1, y1 = t["borrow"]
+            base[y0:y1, x0:x1] = np.where(gone[y0:y1, x0:x1, None], painted(t["room"])[y0:y1, x0:x1], base[y0:y1, x0:x1])
+            left = left & ~mask_of([("poly", [(x0, y0), (x1 - 1, y0), (x1 - 1, y1 - 1), (x0, y1 - 1)])])
+    if room in WALLS:
+        fill, known = rewall(room, img, gone, off, dark)
+        fill = settle(img, fill, gone, off | dark | ~known)
+        known &= gone
+        base = np.where(known[..., None], fill, img).astype(np.uint8)
+        left = gone & ~known
+    plate = base
+    if left.any():
+        plate = rows(base, left) if room in PLAIN else plaster(room, base, base, left, dark) if room in PLASTER else \
+            rebuild(base, left, off, dark, [donor(d) for d in DONORS.get(room, ())], room == "scarti")
+        if room in JOINTS:
+            plate = tiles(base, plate, left, off, dark, *JOINTS[room])
+            plate = settle(base, plate.astype(np.float32), left, off | dark)
+            # a grain as fine as the painted one, or the few colours of the palette draw rings
+            plate = np.clip(plate + left[..., None] * np.random.default_rng(5).normal(0, 1.5, (H, W, 1)), 0, 255).astype(np.uint8)
+        elif room in PLASTER:
+            plate = settle(base, plate.astype(np.float32), left, off | left).astype(np.uint8)
+    for t in ops:
+        if "beam" in t:
+            plate = beam(img, plate, gone, dark, t)
+    plate = np.where(gone[..., None], snap(plate, pal), img)
+    for t in ops:
         if "stripes" in t:
             (x0, y0, x1, y1), period, edge, width, *picks = t["stripes"]
             yy, xx = np.mgrid[y0:y1, x0:x1]
@@ -339,6 +476,10 @@ def restage(room: str) -> list[str]:
             for to in t["to"]:
                 lay(plate, img, m, t, to, pal)
             said += strips(img, t, pal)
+    for t in ops:
+        if "stay" in t:
+            on = mask_of(t["stay"])
+            plate[on] = img[on]
     Image.fromarray(plate).save(OUT / f"bg_{room}.png", optimize=True)
     return said
 

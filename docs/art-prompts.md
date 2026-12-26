@@ -1218,7 +1218,7 @@ tall as wide, as tall as the whole picture, bolted at its top to a small flat sq
 dark grey-green steel. No glow halo, no text, no shadow, no ground.
 ```
 
-`plate.png`: stessa chat, due richieste. Per oggetti così piccoli conviene chiedere la griglia esatta:
+`plate.png`, prima versione (sostituita dalla corazza qui sotto): stessa chat, due richieste. Per oggetti così piccoli conviene chiedere la griglia esatta:
 la prima piastra era larga 14 pixel e portata a 18 si sfocava.
 
 ```text
@@ -1238,6 +1238,38 @@ Generate the image again: the same steel plate, same style, same big flat square
 square pixels tall, on a canvas of 24 by 24 square pixels, so each half of the plate is 8 pixels wide
 with the ridge in the middle. Closed dark outline (#141717) one pixel thick all around, four small
 rivets, a small rust patch on each half.
+```
+
+### Corazza del Rigetto (`reject_armor`, `plate`)
+
+Chat nuova, allegato `reject.png`. Il foglio con la corazza addosso (dice dove va in ogni posa):
+
+```text
+Edit this image, 16:9. It is an enemy sprite sheet from my 2D pixel-art side-scroller: the same robot
+in 7 poses on flat #FF00FF magenta. Keep everything exactly as it is, pixel for pixel [...]. Change ONE
+thing only: in ALL 7 poses the robot now wears a heavy ARMOUR CUIRASS bolted over its torso. One thick
+breastplate of dark gunmetal steel, painted in the same three-quarter view as the body and wrapped
+around it, following how the torso leans and turns in each pose: a raised collar rim under the chin
+that leaves the whole face visible, a strong central ridge, a bevelled lower edge that comes to a blunt
+point over the belly, one wide riveted band across it, and two short leather straps with steel buckles
+going round the side. [...] The shoulders and arms stay in front of the cuirass where they are now in
+front of the chest. It must be the SAME cuirass in every pose, in big simple readable shapes. No
+emblem, no letters, no numbers, no heart shape, no gold, no glow.
+```
+
+Stessa chat, la corazza da sola e poi (rimpicciolita sembrava stagnola) ridipinta alla misura del gioco:
+
+```text
+Now redraw this cuirass as a tiny retro game sprite, 1:1, same flat solid #FF00FF magenta background:
+the whole cuirass is exactly 20 big square pixels wide and 26 big square pixels tall, every big pixel is
+a flat single-colour square of 36x36 image pixels on one perfect grid, no smaller details, no gradients,
+no anti-aliasing. Hand-placed 16-bit pixel art, only 8 colours: near-black outline, four gunmetal greys,
+one almost white for the worn edges, two browns. Same three-quarter view turned to the left: the front
+ridge is left of the centre. A few big readable shapes: a one-pixel dark outline all round; the raised
+collar as one light row with a dark row under it, dipping to a point at the ridge; the front ridge as one
+light vertical line; the left side of the chest bright, the right side in shadow; one dark line across
+the waist, bent to a point at the ridge; a belly plate narrowing to a light lower rim; three rivets as
+single light pixels; one rust pixel group; two short brown leather straps on the right at the waist.
 ```
 
 ### Muro crepato dell'osteotomo (generato, nel gioco)

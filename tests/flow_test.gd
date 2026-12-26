@@ -94,7 +94,10 @@ func _run() -> void:
 		await _tap("ui_down")
 	_check(main.pause_menu._menu.items[main.pause_menu._menu.selected]["id"] == "title", "Torna al titolo highlighted")
 	await _tap("ui_accept")
-	await _wait(2.2)
+	for i in 60:
+		if get_tree().current_scene != null and get_tree().current_scene != main and _title() != null:
+			break
+		await _wait(0.1)
 	_check(get_tree().current_scene != main and _title() != null, "back on the title screen")
 	_check(GameState.fragments == 0 and GameState.visited_rooms.is_empty() and not GameState.autosave,
 		"run state reset (frags %d, rooms %d)" % [GameState.fragments, GameState.visited_rooms.size()])
@@ -102,6 +105,21 @@ func _run() -> void:
 	print("== Continua")
 	title = _title()
 	_check(title._menu.items[1]["enabled"] and title._menu.selected == 1, "Continua on and highlighted")
+	_check(title._menu.items[1]["detail"] == "Vasca di Risveglio", "Continua says where it leads")
+	_check(not title._ready_for_input, "the title is still opening")
+	for down in [true, false]:  # a real key: the title hears the event, the menu the action
+		var enter := InputEventKey.new()
+		enter.keycode = KEY_ENTER
+		enter.pressed = down
+		await get_tree().process_frame
+		Input.parse_input_event(enter)
+		await _frames(2)
+	_check(title._ready_for_input and title._word.whole() and title._phase == "title", "a key cuts the opening short and picks nothing")
+	await _tap("ui_up")
+	await _tap("ui_accept")
+	_check(title._phase == "title" and title._menu.items[0].get("warn", false), "Riattiva over a save asks first")
+	await _tap("ui_down")
+	_check(title._menu.items[0].get("detail", "") == "", "moving on takes the question back")
 	await _tap("ui_accept")
 	await _wait(2.5)
 	_check(GameState.current_room == "lab" and GameState.fragments == 15, "Continua restores the run (frags %d)" % GameState.fragments)

@@ -135,7 +135,7 @@ func hit(dmg: int, from: Vector2) -> bool:
 	var landed := super(dmg, from)
 	if landed:
 		Fx.dust(get_parent(), global_position + Vector2(0, HALF_H), 4, 40.0)
-		if not _dead:
+		if not _dead and _glue_t <= 0.0:  # stuck in resin it takes the blow where it is
 			dir = -signf(_kb) if _kb != 0.0 else dir
 			_reel = REEL
 			_hiss = 0.0

@@ -118,7 +118,9 @@ motore per fotogramma in tutte le stanze, Elia allo spawn.
    Atteso: poche decine di chiamate per stanza, e sul web l'Officina verso i 4 ms del titolo
    (stima). In alternativa si può cuocere lo strato fisso delle piastrelle in una texture alla
    costruzione della stanza.
-2. **Fatto: acqua dei tubi** (`water_fx.gd`, `shaders/pour_column.gdshader`). Sotto la testa
+2. **Fatto: acqua dei tubi** (`water_fx.gd`, allora `shaders/pour_column.gdshader`, oggi sostituito
+   da `shaders/pour.gdshader`: sempre un quad per getto. Condotti, headless, mediana: 0,43 ms con l'acqua, 0,14 senza,
+   misurati con il computer occupato da altro; da rifare a macchina libera e sul web). Sotto la testa
    ferma, la colonna è un solo quad: lo shader rifà riga per riga quello che faceva lo script
    (riga del foglio, assottigliamento, increspature con lo stesso `hash(Vector2i)` di Godot,
    murmur3 riscritto nello shader). Gli estremi opachi di ogni riga si leggono una volta per

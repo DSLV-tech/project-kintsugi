@@ -3,7 +3,7 @@ extends Node2D
 ## A leaking pipe hung from the ceiling, part of the level (it scrolls with the
 ## tiles, not with the parallax plate), with its water coming out of its opening:
 ##   "stream": the Gemini "pipe_elbow" sprite, whose outlet points right; the
-##             "fx_arc" jet leaves it sideways, curves and falls.
+##             pour leaves it sideways, curves and falls.
 ##   "drip":   the Gemini "pipe_drip" sprite, dripping WaterFx drops from its nozzle.
 ## The origin is where the pipe meets the ceiling. `reach` is how far down the
 ## pipe must go: a longer pipe repeats one plain texel row of its shaft, so it
@@ -22,6 +22,7 @@ const HOLE_SHADOW := 0.24  # the hole's inner shading, cut out with it
 var kind := "drip"
 var reach := 0.0
 var land := 64.0
+var puddle := false  ## the drops land on solid ground
 
 var _tex: Texture2D
 var _extra := 0  # texel rows added to the shaft
@@ -54,6 +55,7 @@ func _ready() -> void:
 		add_child(rim)
 	else:
 		water.setup(kind, hole.get_center().round(), land)
+		water.puddle = puddle
 		add_child(water)
 
 
@@ -94,7 +96,7 @@ static func _open_hole(tex: Texture2D) -> Array:
 		todo.append_array([q + Vector2i.LEFT, q + Vector2i.RIGHT, q + Vector2i.UP, q + Vector2i.DOWN])
 	# Filled with the jet's own deep tones, not cut out: water inside the pipe,
 	# darker under the rim's shadow at the top, and no wall showing through.
-	var deep := _water_tones()
+	var deep := [WaterFx.tones()[0].darkened(0.35), WaterFx.tones()[0]]
 	for q: Vector2i in clear:
 		var top := q.y < bounds.position.y + bounds.size.y / 3
 		img.set_pixelv(q, deep[0] if top else deep[1])
@@ -107,29 +109,6 @@ static func _open_hole(tex: Texture2D) -> Array:
 			if not clear.has(Vector2i(x, y)):
 				rim.set_pixel(x, y, img.get_pixel(x, y))
 	return [ImageTexture.create_from_image(img), ImageTexture.create_from_image(rim), rim_src]
-
-
-## Two dark tones of the jet (10th and 30th percentile by luminance).
-static func _water_tones() -> Array[Color]:
-	var tones: Array[Color] = [Color(0.06, 0.12, 0.13), Color(0.1, 0.2, 0.21)]
-	var tex := Art.tex("fx_arc")
-	if tex == null:
-		return tones
-	var img := tex.get_image()
-	var cols: Array[Color] = []
-	for y in range(0, img.get_height(), 2):
-		for x in range(0, img.get_width() / 4, 2):
-			var c := img.get_pixel(x, y)
-			if c.a > 0.0:
-				cols.append(c)
-	if cols.size() < 10:
-		return tones
-	cols.sort_custom(func(a: Color, b: Color) -> bool: return a.get_luminance() < b.get_luminance())
-	var a := cols[cols.size() / 10]
-	var b := cols[cols.size() * 3 / 10]
-	a.a = 1.0
-	b.a = 1.0
-	return [a, b]
 
 
 func _draw() -> void:
@@ -159,7 +138,7 @@ static func pipe_height(k: String) -> float:
 ## How far right of the origin the water comes down (and lands).
 static func fall_dx(k: String) -> float:
 	var hole := outlet(k)
-	return hole.position.x + WaterFx.arc_fall_dx() if k == "stream" else hole.get_center().x
+	return hole.position.x + WaterFx.fall_dx() if k == "stream" else hole.get_center().x
 
 
 ## The opening in world px relative to the origin (before the shaft is

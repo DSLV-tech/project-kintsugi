@@ -1,47 +1,62 @@
 class_name IntroCard
 extends Control
-## The opening of a new game, about 11 s. Black, and a heart monitor's flatline;
-## then the heart starts again, a beep and a spike at a time. At the third beat
-## the screen comes on like an old CRT, on Elia's face in Vasca 12 (the intro art
-## at twice the size), while the Institute's firmware boots in the corner: a stray
-## signal (ECO) flickers through once before it is filtered. A cut to the whole
-## room, the last line, and `done`. The title skips it on a key and calls hush().
+## The opening of a new game, about 13 s, told by the gold in Elia (GoldSeams):
+##   1. black, a heart monitor's flatline; then the heart starts again, and at every
+##      beat the gold in a man lying there lights up behind the trace;
+##   2. at the third beat the screen comes on like an old CRT; the picture runs from his
+##      hand up to his face (the intro art at twice the size) while the Institute's
+##      firmware boots in the corner;
+##   3. a stray signal: ECO speaks, close on the face, and is filtered;
+##   4. the whole room, the last line, then the light goes and the gold after it: `done`.
+## The title skips it on a key and calls hush().
 
 signal done
 
 const VIEW := Vector2(640, 360)
-## The close-up: the part of the intro art (1280x720) shown at twice the size.
-const CLOSE := Rect2(180, 90, 640, 360)
+## Parts of the intro art, texels. Shown at whole multiples only, so its pixels stay even.
+const HAND := Vector2(420, 187)  ## where the run to the face starts and ends, 640x360
+const FACE := Vector2(180, 90)
+const NEAR := Rect2(290, 128, 320, 180)  ## at four times the size
+const WIDE := Rect2(0, 88, 1280, 458)  ## the painted band, without its own borders
 ## Timeline, s.
 const FLAT_AT := 0.15
 const FLAT_UNTIL := 1.8
-const BEATS := [2.2, 3.25, 4.25, 5.25, 6.25, 7.3, 8.35, 9.4]
-const BPM := ["38", "44", "51", "56", "58", "60", "61", "60"]
-const POWER_AT := 4.25  ## the third beat
+const BEATS := [2.2, 3.3, 4.3, 5.25, 6.2, 7.15, 8.1, 9.05, 10.0, 11.0, 12.0]
+const BPM := ["38", "44", "51", "56", "58", "60", "61", "60", "61", "60", "60"]
+const POWER_AT := 4.3  ## the third beat
 const POWER_TIME := 0.28
+const RUN_AT := 4.5  ## from the hand to the face
+const RUN_TIME := 1.8
 const LOG_AT := 4.7
 const LOG_EVERY := 0.42
-const WIDE_AT := 7.3
-const FINAL_AT := 8.4
-const END_AT := 10.8
+const WIDE_AT := 9.05  ## a beat
+const FINAL_AT := 9.6
+const DARK_AT := 12.0  ## the last beat: the room goes, the gold stays a little longer
+const DARK_TIME := 0.7
+const END_AT := 13.0
+const GLITCH := 0.14  ## s, at each cut
 ## The monitor trace: the sweep, and the beat's shape (s from the spike, px up).
 const SWEEP_FROM := 0.2
 const SWEEP_SPEED := 240.0
 const SWEEP_GAP := 24.0  ## cleared ahead of the sweep
-const TRACE_Y := 180.0
-const QRS := [Vector2(-0.16, 0), Vector2(-0.12, 3), Vector2(-0.08, 0), Vector2(-0.03, 0),
-	Vector2(-0.015, -4), Vector2(0.0, 42), Vector2(0.022, -12), Vector2(0.045, 0),
-	Vector2(0.14, 0), Vector2(0.2, 7), Vector2(0.27, 0)]
-## The boot log: label, status. The ECO line shows its own words first.
+const TRACE_Y := 190.0
+const GRID := 20
+const QRS := [Vector2(-0.16, 0), Vector2(-0.12, 4), Vector2(-0.08, 0), Vector2(-0.03, 0),
+	Vector2(-0.015, -6), Vector2(0.0, 64), Vector2(0.022, -18), Vector2(0.045, 0),
+	Vector2(0.14, 0), Vector2(0.2, 10), Vector2(0.27, 0)]
+## The boot log: label, status. The ECO line is held back while ECO speaks.
 const LOG := [["SYSTEM REBOOTING...", ""], ["RESINA CONDUTTIVA", "OK"], ["POMPA CARDIACA", "AVVIATA"],
 	["NEURAL LINK", "ACTIVE"], ["SEGNALE ESTRANEO", "FILTRATO"], ["FIRMWARE", "OPERATIVO"]]
 const ECO_LINE := 4
 const ECO_WORDS := "...c'è qualcuno?"
-const ECO_HOLD := 0.7
+const ECO_HOLD := 1.5
 const FINAL := "VASCA 12 · OSPITE RIATTIVATO"
+const SKIP_AT := 0.8  ## when the line that says it can be skipped shows
 
 var _t := 0.0
 var _art: Texture2D
+var _seams: GoldSeams
+var _ink: Control  ## the writing, over the gold
 var _flat: AudioStreamPlayer
 var _beat := -1  ## the last beat that has sounded
 var _logged := -1  ## the last log line that has started
@@ -51,6 +66,12 @@ var _ended := false
 func _ready() -> void:
 	size = VIEW
 	_art = Art.tex("intro") if Art.tex("intro") else Art.tex("bg_lab")
+	_seams = GoldSeams.new("intro")
+	add_child(_seams)
+	_ink = Control.new()
+	_ink.size = VIEW
+	_ink.draw.connect(_draw_ink)
+	add_child(_ink)
 
 
 ## Stops the flatline at once (a skip, while the screen fades out).
@@ -71,18 +92,46 @@ func _process(delta: float) -> void:
 		_flat.stop()
 	if _beat + 1 < BEATS.size() and _t >= BEATS[_beat + 1]:
 		_beat += 1
+		_seams.beat()
 		Sfx.play("monitor", 0.0)
 	if was < POWER_AT and _t >= POWER_AT:
 		Sfx.play("power_on", 0.0)
 	while _logged + 1 < LOG.size() and _t >= _line_at(_logged + 1):
 		_logged += 1
 		Sfx.play("zap" if _logged == ECO_LINE else "blip", 0.1)
-	if was < WIDE_AT and _t >= WIDE_AT:
-		Sfx.play("zap", 0.0)
+	for cut: float in [_line_at(ECO_LINE) + ECO_HOLD, WIDE_AT]:
+		if was < cut and _t >= cut:
+			Sfx.play("zap", 0.0)
 	if _t >= END_AT:
 		_ended = true
 		done.emit()
+	_seams.steady = 0.0 if _t < POWER_AT else 0.25 * (1.0 - _dark(0.4))
+	_seams.place(_shot()[0], _shot()[1])
 	queue_redraw()
+	_ink.queue_redraw()
+
+
+## ECO is speaking: close on the face.
+func _near() -> bool:
+	return _t >= _line_at(ECO_LINE) and _t < _line_at(ECO_LINE) + ECO_HOLD
+
+
+## The room's light going at the end, 0..1, `late` seconds after DARK_AT.
+func _dark(late := 0.0) -> float:
+	return clampf((_t - DARK_AT - late) / DARK_TIME, 0.0, 1.0)
+
+
+## What is framed now: where on the screen, which part of the art.
+func _shot() -> Array[Rect2]:
+	if _t >= WIDE_AT:
+		var h := WIDE.size.y * 0.5
+		return [Rect2(0, roundf((VIEW.y - h) * 0.5), VIEW.x, h), WIDE]
+	if _near():
+		return [Rect2(Vector2.ZERO, VIEW), NEAR]
+	var at := FACE
+	if _t >= POWER_AT:
+		at = HAND.lerp(FACE, smoothstep(0.0, 1.0, (_t - RUN_AT) / RUN_TIME)).round()
+	return [Rect2(Vector2.ZERO, VIEW), Rect2(at, VIEW)]
 
 
 func _draw() -> void:
@@ -90,37 +139,71 @@ func _draw() -> void:
 	if _t < POWER_AT:
 		_draw_monitor()
 		return
-	var pulse := _pulse()
-	var tint := Color(1, 1, 1).lerp(Color(1.25, 1.18, 1.05), pulse)
-	if _t < WIDE_AT:
-		var k := clampf((_t - POWER_AT) / POWER_TIME, 0.0, 1.0)
+	var shot := _shot()
+	var dst := shot[0]
+	var src := shot[1]
+	var tint := Color.WHITE.lerp(Color(1.25, 1.18, 1.05), _pulse())
+	if _t - POWER_AT < POWER_TIME:  # the tube opens from a line
+		var k := (_t - POWER_AT) / POWER_TIME
 		var h := roundf(lerpf(2.0, VIEW.y, 1.0 - pow(1.0 - k, 3.0)) * 0.5) * 2.0
 		var y0 := (VIEW.y - h) * 0.5
-		var flash := Color(1, 1, 1).lerp(Color(2.2, 2.2, 2.2), 1.0 - k)
-		draw_texture_rect_region(_art, Rect2(0, y0, VIEW.x, h),
-			Rect2(CLOSE.position + Vector2(0, y0), Vector2(CLOSE.size.x, h)), tint * flash)
-		for y in range(int(y0), int(y0 + h), 2):  # scanlines on the close-up
+		dst = Rect2(0, y0, VIEW.x, h)
+		src = Rect2(src.position + Vector2(0, y0), Vector2(src.size.x, h))
+		tint *= Color(2.2, 2.2, 2.2).lerp(Color.WHITE, k)
+	var light := 1.0 - _dark()
+	tint *= Color(light, light, light)
+	var strips := 6 if _since_cut() < GLITCH else 1
+	for s in strips:
+		var dx := float((s * 37 + 11) % 13) - 6.0 if strips > 1 else 0.0
+		var part := Vector2(1.0, 1.0 / strips)
+		draw_texture_rect_region(_art, Rect2(dst.position + Vector2(dx, dst.size.y * s / strips), dst.size * part),
+			Rect2(src.position + Vector2(0, src.size.y * s / strips), src.size * part), tint)
+	if _t < WIDE_AT:  # still on the monitor: scanlines
+		for y in range(int(dst.position.y), int(dst.end.y), 2):
 			draw_rect(Rect2(0, y, VIEW.x, 1), Color(0, 0, 0, 0.14))
-	else:
-		var glitch := _t - WIDE_AT < 0.14
-		var strips := 6 if glitch else 1
-		for s in strips:
-			var sy := VIEW.y * s / strips
-			var sh := VIEW.y / strips
-			var dx := (float((s * 37 + 11) % 13) - 6.0) if glitch else 0.0
-			draw_texture_rect_region(_art, Rect2(dx, sy, VIEW.x, sh), Rect2(0, sy * 2.0, 1280, sh * 2.0), tint)
-	_draw_log()
-	_draw_final()
 
 
-## The flatline and the first beats, and the face for a blink at each beat.
+## Seconds since the picture last cut to another.
+func _since_cut() -> float:
+	var since := 99.0
+	for cut: float in [_line_at(ECO_LINE), _line_at(ECO_LINE) + ECO_HOLD, WIDE_AT]:
+		if _t >= cut:
+			since = minf(since, _t - cut)
+	return since
+
+
+## The flatline and the first beats, on a ruled screen; the gold beats behind it.
 func _draw_monitor() -> void:
-	if _beat >= 0 and _t - BEATS[_beat] < 0.08:
-		draw_texture_rect_region(_art, Rect2(Vector2.ZERO, VIEW), CLOSE, Color(0.2, 0.2, 0.22))
-	var dim := Color(Palette.FIRMWARE, 0.55)
-	_text(Vector2(14, 22), "VASCA 12 · MONITOR OSPITE", dim)
-	var bpm: String = "---" if _beat < 0 else BPM[_beat]
-	_text(Vector2(VIEW.x - 14 - _width("BPM " + bpm), 22), "BPM " + bpm, dim)
+	if _beat >= 0:  # he is there, for a blink
+		var k := 0.3 * exp(-(_t - BEATS[_beat]) / 0.25)
+		draw_texture_rect_region(_art, _shot()[0], _shot()[1], Color(k, k, k * 1.1))
+	var rule := Color(Palette.FIRMWARE, 0.07)
+	for x in range(0, int(VIEW.x), GRID):
+		draw_rect(Rect2(x, 0, 1, VIEW.y), rule)
+	for y in range(int(TRACE_Y) % GRID, int(VIEW.y), GRID):
+		draw_rect(Rect2(0, y, VIEW.x, 1), rule)
+
+
+func _draw_ink() -> void:
+	if _t < POWER_AT:
+		_ink_monitor()
+	elif _near():
+		_ink_eco()
+	elif _t < WIDE_AT:
+		_ink_log()
+	_ink_final()
+	if _t >= SKIP_AT and _t < DARK_AT:
+		var skip := "%s Salta" % Keys.tag("interact")
+		_text(Vector2(VIEW.x - 14 - _width(skip), 348), skip, Palette.TEXT if _t >= POWER_AT and _t < WIDE_AT else Palette.TEXT_DIM)
+
+
+func _ink_monitor() -> void:
+	_text(Vector2(14, 22), "VASCA 12 · MONITOR OSPITE", Color(Palette.FIRMWARE, 0.7))
+	var alive := _beat >= 0
+	_text(Vector2(14, 36), "RITMO RILEVATO" if alive else "RITMO ASSENTE",
+		Palette.FIRMWARE if alive else Palette.HOSTILE)
+	var bpm := "BPM " + (String(BPM[_beat]) if alive else "---")
+	_text(Vector2(VIEW.x - 14 - _width(bpm, 2), 30), bpm, Palette.FIRMWARE, 2)
 	if _t < SWEEP_FROM:
 		return
 	var head := (_t - SWEEP_FROM) * SWEEP_SPEED
@@ -133,12 +216,12 @@ func _draw_monitor() -> void:
 			continue
 		var y := roundf(TRACE_Y - _trace(written))
 		var age := behind / VIEW.x
-		var c := Color(Palette.FIRMWARE, (4.0 - floorf(age * 4.0)) / 4.0)
-		if behind < 3.0:
-			c = Color("e6fffb")
+		var a := (4.0 - floorf(age * 4.0)) / 4.0
+		var c := Color("e6fffb") if behind < 3.0 else Color(Palette.FIRMWARE, a)
 		var top := y if is_nan(prev) else minf(y, prev)
 		var bottom := y if is_nan(prev) else maxf(y, prev)
-		draw_rect(Rect2(x, top, 1, bottom - top + 1), c)
+		_ink.draw_rect(Rect2(x, top - 2, 1, bottom - top + 6), Color(Palette.FIRMWARE, 0.16 * a))  # the phosphor's glow
+		_ink.draw_rect(Rect2(x, top, 1, bottom - top + 2), c)
 		prev = y
 
 
@@ -166,21 +249,21 @@ func _line_at(i: int) -> float:
 	return LOG_AT + i * LOG_EVERY + (ECO_HOLD if i > ECO_LINE else 0.0)
 
 
-func _draw_log() -> void:
+## The stray signal: ECO's words, shaking, before the firmware filters them.
+func _ink_eco() -> void:
+	var dx := float(int(_t * 30.0) % 3 - 1) if _since_cut() < 0.5 else 0.0
+	_ink.draw_rect(Rect2(0, 292, VIEW.x, 40), Color(0, 0, 0, 0.55))
+	_text(Vector2(roundf((VIEW.x - _width(ECO_WORDS, 2)) * 0.5) + dx, 318), ECO_WORDS, Palette.ECO, 2)
+
+
+func _ink_log() -> void:
 	var x0 := 14.0
 	var x1 := 236.0
 	if _logged >= 0:  # a dark panel, so the log reads over the picture
-		draw_rect(Rect2(x0 - 6, 11, x1 - x0 + 12, _logged * 13 + 16), Color(0, 0, 0, 0.55))
+		_ink.draw_rect(Rect2(x0 - 6, 9, x1 - x0 + 12, _logged * 13 + 20), Color(0, 0, 0, 0.7))
 	for i in _logged + 1:
 		var y := 22.0 + i * 13.0
-		var since := _t - _line_at(i)
-		if i == ECO_LINE:
-			if since < ECO_HOLD:
-				# The stray signal: ECO's words, shaking, before the firmware filters them.
-				var dx := float(int(_t * 30.0) % 3 - 1) * 2.0
-				_text(Vector2(x0 + dx, y), ECO_WORDS, Palette.ECO)
-				continue
-			since -= ECO_HOLD
+		var since := _t - _line_at(i) - (ECO_HOLD if i == ECO_LINE else 0.0)
 		var label: String = LOG[i][0]
 		var status: String = LOG[i][1]
 		var shown := clampi(int(since * 70.0), 0, label.length())
@@ -195,22 +278,19 @@ func _draw_log() -> void:
 			_text(Vector2(sx, y), status, Color("e6fffb"))
 
 
-func _draw_final() -> void:
+func _ink_final() -> void:
 	if _t < FINAL_AT:
 		return
 	var shown := clampi(int((_t - FINAL_AT) * 26.0), 0, FINAL.length())
-	var size2 := Fonts.BODY * 2
-	var w := Fonts.mono().get_string_size(FINAL, HORIZONTAL_ALIGNMENT_LEFT, -1, size2).x
-	var at := Vector2(roundf((VIEW.x - w) * 0.5), 322)
-	draw_string(Fonts.mono(), at + Vector2(1, 1), FINAL.substr(0, shown), HORIZONTAL_ALIGNMENT_LEFT, -1,
-		size2, Color(0, 0, 0, 0.9))
-	draw_string(Fonts.mono(), at, FINAL.substr(0, shown), HORIZONTAL_ALIGNMENT_LEFT, -1, size2, Palette.FIRMWARE)
+	_text(Vector2(roundf((VIEW.x - _width(FINAL, 2)) * 0.5), 326), FINAL.substr(0, shown),
+		Color(Palette.FIRMWARE, 1.0 - _dark()), 2)
 
 
-func _text(at: Vector2, s: String, c: Color) -> void:
-	draw_string(Fonts.mono(), at + Vector2(1, 1), s, HORIZONTAL_ALIGNMENT_LEFT, -1, Fonts.BODY, Color(0, 0, 0, 0.9))
-	draw_string(Fonts.mono(), at, s, HORIZONTAL_ALIGNMENT_LEFT, -1, Fonts.BODY, c)
+func _text(at: Vector2, s: String, c: Color, times := 1) -> void:
+	var px := Fonts.BODY * times
+	_ink.draw_string(Fonts.mono(), at + Vector2(1, 1), s, HORIZONTAL_ALIGNMENT_LEFT, -1, px, Color(0, 0, 0, 0.9 * c.a))
+	_ink.draw_string(Fonts.mono(), at, s, HORIZONTAL_ALIGNMENT_LEFT, -1, px, c)
 
 
-func _width(s: String) -> float:
-	return Fonts.mono().get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, Fonts.BODY).x
+func _width(s: String, times := 1) -> float:
+	return Fonts.mono().get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, Fonts.BODY * times).x

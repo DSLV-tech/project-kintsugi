@@ -47,7 +47,7 @@ $G --headless --path . res://tests/gorilla_test.tscn  # il gorilla Kintsugi: ond
 $G --path . res://tests/gorilla_capture.tscn          # fotogrammi del combattimento: cuciture colpite, pugni alzati, onda, resina, petto, ruggito, saracinesca, a terra (user://gorilla)
 $G --headless --path . res://tests/serra_test.tscn    # la Serra dei Tessuti dalla Cisterna al Recinto, salto per salto
 $G --path . res://tests/serra_capture.tscn            # un fotogramma per stanza della Serra (user://serra)
-$G --path . res://tests/mosse_capture.tscn            # pellicola di una mossa, MOVE=dog|cat|resin|gorilla (user://mosse)
+$G --path . res://tests/mosse_capture.tscn            # pellicola di una mossa, MOVE=dog|cat|resin|gorilla|plate (user://mosse)
 $G --headless --path . res://tests/resin_test.tscn    # pistola a resina in prova_resina: altare, gradini sul muro, nemici bloccati
 $G --path . res://tests/resin_room.tscn               # gioca la stanza di prova della pistola a resina
 $G --headless --path . res://tests/chisel_test.tscn   # osteotomo in prova_osteotomo: altare, colpo caricato, muro incrinato, Rigetto
@@ -78,7 +78,8 @@ Catture per controllare il risultato visivo. Finiscono in `~/Library/Application
 | Scena | Cosa fa |
 |---|---|
 | `tests/room_capture.tscn` | ogni stanza da tre posizioni (`rooms/`) |
-| `tests/water_capture.tscn` | 90 fotogrammi dell'acqua nei Condotti (`water/`) |
+| `tests/water_capture.tscn` | 72 fotogrammi dell'acqua nei Condotti (`water/`) |
+| `tests/shock_capture.tscn` | il fulmine del Cantore, dal preavviso alla scia (`shock/`) |
 | `tests/fx_capture.tscn` | ogni effetto disegnato dal codice in cinque istanti (`fx/`) |
 | `tests/fire_capture.tscn` | 12 fotogrammi della forgia dell'officina (`fire/`) |
 | `tests/anim_capture.tscn` | animazioni del personaggio e delle stanze (`anim/`) |
@@ -114,6 +115,7 @@ tools/export_web.sh      # build/web (da provare) e build/project-kintsugi-web.z
 - **Musiche sul web.** Il browser decodifica un brano intero la prima volta che parte: 285–391 ms di gioco fermo, 1,2 s dopo l'ingresso in ogni ala nuova. Ora `Sfx.loop` lo fa subito (`AudioServer.register_stream_as_sample`), mentre `main` carica la stanza dietro il nero: quel nero dura circa 0,3 s in più, una volta per ala, e nel gioco restano punte di 39–86 ms.
 - **Provato il 23/12/2026** nel browser integrato (Chromium, WebGL 2): titolo, opzioni, intro, dialoghi, culla, cambio di un tasto, ricarica della pagina, Continua con il tasto cambiato; tutte le stanze caricate una per una, senza errori in console. Fluidità in `docs/prestazioni.md`. Non provati: Safari, Firefox, un gamepad, lo zip caricato su itch.io.
 - **Riprovato il 24/12/2026**, stesso browser: partita nuova, Continua al Montacarichi, messaggio 214 di Nora, rete delle culle, pausa, ingresso e primo scontro con Moretti, senza errori in console. Sulla build delle 17:10: Continua al Centralino, la porta chiusa e le sue due battute. La sera, su una copia di prova con Elia invulnerabile e i primi due corpi di Moretti a un punto vita: la scena dei tre colpi fino al terzo corpo, e l'acqua nuova allo Sfioratore, senza errori di shader in console.
+- **Riprovato il 25/12/2026** stesso browser: Continua in Settori (Rigetto corazzato, Custode) e in Officina (forgia), senza errori in console; la nuova corazza sulla build delle 02:17.
 
 ## Regole di lavoro (richieste dall'autore)
 
@@ -160,9 +162,14 @@ tools/export_web.sh      # build/web (da provare) e build/project-kintsugi-web.z
   - `scripts/entities/leak.gd` è il tubo: buca il foro e disegna l'acqua davanti con il mezzo bordo lontano sopra.
   - `scripts/water_fx.gd` è il getto: fila per fila, con increspature e gocce.
   - Lo smoke test controlla che ogni perdita cada su un blocco.
-- **Fuoco.** `scripts/fire_fx.gd`: celle della grandezza dei pixel del fondale, un cono eroso da rumore che sale, una rampa di 7 colori, 12 fps. Lo usa `"flames"` sopra la forgia dell'officina.
+- **Fuoco.** `scripts/fire_fx.gd`: celle grandi un texel del fondale (come Elia), un cono eroso da rumore che sale, una rampa di 7 colori, 12 fps. Lo usa `"flames"` sopra la forgia dell'officina.
 
 ## Stato attuale
+
+**Titolo e intro rifatti (25/12/2026).** Il filo è l'oro di Elia.
+- **`GoldSeams`** (`scripts/ui/gold_seams.gd`, `shaders/gold_seams.gdshader`): i battiti corrono dal petto lungo le vene e i cavi, sopra il dipinto. Le vene sono tracciate a mano in `tools/gold_seams.py`, che scrive `title_seams.png` e `intro_seams.png` (rosso: quanto oro; verde: distanza dal cuore). **Se si rifà `title` o `intro`, si ritracciano le linee e si rilancia lo script.**
+- **Titolo** (`title.gd`): apre al buio, il logotipo si ricompone, l'oro lo riempie e riaccende la stanza; il menu risponde da 1,9 s, un tasto salta l'apertura senza scegliere nulla. Il dipinto è un `Backdrop` con `still = true`: gli effetti sono in `Title.FX`, gli stessi delle stanze. Logo in alto, menu al doppio (`MenuList.times`), voci con un `detail` in piccolo (stanza di Continua, conferma di Riattiva). Riattiva spegne la stanza, l'oro per ultimo.
+- **Intro** (`intro_card.gd`), 13 s: monitor con griglia e vene d'oro a ogni battito; dalla mano al viso mentre il firmware si avvia; ECO in primissimo piano; la stanza intera e il buio. Solo ingrandimenti interi, i pixel restano regolari.
 
 Fatto nell'ultima sessione (titolo, intro, gocce a tempo, prestazioni):
 - **Logotipo nuovo del titolo** (`scripts/ui/title_logo.gd`, classe `TitleLogo`). KINTSUGI in capitali smussate come ceramica smaltata (contorno scuro, luce in alto, ombra in basso), spaccate da una crepa e saldate d'oro.
@@ -170,7 +177,7 @@ Fatto nell'ultima sessione (titolo, intro, gocce a tempo, prestazioni):
   - All'apertura i cocci di ogni lettera si avvicinano e si chiudono, la crepa resta scura, poi l'oro la riempie da sinistra con il suono `repair`. Ogni 5 s un riflesso corre lungo la saldatura.
   - Le lettere sono poligoni in pixel (`GLYPHS`), la crepa è casuale ma fissa (`SEED`). L'immagine si fa una volta, un texel per pixel di vista, quindi resta nitida.
   - Sopra c'è PROJECT spaziato, sotto l'Istituto. **Niente motto: l'autore non lo vuole.**
-- **Intro nuova** (`scripts/ui/intro_card.gd`, classe `IntroCard`), circa 11 s, saltabile come prima:
+- **Intro nuova** (`scripts/ui/intro_card.gd`, classe `IntroCard`), circa 11 s, saltabile come prima (*superata: vedi sopra*):
   1. su nero il monitor della Vasca 12, la linea piatta col suo tono;
   2. tornano i battiti (bip, picco, BPM che sale) e a ogni battito il viso lampeggia;
   3. al terzo battito lo schermo si accende come un CRT sul primo piano di Elia (l'illustrazione a 2×, con le righe di scansione);
@@ -338,7 +345,7 @@ Filo d'oro in combattimento:
   - A terra non spara, non fa danno a contatto e non si può riagganciare. Poi l'occhio sfarfalla e riprende quota.
   - Se cade nel liquido elettrificato va in corto e muore.
   - **Provato dall'autore: 2,5 s a terra sono giusti.** Non cambiare `STUN_TIME` senza fargliela riprovare.
-- **Rigetto corazzato** (carattere `R` nei layout, `Enemy.armored`). Porta una piastra sul petto (`plate.png`, 18×18 texel, dipinta sulla sua griglia: scalarla la sfoca; `Enemy.draw_plate`; segue il petto fotogramma per fotogramma con `Crawler.CHEST_SHIFT`).
+- **Rigetto corazzato** (carattere `R` nei layout, `Enemy.armored`). Porta una corazza sul busto, dipinta nelle stesse pose del Rigetto: `reject_armor.png`, che `process_gemini.py` (tipo `worn`) ricava da `reject.png` montandoci sopra `plate.png` (20×26 texel, dipinta sulla sua griglia: scalarla la sfoca). Il foglio di Gemini con la corazza addosso serve solo a dire, posa per posa, dove va e che cosa le resta davanti (mento, spalla): così allo strappo cambia soltanto la corazza. Se cambia `reject.png` o `plate.png`, rifare `reject_armor`. `Enemy.hold` del Rigetto è il centro della corazza.
   - I pugni rimbalzano ("clank", nessun danno). Il filo strappa la piastra, che vola verso Elia, cade, si posa affondata di `Art.FLOOR_SINK` e sparisce, e il Rigetto barcolla in avanti.
   - Un Rigetto senza piastra non si aggancia.
 - **Stanza di prova** `prova_lotta` (due Custodi, due Rigetti corazzati, una vasca). Ci si arriva dalla porta sulla sporgenza alta di `prova_filo`.
@@ -474,7 +481,7 @@ Immagini di riferimento: `docs/stanze_nuove.png`, `docs/officina.png`, `docs/for
 Aggiornati il 25 dicembre 2026. I cinque atti, i boss, i finali e la revisione della storia sono nel gioco.
 
 1. **Giocarlo a mano dall'inizio alla fine.** La logica è provata (vedi «Partita intera»), le mani no. Da guardare soprattutto la difficoltà, il ritmo della scena dei tre colpi (vedi «La risposta»), la durata dello scontro con Moretti e i suoni, che da qui sono stati solo misurati.
-2. **Caricare la versione web su itch.io** (lo fa l'autore): `build/project-kintsugi-web.zip`, rifatto il 24 dicembre alle 18:43 con la revisione della storia, i quadri dell'ufficio, gli effetti e l'acqua nuovi.
+2. **Caricare la versione web su itch.io** (lo fa l'autore): `build/project-kintsugi-web.zip`, rifatto il 25 dicembre alle 02:17 dopo il ricontrollo (muri dei fondali, fuoco della forgia, colpi con la resina, nuova corazza dei Rigetti).
 3. **Una scelta sui testi, dell'autore:** l'ultimo messaggio di Nora mette una scadenza alla storia. Consiglio: tenerla (dà un motivo all'«Arrivo.» di ECO e prepara «Sei lento.» / «Lo so.» del finale Oro).
 4. **Scala dei fondali: fatta** (vedi «Fondali in scala»). Resta una scelta di stile comune: le piastrelle del muro misurano circa 1 m rispetto a Elia. Per cambiarla andrebbero rifatti tutti i muri, non solo gli oggetti.
 
@@ -483,19 +490,20 @@ Aggiornati il 25 dicembre 2026. I cinque atti, i boss, i finali e la revisione d
 La visuale mostra 320×180 px di mondo; Elia è alto 41 px, cioè 82 texel di fondale. Gemini aveva dipinto telefoni alti come un uomo e poster larghi come una porta: gli oggetti fuori scala sono stati rimpiccioliti in quasi tutte le stanze, lampade e cassette elettriche comprese.
 
 - **Due copie.** `assets/source/plates/` tiene fondali e strisce come dipinti; `assets/art/` quelli in scala, che legge il gioco. **Non si modificano a mano quelli in `assets/art/`:** `restage.py` li riscrive. `process_gemini.py` e gli script in `tools/wings/` leggono e scrivono da soli la copia in `plates` quando esiste.
-- **Uso:** `uv run -q tools/restage.py [stanza ...]` (10-40 secondi per stanza, qualche minuto per tutte), poi `--import`.
-- **Cosa togliere e dove** sta in `tools/restage_spec.py`: per ogni stanza forma dell'oggetto, scala `s`, punto fermo `at`, eventuali copie `to`. Il muro dietro è ricostruito con pezzi dello stesso muro, o di una stanza col muro uguale (`DONORS`); `AVOID` dice da dove non copiare, `UNLIT` cosa non contare nella luce, `JOINTS` dove corrono le fughe dei muri a piastrelle, che si riempiono a piastrelle intere.
+- **Uso:** `uv run -q tools/restage.py [stanza ...]` (poco più di un minuto per tutte), poi `--import`.
+- **Cosa togliere e dove** sta in `tools/restage_spec.py`: per ogni stanza forma dell'oggetto, scala `s`, punto fermo `at`, eventuali copie `to`. `stay` è ciò che passa davanti e resta (cavi davanti alle catene); `beam` rifà il cono di luce di una plafoniera rimpicciolita.
+- **Il muro dietro.** Gemini ha dipinto molte stanze sullo stesso muro, texel per texel: ciò che un oggetto nasconde in una, un'altra lo mostra. `WALLS` dice quali stanze si guardano a vicenda; crepe e macchie si prendono da lì allo stesso posto, con la luce della stanza (`rewall`), e lo scarto di tono lungo il bordo si spalma sul buco (`settle`). `GRID` rimette le fughe o la carta da parati propria della stanza, `OWN` segna ciò che ha solo lei. Dove nessuna stanza lo sa: righe continuate (`PLAIN`, i muri d'acciaio e bianchi), intonaco pulito (`PLASTER`), piastrelle intere (`JOINTS`), oppure pezzi dello stesso muro (`DONORS`). `AVOID` dice da dove non copiare, `UNLIT` cosa non contare nella luce.
 - **Animazioni:** una striscia che sta su un oggetto rimpicciolito va in `anims`; lo script stampa il nuovo `at` da mettere in `scripts/rooms_data.gd`. Gli script delle ali stampano ancora la posizione vecchia.
 - **Vincolo:** alcune passerelle poggiano su cose dipinte (mensole degli Scarti e dell'Avamposto, letti della Corsia, Collaudo, Soglia): quelle non si spostano.
 
 ## Mosse riviste (cane, gorilla battuto, gatti, resina)
 
-Pellicola di ogni mossa, un ritaglio ogni pochi passi: `MOVE=dog|cat|resin|gorilla $G --audio-driver Dummy --path . res://tests/mosse_capture.tscn` (con finestra, `user://mosse`).
+Pellicola di ogni mossa, un ritaglio ogni pochi passi: `MOVE=dog|cat|resin|gorilla|plate $G --audio-driver Dummy --path . res://tests/mosse_capture.tscn` (con finestra, `user://mosse`).
 
 - **Salto di Chiodo** (`dog_jump`, sei pose). In aria tiene lo slancio (`AIR_ACCEL`) e non si gira; la posa segue la velocità verticale, dallo stacco all'atterraggio, con polvere ai due capi.
 - **Gorilla battuto** (`gorilla_c`, sei pose). Barcolla, cade sulle ginocchia, poi sulle nocche, si siede (`FALL`); lì parte `gorilla_end` e si rialza la saracinesca. Poi guarda Elia, si alza (`RISE`) ed esce a sinistra.
 - **Gatti** (`ward_cat_c`, sei pose). Un colpo li solleva e interrompe soffio o balzo (`REEL`, 0,32 s); l'ultimo lancia `WardCat.Body`, che gira in volo, rimbalza una volta e resta a terra con gli occhi che si spengono. Il nemico vero sparisce subito, come prima.
-- **Pistola a resina** (`resin_gun`, `resin_fx`). Elia la tiene in pugno per 0,3 s (`RESIN_POSE`) con il rinculo; colata dalla bocca, goccia che si allunga, schizzo che si apre e cola. Sui nemici la resina cola dal busto e si raccoglie ai piedi, negli ultimi 0,5 s trema; il gradino sul muro si apre, poi gocciola e trema prima di cadere. Costo, portata e durata non sono cambiati.
+- **Pistola a resina** (`resin_gun`, `resin_fx`). Elia la tiene in pugno per 0,3 s (`RESIN_POSE`) con il rinculo, ma non se tira un pugno subito dopo; colata dalla bocca, goccia che si allunga, schizzo che si apre e cola. Sui nemici la resina cola dal busto e si raccoglie ai piedi, negli ultimi 0,5 s trema; un colpo a un nemico bloccato fa danno ma non lo sposta. Il gradino sul muro si apre, poi gocciola e trema prima di cadere. Costo, portata e durata non sono cambiati.
 
 ## Partita intera (`tests/partita_test.tscn`)
 
@@ -560,7 +568,7 @@ Gioca dal titolo ai crediti in una sola sessione, a velocità 4, senza regalare 
 
 - **Secondi fogli.** Per avere più pose, a Gemini si dà il primo foglio approvato come riferimento e si chiedono altre sei pose dello stesso personaggio (prompt comune in art-prompts.md, «Secondi fogli dei boss»). Fatti: `cantore_b`, `custode_b`, `lavandaio_capo_b`, `gorilla_b` (in `assets/source/gemini/`). Poi `archivista_b`, `ultimo_modello_b`, `valli_boss_b`, `eco_zero_b`, uno alla volta: sette caricamenti in parallelo avevano fatto scattare il controllo anti-bot di Google. Poi i secondi fogli dei nemici con due sole pose in movimento (`ward_cat_b`, `hound_b`, `warden_b`) e un terzo foglio dell'Archivista (`archivista_c`: altri due passi, chino verso la lente durante il cono, che tira il timbro incastrato, il bisturi più lungo nella spazzata, in piedi che si guarda intorno). Nel gioco `Art.draw_pose` legge i frame 6-11 dal secondo foglio e, se manca, ricade sul primo: gatto (trotto a quattro passi, coda, sguardo, atterraggio, caduta), cane (fiuta, ascolta, galoppo a quattro passi, frenata dopo l'affondo, ringhio mentre aspetta), drone (si inclina nel volo, scansiona, rinculo del colpo, schiantato a terra, si rialza).
 - **Gorilla, dodici pose.** `gorilla_b` (respiro, passo, ruggito, salto, cuciture che parano, a terra) ha la stessa scala del primo foglio (`ref_frame` 0, 66 px). In `Gorilla._draw`: respiro A0/B0, passo A1 A0 B1 A0, ruggito alternato al petto, B3 in volo, B4 per 0,3 s quando le cuciture parano un colpo (`_seam_t`). Battuto usa `gorilla_c` (vedi «Mosse riviste»).
-- **Raggi.** Un raggio non si dipinge piccolo per poi ingrandirlo o ruotarlo: i texel non combaciano più col resto. `scripts/beam_fx.gd` disegna un rettangolo con uno shader che lavora sulla griglia (`light_cone`, `light_bar`, `light_shaft`; rumore, retino e gradini in comune in `shaders/beam.gdshaderinc`): sommato alla stanza, senza luci. Lo usano il cono e la sbarra dell'Archivista e i fasci della Soglia. Le scariche elettriche sono sempre `ShockFx` (il fulmine dipinto), ruotato lungo la linea: barriere, vasche, arco del Cantore.
+- **Raggi.** Un raggio non si dipinge piccolo per poi ingrandirlo o ruotarlo: i texel non combaciano più col resto. `scripts/beam_fx.gd` disegna un rettangolo con uno shader che lavora sulla griglia (`light_cone`, `light_bar`, `light_shaft`; rumore, retino e gradini in comune in `shaders/beam.gdshaderinc`): sommato alla stanza, senza luci. Lo usano il cono e la sbarra dell'Archivista e i fasci della Soglia. Le scariche dritte sono `ShockFx` (il fulmine dipinto, girato solo di 90 gradi): barriere, vasche. Quelle oblique sono disegnate sulla griglia: `Cantore.Column`.
 - **Gorilla, comportamento.** `Gorilla._attack` sceglie da dove sta Elia: vicino `RAISE` (pugni), lontano a turno `CROUCH` (balzo) e `ROUSE` (carica), su una passerella sempre il balzo. Ogni attacco finisce in `RECOVER`, la finestra della resina; nella seconda fase si ripete una volta prima (`_again`). Il corpo ferisce solo nel balzo e nella carica. Finita la resina attacca subito.
 - **Effetti dipinti (Gemini).** `fx_gorilla.png` (impatto in tre fotogrammi, cresta dell'onda in due, lampo d'oro delle cuciture) e `fx_cantore.png` divisa in `fx_cantore_column` (due colonne di corrente, 100 px), `fx_cantore_wave` (due increspature) e `fx_cantore_cut` (cavo reciso). Il preavviso a puntini dipinto si spezzava nello split: nella copia di lavoro è oscurato e resta quello in codice. Si suonano con `SheetFx.play` (nuovo, `scripts/sheet_fx.gd`, una volta e si libera), la colonna si taglia all'altezza giusta con `Art.draw_frame_bottom`; corrente e increspature in additivo, polvere normale. Senza i png restano gli effetti in codice qui sotto.
 - **Effetti del gorilla in codice (ripiego).** L'onda d'urto non è più un triangolo
@@ -757,7 +765,11 @@ Rifatti insieme: il pugno di Elia, la lama dell'osteotomo in carica, l'anello de
   - `flood_body`: ciò che sta sott'acqua ondeggia di un texel intero e diventa più scuro e freddo a fasce, a retino. Legge lo schermo già illuminato, quindi è `unshaded`;
   - `flood_skin`: il pelo dell'acqua, le onde, i raggi di luce che scendono e qualche bolla. Prende le luci della stanza.
   - `Flood.disturb(x, altezza)` increspa la superficie: lo usano il tuffo di Elia e i suoi passi a mezz'acqua. È solo disegno: livello, velocità e corto circuito non sono cambiati.
-- I getti e i gocciolatoi dei tubi (`WaterFx`) restano dipinti.
+- **Getti e gocce dei tubi** (`WaterFx`): non usano più i fogli dipinti, solo i loro toni (`WaterFx.tones()`, letti da `fx_arc`).
+  - Getto: `shaders/pour.gdshader`, un solo quad. Ogni filamento è posto in base a *da quanto tempo cade*, non a dov'è: per questo accelera, si allunga, si assottiglia e si sfilaccia senza giunte né ripetizioni. Al piede schiuma che ribolle e un velo di vapore a retino. Velocità, gravità e curva stanno in `WaterFx` e passano allo shader.
+  - Goccia: si gonfia all'ugello, si stacca con la coda, scoppia in una corona con schizzi e due anelli. Ogni tanto la segue una più piccola. Sul pavimento pieno (`Leak.puddle`) c'è una pozza; su passerelle e liquido no.
+- **Fulmine del Cantore e di Moretti** (`Cantore.Column`): disegnato texel per texel, perché `ShockFx` ruotato usciva dalla griglia. Un filo cerca il segno e la carica si raccoglie alla partenza; poi il fulmine con le diramazioni, che cambia forma e illumina la stanza; poi 0,45 s innocui (`AFTER`) di scia che si spezza e pavimento che si raffredda. Preavviso, durata e zona colpita non sono cambiati. Cattura: `tests/shock_capture.tscn`.
+- **Onda di latenza** (`Cantore.LatencyWave`, la corrente che corre a terra): stesso disegno (`Column.jagged`, `Column.picture`). Scende dal tamburo, corre ad archi che toccano il pavimento, con una luce propria e una scia che si spegne in 0,4 s. Velocità, altezza da saltare ed effetto (comandi in ritardo, nessun danno) non sono cambiati. Il foglio `fx_cantore_wave` non è più usato. Cattura: `tests/shock_capture.tscn -- wave`.
 - **Vedere tutto:** `tests/fx_capture.tscn`, una riga per effetto in cinque istanti (`user://fx`). Un pixel del foglio è un texel: va ingrandito a multipli interi.
 - **Preavvisi: mai righe a puntini o a trattini.** Sembrano linee di mira provvisorie. Fulmine (`Cantore.Column`, anche di Moretti), laser e sbarre dell'Archivista sono ora fili di luce o di corrente. Tempi e zone colpite non sono cambiati.
 

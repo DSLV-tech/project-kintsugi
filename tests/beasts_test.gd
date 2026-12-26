@@ -275,6 +275,30 @@ func _blows() -> void:
 	_check(wreck._glue_t <= 0.0, "shorted while glued, no resin stays on the wreck")
 	wreck.queue_free()
 
+	var stuck := WardCat.new()
+	stuck.feral = true
+	_spawn(stuck, Vector2(8 * TILE, floor_y - WardCat.HALF_H))
+	stuck.hp = 9
+	await _frames(6)
+	stuck.glue()
+	await _frames(2)
+	var held := stuck.global_position
+	stuck.hit(1, held - Vector2(20, 0))
+	await _frames(10)
+	_check(stuck._reel <= 0.0 and stuck.global_position.distance_to(held) < 0.5, "hit while glued, the cat neither reels nor moves")
+	stuck._glue_t = 0.01
+	await _frames(4)
+	_check(stuck.global_position.y > held.y - 0.5, "and does not hop when the resin lets go")
+	stuck.queue_free()
+
+	p.attack_t = 0.0
+	p._resin_pose = Player.RESIN_POSE
+	var aims := p._fist_out()
+	p.attack_t = 0.1
+	_check(aims and not p._fist_out(), "a punch right after the shot shows no gun in the fist")
+	p.attack_t = 0.0
+	p._resin_pose = 0.0
+
 	var w := Washer.new()
 	_spawn(w, Vector2(8 * TILE, floor_y - Washer.HALF_H))
 	w.set_physics_process(false)

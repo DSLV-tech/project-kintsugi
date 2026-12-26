@@ -1,7 +1,8 @@
 extends Node
 ## Film strips of single moves, a crop every few frames on one sheet: the dog's jump, blows
 ## on a feral cat (the first and the last), the pistola a resina on a wall and on a Rigetto,
-## the gorilla going down. MOVE=dog|cat|resin|gorilla picks one. The window must be visible.
+## the gorilla going down, the armour plate walked, struck and torn off.
+## MOVE=dog|cat|resin|gorilla|plate picks one. The window must be visible.
 ## Output: user://mosse/<move>.png
 
 const TILE := 16.0
@@ -56,7 +57,7 @@ func _ready() -> void:
 	GameState.unlock("resin")
 	main = load("res://scenes/main.tscn").instantiate()
 	main.show_title = false
-	main.start_room = {"dog": "workshop", "cat": "contain", "resin": "prova_resina", "gorilla": "recinto"}[move]
+	main.start_room = {"dog": "workshop", "cat": "contain", "resin": "prova_resina", "gorilla": "recinto", "plate": "settori"}[move]
 	add_child(main)
 	p = main.player
 	p.invuln_t = 9999.0
@@ -162,3 +163,17 @@ func _gorilla() -> void:
 		await _wait(1)
 	await _close()
 	await _roll(g, 15, 12, Vector2(0, -6))
+
+
+func _plate() -> void:
+	await _close()
+	var r: Crawler = _of(Crawler).filter(func(c: Crawler) -> bool: return c.armored)[0]
+	for side in [-1, 1]:
+		r.dir = side
+		p.global_position = r.global_position + Vector2(-side * 60.0, Crawler.HALF_H)
+		await _wait(4)
+		await _roll(r, 5, 9)
+	r.hit(1, p.global_position)
+	await _roll(r, 5, 3)
+	r.yank(p.global_position + Vector2(0, -20))
+	await _roll(r, 10, 6)

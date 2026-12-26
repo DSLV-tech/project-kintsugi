@@ -324,6 +324,12 @@ func has_save() -> bool:
 	return not _read_save().is_empty()
 
 
+## The name of the room Continua leads to; "" without a save.
+func save_place() -> String:
+	var data := _read_save()
+	return "" if data.is_empty() else String(RoomsData.ROOMS[data["checkpoint"]]["name"])
+
+
 ## There is a save file, but nothing can be read from it.
 func save_damaged() -> bool:
 	return FileAccess.file_exists(save_path) and not has_save()
